@@ -2289,6 +2289,53 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         await client.CallAsync<object>("SetSceneItemBlendMode", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Gets the blend method of a scene item.
+    /// 
+    /// Blend methods:
+    /// 
+    /// - `OBS_BLEND_METHOD_DEFAULT`
+    /// - `OBS_BLEND_METHOD_SRGB_OFF`
+    /// 
+    /// Scenes and Groups
+    /// </summary>
+    /// <param name="requestData">The data required for the request (<see cref="ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendMethodRequestData"/>).</param>
+    /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+    /// <returns>A task representing the asynchronous operation. Yields the <see cref="ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData"/> response data.</returns>
+    /// <remarks>
+    /// <para>OBS WebSocket Protocol Category: scene items</para>
+    /// <para>Complexity Rating: 2/5</para>
+    /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.8.0</para>
+    /// Generated from obs-websocket protocol definition.</remarks>
+    /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
+    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData> GetSceneItemBlendMethodAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendMethodRequestData requestData, CancellationToken cancellationToken = default)
+    {
+        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData>("GetSceneItemBlendMethod", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sets the blend method of a scene item.
+    /// 
+    /// Scenes and Groups
+    /// </summary>
+    /// <param name="requestData">The data required for the request (<see cref="ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendMethodRequestData"/>).</param>
+    /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+    /// <returns>A task representing the asynchronous operation. Completes when the request is processed successfully by the server.</returns>
+    /// <remarks>
+    /// <para>OBS WebSocket Protocol Category: scene items</para>
+    /// <para>Complexity Rating: 2/5</para>
+    /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.8.0</para>
+    /// Generated from obs-websocket protocol definition.</remarks>
+    /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
+    public async Task SetSceneItemBlendMethodAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendMethodRequestData requestData, CancellationToken cancellationToken = default)
+    {
+        await client.CallAsync<object>("SetSceneItemBlendMethod", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
 }
 
 /// <summary>
