@@ -1260,6 +1260,30 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
         return new(builder.AddRequest("SetSceneItemBlendMode", requestData));
     }
 
+    /// <summary>
+    /// Adds a <c>GetSceneItemBlendMethod</c> request to the batch.
+    /// <para>Gets the blend method of a scene item. Blend methods: - `OBS_BLEND_METHOD_DEFAULT` - `OBS_BLEND_METHOD_SRGB_OFF` Scenes and Groups</para>
+    /// </summary>
+    /// <param name="requestData">The payload for this request.</param>
+    /// <returns>A reference used to read this request's result.</returns>
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData> GetSceneItemBlendMethod(ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendMethodRequestData requestData)
+    {
+        ArgumentNullException.ThrowIfNull(requestData);
+        return new(builder.AddRequest("GetSceneItemBlendMethod", requestData));
+    }
+
+    /// <summary>
+    /// Adds a <c>SetSceneItemBlendMethod</c> request to the batch.
+    /// <para>Sets the blend method of a scene item. Scenes and Groups</para>
+    /// </summary>
+    /// <param name="requestData">The payload for this request.</param>
+    /// <returns>A reference used to read this request's result.</returns>
+    public BatchRef SetSceneItemBlendMethod(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendMethodRequestData requestData)
+    {
+        ArgumentNullException.ThrowIfNull(requestData);
+        return new(builder.AddRequest("SetSceneItemBlendMethod", requestData));
+    }
+
 }
 
 /// <summary>

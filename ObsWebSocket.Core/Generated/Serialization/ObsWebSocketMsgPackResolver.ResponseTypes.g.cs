@@ -67,6 +67,7 @@ internal static partial class ObsWebSocketMsgPackResolverCore
             type == typeof(ObsWebSocket.Core.Protocol.Responses.GetSceneItemLockedResponseData) ||
             type == typeof(ObsWebSocket.Core.Protocol.Responses.GetSceneItemIndexResponseData) ||
             type == typeof(ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendModeResponseData) ||
+            type == typeof(ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData) ||
             type == typeof(ObsWebSocket.Core.Protocol.Responses.GetSceneListResponseData) ||
             type == typeof(ObsWebSocket.Core.Protocol.Responses.GetGroupListResponseData) ||
             type == typeof(ObsWebSocket.Core.Protocol.Responses.GetCurrentProgramSceneResponseData) ||

@@ -1199,6 +1199,34 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
         );
 
     /// <summary>
+    /// Gets the blend method of a scene item.
+    /// 
+    /// Blend methods:
+    /// 
+    /// - `OBS_BLEND_METHOD_DEFAULT`
+    /// - `OBS_BLEND_METHOD_SRGB_OFF`
+    /// 
+    /// Scenes and Groups
+    /// </summary>
+    /// <remarks>
+    /// Sends the <c>GetSceneItemBlendMethod</c> request, with the identity supplied by the handle.
+    /// </remarks>
+    /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+    /// <returns>A task yielding the response data.</returns>
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData> GetBlendMethodAsync(
+        CancellationToken cancellationToken = default
+    ) =>
+        client.SceneItems.GetSceneItemBlendMethodAsync(
+            new ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendMethodRequestData(
+                sceneName: handle.Scene.Name,
+                sceneUuid: handle.Scene.Uuid,
+                canvasUuid: handle.Scene.Canvas.Uuid,
+                sceneItemId: handle.SceneItemId
+            ),
+            cancellationToken
+        );
+
+    /// <summary>
     /// Gets the blend mode of a scene item.
     /// 
     /// Blend modes:
@@ -1365,6 +1393,32 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
                 sceneUuid: handle.Scene.Uuid,
                 canvasUuid: handle.Scene.Canvas.Uuid,
                 sceneItemId: handle.SceneItemId
+            ),
+            cancellationToken
+        );
+
+    /// <summary>
+    /// Sets the blend method of a scene item.
+    /// 
+    /// Scenes and Groups
+    /// </summary>
+    /// <remarks>
+    /// Sends the <c>SetSceneItemBlendMethod</c> request, with the identity supplied by the handle.
+    /// </remarks>
+    /// <param name="sceneItemBlendMethod">New blend method</param>
+    /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+    /// <returns>A task that completes when OBS has processed the request.</returns>
+    public Task SetBlendMethodAsync(
+        string sceneItemBlendMethod,
+        CancellationToken cancellationToken = default
+    ) =>
+        client.SceneItems.SetSceneItemBlendMethodAsync(
+            new ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendMethodRequestData(
+                sceneName: handle.Scene.Name,
+                sceneUuid: handle.Scene.Uuid,
+                canvasUuid: handle.Scene.Canvas.Uuid,
+                sceneItemId: handle.SceneItemId,
+                sceneItemBlendMethod: sceneItemBlendMethod
             ),
             cancellationToken
         );
@@ -1702,4 +1756,4 @@ public static class ObsWebSocketHandleExtensions
 
 }
 
-// Requests reachable through a handle: 66
+// Requests reachable through a handle: 68
