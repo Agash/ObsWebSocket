@@ -71,6 +71,7 @@ internal static class ObsWebSocketPayloadSchema
         ["GetSceneItemLockedResponseData"] = ["sceneItemLocked"],
         ["GetSceneItemIndexResponseData"] = ["sceneItemIndex"],
         ["GetSceneItemBlendModeResponseData"] = ["sceneItemBlendMode"],
+        ["GetSceneItemBlendMethodResponseData"] = ["sceneItemBlendMethod"],
         ["GetSceneListResponseData"] = ["currentPreviewSceneName", "currentPreviewSceneUuid", "currentProgramSceneName", "currentProgramSceneUuid", "scenes"],
         ["GetGroupListResponseData"] = ["groups"],
         ["GetCurrentProgramSceneResponseData"] = ["currentProgramSceneName", "currentProgramSceneUuid", "sceneName", "sceneUuid"],
