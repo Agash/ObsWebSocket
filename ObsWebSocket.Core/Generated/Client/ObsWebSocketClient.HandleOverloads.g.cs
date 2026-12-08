@@ -618,7 +618,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
     /// <returns>A task that completes when OBS has processed the request.</returns>
     public Task SetAudioMonitorTypeAsync(
-        string monitorType,
+        ObsWebSocket.Core.Protocol.Generated.MonitorType monitorType,
         CancellationToken cancellationToken = default
     ) =>
         client.Inputs.SetInputAudioMonitorTypeAsync(
@@ -686,7 +686,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
     /// <returns>A task that completes when OBS has processed the request.</returns>
     public Task SetDeinterlaceFieldOrderAsync(
-        string inputDeinterlaceFieldOrder,
+        ObsWebSocket.Core.Protocol.Generated.DeinterlaceFieldOrder inputDeinterlaceFieldOrder,
         CancellationToken cancellationToken = default
     ) =>
         client.Inputs.SetInputDeinterlaceFieldOrderAsync(
@@ -710,7 +710,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
     /// <returns>A task that completes when OBS has processed the request.</returns>
     public Task SetDeinterlaceModeAsync(
-        string inputDeinterlaceMode,
+        ObsWebSocket.Core.Protocol.Generated.DeinterlaceMode inputDeinterlaceMode,
         CancellationToken cancellationToken = default
     ) =>
         client.Inputs.SetInputDeinterlaceModeAsync(
@@ -1409,7 +1409,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
     /// <returns>A task that completes when OBS has processed the request.</returns>
     public Task SetBlendMethodAsync(
-        string sceneItemBlendMethod,
+        ObsWebSocket.Core.Protocol.Generated.BlendMethod sceneItemBlendMethod,
         CancellationToken cancellationToken = default
     ) =>
         client.SceneItems.SetSceneItemBlendMethodAsync(
@@ -1435,7 +1435,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
     /// <returns>A task that completes when OBS has processed the request.</returns>
     public Task SetBlendModeAsync(
-        string sceneItemBlendMode,
+        ObsWebSocket.Core.Protocol.Generated.BlendMode sceneItemBlendMode,
         CancellationToken cancellationToken = default
     ) =>
         client.SceneItems.SetSceneItemBlendModeAsync(

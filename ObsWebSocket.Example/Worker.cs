@@ -1307,17 +1307,9 @@ internal sealed partial class Worker(
             UiSuccess($"Updated '{sourceName}' (scene item ID: {item.Handle.SceneItemId}).");
         }
 
-        // Step 9: Set Blend Mode to Normal (explicit, even though it is the default)
-        await item.SetBlendModeAsync("OBS_BLEND_NORMAL", cancellationToken);
-
-        // The obs-websocket v5 protocol does not expose SetSceneItemPrivateSettings,
-        // so Blending Method (SRGB Off) cannot be set programmatically via this API.
-        AnsiConsole.MarkupLine(
-            "[yellow]Action required:[/] Set [bold]Blending Method[/] to [bold]sRGB Off[/] manually in OBS."
-        );
-        AnsiConsole.MarkupLine(
-            "[grey]  Right-click the scene item → Blending → Method → sRGB Off[/]"
-        );
+        // Step 9: Normal blending without sRGB conversion, as a browser source with alpha expects.
+        await item.SetBlendModeAsync(BlendMode.Normal, cancellationToken);
+        await item.SetBlendMethodAsync(BlendMethod.SrgbOff, cancellationToken);
 
         RenderKeyValueTable(
             $"Browser Source: {(isNewSource ? "Created" : "Updated")}",

@@ -552,7 +552,7 @@ internal static partial class Emitter
             // a caller never has to null check a state before switching on it.
             string? propertyStringEnum =
                 associatedFieldDef?.ValueType == "String"
-                    ? StringEnumFieldTable.MapStringEnum(originalName)
+                    ? context.Enums.EnumFor(originalName)
                     : null;
             if (propertyStringEnum is not null)
             {

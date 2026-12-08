@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace ObsWebSocket.Core.Protocol.Generated;
 
 /// <summary>
-/// Typed form of the ObsMediaInputAction protocol enum. Use &lt;see cref=&quot;MediaInputActionExtensions.ToWireValue&quot;/&gt; to obtain the string OBS expects.
+/// The MediaInputAction values of the OBS WebSocket protocol. Use &lt;see cref=&quot;MediaInputActionExtensions.ToWireValue&quot;/&gt; to obtain the string OBS expects.
 /// </summary>
 /// <remarks>Generated from OBS WebSocket Protocol definition.</remarks>
 [global::System.CodeDom.Compiler.GeneratedCode("ObsWebSocket.Codegen", "1.0.0.0")]
@@ -54,26 +54,26 @@ public static class MediaInputActionExtensions
     /// <summary>Returns the protocol string OBS expects for this value.</summary>
     public static string ToWireValue(this MediaInputAction value) => value switch
     {
-        MediaInputAction.None => ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NONE,
-        MediaInputAction.Play => ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY,
-        MediaInputAction.Pause => ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE,
-        MediaInputAction.Stop => ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP,
-        MediaInputAction.Restart => ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART,
-        MediaInputAction.Next => ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NEXT,
-        MediaInputAction.Previous => ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PREVIOUS,
+        MediaInputAction.None => "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NONE",
+        MediaInputAction.Play => "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY",
+        MediaInputAction.Pause => "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE",
+        MediaInputAction.Stop => "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP",
+        MediaInputAction.Restart => "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART",
+        MediaInputAction.Next => "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NEXT",
+        MediaInputAction.Previous => "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PREVIOUS",
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 
     /// <summary>Parses a protocol string into a <see cref="MediaInputAction"/>, returning null when unrecognised.</summary>
     public static MediaInputAction? FromWireValue(string? value) => value switch
     {
-        ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NONE => MediaInputAction.None,
-        ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY => MediaInputAction.Play,
-        ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE => MediaInputAction.Pause,
-        ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP => MediaInputAction.Stop,
-        ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART => MediaInputAction.Restart,
-        ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NEXT => MediaInputAction.Next,
-        ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PREVIOUS => MediaInputAction.Previous,
+        "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NONE" => MediaInputAction.None,
+        "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY" => MediaInputAction.Play,
+        "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE" => MediaInputAction.Pause,
+        "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP" => MediaInputAction.Stop,
+        "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART" => MediaInputAction.Restart,
+        "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_NEXT" => MediaInputAction.Next,
+        "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PREVIOUS" => MediaInputAction.Previous,
         _ => null,
     };
 }

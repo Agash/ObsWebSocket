@@ -56,7 +56,9 @@ public sealed partial record GetMediaInputStatusResponseData
     /// </summary>
     [JsonPropertyName("mediaState")]
     [Key("mediaState")]
-    public required string MediaState { get; init; }
+    [JsonConverter(typeof(ObsWebSocket.Core.Protocol.Generated.MediaStateJsonConverter))]
+    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.MediaStateMessagePackFormatter<,>))]
+    public ObsWebSocket.Core.Protocol.Generated.MediaState MediaState { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -66,8 +68,7 @@ public sealed partial record GetMediaInputStatusResponseData
     /// Initializes a new instance with all properties specified.
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetMediaInputStatusResponseData(string mediaState, long? mediaDuration = null, long? mediaCursor = null)
+    public GetMediaInputStatusResponseData(ObsWebSocket.Core.Protocol.Generated.MediaState mediaState = default, long? mediaDuration = null, long? mediaCursor = null)
     {
         this.MediaState = mediaState;
         this.MediaDuration = mediaDuration;

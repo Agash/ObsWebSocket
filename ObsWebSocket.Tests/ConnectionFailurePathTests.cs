@@ -216,7 +216,7 @@ public sealed class ConnectionFailurePathTests
         await using ObsWebSocketClient owned = client;
 
         _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-            client.CallAsync<object>("GetVersion")
+            client.CallAsync("GetVersion")
         );
     }
 
@@ -244,7 +244,7 @@ public sealed class ConnectionFailurePathTests
             .ThrowsAsync(new WebSocketException("send failed"));
 
         _ = await Assert.ThrowsExactlyAsync<WebSocketException>(() =>
-            client.CallAsync<object>("GetVersion")
+            client.CallAsync("GetVersion")
         );
     }
 

@@ -385,6 +385,12 @@ internal static class ReadmeCompileCheck
 
     internal static async Task LowLevelAsync(ObsWebSocketClient client, CancellationToken ct)
     {
+        await client.CallAsync(
+            "SetInputMute",
+            new SetInputMuteRequestData { InputName = "Mic", InputMuted = true },
+            cancellationToken: ct
+        );
+
         GetVersionResponseData? v = await client.CallAsync<GetVersionResponseData>(
             "GetVersion",
             null,

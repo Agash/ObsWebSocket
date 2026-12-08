@@ -56,7 +56,9 @@ public sealed partial record SetInputAudioMonitorTypeRequestData
     /// </remarks>
     [JsonPropertyName("monitorType")]
     [Key("monitorType")]
-    public required string MonitorType { get; init; }
+    [JsonConverter(typeof(ObsWebSocket.Core.Protocol.Generated.MonitorTypeJsonConverter))]
+    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.MonitorTypeMessagePackFormatter<,>))]
+    public required ObsWebSocket.Core.Protocol.Generated.MonitorType MonitorType { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -67,7 +69,7 @@ public sealed partial record SetInputAudioMonitorTypeRequestData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public SetInputAudioMonitorTypeRequestData(string monitorType, string? inputName = null, string? inputUuid = null)
+    public SetInputAudioMonitorTypeRequestData(ObsWebSocket.Core.Protocol.Generated.MonitorType monitorType, string? inputName = null, string? inputUuid = null)
     {
         this.InputName = inputName;
         this.InputUuid = inputUuid;

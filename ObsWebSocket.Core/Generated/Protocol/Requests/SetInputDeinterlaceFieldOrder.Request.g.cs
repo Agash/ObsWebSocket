@@ -36,7 +36,9 @@ public sealed partial record SetInputDeinterlaceFieldOrderRequestData
     /// </remarks>
     [JsonPropertyName("inputDeinterlaceFieldOrder")]
     [Key("inputDeinterlaceFieldOrder")]
-    public required string InputDeinterlaceFieldOrder { get; init; }
+    [JsonConverter(typeof(ObsWebSocket.Core.Protocol.Generated.DeinterlaceFieldOrderJsonConverter))]
+    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.DeinterlaceFieldOrderMessagePackFormatter<,>))]
+    public required ObsWebSocket.Core.Protocol.Generated.DeinterlaceFieldOrder InputDeinterlaceFieldOrder { get; init; }
 
     /// <summary>
     /// Name of the input
@@ -69,7 +71,7 @@ public sealed partial record SetInputDeinterlaceFieldOrderRequestData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public SetInputDeinterlaceFieldOrderRequestData(string inputDeinterlaceFieldOrder, string? inputName = null, string? inputUuid = null)
+    public SetInputDeinterlaceFieldOrderRequestData(ObsWebSocket.Core.Protocol.Generated.DeinterlaceFieldOrder inputDeinterlaceFieldOrder, string? inputName = null, string? inputUuid = null)
     {
         this.InputName = inputName;
         this.InputUuid = inputUuid;

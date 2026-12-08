@@ -19,24 +19,25 @@ internal static class ProtocolCodeGenerator
     {
         ArgumentException.ThrowIfNullOrEmpty(protocolJson);
 
-        GenerationContext context = new();
         ProtocolDefinition? protocol = JsonSerializer.Deserialize<ProtocolDefinition>(
             protocolJson,
             s_jsonOptions
         );
         if (protocol is null)
         {
-            context.ReportDiagnostic(
+            GenerationContext unread = new();
+            unread.ReportDiagnostic(
                 Diagnostic.Create(
                     Diagnostics.ProtocolJsonParseError,
                     Location.None,
                     "Deserialization returned null."
                 )
             );
-            return (context.Sources, context.Diagnostics);
+            return (unread.Sources, unread.Diagnostics);
         }
 
-        ReportUnmappedStringEnums(context, protocol);
+        GenerationContext context = new(new ProtocolEnums(protocol));
+        ReportEnumLinks(context);
         Emitter.PreGenerateNestedDtos(context, protocol);
         Emitter.GenerateEnums(context, protocol);
         Emitter.GenerateRequestDtos(context, protocol);
@@ -58,50 +59,36 @@ internal static class ProtocolCodeGenerator
     }
 
     /// <summary>
-    /// Fails the build when the protocol declares a string-valued enum that no field is mapped
-    /// onto.
+    /// Fails the build when a vocabulary the protocol defines cannot be placed on its fields, so a protocol refresh
+    /// that changes how a vocabulary is stated is noticed rather than leaving its fields as strings.
     /// </summary>
-    /// <remarks>
-    /// The definition types these fields as plain <c>String</c> and never says which enum they
-    /// draw from, so the association is hand written. That table cannot be derived, but it can be
-    /// checked: a protocol refresh introducing a new string enum has to be noticed, or every field
-    /// carrying it silently stays a string.
-    /// </remarks>
-    private static void ReportUnmappedStringEnums(
-        SourceProductionContext context,
-        ProtocolDefinition protocol
-    )
+    private static void ReportEnumLinks(SourceProductionContext context)
     {
-        if (protocol.Enums is null)
+        foreach (string enumType in context.Enums.UnlinkedDeclared)
         {
-            return;
+            context.ReportDiagnostic(
+                Diagnostic.Create(Diagnostics.UnmappedStringEnum, Location.None, enumType)
+            );
         }
 
-        HashSet<string> mapped = new(StringEnumFieldTable.MappedEnums, StringComparer.Ordinal);
-
-        foreach (EnumDefinition definition in protocol.Enums)
+        foreach ((string field, string first, string second) in context.Enums.Conflicts)
         {
-            bool stringValued =
-                definition.EnumIdentifiers.Count > 0
-                && definition.EnumIdentifiers.TrueForAll(i =>
-                    i.EnumValue.ValueKind == System.Text.Json.JsonValueKind.String
-                );
+            context.ReportDiagnostic(
+                Diagnostic.Create(
+                    Diagnostics.ConflictingStringEnum,
+                    Location.None,
+                    field,
+                    first,
+                    second
+                )
+            );
+        }
 
-            // The generated C# name drops the protocol's Obs prefix.
-            string generatedName = definition.EnumType.StartsWith("Obs", StringComparison.Ordinal)
-                ? definition.EnumType["Obs".Length..]
-                : definition.EnumType;
-
-            if (stringValued && !mapped.Contains(generatedName))
-            {
-                context.ReportDiagnostic(
-                    Diagnostic.Create(
-                        Diagnostics.UnmappedStringEnum,
-                        Location.None,
-                        definition.EnumType
-                    )
-                );
-            }
+        foreach (string owner in context.Enums.UnplacedVocabularies)
+        {
+            context.ReportDiagnostic(
+                Diagnostic.Create(Diagnostics.UnplacedVocabulary, Location.None, owner)
+            );
         }
     }
 }
