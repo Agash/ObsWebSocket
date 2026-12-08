@@ -87,7 +87,7 @@ public sealed class Worker(ObsWebSocketClient client) : BackgroundService
 |---|---|---|
 | [Handles](#handles) | `client.Input("Mic").SetMuteAsync(true, ct)` | Requests about one scene, input, source, scene item or filter |
 | [Category groups](#category-groups) | `client.Inputs.SetInputMuteAsync(new("Mic", true), ct)` | Everything. One method per protocol request, plus helpers |
-| [Raw requests](#raw-requests) | `client.CallAsync<T>("SetInputMute", data, ct)` | Requests this build does not model |
+| [Raw requests](#raw-requests) | `client.CallAsync("SetInputMute", data, cancellationToken: ct)` | Requests this build does not model |
 
 Each forwards to the one below it, so they mix freely.
 
@@ -490,6 +490,9 @@ Every generated request wraps the same primitives, which stay available for requ
 not model, a newer OBS, or a vendor plugin:
 
 ```csharp
+// A request without response data.
+await client.CallAsync("SetInputMute", new SetInputMuteRequestData { InputName = "Mic", InputMuted = true }, cancellationToken: ct);
+
 // Reference type response.
 GetVersionResponseData? v = await client.CallAsync<GetVersionResponseData>("GetVersion", null, cancellationToken: ct);
 

@@ -62,7 +62,10 @@ internal static partial class Emitter
                 // on them and pass them to helpers instead of threading magic strings around.
                 if (valueKind == EnumValueKind.StringBased)
                 {
-                    string? typedSource = GenerateStringBasedEnumTypedSource(enumDef);
+                    string? typedSource = GenerateStringBasedEnumTypedSource(
+                        enumDef,
+                        StripObsPrefix(SanitizeIdentifier(enumDef.EnumType))
+                    );
                     if (typedSource != null)
                     {
                         context.AddSource(
@@ -82,6 +85,21 @@ internal static partial class Emitter
                         $"Enum generation for {enumDef.EnumType}",
                         ex.Message
                     )
+                );
+            }
+        }
+
+        // Vocabularies the protocol lists in descriptions have no constants class of their own: the typed enum
+        // carries the wire strings.
+        foreach (EnumDefinition described in context.Enums.Described)
+        {
+            if (
+                GenerateStringBasedEnumTypedSource(described, described.EnumType) is { } typedSource
+            )
+            {
+                context.AddSource(
+                    $"{described.EnumType}.TypedEnum.g.cs",
+                    SourceText.From(typedSource, Encoding.UTF8)
                 );
             }
         }
@@ -306,15 +324,15 @@ internal static partial class Emitter
     /// Generates a real C# enum for a string-valued protocol enum, mapping each member back to
     /// its wire string. The string-constant class stays as-is for low-level and raw payload use.
     /// </summary>
-    private static string? GenerateStringBasedEnumTypedSource(EnumDefinition enumDef)
+    private static string? GenerateStringBasedEnumTypedSource(
+        EnumDefinition enumDef,
+        string enumName
+    )
     {
         if (enumDef.EnumIdentifiers is null || enumDef.EnumIdentifiers.Count == 0)
         {
             return null;
         }
-
-        string constantsClass = SanitizeIdentifier(enumDef.EnumType);
-        string enumName = StripObsPrefix(constantsClass);
 
         List<(string Member, string Wire)> members = [];
         foreach (EnumIdentifier member in enumDef.EnumIdentifiers)
@@ -360,7 +378,7 @@ internal static partial class Emitter
         builder.AppendLine();
         AppendXmlDocSummary(
             builder,
-            $"Typed form of the {constantsClass} protocol enum. Use <see cref=\"{enumName}Extensions.ToWireValue\"/> to obtain the string OBS expects.",
+            $"The {enumName} values of the OBS WebSocket protocol. Use <see cref=\"{enumName}Extensions.ToWireValue\"/> to obtain the string OBS expects.",
             0
         );
         builder.AppendLine(
@@ -408,9 +426,7 @@ internal static partial class Emitter
                 shortName = shortName.Substring(prefix.Length);
             }
 
-            builder.AppendLine(
-                $"        {enumName}.{SnakeToPascalCase(shortName)} => {constantsClass}.{memberIdentifier},"
-            );
+            builder.AppendLine($"        {enumName}.{SnakeToPascalCase(shortName)} => \"{wire}\",");
         }
 
         builder.AppendLine(
@@ -433,9 +449,7 @@ internal static partial class Emitter
                 shortName = shortName.Substring(prefix.Length);
             }
 
-            builder.AppendLine(
-                $"        {constantsClass}.{memberIdentifier} => {enumName}.{SnakeToPascalCase(shortName)},"
-            );
+            builder.AppendLine($"        \"{wire}\" => {enumName}.{SnakeToPascalCase(shortName)},");
         }
 
         builder.AppendLine("        _ => null,");
@@ -1002,7 +1016,6 @@ internal static partial class Emitter
         {
             returnType = "Task";
             baseCallMethod = "CallAsync";
-            responseDtoType = "object"; // Placeholder for CallAsync<T>
         }
 
         // XML Documentation
@@ -1075,7 +1088,9 @@ internal static partial class Emitter
         string callParams = hasRequestData ? requestParamName : "null";
         string awaitPrefix = hasResponseData ? "return " : ""; // Add "return " only if there's response data
         builder.AppendLine(
-            $"        {awaitPrefix}await client.{baseCallMethod}<{responseDtoType}>({requestTypeStringLiteral}, {callParams}, cancellationToken: cancellationToken).ConfigureAwait(false);"
+            hasResponseData
+                ? $"        {awaitPrefix}await client.{baseCallMethod}<{responseDtoType}>({requestTypeStringLiteral}, {callParams}, cancellationToken: cancellationToken).ConfigureAwait(false);"
+                : $"        await client.{baseCallMethod}({requestTypeStringLiteral}, {callParams}, cancellationToken: cancellationToken).ConfigureAwait(false);"
         );
         builder.AppendLine("    }");
     }

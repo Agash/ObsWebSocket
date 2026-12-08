@@ -3,6 +3,7 @@ using MessagePack;
 using ObsWebSocket.Core.Protocol.Events;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
+using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;
 
 namespace ObsWebSocket.Tests;
@@ -91,5 +92,62 @@ public sealed class WireEnumTests
         Assert.IsNotNull(read);
         Assert.AreEqual(OutputState.Unknown, read.OutputState);
         Assert.IsTrue(read.OutputActive);
+    }
+
+    // Vocabularies the protocol lists only in a request's description (GetSceneItemBlendMethod) are typed too.
+    [TestMethod]
+    public void JsonWrite_DescribedVocabulary_UsesProtocolString()
+    {
+        SetSceneItemBlendMethodRequestData request = new(
+            sceneItemId: 7,
+            sceneItemBlendMethod: BlendMethod.SrgbOff,
+            sceneName: "Main"
+        );
+
+        string json = JsonSerializer.Serialize(
+            request,
+            ObsWebSocketJsonContext.Default.SetSceneItemBlendMethodRequestData
+        );
+
+        StringAssert.Contains(json, "\"OBS_BLEND_METHOD_SRGB_OFF\"");
+    }
+
+    [TestMethod]
+    public void MsgPackRoundTrip_DescribedVocabulary_KeepsTheValue()
+    {
+        InputAudioMonitorTypeChangedPayload payload = new(
+            inputName: "Mic",
+            inputUuid: "8f1c",
+            monitorType: MonitorType.MonitorAndOutput
+        );
+
+        byte[] bytes = MessagePackSerializer.Serialize(
+            payload,
+            MsgPackMessageSerializer.s_msgPackOptions
+        );
+        StringAssert.Contains(
+            MessagePackSerializer.ConvertToJson(bytes),
+            "OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT"
+        );
+
+        InputAudioMonitorTypeChangedPayload read =
+            MessagePackSerializer.Deserialize<InputAudioMonitorTypeChangedPayload>(
+                bytes,
+                MsgPackMessageSerializer.s_msgPackOptions
+            );
+
+        Assert.AreEqual(MonitorType.MonitorAndOutput, read.MonitorType);
+    }
+
+    // A value a newer OBS adds reads as the first value the protocol lists, rather than failing the message.
+    [TestMethod]
+    public void JsonRead_UnknownDescribedValue_FallsBackToTheFirstValue()
+    {
+        GetMediaInputStatusResponseData? read = JsonSerializer.Deserialize(
+            """{"mediaState":"OBS_MEDIA_STATE_SOMETHING_NEW","mediaDuration":null,"mediaCursor":null}""",
+            ObsWebSocketJsonContext.Default.GetMediaInputStatusResponseData
+        );
+
+        Assert.AreEqual(MediaState.None, read?.MediaState);
     }
 }

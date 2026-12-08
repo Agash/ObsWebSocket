@@ -43,7 +43,9 @@ public sealed partial record GetSceneItemBlendModeResponseData
     /// </summary>
     [JsonPropertyName("sceneItemBlendMode")]
     [Key("sceneItemBlendMode")]
-    public required string SceneItemBlendMode { get; init; }
+    [JsonConverter(typeof(ObsWebSocket.Core.Protocol.Generated.BlendModeJsonConverter))]
+    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.BlendModeMessagePackFormatter<,>))]
+    public ObsWebSocket.Core.Protocol.Generated.BlendMode SceneItemBlendMode { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -53,8 +55,7 @@ public sealed partial record GetSceneItemBlendModeResponseData
     /// Initializes a new instance with all properties specified.
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetSceneItemBlendModeResponseData(string sceneItemBlendMode)
+    public GetSceneItemBlendModeResponseData(ObsWebSocket.Core.Protocol.Generated.BlendMode sceneItemBlendMode = default)
     {
         this.SceneItemBlendMode = sceneItemBlendMode;
     }

@@ -142,14 +142,35 @@ internal static class Diagnostics
     );
 
     /// <summary>
-    /// Reported when the protocol declares a string-valued enum that no field is mapped onto. The
-    /// generated property would be a plain string, which is the state every string enum was in
-    /// before the mapping table existed.
+    /// Reported when the protocol declares a string-valued enum that no field cites in its description or is
+    /// named after, so its fields would be generated as plain strings.
     /// </summary>
     public static readonly DiagnosticDescriptor UnmappedStringEnum = new(
         id: "OBSWSGEN014",
         title: "Unmapped string enum",
-        messageFormat: "The protocol declares string-valued enum '{0}' but no field maps onto it. Add its fields to StringEnumFieldTable, or the properties stay strings.",
+        messageFormat: "The protocol declares string-valued enum '{0}' but no field cites it or is named after it, so its fields stay strings",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    /// <summary>Reported when two vocabularies claim the same field name.</summary>
+    public static readonly DiagnosticDescriptor ConflictingStringEnum = new(
+        id: "OBSWSGEN015",
+        title: "Field claimed by two vocabularies",
+        messageFormat: "Field '{0}' carries '{1}' in one place and '{2}' in another",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true
+    );
+
+    /// <summary>
+    /// Reported when a request or event lists a vocabulary in its description but has no single field to carry it.
+    /// </summary>
+    public static readonly DiagnosticDescriptor UnplacedVocabulary = new(
+        id: "OBSWSGEN016",
+        title: "Vocabulary with no field",
+        messageFormat: "'{0}' lists OBS_* values in its description, but none of its fields is clearly the one carrying them",
         category: Category,
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true

@@ -80,7 +80,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetPersistentDataAsync(ObsWebSocket.Core.Protocol.Requests.SetPersistentDataRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetPersistentData", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetPersistentData", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -119,7 +119,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetCurrentSceneCollectionAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneCollectionRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetCurrentSceneCollection", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetCurrentSceneCollection", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -140,7 +140,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task CreateSceneCollectionAsync(ObsWebSocket.Core.Protocol.Requests.CreateSceneCollectionRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("CreateSceneCollection", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("CreateSceneCollection", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -177,7 +177,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetCurrentProfileAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentProfileRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetCurrentProfile", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetCurrentProfile", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -196,7 +196,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task CreateProfileAsync(ObsWebSocket.Core.Protocol.Requests.CreateProfileRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("CreateProfile", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("CreateProfile", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -215,7 +215,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task RemoveProfileAsync(ObsWebSocket.Core.Protocol.Requests.RemoveProfileRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("RemoveProfile", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("RemoveProfile", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -253,7 +253,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetProfileParameterAsync(ObsWebSocket.Core.Protocol.Requests.SetProfileParameterRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetProfileParameter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetProfileParameter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -294,7 +294,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetVideoSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetVideoSettingsRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetVideoSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetVideoSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -333,7 +333,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetStreamServiceSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetStreamServiceSettingsRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetStreamServiceSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetStreamServiceSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -370,7 +370,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetRecordDirectoryAsync(ObsWebSocket.Core.Protocol.Requests.SetRecordDirectoryRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetRecordDirectory", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetRecordDirectory", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -455,7 +455,7 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task CreateSourceFilterAsync(ObsWebSocket.Core.Protocol.Requests.CreateSourceFilterRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("CreateSourceFilter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("CreateSourceFilter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -474,7 +474,7 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task RemoveSourceFilterAsync(ObsWebSocket.Core.Protocol.Requests.RemoveSourceFilterRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("RemoveSourceFilter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("RemoveSourceFilter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -493,7 +493,7 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSourceFilterNameAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterNameRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSourceFilterName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSourceFilterName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -531,7 +531,7 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSourceFilterIndexAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterIndexRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSourceFilterIndex", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSourceFilterIndex", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -550,7 +550,7 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSourceFilterSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterSettingsRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSourceFilterSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSourceFilterSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -569,7 +569,7 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSourceFilterEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterEnabledRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSourceFilterEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSourceFilterEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -632,7 +632,7 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task BroadcastCustomEventAsync(ObsWebSocket.Core.Protocol.Requests.BroadcastCustomEventRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("BroadcastCustomEvent", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("BroadcastCustomEvent", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -695,7 +695,7 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task TriggerHotkeyByNameAsync(ObsWebSocket.Core.Protocol.Requests.TriggerHotkeyByNameRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("TriggerHotkeyByName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("TriggerHotkeyByName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -716,7 +716,7 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task TriggerHotkeyByKeySequenceAsync(ObsWebSocket.Core.Protocol.Requests.TriggerHotkeyByKeySequenceRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("TriggerHotkeyByKeySequence", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("TriggerHotkeyByKeySequence", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -735,7 +735,7 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SleepAsync(ObsWebSocket.Core.Protocol.Requests.SleepRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("Sleep", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("Sleep", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -839,7 +839,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task RemoveInputAsync(ObsWebSocket.Core.Protocol.Requests.RemoveInputRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("RemoveInput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("RemoveInput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -858,7 +858,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputNameAsync(ObsWebSocket.Core.Protocol.Requests.SetInputNameRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -917,7 +917,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetInputSettingsRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -955,7 +955,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputMuteAsync(ObsWebSocket.Core.Protocol.Requests.SetInputMuteRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputMute", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputMute", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1012,7 +1012,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputVolumeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputVolumeRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputVolume", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputVolume", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1050,7 +1050,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputAudioBalanceAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioBalanceRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputAudioBalance", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputAudioBalance", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1090,7 +1090,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputAudioSyncOffsetAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioSyncOffsetRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputAudioSyncOffset", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputAudioSyncOffset", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1134,7 +1134,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputAudioMonitorTypeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorTypeRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputAudioMonitorType", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputAudioMonitorType", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1172,7 +1172,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputAudioTracksAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioTracksRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputAudioTracks", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputAudioTracks", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1226,7 +1226,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputDeinterlaceModeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputDeinterlaceModeRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputDeinterlaceMode", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputDeinterlaceMode", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1273,7 +1273,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetInputDeinterlaceFieldOrderAsync(ObsWebSocket.Core.Protocol.Requests.SetInputDeinterlaceFieldOrderRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetInputDeinterlaceFieldOrder", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetInputDeinterlaceFieldOrder", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1319,7 +1319,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task PressInputPropertiesButtonAsync(ObsWebSocket.Core.Protocol.Requests.PressInputPropertiesButtonRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("PressInputPropertiesButton", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("PressInputPropertiesButton", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -1378,7 +1378,7 @@ public readonly partial struct MediaInputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetMediaInputCursorAsync(ObsWebSocket.Core.Protocol.Requests.SetMediaInputCursorRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetMediaInputCursor", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetMediaInputCursor", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1399,7 +1399,7 @@ public readonly partial struct MediaInputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task OffsetMediaInputCursorAsync(ObsWebSocket.Core.Protocol.Requests.OffsetMediaInputCursorRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("OffsetMediaInputCursor", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("OffsetMediaInputCursor", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1418,7 +1418,7 @@ public readonly partial struct MediaInputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task TriggerMediaInputActionAsync(ObsWebSocket.Core.Protocol.Requests.TriggerMediaInputActionRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("TriggerMediaInputAction", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("TriggerMediaInputAction", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -1480,7 +1480,7 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task StartVirtualCamAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("StartVirtualCam", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("StartVirtualCam", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1498,7 +1498,7 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task StopVirtualCamAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("StopVirtualCam", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("StopVirtualCam", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1552,7 +1552,7 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task StartReplayBufferAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("StartReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("StartReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1570,7 +1570,7 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task StopReplayBufferAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("StopReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("StopReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1588,7 +1588,7 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SaveReplayBufferAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SaveReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SaveReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1681,7 +1681,7 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task StartOutputAsync(ObsWebSocket.Core.Protocol.Requests.StartOutputRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("StartOutput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("StartOutput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1700,7 +1700,7 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task StopOutputAsync(ObsWebSocket.Core.Protocol.Requests.StopOutputRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("StopOutput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("StopOutput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1738,7 +1738,7 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetOutputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetOutputSettingsRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetOutputSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetOutputSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -1800,7 +1800,7 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task StartRecordAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("StartRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("StartRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1836,7 +1836,7 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task ToggleRecordPauseAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("ToggleRecordPause", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("ToggleRecordPause", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1854,7 +1854,7 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task PauseRecordAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("PauseRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("PauseRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1872,7 +1872,7 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task ResumeRecordAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("ResumeRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("ResumeRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1890,7 +1890,7 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SplitRecordFileAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SplitRecordFile", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SplitRecordFile", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1911,7 +1911,7 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task CreateRecordChapterAsync(ObsWebSocket.Core.Protocol.Requests.CreateRecordChapterRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("CreateRecordChapter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("CreateRecordChapter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -2045,7 +2045,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task RemoveSceneItemAsync(ObsWebSocket.Core.Protocol.Requests.RemoveSceneItemRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("RemoveSceneItem", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("RemoveSceneItem", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2106,7 +2106,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSceneItemTransformAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemTransformRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSceneItemTransform", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSceneItemTransform", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2148,7 +2148,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSceneItemEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemEnabledRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSceneItemEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSceneItemEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2190,7 +2190,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSceneItemLockedAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemLockedRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSceneItemLocked", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSceneItemLocked", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2234,7 +2234,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSceneItemIndexAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemIndexRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSceneItemIndex", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSceneItemIndex", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2286,7 +2286,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSceneItemBlendModeAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendModeRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSceneItemBlendMode", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSceneItemBlendMode", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2333,7 +2333,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSceneItemBlendMethodAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendMethodRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSceneItemBlendMethod", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSceneItemBlendMethod", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -2421,7 +2421,7 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetCurrentProgramSceneAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentProgramSceneRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetCurrentProgramScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetCurrentProgramScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2464,7 +2464,7 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetCurrentPreviewSceneAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentPreviewSceneRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetCurrentPreviewScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetCurrentPreviewScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2502,7 +2502,7 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task RemoveSceneAsync(ObsWebSocket.Core.Protocol.Requests.RemoveSceneRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("RemoveScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("RemoveScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2521,7 +2521,7 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSceneNameAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneNameRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSceneName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSceneName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2561,7 +2561,7 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetSceneSceneTransitionOverrideAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneSceneTransitionOverrideRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetSceneSceneTransitionOverride", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetSceneSceneTransitionOverride", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -2638,7 +2638,7 @@ public readonly partial struct SourcesGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SaveSourceScreenshotAsync(ObsWebSocket.Core.Protocol.Requests.SaveSourceScreenshotRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SaveSourceScreenshot", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SaveSourceScreenshot", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -2700,7 +2700,7 @@ public readonly partial struct StreamGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task StartStreamAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("StartStream", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("StartStream", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2718,7 +2718,7 @@ public readonly partial struct StreamGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task StopStreamAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("StopStream", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("StopStream", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2737,7 +2737,7 @@ public readonly partial struct StreamGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SendStreamCaptionAsync(ObsWebSocket.Core.Protocol.Requests.SendStreamCaptionRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SendStreamCaption", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SendStreamCaption", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -2822,7 +2822,7 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetCurrentSceneTransitionAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetCurrentSceneTransition", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetCurrentSceneTransition", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2841,7 +2841,7 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetCurrentSceneTransitionDurationAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionDurationRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetCurrentSceneTransitionDuration", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetCurrentSceneTransitionDuration", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2860,7 +2860,7 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetCurrentSceneTransitionSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionSettingsRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetCurrentSceneTransitionSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetCurrentSceneTransitionSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2898,7 +2898,7 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task TriggerStudioModeTransitionAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("TriggerStudioModeTransition", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("TriggerStudioModeTransition", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2919,7 +2919,7 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetTBarPositionAsync(ObsWebSocket.Core.Protocol.Requests.SetTBarPositionRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetTBarPosition", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetTBarPosition", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }
@@ -2964,7 +2964,7 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task SetStudioModeEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetStudioModeEnabledRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("SetStudioModeEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("SetStudioModeEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2983,7 +2983,7 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task OpenInputPropertiesDialogAsync(ObsWebSocket.Core.Protocol.Requests.OpenInputPropertiesDialogRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("OpenInputPropertiesDialog", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("OpenInputPropertiesDialog", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -3002,7 +3002,7 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task OpenInputFiltersDialogAsync(ObsWebSocket.Core.Protocol.Requests.OpenInputFiltersDialogRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("OpenInputFiltersDialog", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("OpenInputFiltersDialog", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -3021,7 +3021,7 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task OpenInputInteractDialogAsync(ObsWebSocket.Core.Protocol.Requests.OpenInputInteractDialogRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("OpenInputInteractDialog", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("OpenInputInteractDialog", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -3066,7 +3066,7 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task OpenVideoMixProjectorAsync(ObsWebSocket.Core.Protocol.Requests.OpenVideoMixProjectorRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("OpenVideoMixProjector", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("OpenVideoMixProjector", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -3087,7 +3087,7 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     public async Task OpenSourceProjectorAsync(ObsWebSocket.Core.Protocol.Requests.OpenSourceProjectorRequestData requestData, CancellationToken cancellationToken = default)
     {
-        await client.CallAsync<object>("OpenSourceProjector", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await client.CallAsync("OpenSourceProjector", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
 }

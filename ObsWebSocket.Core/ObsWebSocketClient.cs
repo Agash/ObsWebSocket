@@ -469,6 +469,33 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
         );
 
     /// <summary>
+    /// Sends a request that returns no data and waits until OBS has answered it.
+    /// </summary>
+    /// <param name="requestType">The OBS WebSocket request type string.</param>
+    /// <param name="requestData">Optional data payload for the request.</param>
+    /// <param name="requestTypeInfo">
+    /// Metadata for <paramref name="requestData"/>, for a type this library does not know.
+    /// </param>
+    /// <param name="timeoutMs">Optional timeout in milliseconds to wait for the response. Defaults to <see cref="ObsWebSocketClientOptions.RequestTimeoutMs"/>.</param>
+    /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+    /// <returns>A task that completes once OBS reports the request succeeded.</returns>
+    /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="OperationCanceledException">Thrown if the operation is cancelled or the request times out.</exception>
+    /// <exception cref="ArgumentException">Thrown if <paramref name="requestType"/> is null or empty.</exception>
+    public Task CallAsync(
+        string requestType,
+        object? requestData = null,
+        JsonTypeInfo? requestTypeInfo = null,
+        int? timeoutMs = null,
+        CancellationToken cancellationToken = default
+    ) =>
+        ThroughNotReadyPipelineAsync(
+            ct => ExchangeAsync(requestType, requestData, requestTypeInfo, timeoutMs, ct),
+            cancellationToken
+        );
+
+    /// <summary>
     /// Sends a request to the OBS WebSocket server and awaits its response.
     /// Use this for requests expected to return complex objects (classes/records).
     /// </summary>
@@ -526,6 +553,53 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
         CancellationToken cancellationToken
     )
         where TResponse : class
+    {
+        RequestResponsePayload<object> response = await ExchangeAsync(
+                requestType,
+                requestData,
+                requestTypeInfo,
+                timeoutMs,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return RequireConnection()
+            .Serializer.DeserializePayload(response.ResponseData, responseTypeInfo);
+    }
+
+    private async Task<TResponse?> CallValueOnceAsync<TResponse>(
+        string requestType,
+        object? requestData,
+        JsonTypeInfo? requestTypeInfo,
+        JsonTypeInfo<TResponse>? responseTypeInfo,
+        int? timeoutMs,
+        CancellationToken cancellationToken
+    )
+        where TResponse : struct
+    {
+        RequestResponsePayload<object> response = await ExchangeAsync(
+                requestType,
+                requestData,
+                requestTypeInfo,
+                timeoutMs,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return RequireConnection()
+            .Serializer.DeserializeValuePayload(response.ResponseData, responseTypeInfo)
+            ?? throw new ObsWebSocketException(
+                $"Request '{requestType}' succeeded without the response data '{typeof(TResponse).Name}' needs."
+            );
+    }
+
+    // Sends one request and waits for its response, throwing when OBS reports a failure status. The response
+    // data is left to the caller: a typed read for the requests that return data, nothing for the others.
+    private async Task<RequestResponsePayload<object>> ExchangeAsync(
+        string requestType,
+        object? requestData,
+        JsonTypeInfo? requestTypeInfo,
+        int? timeoutMs,
+        CancellationToken cancellationToken
+    )
     {
         ArgumentException.ThrowIfNullOrEmpty(requestType);
 
@@ -595,13 +669,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
                 requestTags
             );
 
-            // `object` is what the generated methods ask for when the request declares no response
-            // payload. There is nothing to deserialize into, and OBS sends one anyway for some of
-            // them, so attempting it fails on a request that actually succeeded.
-            return typeof(TResponse) == typeof(object)
-                ? null
-                : RequireConnection()
-                    .Serializer.DeserializePayload(response.ResponseData, responseTypeInfo);
+            return response;
         }
         catch (Exception ex)
             when (ex is not OperationCanceledException || cancellationToken.IsCancellationRequested)
@@ -609,7 +677,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
             _metrics.RequestsFailed.Add(1, requestTags);
             _ = activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
 
-            _logger.LogCallasyncFailedFor(ex, requestType, requestId);
+            _logger.LogRequestFailed(ex, requestType, requestId);
 
             _ = tcs.TrySetException(ex); // Ensure TCS is completed on failure
 
@@ -617,7 +685,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
         }
         catch (OperationCanceledException) when (_clientLifetimeCts.IsCancellationRequested)
         {
-            _logger.LogCallasyncForCanceled(requestType, requestId);
+            _logger.LogRequestCanceled(requestType, requestId);
 
             _ = tcs.TrySetCanceled(_clientLifetimeCts.Token);
 
@@ -677,90 +745,6 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
                 ),
             cancellationToken
         );
-
-    private async Task<TResponse?> CallValueOnceAsync<TResponse>(
-        string requestType,
-        object? requestData,
-        JsonTypeInfo? requestTypeInfo,
-        JsonTypeInfo<TResponse>? responseTypeInfo,
-        int? timeoutMs,
-        CancellationToken cancellationToken
-    )
-        where TResponse : struct
-    {
-        ArgumentException.ThrowIfNullOrEmpty(requestType);
-        EnsureConnected();
-        Debug.Assert(_clientLifetimeCts != null);
-
-        string requestId = Guid.NewGuid().ToString();
-        TaskCompletionSource<object> tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        if (!_pendingRequests.TryAdd(requestId, tcs))
-        {
-            throw new ObsWebSocketException($"Duplicate request ID: {requestId}");
-        }
-
-        using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(
-            cancellationToken,
-            _clientLifetimeCts.Token
-        );
-
-        try
-        {
-            await SendMessageAsync(
-                    WebSocketOpCode.Request,
-                    new RequestPayload(
-                        requestType,
-                        requestId,
-                        SerializeRequestData(requestType, requestData, requestTypeInfo)
-                    ),
-                    linkedCts.Token
-                )
-                .ConfigureAwait(false);
-
-            int effectiveTimeout = timeoutMs ?? _options.Value.RequestTimeoutMs;
-            _logger.LogWaitingForResponseTimeoutMs(requestId, requestType, effectiveTimeout);
-
-            object responseObj = await WaitForResponseAsync(
-                    tcs,
-                    effectiveTimeout,
-                    $"Request '{requestType}' ({requestId})",
-                    linkedCts.Token
-                )
-                .ConfigureAwait(false);
-            RequestResponsePayload<object> response = CastResponsePayload<
-                RequestResponsePayload<object>
-            >(responseObj, "RequestResponse");
-
-            ProcessResponseStatus(response.RequestStatus, requestType, requestId);
-
-            TResponse? result = RequireConnection()
-                .Serializer.DeserializeValuePayload(response.ResponseData, responseTypeInfo);
-            return (!result.HasValue && Nullable.GetUnderlyingType(typeof(TResponse)) == null)
-                ? throw new ObsWebSocketException(
-                    $"Null deserialization for non-nullable value type '{typeof(TResponse).Name}'."
-                )
-                : result;
-        }
-        catch (Exception ex)
-            when (ex is not OperationCanceledException || cancellationToken.IsCancellationRequested)
-        {
-            _logger.LogCallasyncvalueFailedFor(ex, requestType, requestId);
-            _ = tcs.TrySetException(ex);
-            throw ex is ObsWebSocketException
-                ? ex
-                : new ObsWebSocketException($"Error in CallAsyncValue for '{requestType}'.", ex);
-        }
-        catch (OperationCanceledException) when (_clientLifetimeCts.IsCancellationRequested)
-        {
-            _logger.LogCallasyncvalueForCanceled(requestType, requestId);
-            _ = tcs.TrySetCanceled(_clientLifetimeCts.Token);
-            throw;
-        }
-        finally
-        {
-            _ = _pendingRequests.TryRemove(requestId, out _);
-        }
-    }
 
     /// <inheritdoc/>
     public Task<List<RequestResponsePayload<object>>> CallBatchAsync(

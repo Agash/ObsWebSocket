@@ -47,7 +47,9 @@ public sealed partial record SetSceneItemBlendMethodRequestData
     /// </remarks>
     [JsonPropertyName("sceneItemBlendMethod")]
     [Key("sceneItemBlendMethod")]
-    public required string SceneItemBlendMethod { get; init; }
+    [JsonConverter(typeof(ObsWebSocket.Core.Protocol.Generated.BlendMethodJsonConverter))]
+    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.BlendMethodMessagePackFormatter<,>))]
+    public required ObsWebSocket.Core.Protocol.Generated.BlendMethod SceneItemBlendMethod { get; init; }
 
     /// <summary>
     /// Numeric ID of the scene item
@@ -91,7 +93,7 @@ public sealed partial record SetSceneItemBlendMethodRequestData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public SetSceneItemBlendMethodRequestData(long sceneItemId, string sceneItemBlendMethod, string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null)
+    public SetSceneItemBlendMethodRequestData(long sceneItemId, ObsWebSocket.Core.Protocol.Generated.BlendMethod sceneItemBlendMethod, string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null)
     {
         this.CanvasUuid = canvasUuid;
         this.SceneName = sceneName;

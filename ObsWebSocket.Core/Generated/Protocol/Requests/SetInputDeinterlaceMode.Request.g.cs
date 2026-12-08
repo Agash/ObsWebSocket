@@ -36,7 +36,9 @@ public sealed partial record SetInputDeinterlaceModeRequestData
     /// </remarks>
     [JsonPropertyName("inputDeinterlaceMode")]
     [Key("inputDeinterlaceMode")]
-    public required string InputDeinterlaceMode { get; init; }
+    [JsonConverter(typeof(ObsWebSocket.Core.Protocol.Generated.DeinterlaceModeJsonConverter))]
+    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.DeinterlaceModeMessagePackFormatter<,>))]
+    public required ObsWebSocket.Core.Protocol.Generated.DeinterlaceMode InputDeinterlaceMode { get; init; }
 
     /// <summary>
     /// Name of the input
@@ -69,7 +71,7 @@ public sealed partial record SetInputDeinterlaceModeRequestData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public SetInputDeinterlaceModeRequestData(string inputDeinterlaceMode, string? inputName = null, string? inputUuid = null)
+    public SetInputDeinterlaceModeRequestData(ObsWebSocket.Core.Protocol.Generated.DeinterlaceMode inputDeinterlaceMode, string? inputName = null, string? inputUuid = null)
     {
         this.InputName = inputName;
         this.InputUuid = inputUuid;

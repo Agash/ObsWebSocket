@@ -737,9 +737,58 @@ public sealed class ClientContractTests
             )
             .Returns(ValueTask.CompletedTask);
 
-        _ = await client.CallAsync<object>("GetVersion");
+        await client.CallAsync("GetVersion");
 
         Assert.AreEqual(3, sends);
+    }
+
+    // A request without response data completes on the status alone: data OBS sends anyway is never read.
+    [TestMethod]
+    public async Task CallAsync_NoDataRequestAnsweredWithData_CompletesWithoutReadingIt()
+    {
+        (
+            ObsWebSocketClient client,
+            Mock<IWebSocketMessageSerializer> mockSerializer,
+            Mock<IWebSocketConnection> mockConnection
+        ) = TestUtils.SetupConnectedClientForceState();
+
+        await using ObsWebSocketClient owned = client;
+
+        _ = mockConnection
+            .Setup(ws =>
+                ws.SendAsync(
+                    It.IsAny<ReadOnlyMemory<byte>>(),
+                    It.IsAny<WebSocketMessageType>(),
+                    true,
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .Callback(
+                (
+                    ReadOnlyMemory<byte> buffer,
+                    WebSocketMessageType _,
+                    bool _,
+                    CancellationToken _
+                ) =>
+                    _ = TestUtils.SimulateIncomingResponse(
+                        client,
+                        ReadRequestId(buffer),
+                        new RequestResponsePayload<object>(
+                            "SetInputMute",
+                            ReadRequestId(buffer),
+                            new RequestStatus(true, (int)RequestStatusCode.Success, null),
+                            new { unexpected = true }
+                        )
+                    )
+            )
+            .Returns(ValueTask.CompletedTask);
+
+        await client.CallAsync("SetInputMute");
+
+        mockSerializer.Verify(
+            s => s.DeserializePayload(It.IsAny<object?>(), It.IsAny<JsonTypeInfo<It.IsAnyType>?>()),
+            Times.Never
+        );
     }
 
     [TestMethod]
@@ -789,7 +838,7 @@ public sealed class ClientContractTests
 
         ObsWebSocketRequestException error =
             await Assert.ThrowsExactlyAsync<ObsWebSocketRequestException>(() =>
-                client.CallAsync<object>("GetVersion")
+                client.CallAsync("GetVersion")
             );
 
         Assert.AreEqual(RequestStatusCode.NotReady, error.StatusCode);
@@ -847,7 +896,7 @@ public sealed class ClientContractTests
             .Returns(ValueTask.CompletedTask);
 
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketRequestException>(() =>
-            client.CallAsync<object>("GetVersion")
+            client.CallAsync("GetVersion")
         );
 
         Assert.AreEqual(1, sends);

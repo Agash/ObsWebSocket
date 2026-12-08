@@ -80,9 +80,9 @@ internal static partial class ObsWebSocketClientLog
     [LoggerMessage(
         EventId = 9,
         Level = LogLevel.Error,
-        Message = "CallAsync failed for {RequestType} ({RequestId})"
+        Message = "Request {RequestType} ({RequestId}) failed"
     )]
-    public static partial void LogCallasyncFailedFor(
+    public static partial void LogRequestFailed(
         this ILogger logger,
         Exception exception,
         string requestType,
@@ -92,32 +92,9 @@ internal static partial class ObsWebSocketClientLog
     [LoggerMessage(
         EventId = 10,
         Level = LogLevel.Warning,
-        Message = "CallAsync for {RequestType} ({RequestId}) canceled."
+        Message = "Request {RequestType} ({RequestId}) canceled."
     )]
-    public static partial void LogCallasyncForCanceled(
-        this ILogger logger,
-        string requestType,
-        string requestId
-    );
-
-    [LoggerMessage(
-        EventId = 11,
-        Level = LogLevel.Error,
-        Message = "CallAsyncValue failed for {RequestType} ({RequestId})"
-    )]
-    public static partial void LogCallasyncvalueFailedFor(
-        this ILogger logger,
-        Exception exception,
-        string requestType,
-        string requestId
-    );
-
-    [LoggerMessage(
-        EventId = 12,
-        Level = LogLevel.Warning,
-        Message = "CallAsyncValue for {RequestType} ({RequestId}) canceled."
-    )]
-    public static partial void LogCallasyncvalueForCanceled(
+    public static partial void LogRequestCanceled(
         this ILogger logger,
         string requestType,
         string requestId

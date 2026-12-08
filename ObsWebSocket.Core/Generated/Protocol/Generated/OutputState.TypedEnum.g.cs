@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace ObsWebSocket.Core.Protocol.Generated;
 
 /// <summary>
-/// Typed form of the ObsOutputState protocol enum. Use &lt;see cref=&quot;OutputStateExtensions.ToWireValue&quot;/&gt; to obtain the string OBS expects.
+/// The OutputState values of the OBS WebSocket protocol. Use &lt;see cref=&quot;OutputStateExtensions.ToWireValue&quot;/&gt; to obtain the string OBS expects.
 /// </summary>
 /// <remarks>Generated from OBS WebSocket Protocol definition.</remarks>
 [global::System.CodeDom.Compiler.GeneratedCode("ObsWebSocket.Codegen", "1.0.0.0")]
@@ -62,30 +62,30 @@ public static class OutputStateExtensions
     /// <summary>Returns the protocol string OBS expects for this value.</summary>
     public static string ToWireValue(this OutputState value) => value switch
     {
-        OutputState.Unknown => ObsOutputState.OBS_WEBSOCKET_OUTPUT_UNKNOWN,
-        OutputState.Starting => ObsOutputState.OBS_WEBSOCKET_OUTPUT_STARTING,
-        OutputState.Started => ObsOutputState.OBS_WEBSOCKET_OUTPUT_STARTED,
-        OutputState.Stopping => ObsOutputState.OBS_WEBSOCKET_OUTPUT_STOPPING,
-        OutputState.Stopped => ObsOutputState.OBS_WEBSOCKET_OUTPUT_STOPPED,
-        OutputState.Reconnecting => ObsOutputState.OBS_WEBSOCKET_OUTPUT_RECONNECTING,
-        OutputState.Reconnected => ObsOutputState.OBS_WEBSOCKET_OUTPUT_RECONNECTED,
-        OutputState.Paused => ObsOutputState.OBS_WEBSOCKET_OUTPUT_PAUSED,
-        OutputState.Resumed => ObsOutputState.OBS_WEBSOCKET_OUTPUT_RESUMED,
+        OutputState.Unknown => "OBS_WEBSOCKET_OUTPUT_UNKNOWN",
+        OutputState.Starting => "OBS_WEBSOCKET_OUTPUT_STARTING",
+        OutputState.Started => "OBS_WEBSOCKET_OUTPUT_STARTED",
+        OutputState.Stopping => "OBS_WEBSOCKET_OUTPUT_STOPPING",
+        OutputState.Stopped => "OBS_WEBSOCKET_OUTPUT_STOPPED",
+        OutputState.Reconnecting => "OBS_WEBSOCKET_OUTPUT_RECONNECTING",
+        OutputState.Reconnected => "OBS_WEBSOCKET_OUTPUT_RECONNECTED",
+        OutputState.Paused => "OBS_WEBSOCKET_OUTPUT_PAUSED",
+        OutputState.Resumed => "OBS_WEBSOCKET_OUTPUT_RESUMED",
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
     };
 
     /// <summary>Parses a protocol string into a <see cref="OutputState"/>, returning null when unrecognised.</summary>
     public static OutputState? FromWireValue(string? value) => value switch
     {
-        ObsOutputState.OBS_WEBSOCKET_OUTPUT_UNKNOWN => OutputState.Unknown,
-        ObsOutputState.OBS_WEBSOCKET_OUTPUT_STARTING => OutputState.Starting,
-        ObsOutputState.OBS_WEBSOCKET_OUTPUT_STARTED => OutputState.Started,
-        ObsOutputState.OBS_WEBSOCKET_OUTPUT_STOPPING => OutputState.Stopping,
-        ObsOutputState.OBS_WEBSOCKET_OUTPUT_STOPPED => OutputState.Stopped,
-        ObsOutputState.OBS_WEBSOCKET_OUTPUT_RECONNECTING => OutputState.Reconnecting,
-        ObsOutputState.OBS_WEBSOCKET_OUTPUT_RECONNECTED => OutputState.Reconnected,
-        ObsOutputState.OBS_WEBSOCKET_OUTPUT_PAUSED => OutputState.Paused,
-        ObsOutputState.OBS_WEBSOCKET_OUTPUT_RESUMED => OutputState.Resumed,
+        "OBS_WEBSOCKET_OUTPUT_UNKNOWN" => OutputState.Unknown,
+        "OBS_WEBSOCKET_OUTPUT_STARTING" => OutputState.Starting,
+        "OBS_WEBSOCKET_OUTPUT_STARTED" => OutputState.Started,
+        "OBS_WEBSOCKET_OUTPUT_STOPPING" => OutputState.Stopping,
+        "OBS_WEBSOCKET_OUTPUT_STOPPED" => OutputState.Stopped,
+        "OBS_WEBSOCKET_OUTPUT_RECONNECTING" => OutputState.Reconnecting,
+        "OBS_WEBSOCKET_OUTPUT_RECONNECTED" => OutputState.Reconnected,
+        "OBS_WEBSOCKET_OUTPUT_PAUSED" => OutputState.Paused,
+        "OBS_WEBSOCKET_OUTPUT_RESUMED" => OutputState.Resumed,
         _ => null,
     };
 }

@@ -297,15 +297,12 @@ internal static class ObsRequestSweeps
                             )
                             .ConfigureAwait(false);
 
-                        string? state = status?.MediaState;
-                        bool stopped =
-                            state is not null && state.Contains("STOPPED", StringComparison.Ordinal)
-                            || state is not null
-                                && state.Contains("NONE", StringComparison.Ordinal);
+                        MediaState? state = status?.MediaState;
+                        bool stopped = state is MediaState.Stopped or MediaState.None;
 
                         return (
                             stopped,
-                            $"sent {MediaInputAction.Stop.ToWireValue()}, state={state}"
+                            $"sent {MediaInputAction.Stop.ToWireValue()}, state={state?.ToWireValue()}"
                         );
                     })
                     .ConfigureAwait(false)
@@ -2925,7 +2922,7 @@ internal static class ObsRequestSweeps
                     client.SceneItems.SetSceneItemBlendModeAsync(
                         new(
                             sceneItemId: itemId,
-                            sceneItemBlendMode: "OBS_BLEND_NORMAL",
+                            sceneItemBlendMode: BlendMode.Normal,
                             sceneName: sceneName
                         ),
                         cancellationToken
@@ -3046,7 +3043,7 @@ internal static class ObsRequestSweeps
                 .ConfigureAwait(false);
             await Probe("SetInputAudioMonitorType", () =>
                     client.Inputs.SetInputAudioMonitorTypeAsync(
-                        new(monitorType: "OBS_MONITORING_TYPE_NONE", inputName: audioInput),
+                        new(monitorType: MonitorType.None, inputName: audioInput),
                         cancellationToken
                     )
                 )
@@ -3079,10 +3076,7 @@ internal static class ObsRequestSweeps
 
             await Probe("SetInputDeinterlaceMode", () =>
                     client.Inputs.SetInputDeinterlaceModeAsync(
-                        new(
-                            inputDeinterlaceMode: "OBS_DEINTERLACE_MODE_DISABLE",
-                            inputName: mediaInput
-                        ),
+                        new(inputDeinterlaceMode: DeinterlaceMode.Disable, inputName: mediaInput),
                         cancellationToken
                     )
                 )
@@ -3090,7 +3084,7 @@ internal static class ObsRequestSweeps
             await Probe("SetInputDeinterlaceFieldOrder", () =>
                     client.Inputs.SetInputDeinterlaceFieldOrderAsync(
                         new(
-                            inputDeinterlaceFieldOrder: "OBS_DEINTERLACE_FIELD_ORDER_TOP",
+                            inputDeinterlaceFieldOrder: DeinterlaceFieldOrder.Top,
                             inputName: mediaInput
                         ),
                         cancellationToken
@@ -3126,7 +3120,7 @@ internal static class ObsRequestSweeps
                         cancellationToken
                     )
                     .ConfigureAwait(false);
-                if (status.MediaState is "OBS_MEDIA_STATE_PLAYING" or "OBS_MEDIA_STATE_PAUSED")
+                if (status.MediaState is MediaState.Playing or MediaState.Paused)
                 {
                     break;
                 }
