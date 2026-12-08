@@ -46,7 +46,7 @@ public sealed partial record MediaInputActionTriggeredPayload
     [JsonPropertyName("mediaAction")]
     [Key("mediaAction")]
     [JsonConverter(typeof(ObsWebSocket.Core.Protocol.Generated.MediaInputActionJsonConverter))]
-    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.MediaInputActionMessagePackFormatter))]
+    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.MediaInputActionMessagePackFormatter<,>))]
     public ObsWebSocket.Core.Protocol.Generated.MediaInputAction MediaAction { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>

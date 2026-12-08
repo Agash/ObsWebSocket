@@ -3,6 +3,7 @@ using MessagePack;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;
+using SerializerFoundation;
 
 namespace ObsWebSocket.Tests;
 
@@ -25,7 +26,6 @@ public sealed class FormatterCoverageTests
     [TestMethod]
     public void GeneratedProperties_Every_HasMessagePackFormatter()
     {
-        IFormatterResolver resolver = MsgPackMessageSerializer.s_msgPackOptions.Resolver;
         List<string> missing = [];
 
         foreach (Type generated in GeneratedTypes(s_generatedNamespaces))
@@ -47,7 +47,7 @@ public sealed class FormatterCoverageTests
 
                 // Primitives, enums and the generated records themselves are covered by the built
                 // in and source generated resolvers; the constructed generics are what get missed.
-                if (!type.IsGenericType || !Resolves(resolver, type))
+                if (!type.IsGenericType || !Serves(type))
                 {
                     if (type.IsGenericType)
                     {
@@ -71,7 +71,6 @@ public sealed class FormatterCoverageTests
     [TestMethod]
     public void Stubs_AloneAndInList_Resolve()
     {
-        IFormatterResolver resolver = MsgPackMessageSerializer.s_msgPackOptions.Resolver;
         List<string> missing = [];
 
         Type[] stubs = [.. GeneratedTypes(["ObsWebSocket.Core.Protocol.Common"])];
@@ -79,13 +78,13 @@ public sealed class FormatterCoverageTests
 
         foreach (Type stub in stubs)
         {
-            if (!Resolves(resolver, stub))
+            if (!Serves(stub))
             {
                 missing.Add(stub.Name);
             }
 
             Type list = typeof(List<>).MakeGenericType(stub);
-            if (!Resolves(resolver, list))
+            if (!Serves(list))
             {
                 missing.Add($"List<{stub.Name}>");
             }
@@ -108,17 +107,20 @@ public sealed class FormatterCoverageTests
                 && namespaces.Contains(t.Namespace, StringComparer.Ordinal)
             );
 
-    private static bool Resolves(IFormatterResolver resolver, Type type)
-    {
-        try
-        {
-            return resolver.GetFormatterDynamic(type) is not null;
-        }
-        catch (FormatterNotRegisteredException)
-        {
-            return false;
-        }
-    }
+    private static readonly MethodInfo s_createFormatter = typeof(MessagePackFormatterFactory)
+        .GetMethods()
+        .Single(m =>
+            m.Name == nameof(MessagePackFormatterFactory.CreateFormatter) && m.IsGenericMethod
+        )
+        .MakeGenericMethod(typeof(ArrayPoolListWriteBuffer), typeof(ReadOnlySpanReadBuffer));
+
+    /// <summary>
+    /// Whether the serializer's formatter chain serves <paramref name="type"/> over the buffers
+    /// <see cref="MessagePackSerializer"/> uses. The resolver itself cannot say: it hands back a
+    /// formatter that throws on use for a type no factory serves.
+    /// </summary>
+    internal static bool Serves(Type type) =>
+        s_createFormatter.Invoke(MsgPackMessageSerializer.s_formatters, [type]) is not null;
 
     private static string Describe(Type type) =>
         $"{type.Name}<{string.Join(", ", type.GetGenericArguments().Select(a => a.Name))}>";

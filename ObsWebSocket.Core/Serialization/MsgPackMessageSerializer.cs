@@ -1,7 +1,5 @@
-using System.Buffers;
 using System.Text.Json.Serialization.Metadata;
 using MessagePack;
-using MessagePack.Resolvers;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Generated;
@@ -17,10 +15,20 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
 {
     private readonly ILogger _logger = logger;
 
-    internal static readonly MessagePackSerializerOptions s_msgPackOptions =
-        MessagePackSerializerOptions
-            .Standard.WithResolver(CompositeResolver.Create(CreateResolverChain()))
-            .WithSecurity(MessagePackSecurity.UntrustedData);
+    // The AOT chain serves only what the source generator built, so the library behaves the same
+    // trimmed as on the JIT.
+    internal static readonly MessagePackFormatterFactory s_formatters =
+        MessagePackFormatterFactory.Combine(
+            MsgPackFormatterFactory.Instance,
+            MessagePackFormatterFactory.DefaultAot
+        );
+
+    // Nullable annotations are not enforced on read, as on the JSON transport
+    // (RespectNullableAnnotations is off there): OBS sends nil for fields its protocol definition
+    // does not mark optional, and one such field must not lose the whole message.
+    internal static readonly MessagePackSerializerOptions s_msgPackOptions = new(
+        new MessagePackFormatterResolver(s_formatters) { ValidateNullableAnnotations = false }
+    );
 
     /// <inheritdoc/>
     public string ProtocolSubProtocol => "obswebsocket.msgpack";
@@ -36,7 +44,7 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
 
         try
         {
-            byte[] serializedData = SerializeOutgoingEnvelope(message, cancellationToken);
+            byte[] serializedData = SerializeOutgoingEnvelope(message);
             return Task.FromResult(serializedData);
         }
         catch (MessagePackSerializationException ex)
@@ -153,13 +161,12 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
 
             if (typeof(TPayload) == typeof(RequestResponsePayload<object>))
             {
-                MessagePackReader wrapperReader = new(raw);
-                return (TPayload)(object)DeserializeRequestResponsePayload(ref wrapperReader);
+                return (TPayload)(object)DeserializeRequestResponsePayload(raw);
             }
 
             return typeof(TPayload) == typeof(RequestBatchResponsePayload<object>)
                 ? (TPayload)(object)DeserializeRequestBatchResponsePayload(raw)
-                : MessagePackSerializer.Deserialize<TPayload>(raw, s_msgPackOptions);
+                : MessagePackSerializer.Deserialize<TPayload>(raw.Span, s_msgPackOptions);
         }
         catch (Exception ex) when (ex is not ObsWebSocketSerializationException)
         {
@@ -206,7 +213,7 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
 
         try
         {
-            return MessagePackSerializer.Deserialize<TPayload>(raw, s_msgPackOptions);
+            return MessagePackSerializer.Deserialize<TPayload>(raw.Span, s_msgPackOptions);
         }
         catch (Exception ex) when (ex is not ObsWebSocketSerializationException)
         {
@@ -226,7 +233,7 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
         ReadOnlyMemory<byte> payload
     )
     {
-        MessagePackReader reader = new(payload);
+        using MessagePackReader reader = new(payload);
         int count = reader.ReadMapHeader();
         WebSocketOpCode op = default;
         ReadOnlyMemory<byte> data = default;
@@ -242,7 +249,7 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
 
             if (key == "d")
             {
-                data = ReadRawValue(ref reader);
+                data = reader.ReadRaw();
                 continue;
             }
 
@@ -252,51 +259,43 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
         return new IncomingMessage<ReadOnlyMemory<byte>>(op, data);
     }
 
-    private static byte[] SerializeOutgoingEnvelope<T>(
-        OutgoingMessage<T> message,
-        CancellationToken cancellationToken
-    )
+    private static byte[] SerializeOutgoingEnvelope<T>(OutgoingMessage<T> message)
     {
-        ArrayBufferWriter<byte> buffer = new();
-        MessagePackWriter writer = new(buffer);
-
-        writer.WriteMapHeader(2);
-        writer.Write("op");
-        writer.Write((int)message.Op);
-        writer.Write("d");
-
-        if (message.D is RequestBatchPayload batchPayload)
+        MessagePackWriter writer = new();
+        try
         {
-            SerializeRequestBatchPayload(ref writer, batchPayload, cancellationToken);
-            writer.Flush();
-            return [.. buffer.WrittenSpan];
+            return SerializeOutgoingEnvelope(ref writer, message);
         }
-
-        byte[] payloadBytes = MessagePackSerializer.Serialize(
-            message.D,
-            s_msgPackOptions,
-            cancellationToken
-        );
-        writer.WriteRaw(payloadBytes);
-        writer.Flush();
-
-        return [.. buffer.WrittenSpan];
+        finally
+        {
+            writer.Dispose();
+        }
     }
 
-    private static ReadOnlyMemory<byte> ReadRawValue(ref MessagePackReader reader)
+    private static byte[] SerializeOutgoingEnvelope<T>(
+        ref MessagePackWriter writer,
+        OutgoingMessage<T> message
+    )
     {
-        MessagePackReader clone = reader;
-        clone.Skip();
-        ReadOnlySequence<byte> sequence = reader.Sequence.Slice(reader.Position, clone.Position);
-        byte[] raw = new byte[checked((int)sequence.Length)];
-        sequence.CopyTo(raw);
-        reader = clone;
-        return raw;
+        writer.WriteMapHeader(2);
+        writer.WriteString("op");
+        writer.WriteInt32((int)message.Op);
+        writer.WriteString("d");
+        if (message.D is RequestBatchPayload batchPayload)
+        {
+            SerializeRequestBatchPayload(ref writer, batchPayload);
+        }
+        else
+        {
+            writer.Serialize(message.D, s_msgPackOptions);
+        }
+
+        return writer.ToArray();
     }
 
     private static EventPayloadBase<object> DeserializeEventPayloadBase(ReadOnlyMemory<byte> raw)
     {
-        MessagePackReader reader = new(raw);
+        using MessagePackReader reader = new(raw);
         int count = reader.ReadMapHeader();
 
         string? eventType = null;
@@ -315,7 +314,7 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
                     eventIntent = reader.ReadInt32();
                     break;
                 case "eventData":
-                    eventData = ReadRawValue(ref reader);
+                    eventData = (ReadOnlyMemory<byte>)reader.ReadRaw();
                     break;
                 default:
                     reader.Skip();
@@ -326,21 +325,11 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
         return new EventPayloadBase<object>(eventType ?? string.Empty, eventIntent, eventData);
     }
 
-    private static IFormatterResolver[] CreateResolverChain() =>
-        [
-            MsgPackJsonElementResolver.Instance,
-            MsgPackStubExtensionDataResolver.Instance,
-            ObsWebSocketMsgPackResolver.Instance,
-            BuiltinResolver.Instance,
-            SourceGeneratedFormatterResolver.Instance,
-            PrimitiveObjectResolver.Instance,
-        ];
-
     private static RequestBatchResponsePayload<object> DeserializeRequestBatchResponsePayload(
         ReadOnlyMemory<byte> raw
     )
     {
-        MessagePackReader reader = new(raw);
+        using MessagePackReader reader = new(raw);
         int count = reader.ReadMapHeader();
 
         string? requestId = null;
@@ -362,9 +351,7 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
                         // Each result is sliced out and parsed on its own reader. Reading them
                         // from the shared reader let one result's payload slice run on into the
                         // next, which paired every response with the following request.
-                        ReadOnlyMemory<byte> resultRaw = ReadRawValue(ref reader);
-                        MessagePackReader resultReader = new(resultRaw);
-                        results.Add(DeserializeRequestResponsePayload(ref resultReader));
+                        results.Add(DeserializeRequestResponsePayload(reader.ReadRaw()));
                     }
 
                     break;
@@ -380,61 +367,54 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
 
     private static void SerializeRequestBatchPayload(
         ref MessagePackWriter writer,
-        RequestBatchPayload payload,
-        CancellationToken cancellationToken
+        RequestBatchPayload payload
     )
     {
         writer.WriteMapHeader(4);
-        writer.Write("requestId");
-        writer.Write(payload.RequestId);
-        writer.Write("haltOnFailure");
+        writer.WriteString("requestId");
+        writer.WriteString(payload.RequestId);
+        writer.WriteString("haltOnFailure");
         if (payload.HaltOnFailure.HasValue)
         {
-            writer.Write(payload.HaltOnFailure.Value);
+            writer.WriteBoolean(payload.HaltOnFailure.Value);
         }
         else
         {
             writer.WriteNil();
         }
 
-        writer.Write("executionType");
+        writer.WriteString("executionType");
         if (payload.ExecutionType.HasValue)
         {
-            writer.Write((int)payload.ExecutionType.Value);
+            writer.WriteInt32((int)payload.ExecutionType.Value);
         }
         else
         {
             writer.WriteNil();
         }
 
-        writer.Write("requests");
+        writer.WriteString("requests");
         writer.WriteArrayHeader(payload.Requests.Count);
         foreach (RequestPayload request in payload.Requests)
         {
-            SerializeRequestPayload(ref writer, request, cancellationToken);
+            SerializeRequestPayload(ref writer, request);
         }
     }
 
     private static void SerializeRequestPayload(
         ref MessagePackWriter writer,
-        RequestPayload request,
-        CancellationToken cancellationToken
+        RequestPayload request
     )
     {
         writer.WriteMapHeader(3);
-        writer.Write("requestType");
-        writer.Write(request.RequestType);
-        writer.Write("requestId");
-        writer.Write(request.RequestId);
-        writer.Write("requestData");
+        writer.WriteString("requestType");
+        writer.WriteString(request.RequestType);
+        writer.WriteString("requestId");
+        writer.WriteString(request.RequestId);
+        writer.WriteString("requestData");
         if (request.RequestData.HasValue)
         {
-            byte[] raw = MessagePackSerializer.Serialize(
-                request.RequestData.Value,
-                s_msgPackOptions,
-                cancellationToken
-            );
-            writer.WriteRaw(raw);
+            writer.Serialize(request.RequestData.Value, s_msgPackOptions);
         }
         else
         {
@@ -443,9 +423,10 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
     }
 
     private static RequestResponsePayload<object> DeserializeRequestResponsePayload(
-        ref MessagePackReader reader
+        ReadOnlyMemory<byte> raw
     )
     {
+        using MessagePackReader reader = new(raw);
         int count = reader.ReadMapHeader();
 
         string? requestType = null;
@@ -465,16 +446,10 @@ public class MsgPackMessageSerializer(ILogger<MsgPackMessageSerializer> logger)
                     requestId = reader.ReadString();
                     break;
                 case "requestStatus":
-                {
-                    ReadOnlyMemory<byte> statusRaw = ReadRawValue(ref reader);
-                    requestStatus = MessagePackSerializer.Deserialize<Protocol.RequestStatus>(
-                        statusRaw,
-                        s_msgPackOptions
-                    );
+                    requestStatus = reader.Deserialize<Protocol.RequestStatus>(s_msgPackOptions);
                     break;
-                }
                 case "responseData":
-                    responseData = ReadRawValue(ref reader);
+                    responseData = (ReadOnlyMemory<byte>)reader.ReadRaw();
                     break;
                 default:
                     reader.Skip();

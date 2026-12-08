@@ -776,18 +776,16 @@ builder, typed enums, screenshots and handles. See `CONTRIBUTING.md` for how to 
 
 ## Native AOT
 
-The library is built for AOT: the protocol path is source-generated JSON with no reflection
-fallback, option validation is hand written rather than DataAnnotations-based, and
-`IsAotCompatible` is set for every compatible target.
+The library is built for AOT: both transports are source-generated with no reflection fallback
+(System.Text.Json for JSON, MessagePack's generator on its AOT chain for MessagePack), option
+validation is hand written rather than DataAnnotations-based, and `IsAotCompatible` is set for
+every compatible target.
 
 ```bash
 dotnet publish ObsWebSocket.Example/ObsWebSocket.Example.csproj -c Release -r win-x64 --self-contained true
 ```
 
-CI publishes this sample for `linux-x64` and `win-x64` and fails on any trimming or AOT warning
-raised outside MessagePack, which resolves formatters reflectively and accounts for all of them
-today. Those are the warnings you will see if you publish AOT with MessagePack; `ObsWebSocket.Core`
-contributes none.
+CI publishes this sample for `linux-x64` and `win-x64` and fails on any trimming or AOT warning.
 
 ## Contributing
 

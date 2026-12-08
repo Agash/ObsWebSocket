@@ -77,10 +77,7 @@ public sealed class FalsyRequestFieldTests
             )
         );
 
-        string json = MessagePackSerializer.ConvertToJson(
-            bytes,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        string json = MessagePackSerializer.ConvertToJson(bytes);
         StringAssert.Contains(json, "\"studioModeEnabled\":false");
     }
 

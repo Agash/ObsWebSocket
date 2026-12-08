@@ -95,13 +95,23 @@ public sealed class MediaInputActionJsonConverter : System.Text.Json.Serializati
 /// <summary>
 /// Reads and writes <see cref="MediaInputAction"/> as the protocol string in MessagePack.
 /// </summary>
-public sealed class MediaInputActionMessagePackFormatter : MessagePack.Formatters.IMessagePackFormatter<MediaInputAction>
+public sealed partial class MediaInputActionMessagePackFormatter<TWriteBuffer, TReadBuffer> : global::MessagePack.IMessagePackFormatter<TWriteBuffer, TReadBuffer, MediaInputAction>
 {
-    /// <inheritdoc/>
-    public MediaInputAction Deserialize(ref MessagePack.MessagePackReader reader, MessagePack.MessagePackSerializerOptions options) =>
-        MediaInputActionExtensions.FromWireValue(reader.ReadString()) ?? MediaInputAction.None;
+    private global::MessagePack.IMessagePackFormatter<TWriteBuffer, TReadBuffer, string?> _string = null!;
 
     /// <inheritdoc/>
-    public void Serialize(ref MessagePack.MessagePackWriter writer, MediaInputAction value, MessagePack.MessagePackSerializerOptions options) =>
-        writer.Write(value.ToWireValue());
+    public void Initialize(global::MessagePack.MessagePackFormatterResolver resolver) =>
+        _string = resolver.GetFormatter<TWriteBuffer, TReadBuffer, string?>();
+
+    /// <inheritdoc/>
+    public void Serialize(ref TWriteBuffer buffer, ref global::MessagePack.SerializeState state, MediaInputAction value) =>
+        _string.Serialize(ref buffer, ref state, value.ToWireValue());
+
+    /// <inheritdoc/>
+    public void Deserialize(ref TReadBuffer buffer, ref global::MessagePack.DeserializeState state, ref MediaInputAction value)
+    {
+        string? wire = null;
+        _string.Deserialize(ref buffer, ref state, ref wire);
+        value = MediaInputActionExtensions.FromWireValue(wire) ?? MediaInputAction.None;
+    }
 }

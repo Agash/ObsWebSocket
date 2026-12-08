@@ -107,13 +107,23 @@ public sealed class OutputStateJsonConverter : System.Text.Json.Serialization.Js
 /// <summary>
 /// Reads and writes <see cref="OutputState"/> as the protocol string in MessagePack.
 /// </summary>
-public sealed class OutputStateMessagePackFormatter : MessagePack.Formatters.IMessagePackFormatter<OutputState>
+public sealed partial class OutputStateMessagePackFormatter<TWriteBuffer, TReadBuffer> : global::MessagePack.IMessagePackFormatter<TWriteBuffer, TReadBuffer, OutputState>
 {
-    /// <inheritdoc/>
-    public OutputState Deserialize(ref MessagePack.MessagePackReader reader, MessagePack.MessagePackSerializerOptions options) =>
-        OutputStateExtensions.FromWireValue(reader.ReadString()) ?? OutputState.Unknown;
+    private global::MessagePack.IMessagePackFormatter<TWriteBuffer, TReadBuffer, string?> _string = null!;
 
     /// <inheritdoc/>
-    public void Serialize(ref MessagePack.MessagePackWriter writer, OutputState value, MessagePack.MessagePackSerializerOptions options) =>
-        writer.Write(value.ToWireValue());
+    public void Initialize(global::MessagePack.MessagePackFormatterResolver resolver) =>
+        _string = resolver.GetFormatter<TWriteBuffer, TReadBuffer, string?>();
+
+    /// <inheritdoc/>
+    public void Serialize(ref TWriteBuffer buffer, ref global::MessagePack.SerializeState state, OutputState value) =>
+        _string.Serialize(ref buffer, ref state, value.ToWireValue());
+
+    /// <inheritdoc/>
+    public void Deserialize(ref TReadBuffer buffer, ref global::MessagePack.DeserializeState state, ref OutputState value)
+    {
+        string? wire = null;
+        _string.Deserialize(ref buffer, ref state, ref wire);
+        value = OutputStateExtensions.FromWireValue(wire) ?? OutputState.Unknown;
+    }
 }

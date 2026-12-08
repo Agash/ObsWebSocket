@@ -545,7 +545,7 @@ public class SerializerBehaviorTests
     }
 
     [TestMethod]
-    public void MsgPackResolver_ProtocolTypes_AllCovered()
+    public void MsgPackFormatters_ProtocolTypes_AllCovered()
     {
         Type[] allTypes = typeof(ObsWebSocketClient).Assembly.GetTypes();
         List<Type> requiredTypes = [];
@@ -593,7 +593,7 @@ public class SerializerBehaviorTests
         List<string> missing = [];
         foreach (Type type in requiredTypes.Distinct())
         {
-            if (!HasFormatter(ObsWebSocketMsgPackResolver.Instance, type))
+            if (!FormatterCoverageTests.Serves(type))
             {
                 missing.Add(type.FullName ?? type.Name);
             }
@@ -602,43 +602,41 @@ public class SerializerBehaviorTests
         if (missing.Count > 0)
         {
             Assert.Fail(
-                $"ObsWebSocketMsgPackResolver is missing formatter(s): {string.Join(", ", missing.OrderBy(static s => s, StringComparer.Ordinal))}"
+                $"No MessagePack formatter for: {string.Join(", ", missing.OrderBy(static s => s, StringComparer.Ordinal))}"
             );
         }
     }
 
     private static byte[] BuildSceneListChangedPayloadBytes()
     {
-        ArrayBufferWriter<byte> buffer = new();
-        MessagePackWriter writer = new(buffer);
+        using MessagePackWriter writer = new();
 
         writer.WriteMapHeader(1);
-        writer.Write("scenes");
+        writer.WriteString("scenes");
         writer.WriteArrayHeader(1);
         writer.WriteMapHeader(4);
-        writer.Write("sceneIndex");
-        writer.Write(1);
-        writer.Write("sceneName");
-        writer.Write("IntegrationScene");
-        writer.Write("sceneUuid");
-        writer.Write("scene-uuid-1");
-        writer.Write("extraTag");
-        writer.Write("extension-data-like-field");
-        writer.Flush();
-
-        return [.. buffer.WrittenSpan];
+        writer.WriteString("sceneIndex");
+        writer.WriteInt32(1);
+        writer.WriteString("sceneName");
+        writer.WriteString("IntegrationScene");
+        writer.WriteString("sceneUuid");
+        writer.WriteString("scene-uuid-1");
+        writer.WriteString("extraTag");
+        writer.WriteString("extension-data-like-field");
+        return writer.ToArray();
     }
 
     private static byte[] ExtractDFieldRawBytes(byte[] messageBytes)
     {
-        MessagePackReader reader = new(new ReadOnlySequence<byte>(messageBytes));
+        using MessagePackReader reader = new(messageBytes.AsSpan());
         int count = reader.ReadMapHeader();
         for (int i = 0; i < count; i++)
         {
             string key = reader.ReadString()!;
             if (key == "d")
             {
-                return ReadRawValue(ref reader);
+                ReadOnlyMemory<byte> raw = reader.ReadRaw();
+                return raw.ToArray();
             }
 
             reader.Skip();
@@ -648,211 +646,176 @@ public class SerializerBehaviorTests
         return [];
     }
 
-    private static byte[] ReadRawValue(ref MessagePackReader reader)
-    {
-        SequencePosition start = reader.Position;
-        MessagePackReader clone = reader;
-        clone.Skip();
-        SequencePosition end = clone.Position;
-        ReadOnlySequence<byte> sequence = reader.Sequence.Slice(start, end);
-        byte[] raw = new byte[checked((int)sequence.Length)];
-        sequence.CopyTo(raw);
-        reader = clone;
-        return raw;
-    }
-
     private static byte[] BuildTriggerHotkeyNestedPayloadBytes()
     {
-        ArrayBufferWriter<byte> buffer = new();
-        MessagePackWriter writer = new(buffer);
+        using MessagePackWriter writer = new();
 
         writer.WriteMapHeader(2);
-        writer.Write("keyId");
-        writer.Write("OBS_KEY_B");
-        writer.Write("keyModifiers");
+        writer.WriteString("keyId");
+        writer.WriteString("OBS_KEY_B");
+        writer.WriteString("keyModifiers");
         writer.WriteMapHeader(4);
-        writer.Write("alt");
-        writer.Write(true);
-        writer.Write("command");
-        writer.Write(false);
-        writer.Write("control");
-        writer.Write(true);
-        writer.Write("shift");
-        writer.Write(false);
-        writer.Flush();
-
-        return [.. buffer.WrittenSpan];
+        writer.WriteString("alt");
+        writer.WriteBoolean(true);
+        writer.WriteString("command");
+        writer.WriteBoolean(false);
+        writer.WriteString("control");
+        writer.WriteBoolean(true);
+        writer.WriteString("shift");
+        writer.WriteBoolean(false);
+        return writer.ToArray();
     }
 
     /// <summary>
     /// Writes a scene item transform with every field OBS sends. The stub names them required, so
     /// a partial map is no longer a payload OBS would produce.
     /// </summary>
-    private static void WriteTransform(ref MessagePackWriter writer, double width, double height)
+    private static byte[] Transform(double width, double height)
     {
+        using MessagePackWriter writer = new();
         writer.WriteMapHeader(19);
-        writer.Write("alignment");
-        writer.Write(5);
-        writer.Write("boundsAlignment");
-        writer.Write(0);
-        writer.Write("boundsHeight");
-        writer.Write(0d);
-        writer.Write("boundsType");
-        writer.Write("OBS_BOUNDS_NONE");
-        writer.Write("boundsWidth");
-        writer.Write(0d);
-        writer.Write("cropBottom");
-        writer.Write(0);
-        writer.Write("cropLeft");
-        writer.Write(0);
-        writer.Write("cropRight");
-        writer.Write(0);
-        writer.Write("cropToBounds");
-        writer.Write(false);
-        writer.Write("cropTop");
-        writer.Write(0);
-        writer.Write("height");
-        writer.Write(height);
-        writer.Write("positionX");
-        writer.Write(0d);
-        writer.Write("positionY");
-        writer.Write(0d);
-        writer.Write("rotation");
-        writer.Write(0d);
-        writer.Write("scaleX");
-        writer.Write(1d);
-        writer.Write("scaleY");
-        writer.Write(1d);
-        writer.Write("sourceHeight");
-        writer.Write(height);
-        writer.Write("sourceWidth");
-        writer.Write(width);
-        writer.Write("width");
-        writer.Write(width);
+        writer.WriteString("alignment");
+        writer.WriteInt32(5);
+        writer.WriteString("boundsAlignment");
+        writer.WriteInt32(0);
+        writer.WriteString("boundsHeight");
+        writer.WriteDouble(0d);
+        writer.WriteString("boundsType");
+        writer.WriteString("OBS_BOUNDS_NONE");
+        writer.WriteString("boundsWidth");
+        writer.WriteDouble(0d);
+        writer.WriteString("cropBottom");
+        writer.WriteInt32(0);
+        writer.WriteString("cropLeft");
+        writer.WriteInt32(0);
+        writer.WriteString("cropRight");
+        writer.WriteInt32(0);
+        writer.WriteString("cropToBounds");
+        writer.WriteBoolean(false);
+        writer.WriteString("cropTop");
+        writer.WriteInt32(0);
+        writer.WriteString("height");
+        writer.WriteDouble(height);
+        writer.WriteString("positionX");
+        writer.WriteDouble(0d);
+        writer.WriteString("positionY");
+        writer.WriteDouble(0d);
+        writer.WriteString("rotation");
+        writer.WriteDouble(0d);
+        writer.WriteString("scaleX");
+        writer.WriteDouble(1d);
+        writer.WriteString("scaleY");
+        writer.WriteDouble(1d);
+        writer.WriteString("sourceHeight");
+        writer.WriteDouble(height);
+        writer.WriteString("sourceWidth");
+        writer.WriteDouble(width);
+        writer.WriteString("width");
+        writer.WriteDouble(width);
+
+        return writer.ToArray();
     }
 
     private static byte[] BuildSceneItemListPayloadBytes()
     {
-        ArrayBufferWriter<byte> buffer = new();
-        MessagePackWriter writer = new(buffer);
+        using MessagePackWriter writer = new();
 
         writer.WriteMapHeader(1);
-        writer.Write("sceneItems");
+        writer.WriteString("sceneItems");
         writer.WriteArrayHeader(1);
         writer.WriteMapHeader(9);
-        writer.Write("sceneItemId");
-        writer.Write(42);
-        writer.Write("sceneItemIndex");
-        writer.Write(0);
-        writer.Write("sourceName");
-        writer.Write("Camera");
-        writer.Write("sourceUuid");
-        writer.Write("11111111-2222-3333-4444-555555555555");
-        writer.Write("sceneItemEnabled");
-        writer.Write(true);
-        writer.Write("sceneItemLocked");
-        writer.Write(false);
-        writer.Write("sceneItemTransform");
-        WriteTransform(ref writer, 1920d, 1080d);
-        writer.Write("customGroup");
-        writer.Write("group-A");
-        writer.Write("customArray");
+        writer.WriteString("sceneItemId");
+        writer.WriteInt32(42);
+        writer.WriteString("sceneItemIndex");
+        writer.WriteInt32(0);
+        writer.WriteString("sourceName");
+        writer.WriteString("Camera");
+        writer.WriteString("sourceUuid");
+        writer.WriteString("11111111-2222-3333-4444-555555555555");
+        writer.WriteString("sceneItemEnabled");
+        writer.WriteBoolean(true);
+        writer.WriteString("sceneItemLocked");
+        writer.WriteBoolean(false);
+        writer.WriteString("sceneItemTransform");
+        writer.WriteRaw(Transform(1920d, 1080d));
+        writer.WriteString("customGroup");
+        writer.WriteString("group-A");
+        writer.WriteString("customArray");
         writer.WriteArrayHeader(2);
-        writer.Write("x");
-        writer.Write("y");
-        writer.Flush();
-
-        return [.. buffer.WrittenSpan];
+        writer.WriteString("x");
+        writer.WriteString("y");
+        return writer.ToArray();
     }
 
     private static byte[] BuildInvalidFilterListPayloadBytes()
     {
-        ArrayBufferWriter<byte> buffer = new();
-        MessagePackWriter writer = new(buffer);
+        using MessagePackWriter writer = new();
 
         writer.WriteMapHeader(1);
-        writer.Write("filters");
+        writer.WriteString("filters");
         writer.WriteArrayHeader(1);
         writer.WriteMapHeader(4);
-        writer.Write("filterName");
-        writer.Write("Broken Filter");
-        writer.Write("filterKind");
-        writer.Write("color_filter_v2");
-        writer.Write("filterIndex");
-        writer.Write("not-a-number");
-        writer.Write("filterEnabled");
-        writer.Write(true);
-        writer.Flush();
-
-        return [.. buffer.WrittenSpan];
+        writer.WriteString("filterName");
+        writer.WriteString("Broken Filter");
+        writer.WriteString("filterKind");
+        writer.WriteString("color_filter_v2");
+        writer.WriteString("filterIndex");
+        writer.WriteString("not-a-number");
+        writer.WriteString("filterEnabled");
+        writer.WriteBoolean(true);
+        return writer.ToArray();
     }
 
     private static byte[] BuildIncomingHelloEnvelopeBytes()
     {
-        ArrayBufferWriter<byte> buffer = new();
-        MessagePackWriter writer = new(buffer);
+        using MessagePackWriter writer = new();
 
         writer.WriteMapHeader(2);
-        writer.Write("op");
-        writer.Write((int)WebSocketOpCode.Hello);
-        writer.Write("d");
+        writer.WriteString("op");
+        writer.WriteInt32((int)WebSocketOpCode.Hello);
+        writer.WriteString("d");
         writer.WriteMapHeader(2);
-        writer.Write("obsWebSocketVersion");
-        writer.Write("5.0.0");
-        writer.Write("rpcVersion");
-        writer.Write(1);
-        writer.Flush();
-
-        return [.. buffer.WrittenSpan];
+        writer.WriteString("obsWebSocketVersion");
+        writer.WriteString("5.0.0");
+        writer.WriteString("rpcVersion");
+        writer.WriteInt32(1);
+        return writer.ToArray();
     }
 
     private static byte[] BuildSourceFilterListPayloadBytes()
     {
-        ArrayBufferWriter<byte> buffer = new();
-        MessagePackWriter writer = new(buffer);
+        using MessagePackWriter writer = new();
 
         writer.WriteMapHeader(1);
-        writer.Write("filters");
+        writer.WriteString("filters");
         writer.WriteArrayHeader(1);
         writer.WriteMapHeader(7);
-        writer.Write("filterName");
-        writer.Write("Color Correction");
-        writer.Write("filterKind");
-        writer.Write("color_filter_v2");
-        writer.Write("filterIndex");
-        writer.Write(0);
-        writer.Write("filterEnabled");
-        writer.Write(true);
-        writer.Write("filterSettings");
+        writer.WriteString("filterName");
+        writer.WriteString("Color Correction");
+        writer.WriteString("filterKind");
+        writer.WriteString("color_filter_v2");
+        writer.WriteString("filterIndex");
+        writer.WriteInt32(0);
+        writer.WriteString("filterEnabled");
+        writer.WriteBoolean(true);
+        writer.WriteString("filterSettings");
         writer.WriteMapHeader(2);
-        writer.Write("opacity");
-        writer.Write(0.8);
-        writer.Write("gamma");
-        writer.Write(1.2);
-        writer.Write("customExtensionField");
-        writer.Write("present");
-        writer.Write("listExtension");
+        writer.WriteString("opacity");
+        writer.WriteDouble(0.8);
+        writer.WriteString("gamma");
+        writer.WriteDouble(1.2);
+        writer.WriteString("customExtensionField");
+        writer.WriteString("present");
+        writer.WriteString("listExtension");
         writer.WriteArrayHeader(2);
-        writer.Write("a");
-        writer.Write("b");
-        writer.Flush();
-
-        return [.. buffer.WrittenSpan];
+        writer.WriteString("a");
+        writer.WriteString("b");
+        return writer.ToArray();
     }
 
     private sealed class UnreadableMemoryStream(byte[] buffer) : MemoryStream(buffer)
     {
         public override bool CanRead => false;
-    }
-
-    private static bool HasFormatter(IFormatterResolver resolver, Type targetType)
-    {
-        MethodInfo? method = typeof(IFormatterResolver).GetMethod(
-            nameof(IFormatterResolver.GetFormatter)
-        );
-        Assert.IsNotNull(method, "Could not locate IFormatterResolver.GetFormatter<T>.");
-        object? formatter = method.MakeGenericMethod(targetType).Invoke(resolver, null);
-        return formatter is not null;
     }
 }
 

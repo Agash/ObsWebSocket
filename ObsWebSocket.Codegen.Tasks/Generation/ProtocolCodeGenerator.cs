@@ -53,7 +53,6 @@ internal static class ProtocolCodeGenerator
         Emitter.GenerateEventStreams(context, protocol);
         Emitter.GenerateBatchBuilder(context, protocol);
         Emitter.GenerateJsonSerializerContext(context, protocol);
-        Emitter.GenerateMsgPackResolver(context, protocol);
 
         return (context.Sources, context.Diagnostics);
     }
