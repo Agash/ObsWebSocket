@@ -302,8 +302,7 @@ public sealed class ClientSurfaceTests
         foreach (Type type in PublicExceptions())
         {
             ConstructorInfo? withMessage = type.GetConstructor([typeof(string)]);
-            ConstructorInfo? withCause =
-                type.GetConstructor([typeof(string), typeof(Exception)])
+            ConstructorInfo? withCause = type.GetConstructor([typeof(string), typeof(Exception)])
                 ?? type.GetConstructor([typeof(string), typeof(Exception)]);
             ConstructorInfo? empty = type.GetConstructor(Type.EmptyTypes);
 

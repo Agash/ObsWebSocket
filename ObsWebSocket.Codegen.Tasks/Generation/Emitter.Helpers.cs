@@ -196,8 +196,10 @@ internal static partial class Emitter
     private const string GeneratorName = "ObsWebSocket.Codegen";
 
     /// <summary>Version recorded in the generated code attribute.</summary>
-    private static readonly string GeneratorVersion =
-        typeof(Emitter).Assembly.GetName().Version?.ToString() ?? "1.0.0.0";
+    private static readonly string GeneratorVersion = typeof(Emitter)
+        .Assembly.GetName()
+        .Version?.ToString()
+        ?? "1.0.0.0";
 
     /// <summary>
     /// Marks a generated declaration, so analyzers and coverage collectors can tell it apart from

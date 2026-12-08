@@ -290,22 +290,16 @@ public sealed class ClientContractTests
     {
         ServiceCollection services = new();
         _ = services.AddLogging();
-        _ = services.AddObsWebSocketClient(
-            "left",
-            o =>
-            {
-                o.ServerUri = new Uri("ws://left:4455");
-                o.RequestTimeoutMs = 1111;
-            }
-        );
-        _ = services.AddObsWebSocketClient(
-            "right",
-            o =>
-            {
-                o.ServerUri = new Uri("ws://right:4455");
-                o.RequestTimeoutMs = 2222;
-            }
-        );
+        _ = services.AddObsWebSocketClient("left", o =>
+        {
+            o.ServerUri = new Uri("ws://left:4455");
+            o.RequestTimeoutMs = 1111;
+        });
+        _ = services.AddObsWebSocketClient("right", o =>
+        {
+            o.ServerUri = new Uri("ws://right:4455");
+            o.RequestTimeoutMs = 2222;
+        });
 
         await using ServiceProvider provider = services.BuildServiceProvider();
 
@@ -338,22 +332,16 @@ public sealed class ClientContractTests
     {
         ServiceCollection services = new();
         _ = services.AddLogging();
-        _ = services.AddObsWebSocketClient(
-            "json",
-            o =>
-            {
-                o.ServerUri = new Uri("ws://json:4455");
-                o.Format = SerializationFormat.Json;
-            }
-        );
-        _ = services.AddObsWebSocketClient(
-            "pack",
-            o =>
-            {
-                o.ServerUri = new Uri("ws://pack:4455");
-                o.Format = SerializationFormat.MsgPack;
-            }
-        );
+        _ = services.AddObsWebSocketClient("json", o =>
+        {
+            o.ServerUri = new Uri("ws://json:4455");
+            o.Format = SerializationFormat.Json;
+        });
+        _ = services.AddObsWebSocketClient("pack", o =>
+        {
+            o.ServerUri = new Uri("ws://pack:4455");
+            o.Format = SerializationFormat.MsgPack;
+        });
 
         await using ServiceProvider provider = services.BuildServiceProvider();
 
@@ -897,10 +885,8 @@ public sealed class ClientContractTests
             )
             .Returns(JsonDocument.Parse("{\"ok\":true}").RootElement.Clone());
 
-        RespondWith(
-            client,
-            mockConnection,
-            () => ++sends > 1 ? RequestStatusCode.Success : RequestStatusCode.NotReady
+        RespondWith(client, mockConnection, () =>
+            ++sends > 1 ? RequestStatusCode.Success : RequestStatusCode.NotReady
         );
 
         JsonElement? answer = await client.CallAsyncValue<JsonElement>("GetStats");

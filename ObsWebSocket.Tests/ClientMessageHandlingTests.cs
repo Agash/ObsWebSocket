@@ -160,15 +160,12 @@ public sealed class ClientMessageHandlingTests
     {
         FakeObsServer server = new();
         TaskCompletionSource requestSeen = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        _ = server.OnRequest(
-            "GetVersion",
-            _ =>
-            {
-                requestSeen.TrySetResult();
-                server.CloseFromServer((int)WebSocketCloseCode.SessionInvalidated);
-                return FakeObsServer.RequestOutcome.NoReply;
-            }
-        );
+        _ = server.OnRequest("GetVersion", _ =>
+        {
+            requestSeen.TrySetResult();
+            server.CloseFromServer((int)WebSocketCloseCode.SessionInvalidated);
+            return FakeObsServer.RequestOutcome.NoReply;
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -205,9 +202,8 @@ public sealed class ClientMessageHandlingTests
     public async Task ReidentifyAsync_NeverAnswered_FailsAndKeepsOldSubscriptions()
     {
         FakeObsServer server = ServerWithVersion();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
-            server,
-            options => options.EventSubscriptions = EventSubscription.Scenes
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server, options =>
+            options.EventSubscriptions = EventSubscription.Scenes
         );
         server.IgnoreReidentify = true;
 
@@ -276,16 +272,13 @@ public sealed class ClientMessageHandlingTests
     public async Task ConnectionLoop_LostWithAutoReconnectOn_Reconnects()
     {
         FakeObsServer server = ServerWithVersion();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
-            server,
-            options =>
-            {
-                options.AutoReconnectEnabled = true;
-                options.MaxReconnectAttempts = 5;
-                options.InitialReconnectDelayMs = 10;
-                options.MaxReconnectDelayMs = 20;
-            }
-        );
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server, options =>
+        {
+            options.AutoReconnectEnabled = true;
+            options.MaxReconnectAttempts = 5;
+            options.InitialReconnectDelayMs = 10;
+            options.MaxReconnectDelayMs = 20;
+        });
 
         int connects = 0;
         TaskCompletionSource reconnected = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -457,9 +450,8 @@ public sealed class ClientMessageHandlingTests
 
         _ = server.OnRequest("GetVersion", _ => FakeObsServer.RequestOutcome.NoReply);
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
-            server,
-            options => options.RequestTimeoutMs = 200
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server, options =>
+            options.RequestTimeoutMs = 200
         );
 
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketTimeoutException>(() =>

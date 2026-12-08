@@ -250,11 +250,10 @@ public sealed class BatchResultTests
         List<RequestPayload> sent
     )
     {
-        System.Reflection.MethodInfo method =
-            typeof(ObsWebSocketClient).GetMethod(
-                "OrderBatchResults",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static
-            ) ?? throw new MissingMethodException("ObsWebSocketClient", "OrderBatchResults");
+        System.Reflection.MethodInfo method = typeof(ObsWebSocketClient).GetMethod(
+            "OrderBatchResults",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static
+        ) ?? throw new MissingMethodException("ObsWebSocketClient", "OrderBatchResults");
 
         return (List<RequestResponsePayload<object>>)method.Invoke(null, [results, sent])!;
     }

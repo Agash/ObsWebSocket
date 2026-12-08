@@ -302,8 +302,7 @@ internal static class ReadmeCompileCheck
 
     internal static async Task NumbersAsync(ObsWebSocketClient client, CancellationToken ct)
     {
-        long id =
-            await client.SceneItems.FindSceneItemIdAsync("Intro", "Logo", ct)
+        long id = await client.SceneItems.FindSceneItemIdAsync("Intro", "Logo", ct)
             ?? throw new InvalidOperationException();
         await client.SceneItems.SetSceneItemIndexAsync(
             new(sceneItemId: id, sceneItemIndex: 0, sceneName: "Intro"),
@@ -544,9 +543,8 @@ internal static class ReadmeCompileCheck
 
     internal static void TelemetryAndKeyedRegistration(IServiceCollection services)
     {
-        _ = services.AddObsWebSocketClient(
-            "main",
-            o => o.ServerUri = new Uri("ws://localhost:4455")
+        _ = services.AddObsWebSocketClient("main", o =>
+            o.ServerUri = new Uri("ws://localhost:4455")
         );
         _ = services.AddObsWebSocketClient("booth", o => o.ServerUri = new Uri("ws://booth:4455"));
         _ = ObsWebSocketDiagnostics.ActivitySourceName;

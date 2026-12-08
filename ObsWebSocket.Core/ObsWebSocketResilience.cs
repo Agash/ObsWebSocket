@@ -32,23 +32,20 @@ public static class ObsWebSocketResilience
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        _ = services.AddResiliencePipeline(
-            NotReadyPipelineKey,
-            static (builder, context) =>
+        _ = services.AddResiliencePipeline(NotReadyPipelineKey, static (builder, context) =>
+        {
+            ObsWebSocketClientOptions options = context
+                .ServiceProvider.GetRequiredService<IOptions<ObsWebSocketClientOptions>>()
+                .Value;
+
+            builder.TimeProvider = context.ServiceProvider.GetService<TimeProvider>()
+                ?? TimeProvider.System;
+
+            if (options.NotReadyRetry.Enabled)
             {
-                ObsWebSocketClientOptions options = context
-                    .ServiceProvider.GetRequiredService<IOptions<ObsWebSocketClientOptions>>()
-                    .Value;
-
-                builder.TimeProvider =
-                    context.ServiceProvider.GetService<TimeProvider>() ?? TimeProvider.System;
-
-                if (options.NotReadyRetry.Enabled)
-                {
-                    _ = builder.AddRetry(CreateNotReadyRetryOptions(options.NotReadyRetry));
-                }
+                _ = builder.AddRetry(CreateNotReadyRetryOptions(options.NotReadyRetry));
             }
-        );
+        });
 
         return services;
     }

@@ -322,8 +322,8 @@ public class JsonMessageSerializer(ILogger<JsonMessageSerializer> logger)
 
             // Metadata from the caller's own context is the only way a type this library has
             // never heard of can be read, since s_options resolves from the generated context.
-            JsonTypeInfo<TPayload> typeInfo =
-                callerTypeInfo ?? (JsonTypeInfo<TPayload>)s_options.GetTypeInfo(typeof(TPayload));
+            JsonTypeInfo<TPayload> typeInfo = callerTypeInfo
+                ?? (JsonTypeInfo<TPayload>)s_options.GetTypeInfo(typeof(TPayload));
             return jsonElement.Deserialize(typeInfo);
         }
         catch (Exception ex) when (ex is not ObsWebSocketSerializationException)
@@ -390,8 +390,8 @@ public class JsonMessageSerializer(ILogger<JsonMessageSerializer> logger)
         {
             // Deserialize will return default(TPayload) if JSON is null, which is valid for nullable structs,
             // but might be undesirable for non-nullable ones (though caught earlier if JSON is explicitly null).
-            JsonTypeInfo<TPayload> typeInfo =
-                callerTypeInfo ?? (JsonTypeInfo<TPayload>)s_options.GetTypeInfo(typeof(TPayload));
+            JsonTypeInfo<TPayload> typeInfo = callerTypeInfo
+                ?? (JsonTypeInfo<TPayload>)s_options.GetTypeInfo(typeof(TPayload));
             return jsonElement.Deserialize(typeInfo);
         }
         catch (Exception ex) when (ex is not ObsWebSocketSerializationException)

@@ -178,9 +178,8 @@ public sealed class GroupHelperFailureTests
     {
         FakeObsServer server = new();
         _ = server.OnRequest("GetInputList", _ => FakeObsServer.RequestOutcome.NoReply);
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
-            server,
-            options => options.RequestTimeoutMs = 200
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server, options =>
+            options.RequestTimeoutMs = 200
         );
 
         // Absent would invite the caller to create it again.

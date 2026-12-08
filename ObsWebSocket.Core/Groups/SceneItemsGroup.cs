@@ -47,16 +47,15 @@ public readonly partial struct SceneItemsGroup
         else
         {
             // Need to get current state to toggle
-            GetSceneItemEnabledResponseData currentStateResponse =
-                await client
-                    .SceneItems.GetSceneItemEnabledAsync(
-                        new GetSceneItemEnabledRequestData(
-                            sceneItemId: sceneItemId,
-                            sceneName: sceneName
-                        ),
-                        cancellationToken: cancellationToken
-                    )
-                    .ConfigureAwait(false)
+            GetSceneItemEnabledResponseData currentStateResponse = await client
+                .SceneItems.GetSceneItemEnabledAsync(
+                    new GetSceneItemEnabledRequestData(
+                        sceneItemId: sceneItemId,
+                        sceneName: sceneName
+                    ),
+                    cancellationToken: cancellationToken
+                )
+                .ConfigureAwait(false)
                 ?? throw new ObsWebSocketException(
                     $"Failed to get current enabled state for item ID {sceneItemId} in scene '{sceneName}'."
                 );

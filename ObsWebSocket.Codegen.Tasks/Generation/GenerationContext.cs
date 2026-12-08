@@ -26,11 +26,10 @@ internal sealed class GenerationContext
     private static string ResolveOutputPath(string hintName, string source)
     {
         string fileName = Path.GetFileName(hintName);
-        string namespaceLine =
-            source
-                .Split('\n')
-                .Select(line => line.Trim())
-                .FirstOrDefault(line => line.StartsWith("namespace ", StringComparison.Ordinal))
+        string namespaceLine = source
+            .Split('\n')
+            .Select(line => line.Trim())
+            .FirstOrDefault(line => line.StartsWith("namespace ", StringComparison.Ordinal))
             ?? string.Empty;
 
         if (

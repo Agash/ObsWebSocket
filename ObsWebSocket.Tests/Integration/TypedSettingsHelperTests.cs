@@ -54,13 +54,12 @@ public sealed class TypedSettingsHelperTests
 
         // The library models no transition settings type, so this goes through the overload a
         // consumer would use: their own record plus its metadata.
-        SwipeSettings before =
-            await live
-                .Client.Transitions.GetCurrentSceneTransitionSettingsAsync(
-                    TransitionSettingsContext.Default.SwipeSettings,
-                    token
-                )
-                .ConfigureAwait(false)
+        SwipeSettings before = await live
+            .Client.Transitions.GetCurrentSceneTransitionSettingsAsync(
+                TransitionSettingsContext.Default.SwipeSettings,
+                token
+            )
+            .ConfigureAwait(false)
             ?? new SwipeSettings();
 
         try

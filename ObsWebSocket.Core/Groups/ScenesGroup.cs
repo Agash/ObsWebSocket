@@ -206,8 +206,8 @@ public readonly partial struct ScenesGroup
             .ConfigureAwait(false);
 
         return scenes?.Scenes?.Any(s =>
-                string.Equals(s.SceneName, sceneName, StringComparison.Ordinal)
-            )
+            string.Equals(s.SceneName, sceneName, StringComparison.Ordinal)
+        )
             ?? false;
     }
 

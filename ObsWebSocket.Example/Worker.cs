@@ -39,8 +39,8 @@ internal sealed partial class Worker(
 
     // Store the *intended* subscription flags (initialized from options, updated by set-subs)
     // Note: The client doesn't currently expose the *actual* negotiated flags from the server.
-    private EventSubscription _currentSubscriptionFlags =
-        obsOptions.Value.EventSubscriptions ?? EventSubscription.All;
+    private EventSubscription _currentSubscriptionFlags = obsOptions.Value.EventSubscriptions
+        ?? EventSubscription.All;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -457,10 +457,10 @@ internal sealed partial class Worker(
                         string filterIndex = filterElement.FilterIndex.ToString(
                             CultureInfo.InvariantCulture
                         );
-                        string filterName =
-                            Markup.Escape(filterElement.FilterName ?? "N/A") ?? "N/A";
-                        string filterKind =
-                            Markup.Escape(filterElement.FilterKind ?? "N/A") ?? "N/A";
+                        string filterName = Markup.Escape(filterElement.FilterName ?? "N/A")
+                            ?? "N/A";
+                        string filterKind = Markup.Escape(filterElement.FilterKind ?? "N/A")
+                            ?? "N/A";
                         _ = table.AddRow(
                             filterIndex,
                             filterName,
@@ -1182,20 +1182,18 @@ internal sealed partial class Worker(
         GetInputListResponseData? browserInputList = await browserInputsTask;
 
         // Find browser sources that already exist in the selected scene
-        HashSet<string> sceneSourceNames =
-            sceneItemList
-                ?.SceneItems?.Select(si => si.SourceName ?? string.Empty)
-                .Where(n => !string.IsNullOrEmpty(n))
-                .ToHashSet(StringComparer.OrdinalIgnoreCase)
+        HashSet<string> sceneSourceNames = sceneItemList
+            ?.SceneItems?.Select(si => si.SourceName ?? string.Empty)
+            .Where(n => !string.IsNullOrEmpty(n))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase)
             ?? [];
 
-        List<string> existingBrowserSourcesInScene =
-            browserInputList
-                ?.Inputs?.Where(i => sceneSourceNames.Contains(i.InputName ?? string.Empty))
-                .Select(i => i.InputName!)
-                .Where(n => !string.IsNullOrEmpty(n))
-                .OrderBy(n => n)
-                .ToList()
+        List<string> existingBrowserSourcesInScene = browserInputList
+            ?.Inputs?.Where(i => sceneSourceNames.Contains(i.InputName ?? string.Empty))
+            .Select(i => i.InputName!)
+            .Where(n => !string.IsNullOrEmpty(n))
+            .OrderBy(n => n)
+            .ToList()
             ?? [];
 
         // Step 4: Prompt to create a new source or update an existing browser source

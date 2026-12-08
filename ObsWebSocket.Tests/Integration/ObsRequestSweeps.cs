@@ -185,19 +185,16 @@ internal static class ObsRequestSweeps
             sceneCreated = true;
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "SceneExistsAsync",
-                        async () =>
-                        {
-                            bool present = await client
-                                .Scenes.SceneExistsAsync(sceneName, cancellationToken)
-                                .ConfigureAwait(false);
-                            bool absent = await client
-                                .Scenes.SceneExistsAsync(sceneName + "__nope", cancellationToken)
-                                .ConfigureAwait(false);
-                            return (present && !absent, $"present={present}, absent={!absent}");
-                        }
-                    )
+                await TrySettingsCheckAsync("SceneExistsAsync", async () =>
+                    {
+                        bool present = await client
+                            .Scenes.SceneExistsAsync(sceneName, cancellationToken)
+                            .ConfigureAwait(false);
+                        bool absent = await client
+                            .Scenes.SceneExistsAsync(sceneName + "__nope", cancellationToken)
+                            .ConfigureAwait(false);
+                        return (present && !absent, $"present={present}, absent={!absent}");
+                    })
                     .ConfigureAwait(false)
             );
 
@@ -214,833 +211,762 @@ internal static class ObsRequestSweeps
             inputCreated = true;
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "FindSceneItemIdAsync",
-                        async () =>
-                        {
-                            double? hit = await client
-                                .SceneItems.FindSceneItemIdAsync(
-                                    sceneName,
-                                    inputName,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            double? miss = await client
-                                .SceneItems.FindSceneItemIdAsync(
-                                    sceneName,
-                                    "__not_here__",
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            return (
-                                hit is not null && miss is null,
-                                $"hit={hit}, miss={(miss is null ? "null" : "unexpected")}"
-                            );
-                        }
-                    )
+                await TrySettingsCheckAsync("FindSceneItemIdAsync", async () =>
+                    {
+                        double? hit = await client
+                            .SceneItems.FindSceneItemIdAsync(
+                                sceneName,
+                                inputName,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        double? miss = await client
+                            .SceneItems.FindSceneItemIdAsync(
+                                sceneName,
+                                "__not_here__",
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        return (
+                            hit is not null && miss is null,
+                            $"hit={hit}, miss={(miss is null ? "null" : "unexpected")}"
+                        );
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "SetSceneItemEnabledAsync (toggle)",
-                        async () =>
-                        {
-                            bool off = await client
-                                .SceneItems.SetSceneItemEnabledAsync(
-                                    sceneName,
-                                    inputName,
-                                    false,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            bool toggled = await client
-                                .SceneItems.SetSceneItemEnabledAsync(
-                                    sceneName,
-                                    inputName,
-                                    null,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            return (!off && toggled, $"set false -> {off}, toggled -> {toggled}");
-                        }
-                    )
+                await TrySettingsCheckAsync("SetSceneItemEnabledAsync (toggle)", async () =>
+                    {
+                        bool off = await client
+                            .SceneItems.SetSceneItemEnabledAsync(
+                                sceneName,
+                                inputName,
+                                false,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        bool toggled = await client
+                            .SceneItems.SetSceneItemEnabledAsync(
+                                sceneName,
+                                inputName,
+                                null,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        return (!off && toggled, $"set false -> {off}, toggled -> {toggled}");
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "SetInputVolumeDbAsync",
-                        async () =>
-                        {
-                            await client
-                                .Inputs.SetInputVolumeDbAsync(inputName, -6, cancellationToken)
-                                .ConfigureAwait(false);
-                            GetInputVolumeResponseData? volume = await client
-                                .Inputs.GetInputVolumeAsync(
-                                    new GetInputVolumeRequestData(inputName: inputName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            double db = volume?.InputVolumeDb ?? double.NaN;
-                            return (Math.Abs(db + 6) < 0.5, $"db={db:0.##}");
-                        }
-                    )
+                await TrySettingsCheckAsync("SetInputVolumeDbAsync", async () =>
+                    {
+                        await client
+                            .Inputs.SetInputVolumeDbAsync(inputName, -6, cancellationToken)
+                            .ConfigureAwait(false);
+                        GetInputVolumeResponseData? volume = await client
+                            .Inputs.GetInputVolumeAsync(
+                                new GetInputVolumeRequestData(inputName: inputName),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        double db = volume?.InputVolumeDb ?? double.NaN;
+                        return (Math.Abs(db + 6) < 0.5, $"db={db:0.##}");
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Media transport (typed enum)",
-                        async () =>
-                        {
-                            await client
-                                .MediaInputs.TriggerMediaActionAsync(
-                                    inputName,
-                                    MediaInputAction.Stop,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
+                await TrySettingsCheckAsync("Media transport (typed enum)", async () =>
+                    {
+                        await client
+                            .MediaInputs.TriggerMediaActionAsync(
+                                inputName,
+                                MediaInputAction.Stop,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
 
-                            // Read the state back, so this proves the action landed rather than only that
-                            // the request was accepted.
-                            GetMediaInputStatusResponseData? status = await client
-                                .MediaInputs.GetMediaInputStatusAsync(
-                                    new GetMediaInputStatusRequestData(inputName: inputName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
+                        // Read the state back, so this proves the action landed rather than only that
+                        // the request was accepted.
+                        GetMediaInputStatusResponseData? status = await client
+                            .MediaInputs.GetMediaInputStatusAsync(
+                                new GetMediaInputStatusRequestData(inputName: inputName),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
 
-                            string? state = status?.MediaState;
-                            bool stopped =
-                                state is not null
-                                    && state.Contains("STOPPED", StringComparison.Ordinal)
-                                || state is not null
-                                    && state.Contains("NONE", StringComparison.Ordinal);
+                        string? state = status?.MediaState;
+                        bool stopped =
+                            state is not null && state.Contains("STOPPED", StringComparison.Ordinal)
+                            || state is not null
+                                && state.Contains("NONE", StringComparison.Ordinal);
 
-                            return (
-                                stopped,
-                                $"sent {MediaInputAction.Stop.ToWireValue()}, state={state}"
-                            );
-                        }
-                    )
+                        return (
+                            stopped,
+                            $"sent {MediaInputAction.Stop.ToWireValue()}, state={state}"
+                        );
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Event stream (await foreach)",
-                        async () =>
-                        {
-                            using CancellationTokenSource streamCts =
-                                CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                            streamCts.CancelAfter(TimeSpan.FromSeconds(10));
+                await TrySettingsCheckAsync("Event stream (await foreach)", async () =>
+                    {
+                        using CancellationTokenSource streamCts =
+                            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        streamCts.CancelAfter(TimeSpan.FromSeconds(10));
 
-                            List<string> observed = [];
-                            Task consume = Task.Run(
-                                async () =>
+                        List<string> observed = [];
+                        Task consume = Task.Run(
+                            async () =>
+                            {
+                                try
                                 {
-                                    try
+                                    await foreach (
+                                        CurrentProgramSceneChangedEventArgs sceneEvent in client
+                                            .Scenes.CurrentProgramSceneChangedStream(
+                                                cancellationToken: streamCts.Token
+                                            )
+                                            .ConfigureAwait(false)
+                                    )
                                     {
-                                        await foreach (
-                                            CurrentProgramSceneChangedEventArgs sceneEvent in client
-                                                .Scenes.CurrentProgramSceneChangedStream(
-                                                    cancellationToken: streamCts.Token
-                                                )
-                                                .ConfigureAwait(false)
-                                        )
+                                        observed.Add(
+                                            sceneEvent.EventData.SceneName ?? string.Empty
+                                        );
+                                        if (observed.Count >= 2)
                                         {
-                                            observed.Add(
-                                                sceneEvent.EventData.SceneName ?? string.Empty
-                                            );
-                                            if (observed.Count >= 2)
-                                            {
-                                                await streamCts.CancelAsync().ConfigureAwait(false);
-                                            }
+                                            await streamCts.CancelAsync().ConfigureAwait(false);
                                         }
                                     }
-                                    catch (OperationCanceledException)
-                                    {
-                                        // Expected once both switches are seen or the window elapses.
-                                    }
-                                },
-                                CancellationToken.None
-                            );
-
-                            await Task.Delay(250, cancellationToken).ConfigureAwait(false);
-                            await client
-                                .Scenes.SwitchProgramSceneAsync(
-                                    sceneName,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            await Task.Delay(400, cancellationToken).ConfigureAwait(false);
-                            if (!string.IsNullOrEmpty(originalScene))
-                            {
-                                await client
-                                    .Scenes.SwitchProgramSceneAsync(
-                                        originalScene,
-                                        cancellationToken: cancellationToken
-                                    )
-                                    .ConfigureAwait(false);
-                            }
-
-                            await consume.ConfigureAwait(false);
-                            return (
-                                observed.Count >= 2,
-                                $"observed {observed.Count}: {string.Join(" -> ", observed)}"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "WaitForEventAsync (timeout overload)",
-                        async () =>
-                        {
-                            Task<SceneItemEnableStateChangedEventArgs> wait =
-                                client.WaitForEventAsync<SceneItemEnableStateChangedEventArgs>(
-                                    TimeSpan.FromSeconds(5),
-                                    cancellationToken
-                                );
-                            _ = await client
-                                .SceneItems.SetSceneItemEnabledAsync(
-                                    sceneName,
-                                    inputName,
-                                    false,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            try
-                            {
-                                SceneItemEnableStateChangedEventArgs observed =
-                                    await wait.ConfigureAwait(false);
-                                return (true, $"enabled={observed.EventData.SceneItemEnabled}");
-                            }
-                            catch (TimeoutException)
-                            {
-                                return (false, "timed out");
-                            }
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Typed batch builder",
-                        async () =>
-                        {
-                            ObsBatchBuilder batch = new();
-                            BatchRef<GetVersionResponseData> versionRef =
-                                batch.General.GetVersion();
-                            _ = batch.General.Sleep(new SleepRequestData(sleepMillis: 25));
-                            BatchRef<GetSceneListResponseData> scenesRef =
-                                batch.Scenes.GetSceneList(new GetSceneListRequestData());
-                            BatchRef<GetStatsResponseData> statsRef = batch.General.GetStats();
-
-                            BatchResults typedBatch = await client
-                                .CallBatchAsync(
-                                    batch,
-                                    executionType: RequestBatchExecutionType.SerialRealtime,
-                                    haltOnFailure: false,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            // Each result is read through the reference its request handed back, so neither
-                            // the position nor the response type is restated here.
-                            GetVersionResponseData version = typedBatch.Get(versionRef);
-                            GetSceneListResponseData scenes = typedBatch.Get(scenesRef);
-                            GetStatsResponseData stats = typedBatch.Get(statsRef);
-
-                            return (
-                                typedBatch.Count == 4
-                                    && typedBatch.AllSucceeded()
-                                    && version.ObsVersion is not null
-                                    && scenes.Scenes is not null,
-                                $"{typedBatch.Count} result(s), OBS {version.ObsVersion}, {scenes.Scenes?.Count} scene(s), {stats.ActiveFps:0} fps"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Batch order and duplicates",
-                        async () =>
-                        {
-                            // Repeats one request type with different payloads and interleaves others, so a
-                            // result can only be matched to its request by position.
-                            GetSceneListResponseData? allScenes = await client
-                                .Scenes.GetSceneListAsync(
-                                    new GetSceneListRequestData(),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            string otherScene = allScenes!
-                                .Scenes!.Select(scene => scene.SceneName!)
-                                .First(name =>
-                                    !string.Equals(name, sceneName, StringComparison.Ordinal)
-                                );
-
-                            // The same request type appears three times with two different payloads, so a
-                            // result can only be matched to its request through the reference it returned.
-                            ObsBatchBuilder mixedBatch = new();
-                            BatchRef<GetSceneItemListResponseData> firstRef =
-                                mixedBatch.SceneItems.GetSceneItemList(
-                                    new GetSceneItemListRequestData(sceneName: sceneName)
-                                );
-                            BatchRef<GetVersionResponseData> versionRef =
-                                mixedBatch.General.GetVersion();
-                            BatchRef<GetSceneItemListResponseData> secondRef =
-                                mixedBatch.SceneItems.GetSceneItemList(
-                                    new GetSceneItemListRequestData(sceneName: otherScene)
-                                );
-                            BatchRef<GetSceneItemListResponseData> thirdRef =
-                                mixedBatch.SceneItems.GetSceneItemList(
-                                    new GetSceneItemListRequestData(sceneName: sceneName)
-                                );
-                            _ = mixedBatch.General.GetStats();
-
-                            BatchResults mixed = await client
-                                .CallBatchAsync(
-                                    mixedBatch,
-                                    executionType: RequestBatchExecutionType.SerialRealtime,
-                                    haltOnFailure: false,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            if (mixed.Count != 5 || !mixed.AllSucceeded())
-                            {
-                                return (
-                                    false,
-                                    $"expected 5 successes, got {mixed.Count} with {mixed.GetFailures().Count()} failure(s)"
-                                );
-                            }
-
-                            GetSceneItemListResponseData first = mixed.Get(firstRef);
-                            GetVersionResponseData version = mixed.Get(versionRef);
-                            GetSceneItemListResponseData second = mixed.Get(secondRef);
-                            GetSceneItemListResponseData third = mixed.Get(thirdRef);
-
-                            // The two lookups of the same scene must agree, and differ from the other scene.
-                            int firstCount = first.SceneItems?.Count ?? -1;
-                            int secondCount = second.SceneItems?.Count ?? -1;
-                            int thirdCount = third.SceneItems?.Count ?? -1;
-                            bool repeatsAgree = firstCount == thirdCount;
-                            bool distinguishable =
-                                firstCount != secondCount
-                                || !string.Equals(sceneName, otherScene, StringComparison.Ordinal);
-
-                            return (
-                                repeatsAgree && distinguishable && version.ObsVersion is not null,
-                                $"[{firstCount}, v{version.ObsVersion}, {secondCount}, {thirdCount}] repeats agree = {repeatsAgree}"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Batch partial failure",
-                        async () =>
-                        {
-                            // haltOnFailure false, so the good requests either side of a bad one still run.
-                            ObsBatchBuilder partialBatch = new();
-                            BatchRef<GetVersionResponseData> goodRef =
-                                partialBatch.General.GetVersion();
-                            BatchRef<GetSceneItemListResponseData> badRef =
-                                partialBatch.SceneItems.GetSceneItemList(
-                                    new GetSceneItemListRequestData(sceneName: "__no_such_scene__")
-                                );
-                            _ = partialBatch.General.GetStats();
-
-                            BatchResults partial = await client
-                                .CallBatchAsync(
-                                    partialBatch,
-                                    executionType: RequestBatchExecutionType.SerialRealtime,
-                                    haltOnFailure: false,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            RequestResponsePayload<object>[] failures = [.. partial.GetFailures()];
-                            if (partial.Count != 3 || failures.Length != 1)
-                            {
-                                return (
-                                    false,
-                                    $"{partial.Count} result(s), {failures.Length} failure(s)"
-                                );
-                            }
-
-                            // GetRequiredData surfaces the OBS status rather than a null payload.
-                            string caught;
-                            try
-                            {
-                                _ = partial.Get(badRef);
-                                caught = "no exception";
-                            }
-                            catch (ObsWebSocketRequestException ex)
-                            {
-                                caught = $"code {(int?)ex.StatusCode}";
-                            }
-
-                            // TryGet reports the failure without throwing.
-                            bool tryGetReportedFailure = !partial.TryGet(badRef, out _);
-                            bool neighboursOk =
-                                tryGetReportedFailure
-                                && partial.Get(goodRef).ObsVersion is not null;
-
-                            return (
-                                neighboursOk
-                                    && caught.StartsWith("code ", StringComparison.Ordinal),
-                                $"1 failed ({caught}), neighbours ran"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Event stream buffering",
-                        async () =>
-                        {
-                            // A stream keeps the newest events when a consumer falls behind rather than
-                            // stalling the receive loop, so a small capacity drops the oldest.
-                            using CancellationTokenSource cts =
-                                CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                            cts.CancelAfter(TimeSpan.FromSeconds(10));
-
-                            IAsyncEnumerator<SceneItemEnableStateChangedEventArgs> enumerator =
-                                client
-                                    .SceneItems.SceneItemEnableStateChangedStream(
-                                        capacity: 2,
-                                        cancellationToken: cts.Token
-                                    )
-                                    .GetAsyncEnumerator(cts.Token);
-
-                            try
-                            {
-                                ValueTask<bool> pending = enumerator.MoveNextAsync();
-
-                                // Toggle more times than the buffer holds.
-                                for (int i = 0; i < 4; i++)
-                                {
-                                    _ = await client
-                                        .SceneItems.SetSceneItemEnabledAsync(
-                                            sceneName,
-                                            inputName,
-                                            i % 2 == 0,
-                                            cancellationToken
-                                        )
-                                        .ConfigureAwait(false);
                                 }
+                                catch (OperationCanceledException)
+                                {
+                                    // Expected once both switches are seen or the window elapses.
+                                }
+                            },
+                            CancellationToken.None
+                        );
 
-                                bool first = await pending.ConfigureAwait(false);
-                                return (
-                                    first,
-                                    first
-                                        ? "buffered and delivered under capacity pressure"
-                                        : "no event"
-                                );
-                            }
-                            finally
-                            {
-                                await enumerator.DisposeAsync().ConfigureAwait(false);
-                            }
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Single-request values (non-batch)",
-                        async () =>
-                        {
-                            // The same response types that come back empty inside a batch, fetched singly.
-                            GetSceneItemListResponseData? items = await client
-                                .SceneItems.GetSceneItemListAsync(
-                                    new GetSceneItemListRequestData(sceneName: sceneName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            GetStatsResponseData? st = await client
-                                .General.GetStatsAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            GetVersionResponseData? ver = await client
-                                .General.GetVersionAsync(cancellationToken)
-                                .ConfigureAwait(false);
-
-                            int itemCount = items?.SceneItems?.Count ?? -1;
-                            double fps = st?.ActiveFps ?? 0;
-
-                            return (
-                                itemCount >= 0 && fps > 0 && ver?.ObsVersion is not null,
-                                $"items={itemCount}, {fps:0} fps, v={ver?.ObsVersion}"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Batch parallel execution",
-                        async () =>
-                        {
-                            // OBS pairs each result with another request's response data under parallel
-                            // execution, so reading by reference must refuse rather than return the wrong
-                            // request's payload.
-                            ObsBatchBuilder par = new();
-                            BatchRef<GetVersionResponseData> v = par.General.GetVersion();
-                            _ = par.SceneItems.GetSceneItemList(
-                                new GetSceneItemListRequestData(sceneName: sceneName)
-                            );
-
-                            BatchResults r = await client
-                                .CallBatchAsync(
-                                    par,
-                                    executionType: RequestBatchExecutionType.Parallel,
-                                    haltOnFailure: false,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            string guarded;
-                            try
-                            {
-                                _ = r.Get(v);
-                                guarded = "returned data";
-                            }
-                            catch (ObsWebSocketException ex)
-                            {
-                                guarded = ex.Message.Contains("Parallel", StringComparison.Ordinal)
-                                    ? "refused"
-                                    : "threw: " + ex.Message;
-                            }
-
-                            return (
-                                r.Count == 2
-                                    && guarded == "refused"
-                                    && !r.TryGet(v, out GetVersionResponseData? _),
-                                $"{r.Count} raw result(s), reference {guarded}"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Batch halt on failure",
-                        async () =>
-                        {
-                            ObsBatchBuilder halt = new();
-                            BatchRef<GetVersionResponseData> first = halt.General.GetVersion();
-                            BatchRef<GetSceneItemListResponseData> bad =
-                                halt.SceneItems.GetSceneItemList(
-                                    new GetSceneItemListRequestData(sceneName: "__no_such_scene__")
-                                );
-                            BatchRef<GetStatsResponseData> never = halt.General.GetStats();
-
-                            BatchResults r = await client
-                                .CallBatchAsync(
-                                    halt,
-                                    executionType: RequestBatchExecutionType.SerialRealtime,
-                                    haltOnFailure: true,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            bool firstOk = r.Get(first).ObsVersion is not null;
-                            bool badRejected = !r.TryGet(bad, out GetSceneItemListResponseData? _);
-
-                            // The third request never ran, so reading it explains itself rather than
-                            // returning someone else's result.
-                            string neverMsg;
-                            try
-                            {
-                                _ = r.Get(never);
-                                neverMsg = "returned a result";
-                            }
-                            catch (ObsWebSocketException ex)
-                            {
-                                neverMsg = ex.Message.Contains(
-                                    "never ran",
-                                    StringComparison.Ordinal
-                                )
-                                    ? "explained"
-                                    : "threw: " + ex.Message;
-                            }
-
-                            return (
-                                firstOk && badRejected && neverMsg == "explained",
-                                $"{r.Count} result(s), unrun request {neverMsg}"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "SetInputVolumeMulAsync",
-                        async () =>
-                        {
-                            GetInputVolumeResponseData? before = await client
-                                .Inputs.GetInputVolumeAsync(
-                                    new GetInputVolumeRequestData(inputName: inputName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            double original = before!.InputVolumeMul;
-
-                            await client
-                                .Inputs.SetInputVolumeMulAsync(inputName, 0.5, cancellationToken)
-                                .ConfigureAwait(false);
-                            GetInputVolumeResponseData? after = await client
-                                .Inputs.GetInputVolumeAsync(
-                                    new GetInputVolumeRequestData(inputName: inputName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            double mul = after!.InputVolumeMul;
-
-                            await client
-                                .Inputs.SetInputVolumeMulAsync(
-                                    inputName,
-                                    original,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            return (Math.Abs(mul - 0.5) < 0.01, $"mul={mul:0.###}");
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "SwitchProgramSceneAsync",
-                        async () =>
-                        {
-                            await client
-                                .Scenes.SwitchProgramSceneAsync(
-                                    sceneName,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            GetSceneListResponseData? mid = await client
-                                .Scenes.GetSceneListAsync(
-                                    new GetSceneListRequestData(),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            bool switched = string.Equals(
-                                mid?.CurrentProgramSceneName,
+                        await Task.Delay(250, cancellationToken).ConfigureAwait(false);
+                        await client
+                            .Scenes.SwitchProgramSceneAsync(
                                 sceneName,
-                                StringComparison.Ordinal
-                            );
-
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        await Task.Delay(400, cancellationToken).ConfigureAwait(false);
+                        if (!string.IsNullOrEmpty(originalScene))
+                        {
                             await client
                                 .Scenes.SwitchProgramSceneAsync(
                                     originalScene,
                                     cancellationToken: cancellationToken
                                 )
                                 .ConfigureAwait(false);
-                            GetSceneListResponseData? restored = await client
-                                .Scenes.GetSceneListAsync(
-                                    new GetSceneListRequestData(),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            return (
-                                switched
-                                    && string.Equals(
-                                        restored?.CurrentProgramSceneName,
-                                        originalScene,
-                                        StringComparison.Ordinal
-                                    ),
-                                $"switched={switched}, restored to '{restored?.CurrentProgramSceneName}'"
-                            );
                         }
-                    )
+
+                        await consume.ConfigureAwait(false);
+                        return (
+                            observed.Count >= 2,
+                            $"observed {observed.Count}: {string.Join(" -> ", observed)}"
+                        );
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "FindSceneItemIdAsync",
-                        async () =>
-                        {
-                            long? id = await client
-                                .SceneItems.FindSceneItemIdAsync(
-                                    sceneName,
-                                    inputName,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            long? miss = await client
-                                .SceneItems.FindSceneItemIdAsync(
-                                    sceneName,
-                                    "__absent__",
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            return (
-                                id is not null && miss is null,
-                                $"id={id}, miss={(miss is null ? "null" : "unexpected")}"
+                await TrySettingsCheckAsync("WaitForEventAsync (timeout overload)", async () =>
+                    {
+                        Task<SceneItemEnableStateChangedEventArgs> wait =
+                            client.WaitForEventAsync<SceneItemEnableStateChangedEventArgs>(
+                                TimeSpan.FromSeconds(5),
+                                cancellationToken
                             );
+                        _ = await client
+                            .SceneItems.SetSceneItemEnabledAsync(
+                                sceneName,
+                                inputName,
+                                false,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        try
+                        {
+                            SceneItemEnableStateChangedEventArgs observed =
+                                await wait.ConfigureAwait(false);
+                            return (true, $"enabled={observed.EventData.SceneItemEnabled}");
                         }
-                    )
+                        catch (TimeoutException)
+                        {
+                            return (false, "timed out");
+                        }
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Screenshot helpers",
-                        async () =>
+                await TrySettingsCheckAsync("Typed batch builder", async () =>
+                    {
+                        ObsBatchBuilder batch = new();
+                        BatchRef<GetVersionResponseData> versionRef = batch.General.GetVersion();
+                        _ = batch.General.Sleep(new SleepRequestData(sleepMillis: 25));
+                        BatchRef<GetSceneListResponseData> scenesRef = batch.Scenes.GetSceneList(
+                            new GetSceneListRequestData()
+                        );
+                        BatchRef<GetStatsResponseData> statsRef = batch.General.GetStats();
+
+                        BatchResults typedBatch = await client
+                            .CallBatchAsync(
+                                batch,
+                                executionType: RequestBatchExecutionType.SerialRealtime,
+                                haltOnFailure: false,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        // Each result is read through the reference its request handed back, so neither
+                        // the position nor the response type is restated here.
+                        GetVersionResponseData version = typedBatch.Get(versionRef);
+                        GetSceneListResponseData scenes = typedBatch.Get(scenesRef);
+                        GetStatsResponseData stats = typedBatch.Get(statsRef);
+
+                        return (
+                            typedBatch.Count == 4
+                                && typedBatch.AllSucceeded()
+                                && version.ObsVersion is not null
+                                && scenes.Scenes is not null,
+                            $"{typedBatch.Count} result(s), OBS {version.ObsVersion}, {scenes.Scenes?.Count} scene(s), {stats.ActiveFps:0} fps"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Batch order and duplicates", async () =>
+                    {
+                        // Repeats one request type with different payloads and interleaves others, so a
+                        // result can only be matched to its request by position.
+                        GetSceneListResponseData? allScenes = await client
+                            .Scenes.GetSceneListAsync(
+                                new GetSceneListRequestData(),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        string otherScene = allScenes!
+                            .Scenes!.Select(scene => scene.SceneName!)
+                            .First(name =>
+                                !string.Equals(name, sceneName, StringComparison.Ordinal)
+                            );
+
+                        // The same request type appears three times with two different payloads, so a
+                        // result can only be matched to its request through the reference it returned.
+                        ObsBatchBuilder mixedBatch = new();
+                        BatchRef<GetSceneItemListResponseData> firstRef =
+                            mixedBatch.SceneItems.GetSceneItemList(
+                                new GetSceneItemListRequestData(sceneName: sceneName)
+                            );
+                        BatchRef<GetVersionResponseData> versionRef =
+                            mixedBatch.General.GetVersion();
+                        BatchRef<GetSceneItemListResponseData> secondRef =
+                            mixedBatch.SceneItems.GetSceneItemList(
+                                new GetSceneItemListRequestData(sceneName: otherScene)
+                            );
+                        BatchRef<GetSceneItemListResponseData> thirdRef =
+                            mixedBatch.SceneItems.GetSceneItemList(
+                                new GetSceneItemListRequestData(sceneName: sceneName)
+                            );
+                        _ = mixedBatch.General.GetStats();
+
+                        BatchResults mixed = await client
+                            .CallBatchAsync(
+                                mixedBatch,
+                                executionType: RequestBatchExecutionType.SerialRealtime,
+                                haltOnFailure: false,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        if (mixed.Count != 5 || !mixed.AllSucceeded())
                         {
-                            byte[]? bytes = await client
-                                .Sources.GetSourceScreenshotBytesAsync(
+                            return (
+                                false,
+                                $"expected 5 successes, got {mixed.Count} with {mixed.GetFailures().Count()} failure(s)"
+                            );
+                        }
+
+                        GetSceneItemListResponseData first = mixed.Get(firstRef);
+                        GetVersionResponseData version = mixed.Get(versionRef);
+                        GetSceneItemListResponseData second = mixed.Get(secondRef);
+                        GetSceneItemListResponseData third = mixed.Get(thirdRef);
+
+                        // The two lookups of the same scene must agree, and differ from the other scene.
+                        int firstCount = first.SceneItems?.Count ?? -1;
+                        int secondCount = second.SceneItems?.Count ?? -1;
+                        int thirdCount = third.SceneItems?.Count ?? -1;
+                        bool repeatsAgree = firstCount == thirdCount;
+                        bool distinguishable =
+                            firstCount != secondCount
+                            || !string.Equals(sceneName, otherScene, StringComparison.Ordinal);
+
+                        return (
+                            repeatsAgree && distinguishable && version.ObsVersion is not null,
+                            $"[{firstCount}, v{version.ObsVersion}, {secondCount}, {thirdCount}] repeats agree = {repeatsAgree}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Batch partial failure", async () =>
+                    {
+                        // haltOnFailure false, so the good requests either side of a bad one still run.
+                        ObsBatchBuilder partialBatch = new();
+                        BatchRef<GetVersionResponseData> goodRef =
+                            partialBatch.General.GetVersion();
+                        BatchRef<GetSceneItemListResponseData> badRef =
+                            partialBatch.SceneItems.GetSceneItemList(
+                                new GetSceneItemListRequestData(sceneName: "__no_such_scene__")
+                            );
+                        _ = partialBatch.General.GetStats();
+
+                        BatchResults partial = await client
+                            .CallBatchAsync(
+                                partialBatch,
+                                executionType: RequestBatchExecutionType.SerialRealtime,
+                                haltOnFailure: false,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        RequestResponsePayload<object>[] failures = [.. partial.GetFailures()];
+                        if (partial.Count != 3 || failures.Length != 1)
+                        {
+                            return (
+                                false,
+                                $"{partial.Count} result(s), {failures.Length} failure(s)"
+                            );
+                        }
+
+                        // GetRequiredData surfaces the OBS status rather than a null payload.
+                        string caught;
+                        try
+                        {
+                            _ = partial.Get(badRef);
+                            caught = "no exception";
+                        }
+                        catch (ObsWebSocketRequestException ex)
+                        {
+                            caught = $"code {(int?)ex.StatusCode}";
+                        }
+
+                        // TryGet reports the failure without throwing.
+                        bool tryGetReportedFailure = !partial.TryGet(badRef, out _);
+                        bool neighboursOk =
+                            tryGetReportedFailure && partial.Get(goodRef).ObsVersion is not null;
+
+                        return (
+                            neighboursOk && caught.StartsWith("code ", StringComparison.Ordinal),
+                            $"1 failed ({caught}), neighbours ran"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Event stream buffering", async () =>
+                    {
+                        // A stream keeps the newest events when a consumer falls behind rather than
+                        // stalling the receive loop, so a small capacity drops the oldest.
+                        using CancellationTokenSource cts =
+                            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        cts.CancelAfter(TimeSpan.FromSeconds(10));
+
+                        IAsyncEnumerator<SceneItemEnableStateChangedEventArgs> enumerator = client
+                            .SceneItems.SceneItemEnableStateChangedStream(
+                                capacity: 2,
+                                cancellationToken: cts.Token
+                            )
+                            .GetAsyncEnumerator(cts.Token);
+
+                        try
+                        {
+                            ValueTask<bool> pending = enumerator.MoveNextAsync();
+
+                            // Toggle more times than the buffer holds.
+                            for (int i = 0; i < 4; i++)
+                            {
+                                _ = await client
+                                    .SceneItems.SetSceneItemEnabledAsync(
+                                        sceneName,
+                                        inputName,
+                                        i % 2 == 0,
+                                        cancellationToken
+                                    )
+                                    .ConfigureAwait(false);
+                            }
+
+                            bool first = await pending.ConfigureAwait(false);
+                            return (
+                                first,
+                                first
+                                    ? "buffered and delivered under capacity pressure"
+                                    : "no event"
+                            );
+                        }
+                        finally
+                        {
+                            await enumerator.DisposeAsync().ConfigureAwait(false);
+                        }
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Single-request values (non-batch)", async () =>
+                    {
+                        // The same response types that come back empty inside a batch, fetched singly.
+                        GetSceneItemListResponseData? items = await client
+                            .SceneItems.GetSceneItemListAsync(
+                                new GetSceneItemListRequestData(sceneName: sceneName),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        GetStatsResponseData? st = await client
+                            .General.GetStatsAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        GetVersionResponseData? ver = await client
+                            .General.GetVersionAsync(cancellationToken)
+                            .ConfigureAwait(false);
+
+                        int itemCount = items?.SceneItems?.Count ?? -1;
+                        double fps = st?.ActiveFps ?? 0;
+
+                        return (
+                            itemCount >= 0 && fps > 0 && ver?.ObsVersion is not null,
+                            $"items={itemCount}, {fps:0} fps, v={ver?.ObsVersion}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Batch parallel execution", async () =>
+                    {
+                        // OBS pairs each result with another request's response data under parallel
+                        // execution, so reading by reference must refuse rather than return the wrong
+                        // request's payload.
+                        ObsBatchBuilder par = new();
+                        BatchRef<GetVersionResponseData> v = par.General.GetVersion();
+                        _ = par.SceneItems.GetSceneItemList(
+                            new GetSceneItemListRequestData(sceneName: sceneName)
+                        );
+
+                        BatchResults r = await client
+                            .CallBatchAsync(
+                                par,
+                                executionType: RequestBatchExecutionType.Parallel,
+                                haltOnFailure: false,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        string guarded;
+                        try
+                        {
+                            _ = r.Get(v);
+                            guarded = "returned data";
+                        }
+                        catch (ObsWebSocketException ex)
+                        {
+                            guarded = ex.Message.Contains("Parallel", StringComparison.Ordinal)
+                                ? "refused"
+                                : "threw: " + ex.Message;
+                        }
+
+                        return (
+                            r.Count == 2
+                                && guarded == "refused"
+                                && !r.TryGet(v, out GetVersionResponseData? _),
+                            $"{r.Count} raw result(s), reference {guarded}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Batch halt on failure", async () =>
+                    {
+                        ObsBatchBuilder halt = new();
+                        BatchRef<GetVersionResponseData> first = halt.General.GetVersion();
+                        BatchRef<GetSceneItemListResponseData> bad =
+                            halt.SceneItems.GetSceneItemList(
+                                new GetSceneItemListRequestData(sceneName: "__no_such_scene__")
+                            );
+                        BatchRef<GetStatsResponseData> never = halt.General.GetStats();
+
+                        BatchResults r = await client
+                            .CallBatchAsync(
+                                halt,
+                                executionType: RequestBatchExecutionType.SerialRealtime,
+                                haltOnFailure: true,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        bool firstOk = r.Get(first).ObsVersion is not null;
+                        bool badRejected = !r.TryGet(bad, out GetSceneItemListResponseData? _);
+
+                        // The third request never ran, so reading it explains itself rather than
+                        // returning someone else's result.
+                        string neverMsg;
+                        try
+                        {
+                            _ = r.Get(never);
+                            neverMsg = "returned a result";
+                        }
+                        catch (ObsWebSocketException ex)
+                        {
+                            neverMsg = ex.Message.Contains("never ran", StringComparison.Ordinal)
+                                ? "explained"
+                                : "threw: " + ex.Message;
+                        }
+
+                        return (
+                            firstOk && badRejected && neverMsg == "explained",
+                            $"{r.Count} result(s), unrun request {neverMsg}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("SetInputVolumeMulAsync", async () =>
+                    {
+                        GetInputVolumeResponseData? before = await client
+                            .Inputs.GetInputVolumeAsync(
+                                new GetInputVolumeRequestData(inputName: inputName),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        double original = before!.InputVolumeMul;
+
+                        await client
+                            .Inputs.SetInputVolumeMulAsync(inputName, 0.5, cancellationToken)
+                            .ConfigureAwait(false);
+                        GetInputVolumeResponseData? after = await client
+                            .Inputs.GetInputVolumeAsync(
+                                new GetInputVolumeRequestData(inputName: inputName),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        double mul = after!.InputVolumeMul;
+
+                        await client
+                            .Inputs.SetInputVolumeMulAsync(inputName, original, cancellationToken)
+                            .ConfigureAwait(false);
+                        return (Math.Abs(mul - 0.5) < 0.01, $"mul={mul:0.###}");
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("SwitchProgramSceneAsync", async () =>
+                    {
+                        await client
+                            .Scenes.SwitchProgramSceneAsync(
+                                sceneName,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        GetSceneListResponseData? mid = await client
+                            .Scenes.GetSceneListAsync(
+                                new GetSceneListRequestData(),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        bool switched = string.Equals(
+                            mid?.CurrentProgramSceneName,
+                            sceneName,
+                            StringComparison.Ordinal
+                        );
+
+                        await client
+                            .Scenes.SwitchProgramSceneAsync(
+                                originalScene,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        GetSceneListResponseData? restored = await client
+                            .Scenes.GetSceneListAsync(
+                                new GetSceneListRequestData(),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        return (
+                            switched
+                                && string.Equals(
+                                    restored?.CurrentProgramSceneName,
+                                    originalScene,
+                                    StringComparison.Ordinal
+                                ),
+                            $"switched={switched}, restored to '{restored?.CurrentProgramSceneName}'"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("FindSceneItemIdAsync", async () =>
+                    {
+                        long? id = await client
+                            .SceneItems.FindSceneItemIdAsync(
+                                sceneName,
+                                inputName,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        long? miss = await client
+                            .SceneItems.FindSceneItemIdAsync(
+                                sceneName,
+                                "__absent__",
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        return (
+                            id is not null && miss is null,
+                            $"id={id}, miss={(miss is null ? "null" : "unexpected")}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Screenshot helpers", async () =>
+                    {
+                        byte[]? bytes = await client
+                            .Sources.GetSourceScreenshotBytesAsync(
+                                sceneName,
+                                "png",
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        string path = Path.Combine(
+                            Path.GetTempPath(),
+                            $"obsws_{Guid.NewGuid():N}.png"
+                        );
+                        try
+                        {
+                            await client
+                                .Sources.SaveSourceScreenshotToFileAsync(
                                     sceneName,
+                                    path,
                                     "png",
                                     cancellationToken: cancellationToken
                                 )
                                 .ConfigureAwait(false);
 
-                            string path = Path.Combine(
-                                Path.GetTempPath(),
-                                $"obsws_{Guid.NewGuid():N}.png"
-                            );
-                            try
-                            {
-                                await client
-                                    .Sources.SaveSourceScreenshotToFileAsync(
-                                        sceneName,
-                                        path,
-                                        "png",
-                                        cancellationToken: cancellationToken
-                                    )
-                                    .ConfigureAwait(false);
-
-                                // A PNG starts with the eight byte signature, so this checks real image data
-                                // rather than merely that the call returned.
-                                byte[] written = await File.ReadAllBytesAsync(
-                                        path,
-                                        cancellationToken
-                                    )
-                                    .ConfigureAwait(false);
-                                bool pngOnDisk =
-                                    written.Length > 8
-                                    && written[0] == 0x89
-                                    && written[1] == 0x50
-                                    && written[2] == 0x4E
-                                    && written[3] == 0x47;
-                                bool pngInMemory =
-                                    bytes is { Length: > 8 }
-                                    && bytes[0] == 0x89
-                                    && bytes[1] == 0x50
-                                    && bytes[2] == 0x4E
-                                    && bytes[3] == 0x47;
-
-                                return (
-                                    pngInMemory && pngOnDisk,
-                                    $"{bytes?.Length ?? 0} bytes in memory, {written.Length} on disk"
-                                );
-                            }
-                            finally
-                            {
-                                if (File.Exists(path))
-                                {
-                                    File.Delete(path);
-                                }
-                            }
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Ensure profile and scene collection",
-                        async () =>
-                        {
-                            // Asking for the one already active proves the check without disrupting OBS,
-                            // since switching either of these reloads the whole configuration.
-                            GetProfileListResponseData? profiles = await client
-                                .Config.GetProfileListAsync(cancellationToken)
+                            // A PNG starts with the eight byte signature, so this checks real image data
+                            // rather than merely that the call returned.
+                            byte[] written = await File.ReadAllBytesAsync(path, cancellationToken)
                                 .ConfigureAwait(false);
-                            GetSceneCollectionListResponseData? collections = await client
-                                .Config.GetSceneCollectionListAsync(cancellationToken)
-                                .ConfigureAwait(false);
-
-                            bool profileOk = await client
-                                .Config.EnsureProfileActiveAsync(
-                                    profiles!.CurrentProfileName!,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            bool collectionOk = await client
-                                .Config.EnsureSceneCollectionActiveAsync(
-                                    collections!.CurrentSceneCollectionName!,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            bool absent = await client
-                                .Config.EnsureProfileActiveAsync(
-                                    "__no_such_profile__",
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
+                            bool pngOnDisk =
+                                written.Length > 8
+                                && written[0] == 0x89
+                                && written[1] == 0x50
+                                && written[2] == 0x4E
+                                && written[3] == 0x47;
+                            bool pngInMemory =
+                                bytes is { Length: > 8 }
+                                && bytes[0] == 0x89
+                                && bytes[1] == 0x50
+                                && bytes[2] == 0x4E
+                                && bytes[3] == 0x47;
 
                             return (
-                                profileOk && collectionOk && !absent,
-                                $"profile={profiles.CurrentProfileName}, collection={collections.CurrentSceneCollectionName}, absent reported {absent}"
+                                pngInMemory && pngOnDisk,
+                                $"{bytes?.Length ?? 0} bytes in memory, {written.Length} on disk"
                             );
                         }
-                    )
+                        finally
+                        {
+                            if (File.Exists(path))
+                            {
+                                File.Delete(path);
+                            }
+                        }
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Media transport shorthands",
-                        async () =>
-                        {
-                            await client
-                                .MediaInputs.PlayMediaAsync(inputName, cancellationToken)
-                                .ConfigureAwait(false);
-                            await client
-                                .MediaInputs.PauseMediaAsync(inputName, cancellationToken)
-                                .ConfigureAwait(false);
-                            await client
-                                .MediaInputs.RestartMediaAsync(inputName, cancellationToken)
-                                .ConfigureAwait(false);
-                            await client
-                                .MediaInputs.StopMediaAsync(inputName, cancellationToken)
-                                .ConfigureAwait(false);
+                await TrySettingsCheckAsync("Ensure profile and scene collection", async () =>
+                    {
+                        // Asking for the one already active proves the check without disrupting OBS,
+                        // since switching either of these reloads the whole configuration.
+                        GetProfileListResponseData? profiles = await client
+                            .Config.GetProfileListAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        GetSceneCollectionListResponseData? collections = await client
+                            .Config.GetSceneCollectionListAsync(cancellationToken)
+                            .ConfigureAwait(false);
 
-                            GetMediaInputStatusResponseData? status = await client
-                                .MediaInputs.GetMediaInputStatusAsync(
-                                    new GetMediaInputStatusRequestData(inputName: inputName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
+                        bool profileOk = await client
+                            .Config.EnsureProfileActiveAsync(
+                                profiles!.CurrentProfileName!,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        bool collectionOk = await client
+                            .Config.EnsureSceneCollectionActiveAsync(
+                                collections!.CurrentSceneCollectionName!,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        bool absent = await client
+                            .Config.EnsureProfileActiveAsync(
+                                "__no_such_profile__",
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
 
-                            return (status is not null, $"state={status?.MediaState}");
-                        }
-                    )
+                        return (
+                            profileOk && collectionOk && !absent,
+                            $"profile={profiles.CurrentProfileName}, collection={collections.CurrentSceneCollectionName}, absent reported {absent}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Media transport shorthands", async () =>
+                    {
+                        await client
+                            .MediaInputs.PlayMediaAsync(inputName, cancellationToken)
+                            .ConfigureAwait(false);
+                        await client
+                            .MediaInputs.PauseMediaAsync(inputName, cancellationToken)
+                            .ConfigureAwait(false);
+                        await client
+                            .MediaInputs.RestartMediaAsync(inputName, cancellationToken)
+                            .ConfigureAwait(false);
+                        await client
+                            .MediaInputs.StopMediaAsync(inputName, cancellationToken)
+                            .ConfigureAwait(false);
+
+                        GetMediaInputStatusResponseData? status = await client
+                            .MediaInputs.GetMediaInputStatusAsync(
+                                new GetMediaInputStatusRequestData(inputName: inputName),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        return (status is not null, $"state={status?.MediaState}");
+                    })
                     .ConfigureAwait(false)
             );
 
@@ -1088,320 +1014,292 @@ internal static class ObsRequestSweeps
             // );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Integer fields round trip",
-                        async () =>
-                        {
-                            // The protocol calls every number "Number", so these fields used to
-                            // arrive as double. Writing one and reading it back proves the
-                            // retype survives the wire in both directions, which matters most
-                            // for MessagePack, where an int and a float are different encodings.
-                            long itemId =
-                                await client
-                                    .SceneItems.FindSceneItemIdAsync(
-                                        sceneName,
-                                        inputName,
-                                        cancellationToken
-                                    )
-                                    .ConfigureAwait(false)
-                                ?? throw new InvalidOperationException(
-                                    $"'{inputName}' is not in '{sceneName}'."
-                                );
-
-                            GetSceneItemIndexResponseData originalIndex = await client
-                                .SceneItems.GetSceneItemIndexAsync(
-                                    new GetSceneItemIndexRequestData(
-                                        sceneItemId: itemId,
-                                        sceneName: sceneName
-                                    ),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            await client
-                                .SceneItems.SetSceneItemIndexAsync(
-                                    new SetSceneItemIndexRequestData(
-                                        sceneItemId: itemId,
-                                        sceneItemIndex: 0,
-                                        sceneName: sceneName
-                                    ),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            GetSceneItemIndexResponseData afterIndex = await client
-                                .SceneItems.GetSceneItemIndexAsync(
-                                    new GetSceneItemIndexRequestData(
-                                        sceneItemId: itemId,
-                                        sceneName: sceneName
-                                    ),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            await client
-                                .SceneItems.SetSceneItemIndexAsync(
-                                    new SetSceneItemIndexRequestData(
-                                        sceneItemId: itemId,
-                                        sceneItemIndex: originalIndex.SceneItemIndex,
-                                        sceneName: sceneName
-                                    ),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            // A negative value, since OBS accepts negative sync offsets and a
-                            // sign error would otherwise go unnoticed.
-                            GetInputAudioSyncOffsetResponseData originalOffset = await client
-                                .Inputs.GetInputAudioSyncOffsetAsync(
-                                    new GetInputAudioSyncOffsetRequestData(inputName: inputName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            await client
-                                .Inputs.SetInputAudioSyncOffsetAsync(
-                                    new SetInputAudioSyncOffsetRequestData(
-                                        inputAudioSyncOffset: -125,
-                                        inputName: inputName
-                                    ),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            GetInputAudioSyncOffsetResponseData afterOffset = await client
-                                .Inputs.GetInputAudioSyncOffsetAsync(
-                                    new GetInputAudioSyncOffsetRequestData(inputName: inputName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            await client
-                                .Inputs.SetInputAudioSyncOffsetAsync(
-                                    new SetInputAudioSyncOffsetRequestData(
-                                        inputAudioSyncOffset: originalOffset.InputAudioSyncOffset,
-                                        inputName: inputName
-                                    ),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            return (
-                                afterIndex.SceneItemIndex == 0
-                                    && afterOffset.InputAudioSyncOffset == -125,
-                                $"index {originalIndex.SceneItemIndex} -> {afterIndex.SceneItemIndex}, "
-                                    + $"syncOffset {originalOffset.InputAudioSyncOffset} -> {afterOffset.InputAudioSyncOffset}"
+                await TrySettingsCheckAsync("Integer fields round trip", async () =>
+                    {
+                        // The protocol calls every number "Number", so these fields used to
+                        // arrive as double. Writing one and reading it back proves the
+                        // retype survives the wire in both directions, which matters most
+                        // for MessagePack, where an int and a float are different encodings.
+                        long itemId = await client
+                            .SceneItems.FindSceneItemIdAsync(
+                                sceneName,
+                                inputName,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false)
+                            ?? throw new InvalidOperationException(
+                                $"'{inputName}' is not in '{sceneName}'."
                             );
-                        }
-                    )
+
+                        GetSceneItemIndexResponseData originalIndex = await client
+                            .SceneItems.GetSceneItemIndexAsync(
+                                new GetSceneItemIndexRequestData(
+                                    sceneItemId: itemId,
+                                    sceneName: sceneName
+                                ),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        await client
+                            .SceneItems.SetSceneItemIndexAsync(
+                                new SetSceneItemIndexRequestData(
+                                    sceneItemId: itemId,
+                                    sceneItemIndex: 0,
+                                    sceneName: sceneName
+                                ),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        GetSceneItemIndexResponseData afterIndex = await client
+                            .SceneItems.GetSceneItemIndexAsync(
+                                new GetSceneItemIndexRequestData(
+                                    sceneItemId: itemId,
+                                    sceneName: sceneName
+                                ),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        await client
+                            .SceneItems.SetSceneItemIndexAsync(
+                                new SetSceneItemIndexRequestData(
+                                    sceneItemId: itemId,
+                                    sceneItemIndex: originalIndex.SceneItemIndex,
+                                    sceneName: sceneName
+                                ),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        // A negative value, since OBS accepts negative sync offsets and a
+                        // sign error would otherwise go unnoticed.
+                        GetInputAudioSyncOffsetResponseData originalOffset = await client
+                            .Inputs.GetInputAudioSyncOffsetAsync(
+                                new GetInputAudioSyncOffsetRequestData(inputName: inputName),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        await client
+                            .Inputs.SetInputAudioSyncOffsetAsync(
+                                new SetInputAudioSyncOffsetRequestData(
+                                    inputAudioSyncOffset: -125,
+                                    inputName: inputName
+                                ),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        GetInputAudioSyncOffsetResponseData afterOffset = await client
+                            .Inputs.GetInputAudioSyncOffsetAsync(
+                                new GetInputAudioSyncOffsetRequestData(inputName: inputName),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        await client
+                            .Inputs.SetInputAudioSyncOffsetAsync(
+                                new SetInputAudioSyncOffsetRequestData(
+                                    inputAudioSyncOffset: originalOffset.InputAudioSyncOffset,
+                                    inputName: inputName
+                                ),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        return (
+                            afterIndex.SceneItemIndex == 0
+                                && afterOffset.InputAudioSyncOffset == -125,
+                            $"index {originalIndex.SceneItemIndex} -> {afterIndex.SceneItemIndex}, "
+                                + $"syncOffset {originalOffset.InputAudioSyncOffset} -> {afterOffset.InputAudioSyncOffset}"
+                        );
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Preview scene helpers",
-                        async () =>
+                await TrySettingsCheckAsync("Preview scene helpers", async () =>
+                    {
+                        // Preview only exists in Studio Mode, so turn it on for the check and
+                        // put it back however it was found.
+                        GetStudioModeEnabledResponseData studio = await client
+                            .Ui.GetStudioModeEnabledAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        if (!studio.StudioModeEnabled)
                         {
-                            // Preview only exists in Studio Mode, so turn it on for the check and
-                            // put it back however it was found.
-                            GetStudioModeEnabledResponseData studio = await client
-                                .Ui.GetStudioModeEnabledAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            if (!studio.StudioModeEnabled)
-                            {
-                                await client
-                                    .Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
-                                    .ConfigureAwait(false);
-                            }
-
-                            try
-                            {
-                                // Every switch waits for the event confirming it. OBS points
-                                // Preview at the Program scene while enabling Studio Mode, and
-                                // that lands after StudioModeStateChanged, so a switch that does
-                                // not wait for its own confirmation gets silently undone.
-                                await client
-                                    .Scenes.SwitchPreviewSceneAndWaitAsync(
-                                        sceneName,
-                                        cancellationToken: cancellationToken
-                                    )
-                                    .ConfigureAwait(false);
-                                GetCurrentPreviewSceneResponseData preview = await client
-                                    .Scenes.GetCurrentPreviewSceneAsync(cancellationToken)
-                                    .ConfigureAwait(false);
-
-                                // The plain overload, confirmed by waiting on the event directly.
-                                Task<CurrentPreviewSceneChangedEventArgs> back =
-                                    client.WaitForEventAsync<CurrentPreviewSceneChangedEventArgs>(
-                                        e =>
-                                            string.Equals(
-                                                e.EventData.SceneName,
-                                                originalScene,
-                                                StringComparison.Ordinal
-                                            ),
-                                        TimeSpan.FromSeconds(5),
-                                        cancellationToken
-                                    );
-                                await client
-                                    .Scenes.SwitchPreviewSceneAsync(
-                                        originalScene,
-                                        cancellationToken
-                                    )
-                                    .ConfigureAwait(false);
-                                _ = await back.ConfigureAwait(false);
-
-                                GetCurrentPreviewSceneResponseData restored = await client
-                                    .Scenes.GetCurrentPreviewSceneAsync(cancellationToken)
-                                    .ConfigureAwait(false);
-
-                                bool ok =
-                                    string.Equals(
-                                        preview.SceneName,
-                                        sceneName,
-                                        StringComparison.Ordinal
-                                    )
-                                    && string.Equals(
-                                        restored.SceneName,
-                                        originalScene,
-                                        StringComparison.Ordinal
-                                    );
-
-                                return (
-                                    ok,
-                                    $"wanted {sceneName} got {preview.SceneName}, "
-                                        + $"then wanted {originalScene} got {restored.SceneName}"
-                                );
-                            }
-                            finally
-                            {
-                                if (!studio.StudioModeEnabled)
-                                {
-                                    await client
-                                        .Ui.SetStudioModeEnabledAsync(new(false), cancellationToken)
-                                        .ConfigureAwait(false);
-                                }
-                            }
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "SourceExistsAsync",
-                        async () =>
-                        {
-                            bool present = await client
-                                .Sources.SourceExistsAsync(inputName, cancellationToken)
-                                .ConfigureAwait(false);
-                            bool absent = await client
-                                .Sources.SourceExistsAsync("__absent__", cancellationToken)
-                                .ConfigureAwait(false);
-
-                            return (present && !absent, $"present={present}, absent={absent}");
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "SetInputMutesAsync",
-                        async () =>
-                        {
-                            GetInputMuteResponseData before = await client
-                                .Inputs.GetInputMuteAsync(
-                                    new(inputName: inputName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            // One real input beside one that does not exist, so the returned
-                            // results have to show a success next to a failure.
-                            BatchResults muteResults = await client
-                                .Inputs.SetInputMutesAsync(
-                                    [(inputName, !before.InputMuted), ("__absent__", true)],
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            GetInputMuteResponseData after = await client
-                                .Inputs.GetInputMuteAsync(
-                                    new(inputName: inputName),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
                             await client
-                                .Inputs.SetInputMutesAsync(
-                                    [(inputName, before.InputMuted)],
-                                    cancellationToken
-                                )
+                                .Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
                                 .ConfigureAwait(false);
-
-                            bool ok =
-                                muteResults.Count == 2
-                                && muteResults[0].RequestStatus.Result
-                                && !muteResults[1].RequestStatus.Result
-                                && after.InputMuted == !before.InputMuted;
-
-                            return (
-                                ok,
-                                $"{muteResults.Count} results, muted {before.InputMuted} -> {after.InputMuted}"
-                            );
                         }
-                    )
-                    .ConfigureAwait(false)
-            );
 
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Transition settings read",
-                        async () =>
+                        try
                         {
-                            GetCurrentSceneTransitionResponseData current = await client
-                                .Transitions.GetCurrentSceneTransitionAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            // The typed Get*SettingsAsync helpers deserialize into a settings
-                            // record; the generated request is the way to read the raw JSON.
-                            // A transition with nothing to configure, such as Fade, legitimately
-                            // reports no settings, so the name and kind are what is asserted.
-                            JsonElement? settings = current.TransitionSettings;
-
-                            return (
-                                !string.IsNullOrEmpty(current.TransitionName)
-                                    && !string.IsNullOrEmpty(current.TransitionKind),
-                                $"{current.TransitionName} ({current.TransitionKind}), "
-                                    + $"settings {(settings is null ? "none" : "present")}"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Canvas screenshot helper",
-                        async () =>
-                        {
-                            byte[]? bytes = await client
-                                .Sources.GetSourceScreenshotOnCanvasBytesAsync(
+                            // Every switch waits for the event confirming it. OBS points
+                            // Preview at the Program scene while enabling Studio Mode, and
+                            // that lands after StudioModeStateChanged, so a switch that does
+                            // not wait for its own confirmation gets silently undone.
+                            await client
+                                .Scenes.SwitchPreviewSceneAndWaitAsync(
                                     sceneName,
-                                    "png",
                                     cancellationToken: cancellationToken
                                 )
                                 .ConfigureAwait(false);
+                            GetCurrentPreviewSceneResponseData preview = await client
+                                .Scenes.GetCurrentPreviewSceneAsync(cancellationToken)
+                                .ConfigureAwait(false);
 
-                            bool png =
-                                bytes is { Length: > 8 }
-                                && bytes[0] == 0x89
-                                && bytes[1] == 0x50
-                                && bytes[2] == 0x4E
-                                && bytes[3] == 0x47;
+                            // The plain overload, confirmed by waiting on the event directly.
+                            Task<CurrentPreviewSceneChangedEventArgs> back =
+                                client.WaitForEventAsync<CurrentPreviewSceneChangedEventArgs>(
+                                    e =>
+                                        string.Equals(
+                                            e.EventData.SceneName,
+                                            originalScene,
+                                            StringComparison.Ordinal
+                                        ),
+                                    TimeSpan.FromSeconds(5),
+                                    cancellationToken
+                                );
+                            await client
+                                .Scenes.SwitchPreviewSceneAsync(originalScene, cancellationToken)
+                                .ConfigureAwait(false);
+                            _ = await back.ConfigureAwait(false);
 
-                            return (png, $"{bytes?.Length ?? 0} bytes at canvas size");
+                            GetCurrentPreviewSceneResponseData restored = await client
+                                .Scenes.GetCurrentPreviewSceneAsync(cancellationToken)
+                                .ConfigureAwait(false);
+
+                            bool ok =
+                                string.Equals(
+                                    preview.SceneName,
+                                    sceneName,
+                                    StringComparison.Ordinal
+                                )
+                                && string.Equals(
+                                    restored.SceneName,
+                                    originalScene,
+                                    StringComparison.Ordinal
+                                );
+
+                            return (
+                                ok,
+                                $"wanted {sceneName} got {preview.SceneName}, "
+                                    + $"then wanted {originalScene} got {restored.SceneName}"
+                            );
                         }
-                    )
+                        finally
+                        {
+                            if (!studio.StudioModeEnabled)
+                            {
+                                await client
+                                    .Ui.SetStudioModeEnabledAsync(new(false), cancellationToken)
+                                    .ConfigureAwait(false);
+                            }
+                        }
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("SourceExistsAsync", async () =>
+                    {
+                        bool present = await client
+                            .Sources.SourceExistsAsync(inputName, cancellationToken)
+                            .ConfigureAwait(false);
+                        bool absent = await client
+                            .Sources.SourceExistsAsync("__absent__", cancellationToken)
+                            .ConfigureAwait(false);
+
+                        return (present && !absent, $"present={present}, absent={absent}");
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("SetInputMutesAsync", async () =>
+                    {
+                        GetInputMuteResponseData before = await client
+                            .Inputs.GetInputMuteAsync(new(inputName: inputName), cancellationToken)
+                            .ConfigureAwait(false);
+
+                        // One real input beside one that does not exist, so the returned
+                        // results have to show a success next to a failure.
+                        BatchResults muteResults = await client
+                            .Inputs.SetInputMutesAsync(
+                                [(inputName, !before.InputMuted), ("__absent__", true)],
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        GetInputMuteResponseData after = await client
+                            .Inputs.GetInputMuteAsync(new(inputName: inputName), cancellationToken)
+                            .ConfigureAwait(false);
+
+                        await client
+                            .Inputs.SetInputMutesAsync(
+                                [(inputName, before.InputMuted)],
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        bool ok =
+                            muteResults.Count == 2
+                            && muteResults[0].RequestStatus.Result
+                            && !muteResults[1].RequestStatus.Result
+                            && after.InputMuted == !before.InputMuted;
+
+                        return (
+                            ok,
+                            $"{muteResults.Count} results, muted {before.InputMuted} -> {after.InputMuted}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Transition settings read", async () =>
+                    {
+                        GetCurrentSceneTransitionResponseData current = await client
+                            .Transitions.GetCurrentSceneTransitionAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        // The typed Get*SettingsAsync helpers deserialize into a settings
+                        // record; the generated request is the way to read the raw JSON.
+                        // A transition with nothing to configure, such as Fade, legitimately
+                        // reports no settings, so the name and kind are what is asserted.
+                        JsonElement? settings = current.TransitionSettings;
+
+                        return (
+                            !string.IsNullOrEmpty(current.TransitionName)
+                                && !string.IsNullOrEmpty(current.TransitionKind),
+                            $"{current.TransitionName} ({current.TransitionKind}), "
+                                + $"settings {(settings is null ? "none" : "present")}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Canvas screenshot helper", async () =>
+                    {
+                        byte[]? bytes = await client
+                            .Sources.GetSourceScreenshotOnCanvasBytesAsync(
+                                sceneName,
+                                "png",
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        bool png =
+                            bytes is { Length: > 8 }
+                            && bytes[0] == 0x89
+                            && bytes[1] == 0x50
+                            && bytes[2] == 0x4E
+                            && bytes[3] == 0x47;
+
+                        return (png, $"{bytes?.Length ?? 0} bytes at canvas size");
+                    })
                     .ConfigureAwait(false)
             );
 
@@ -1523,779 +1421,733 @@ internal static class ObsRequestSweeps
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Low level Add and raw results",
-                        async () =>
-                        {
-                            // Hand rolled batch: Add covers anything the generated methods do not,
-                            // and the raw payload helpers read it back.
-                            ObsBatchBuilder raw = new();
-                            _ = raw.Add("GetVersion");
-                            _ = raw.Add("GetStats");
+                await TrySettingsCheckAsync("Low level Add and raw results", async () =>
+                    {
+                        // Hand rolled batch: Add covers anything the generated methods do not,
+                        // and the raw payload helpers read it back.
+                        ObsBatchBuilder raw = new();
+                        _ = raw.Add("GetVersion");
+                        _ = raw.Add("GetStats");
 
-                            BatchResults rawResults = await client
-                                .CallBatchAsync(
-                                    raw,
-                                    executionType: RequestBatchExecutionType.SerialRealtime,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
+                        BatchResults rawResults = await client
+                            .CallBatchAsync(
+                                raw,
+                                executionType: RequestBatchExecutionType.SerialRealtime,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
 
-                            GetVersionResponseData? v = rawResults
-                                .Raw[0]
-                                .GetData<GetVersionResponseData>();
+                        GetVersionResponseData? v = rawResults
+                            .Raw[0]
+                            .GetData<GetVersionResponseData>();
 
-                            // And the same request without any batch at all.
-                            GetVersionResponseData? direct = await client
-                                .CallAsync<GetVersionResponseData>(
-                                    "GetVersion",
-                                    null,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
+                        // And the same request without any batch at all.
+                        GetVersionResponseData? direct = await client
+                            .CallAsync<GetVersionResponseData>(
+                                "GetVersion",
+                                null,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
 
-                            bool ok =
-                                rawResults.Count == 2
-                                && v is not null
-                                && direct is not null
-                                && string.Equals(
-                                    v.ObsVersion,
-                                    direct.ObsVersion,
-                                    StringComparison.Ordinal
-                                );
-
-                            return (
-                                ok,
-                                $"raw batch {rawResults.Count}, CallAsync {direct?.ObsVersion}"
+                        bool ok =
+                            rawResults.Count == 2
+                            && v is not null
+                            && direct is not null
+                            && string.Equals(
+                                v.ObsVersion,
+                                direct.ObsVersion,
+                                StringComparison.Ordinal
                             );
-                        }
-                    )
+
+                        return (
+                            ok,
+                            $"raw batch {rawResults.Count}, CallAsync {direct?.ObsVersion}"
+                        );
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Scene item list reindexed",
-                        async () =>
+                await TrySettingsCheckAsync("Scene item list reindexed", async () =>
+                    {
+                        // Reindexing asks OBS for the basic scene item list, a different shape
+                        // from every other sceneItems array, so the event needs its own stub.
+                        GetSceneItemListResponseData items = await client
+                            .SceneItems.GetSceneItemListAsync(
+                                new GetSceneItemListRequestData(sceneName: sceneName),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        if (items.SceneItems.Count == 0)
                         {
-                            // Reindexing asks OBS for the basic scene item list, a different shape
-                            // from every other sceneItems array, so the event needs its own stub.
-                            GetSceneItemListResponseData items = await client
-                                .SceneItems.GetSceneItemListAsync(
-                                    new GetSceneItemListRequestData(sceneName: sceneName),
+                            return (false, "no scene items to reindex");
+                        }
+
+                        long id = items.SceneItems[0].SceneItemId;
+                        int index = items.SceneItems[0].SceneItemIndex;
+
+                        Task<SceneItemListReindexedEventArgs> reindexed =
+                            client.WaitForEventAsync<SceneItemListReindexedEventArgs>(
+                                timeout: TimeSpan.FromSeconds(5),
+                                cancellationToken: cancellationToken
+                            );
+
+                        await client
+                            .SceneItems.SetSceneItemIndexAsync(
+                                new SetSceneItemIndexRequestData(
+                                    sceneItemId: id,
+                                    sceneItemIndex: index,
+                                    sceneName: sceneName
+                                ),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        SceneItemListReindexedEventArgs args = await reindexed.ConfigureAwait(
+                            false
+                        );
+
+                        SceneItemOrderStub? moved = args.EventData.SceneItems.Find(i =>
+                            i.SceneItemId == id
+                        );
+
+                        return (
+                            moved is not null
+                                && string.Equals(
+                                    args.EventData.SceneName,
+                                    sceneName,
+                                    StringComparison.Ordinal
+                                ),
+                            $"{args.EventData.SceneItems.Count} item(s) reindexed, "
+                                + $"item {id} at index {moved?.SceneItemIndex}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Input volume meters", async () =>
+                    {
+                        // High rate event with its own stub. It was read as an InputStub and
+                        // failed on the kind fields it never sends, so it never fired at all.
+                        // A collection with no audio input reports no meters at all, which
+                        // says nothing about whether the payload reads correctly.
+                        GetInputListResponseData present = await client
+                            .Inputs.GetInputListAsync(new(), cancellationToken)
+                            .ConfigureAwait(false);
+                        string? seeded = null;
+                        if (
+                            !present.Inputs.Exists(i =>
+                                i.InputKind.Contains("wasapi", StringComparison.Ordinal)
+                            )
+                        )
+                        {
+                            // OBS meters only the inputs it considers active, which means
+                            // the ones in the program scene. Anywhere else reports nothing.
+                            GetSceneListResponseData live = await client
+                                .Scenes.GetSceneListAsync(new(), cancellationToken)
+                                .ConfigureAwait(false);
+                            seeded = $"__obsws_meter_{Guid.NewGuid():N}"[..22];
+                            await client
+                                .Inputs.CreateInputAsync(
+                                    new(
+                                        inputName: seeded,
+                                        inputKind: kinds.AudioCapture!,
+                                        sceneName: live.CurrentProgramSceneName ?? sceneName
+                                    ),
                                     cancellationToken
                                 )
                                 .ConfigureAwait(false);
-                            if (items.SceneItems.Count == 0)
-                            {
-                                return (false, "no scene items to reindex");
-                            }
+                        }
 
-                            long id = items.SceneItems[0].SceneItemId;
-                            int index = items.SceneItems[0].SceneItemIndex;
+                        EventSubscription? before = client.CurrentEventSubscriptions;
+                        await client
+                            .ReidentifyAsync(
+                                (uint)(
+                                    (before ?? EventSubscription.All)
+                                    | EventSubscription.InputVolumeMeters
+                                ),
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
 
-                            Task<SceneItemListReindexedEventArgs> reindexed =
-                                client.WaitForEventAsync<SceneItemListReindexedEventArgs>(
+                        try
+                        {
+                            InputVolumeMetersEventArgs meters = await client
+                                .WaitForEventAsync<InputVolumeMetersEventArgs>(
                                     timeout: TimeSpan.FromSeconds(5),
                                     cancellationToken: cancellationToken
-                                );
-
-                            await client
-                                .SceneItems.SetSceneItemIndexAsync(
-                                    new SetSceneItemIndexRequestData(
-                                        sceneItemId: id,
-                                        sceneItemIndex: index,
-                                        sceneName: sceneName
-                                    ),
-                                    cancellationToken
                                 )
                                 .ConfigureAwait(false);
 
-                            SceneItemListReindexedEventArgs args = await reindexed.ConfigureAwait(
-                                false
+                            InputVolumeMeterStub? first =
+                                meters.EventData.Inputs.Count > 0
+                                    ? meters.EventData.Inputs[0]
+                                    : null;
+
+                            // An input with no audio channels reports an empty level list, so
+                            // the levels are checked where they exist rather than required.
+                            bool levelsWellFormed = meters.EventData.Inputs.TrueForAll(i =>
+                                i.InputLevelsMul.TrueForAll(channel => channel.Count == 3)
                             );
+                            int channels = meters.EventData.Inputs.Sum(i => i.InputLevelsMul.Count);
 
-                            SceneItemOrderStub? moved = args.EventData.SceneItems.Find(i =>
-                                i.SceneItemId == id
-                            );
-
-                            return (
-                                moved is not null
-                                    && string.Equals(
-                                        args.EventData.SceneName,
-                                        sceneName,
-                                        StringComparison.Ordinal
-                                    ),
-                                $"{args.EventData.SceneItems.Count} item(s) reindexed, "
-                                    + $"item {id} at index {moved?.SceneItemIndex}"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Input volume meters",
-                        async () =>
-                        {
-                            // High rate event with its own stub. It was read as an InputStub and
-                            // failed on the kind fields it never sends, so it never fired at all.
-                            // A collection with no audio input reports no meters at all, which
-                            // says nothing about whether the payload reads correctly.
-                            GetInputListResponseData present = await client
-                                .Inputs.GetInputListAsync(new(), cancellationToken)
-                                .ConfigureAwait(false);
-                            string? seeded = null;
-                            if (
-                                !present.Inputs.Exists(i =>
-                                    i.InputKind.Contains("wasapi", StringComparison.Ordinal)
-                                )
-                            )
-                            {
-                                // OBS meters only the inputs it considers active, which means
-                                // the ones in the program scene. Anywhere else reports nothing.
-                                GetSceneListResponseData live = await client
-                                    .Scenes.GetSceneListAsync(new(), cancellationToken)
-                                    .ConfigureAwait(false);
-                                seeded = $"__obsws_meter_{Guid.NewGuid():N}"[..22];
-                                await client
-                                    .Inputs.CreateInputAsync(
-                                        new(
-                                            inputName: seeded,
-                                            inputKind: kinds.AudioCapture!,
-                                            sceneName: live.CurrentProgramSceneName ?? sceneName
-                                        ),
-                                        cancellationToken
-                                    )
-                                    .ConfigureAwait(false);
-                            }
-
-                            EventSubscription? before = client.CurrentEventSubscriptions;
-                            await client
-                                .ReidentifyAsync(
-                                    (uint)(
-                                        (before ?? EventSubscription.All)
-                                        | EventSubscription.InputVolumeMeters
-                                    ),
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            try
-                            {
-                                InputVolumeMetersEventArgs meters = await client
-                                    .WaitForEventAsync<InputVolumeMetersEventArgs>(
-                                        timeout: TimeSpan.FromSeconds(5),
-                                        cancellationToken: cancellationToken
-                                    )
-                                    .ConfigureAwait(false);
-
-                                InputVolumeMeterStub? first =
-                                    meters.EventData.Inputs.Count > 0
-                                        ? meters.EventData.Inputs[0]
-                                        : null;
-
-                                // An input with no audio channels reports an empty level list, so
-                                // the levels are checked where they exist rather than required.
-                                bool levelsWellFormed = meters.EventData.Inputs.TrueForAll(i =>
-                                    i.InputLevelsMul.TrueForAll(channel => channel.Count == 3)
-                                );
-                                int channels = meters.EventData.Inputs.Sum(i =>
-                                    i.InputLevelsMul.Count
-                                );
-
-                                bool ok =
-                                    first is not null
-                                    && !string.IsNullOrEmpty(first.InputName)
-                                    && Guid.TryParse(first.InputUuid, out _)
-                                    && levelsWellFormed;
-
-                                return (
-                                    ok,
-                                    $"{meters.EventData.Inputs.Count} input(s), first '{first?.InputName}', "
-                                        + $"{channels} channel(s) total, three levels each = "
-                                        + $"{levelsWellFormed}"
-                                );
-                            }
-                            finally
-                            {
-                                if (before is not null)
-                                {
-                                    await client
-                                        .ReidentifyAsync(
-                                            (uint)before.Value,
-                                            cancellationToken: CancellationToken.None
-                                        )
-                                        .ConfigureAwait(false);
-                                }
-
-                                if (seeded is not null)
-                                {
-                                    await client
-                                        .Inputs.RemoveInputAsync(
-                                            new(inputName: seeded),
-                                            CancellationToken.None
-                                        )
-                                        .ConfigureAwait(false);
-                                }
-                            }
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Handles address by name and by uuid",
-                        async () =>
-                        {
-                            // The point of a uuid handle is that it survives a rename. Both forms
-                            // have to reach the same scene for that to be worth anything.
-                            SceneHandle byName = sceneName;
-                            SceneOperations resolved = await client
-                                .Scene(byName)
-                                .ResolveAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            SceneHandle byUuid = resolved.Handle;
-
-                            GetSceneItemListResponseData viaName = await client
-                                .Scene(byName)
-                                .GetItemListAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            GetSceneItemListResponseData viaUuid = await client
-                                .Scene(byUuid)
-                                .GetItemListAsync(cancellationToken)
-                                .ConfigureAwait(false);
-
-                            string renamed = sceneName + "_renamed";
-                            await client
-                                .Scene(byUuid)
-                                .SetNameAsync(renamed, cancellationToken)
-                                .ConfigureAwait(false);
-
-                            bool uuidStillWorks;
-                            try
-                            {
-                                _ = await client
-                                    .Scene(byUuid)
-                                    .GetItemListAsync(cancellationToken)
-                                    .ConfigureAwait(false);
-                                uuidStillWorks = true;
-                            }
-                            catch (ObsWebSocketRequestException)
-                            {
-                                uuidStillWorks = false;
-                            }
-
-                            bool nameNowMisses;
-                            try
-                            {
-                                _ = await client
-                                    .Scene(byName)
-                                    .GetItemListAsync(cancellationToken)
-                                    .ConfigureAwait(false);
-                                nameNowMisses = false;
-                            }
-                            catch (ObsWebSocketRequestException)
-                            {
-                                nameNowMisses = true;
-                            }
-
-                            await client
-                                .Scene(byUuid)
-                                .SetNameAsync(sceneName, CancellationToken.None)
-                                .ConfigureAwait(false);
-
-                            return (
-                                byUuid.IsResolved
-                                    && viaName.SceneItems.Count == viaUuid.SceneItems.Count
-                                    && uuidStillWorks
-                                    && nameNowMisses,
-                                $"resolved to {byUuid.Uuid}, both read {viaUuid.SceneItems.Count} "
-                                    + $"item(s); after a rename the uuid still resolves "
-                                    + $"({uuidStillWorks}) and the name does not ({nameNowMisses})"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "A miss says what does exist",
-                        async () =>
-                        {
-                            // OBS answers ResourceNotFound and the name you already gave it. The
-                            // list is in hand from the lookup, so the client can do better.
-                            ObsWebSocketResourceNotFoundException ex =
-                                await ExpectThrowAsync<ObsWebSocketResourceNotFoundException>(() =>
-                                        client
-                                            .Scenes.ResolveAsync(
-                                                "__obsws_no_such_scene",
-                                                cancellationToken
-                                            )
-                                            .AsTask()
-                                    )
-                                    .ConfigureAwait(false);
-
-                            return (
-                                ex.Available.Count > 0
-                                    && ex.Message.Contains(
-                                        "__obsws_no_such_scene",
-                                        StringComparison.Ordinal
-                                    )
-                                    && ex.Available.Contains(sceneName, StringComparer.Ordinal),
-                                $"named {ex.Available.Count} scene(s), including the one the run made"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "A scene item resolves by source name",
-                        async () =>
-                        {
-                            // The one lookup that is not a convenience: OBS addresses scene items
-                            // by a number nothing else reports.
-                            SceneItemOperations item = await client
-                                .Scene(sceneName)
-                                .ItemAsync(inputName, cancellationToken: cancellationToken)
-                                .ConfigureAwait(false);
-
-                            GetSceneItemEnabledResponseData enabled = await item.GetEnabledAsync(
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            // Navigating back up reaches the scene the item is in.
-                            GetSceneItemListResponseData siblings = await item
-                                .Scene.GetItemListAsync(cancellationToken)
-                                .ConfigureAwait(false);
-
-                            return (
-                                item.Handle.SceneItemId >= 0 && siblings.SceneItems.Count > 0,
-                                $"'{inputName}' is item {item.Handle.SceneItemId}, enabled "
-                                    + $"{enabled.SceneItemEnabled}, among {siblings.SceneItems.Count} "
-                                    + "in its scene"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Canvases category",
-                        async () =>
-                        {
-                            // The only request in its category. Its array carries no item type in
-                            // the protocol definition, so the stub is taken from the request
-                            // handler and has to be checked against a real OBS on both transports.
-                            GetCanvasListResponseData canvases = await client
-                                .Canvases.GetCanvasListAsync(cancellationToken)
-                                .ConfigureAwait(false);
-
-                            CanvasStub? main = canvases.Canvases.Find(c => c.CanvasFlags.Main);
                             bool ok =
-                                canvases.Canvases.Count > 0
-                                && main is not null
-                                && !string.IsNullOrEmpty(main.CanvasName)
-                                && Guid.TryParse(main.CanvasUuid, out _)
-                                && main.CanvasVideoSettings.BaseWidth > 0
-                                && main.CanvasVideoSettings.BaseHeight > 0
-                                && main.CanvasVideoSettings.FpsNumerator > 0;
+                                first is not null
+                                && !string.IsNullOrEmpty(first.InputName)
+                                && Guid.TryParse(first.InputUuid, out _)
+                                && levelsWellFormed;
 
                             return (
                                 ok,
-                                $"{canvases.Canvases.Count} canvas(es), main '{main?.CanvasName}' "
-                                    + $"{main?.CanvasVideoSettings.BaseWidth}x{main?.CanvasVideoSettings.BaseHeight} "
-                                    + $"@ {main?.CanvasVideoSettings.FpsNumerator}/{main?.CanvasVideoSettings.FpsDenominator}, "
-                                    + $"flags MAIN={main?.CanvasFlags.Main} MIX_AUDIO={main?.CanvasFlags.MixAudio}"
+                                $"{meters.EventData.Inputs.Count} input(s), first '{first?.InputName}', "
+                                    + $"{channels} channel(s) total, three levels each = "
+                                    + $"{levelsWellFormed}"
                             );
                         }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Request with neither payload",
-                        async () =>
+                        finally
                         {
-                            // The one generated shape nothing else exercises: no request data and
-                            // no response. Pointing Preview at the scene already in Program makes
-                            // the transition a no-op, so the check is safe to run.
-                            GetStudioModeEnabledResponseData studio = await client
-                                .Ui.GetStudioModeEnabledAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            if (!studio.StudioModeEnabled)
+                            if (before is not null)
                             {
                                 await client
-                                    .Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
-                                    .ConfigureAwait(false);
-                            }
-
-                            try
-                            {
-                                GetSceneListResponseData before = await client
-                                    .Scenes.GetSceneListAsync(new(), cancellationToken)
-                                    .ConfigureAwait(false);
-                                string program = before.CurrentProgramSceneName!;
-
-                                // Plain switch, not the waiting variant: OBS raises no
-                                // CurrentPreviewSceneChanged when the preview is already that
-                                // scene, which enabling Studio Mode has just made it.
-                                await client
-                                    .Scenes.SwitchPreviewSceneAsync(program, cancellationToken)
-                                    .ConfigureAwait(false);
-
-                                await client
-                                    .Transitions.TriggerStudioModeTransitionAsync(cancellationToken)
-                                    .ConfigureAwait(false);
-
-                                GetSceneListResponseData after = await client
-                                    .Scenes.GetSceneListAsync(new(), cancellationToken)
-                                    .ConfigureAwait(false);
-
-                                return (
-                                    string.Equals(
-                                        after.CurrentProgramSceneName,
-                                        program,
-                                        StringComparison.Ordinal
-                                    ),
-                                    $"transitioned, program still '{after.CurrentProgramSceneName}'"
-                                );
-                            }
-                            finally
-                            {
-                                if (!studio.StudioModeEnabled)
-                                {
-                                    await client
-                                        .Ui.SetStudioModeEnabledAsync(new(false), cancellationToken)
-                                        .ConfigureAwait(false);
-                                }
-                            }
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Nested request object",
-                        async () =>
-                        {
-                            // keyModifiers is the one generated nested record, a distinct shape
-                            // from the flat request payloads. F13 is not bound by default, so the
-                            // press does nothing.
-                            await client
-                                .General.TriggerHotkeyByKeySequenceAsync(
-                                    new TriggerHotkeyByKeySequenceRequestData(
-                                        keyId: "OBS_KEY_F13",
-                                        keyModifiers: new TriggerHotkeyByKeySequenceRequestData_KeyModifiers(
-                                            shift: false,
-                                            control: true,
-                                            alt: false,
-                                            command: false
-                                        )
-                                    ),
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-
-                            return (true, "nested keyModifiers accepted");
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Remaining stub types",
-                        async () =>
-                        {
-                            // Monitor, output and transition stubs are generated the same way as
-                            // the scene and input ones, so one read each covers the shape.
-                            GetMonitorListResponseData monitors = await client
-                                .Ui.GetMonitorListAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            GetSceneTransitionListResponseData transitions = await client
-                                .Transitions.GetSceneTransitionListAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            bool ok =
-                                monitors.Monitors.Count > 0
-                                && transitions.Transitions.Count > 0
-                                && outputs.Outputs.Count > 0
-                                && monitors.Monitors[0].MonitorWidth > 0
-                                && !string.IsNullOrEmpty(transitions.Transitions[0].TransitionName)
-                                && !string.IsNullOrEmpty(outputs.Outputs[0].OutputName);
-
-                            return (
-                                ok,
-                                $"{monitors.Monitors.Count} monitor(s) first {monitors.Monitors[0].MonitorWidth}px, "
-                                    + $"{transitions.Transitions.Count} transition(s), {outputs.Outputs.Count} output(s)"
-                            );
-                        }
-                    )
-                    .ConfigureAwait(false)
-            );
-
-            results.Add(
-                await TrySettingsCheckAsync(
-                        "Classic handler and subscriptions",
-                        async () =>
-                        {
-                            // The stream path is covered above; this is the += path, plus the
-                            // negotiated subscription flags the client reports.
-                            TaskCompletionSource seen = new(
-                                TaskCreationOptions.RunContinuationsAsynchronously
-                            );
-                            string? observed = null;
-                            void Handler(object? sender, SceneCreatedEventArgs e)
-                            {
-                                observed = e.EventData.SceneName;
-                                _ = seen.TrySetResult();
-                            }
-
-                            client.Scenes.SceneCreated += Handler;
-                            string probe = $"__obsws_handler_{Guid.NewGuid():N}"[..24];
-                            try
-                            {
-                                await client
-                                    .Scenes.CreateSceneAsync(
-                                        new CreateSceneRequestData(sceneName: probe),
-                                        cancellationToken
+                                    .ReidentifyAsync(
+                                        (uint)before.Value,
+                                        cancellationToken: CancellationToken.None
                                     )
                                     .ConfigureAwait(false);
-                                await seen
-                                    .Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken)
-                                    .ConfigureAwait(false);
                             }
-                            finally
+
+                            if (seeded is not null)
                             {
-                                client.Scenes.SceneCreated -= Handler;
                                 await client
-                                    .Scenes.RemoveSceneAsync(
-                                        new RemoveSceneRequestData(sceneName: probe),
+                                    .Inputs.RemoveInputAsync(
+                                        new(inputName: seeded),
                                         CancellationToken.None
                                     )
                                     .ConfigureAwait(false);
                             }
-
-                            EventSubscription? subs = client.CurrentEventSubscriptions;
-
-                            return (
-                                string.Equals(observed, probe, StringComparison.Ordinal)
-                                    && subs is not null
-                                    && subs.Value.HasFlag(EventSubscription.Scenes),
-                                $"handler saw '{observed}', subscriptions {subs}"
-                            );
                         }
-                    )
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Every way of sending a request",
-                        async () =>
+                await TrySettingsCheckAsync("Handles address by name and by uuid", async () =>
+                    {
+                        // The point of a uuid handle is that it survives a rename. Both forms
+                        // have to reach the same scene for that to be worth anything.
+                        SceneHandle byName = sceneName;
+                        SceneOperations resolved = await client
+                            .Scene(byName)
+                            .ResolveAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        SceneHandle byUuid = resolved.Handle;
+
+                        GetSceneItemListResponseData viaName = await client
+                            .Scene(byName)
+                            .GetItemListAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        GetSceneItemListResponseData viaUuid = await client
+                            .Scene(byUuid)
+                            .GetItemListAsync(cancellationToken)
+                            .ConfigureAwait(false);
+
+                        string renamed = sceneName + "_renamed";
+                        await client
+                            .Scene(byUuid)
+                            .SetNameAsync(renamed, cancellationToken)
+                            .ConfigureAwait(false);
+
+                        bool uuidStillWorks;
+                        try
                         {
-                            // One request, reached six ways, so no path is left unexercised.
-                            // 1. The generated request on its category group.
-                            GetVersionResponseData viaGroup = await client
-                                .General.GetVersionAsync(cancellationToken)
+                            _ = await client
+                                .Scene(byUuid)
+                                .GetItemListAsync(cancellationToken)
                                 .ConfigureAwait(false);
+                            uuidStillWorks = true;
+                        }
+                        catch (ObsWebSocketRequestException)
+                        {
+                            uuidStillWorks = false;
+                        }
 
-                            // 2. The low level typed call, for a reference type response.
-                            GetVersionResponseData? viaCall = await client
-                                .CallAsync<GetVersionResponseData>(
-                                    "GetVersion",
-                                    null,
-                                    cancellationToken: cancellationToken
+                        bool nameNowMisses;
+                        try
+                        {
+                            _ = await client
+                                .Scene(byName)
+                                .GetItemListAsync(cancellationToken)
+                                .ConfigureAwait(false);
+                            nameNowMisses = false;
+                        }
+                        catch (ObsWebSocketRequestException)
+                        {
+                            nameNowMisses = true;
+                        }
+
+                        await client
+                            .Scene(byUuid)
+                            .SetNameAsync(sceneName, CancellationToken.None)
+                            .ConfigureAwait(false);
+
+                        return (
+                            byUuid.IsResolved
+                                && viaName.SceneItems.Count == viaUuid.SceneItems.Count
+                                && uuidStillWorks
+                                && nameNowMisses,
+                            $"resolved to {byUuid.Uuid}, both read {viaUuid.SceneItems.Count} "
+                                + $"item(s); after a rename the uuid still resolves "
+                                + $"({uuidStillWorks}) and the name does not ({nameNowMisses})"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("A miss says what does exist", async () =>
+                    {
+                        // OBS answers ResourceNotFound and the name you already gave it. The
+                        // list is in hand from the lookup, so the client can do better.
+                        ObsWebSocketResourceNotFoundException ex =
+                            await ExpectThrowAsync<ObsWebSocketResourceNotFoundException>(() =>
+                                    client
+                                        .Scenes.ResolveAsync(
+                                            "__obsws_no_such_scene",
+                                            cancellationToken
+                                        )
+                                        .AsTask()
                                 )
                                 .ConfigureAwait(false);
 
-                            // 3. The low level untyped call, for a value type response.
-                            JsonElement? viaValue = await client
-                                .CallAsyncValue<JsonElement>(
-                                    "GetVersion",
-                                    null,
-                                    cancellationToken: cancellationToken
+                        return (
+                            ex.Available.Count > 0
+                                && ex.Message.Contains(
+                                    "__obsws_no_such_scene",
+                                    StringComparison.Ordinal
                                 )
-                                .ConfigureAwait(false);
-                            string? viaRawJson = viaValue?.GetProperty("obsVersion").GetString();
+                                && ex.Available.Contains(sceneName, StringComparer.Ordinal),
+                            $"named {ex.Available.Count} scene(s), including the one the run made"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
 
-                            // 4. A hand built JsonElement as the request payload.
-                            using JsonDocument requestBody = JsonDocument.Parse(
-                                $$"""{"sceneName":"{{sceneName}}"}"""
+            results.Add(
+                await TrySettingsCheckAsync("A scene item resolves by source name", async () =>
+                    {
+                        // The one lookup that is not a convenience: OBS addresses scene items
+                        // by a number nothing else reports.
+                        SceneItemOperations item = await client
+                            .Scene(sceneName)
+                            .ItemAsync(inputName, cancellationToken: cancellationToken)
+                            .ConfigureAwait(false);
+
+                        GetSceneItemEnabledResponseData enabled = await item.GetEnabledAsync(
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        // Navigating back up reaches the scene the item is in.
+                        GetSceneItemListResponseData siblings = await item
+                            .Scene.GetItemListAsync(cancellationToken)
+                            .ConfigureAwait(false);
+
+                        return (
+                            item.Handle.SceneItemId >= 0 && siblings.SceneItems.Count > 0,
+                            $"'{inputName}' is item {item.Handle.SceneItemId}, enabled "
+                                + $"{enabled.SceneItemEnabled}, among {siblings.SceneItems.Count} "
+                                + "in its scene"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Canvases category", async () =>
+                    {
+                        // The only request in its category. Its array carries no item type in
+                        // the protocol definition, so the stub is taken from the request
+                        // handler and has to be checked against a real OBS on both transports.
+                        GetCanvasListResponseData canvases = await client
+                            .Canvases.GetCanvasListAsync(cancellationToken)
+                            .ConfigureAwait(false);
+
+                        CanvasStub? main = canvases.Canvases.Find(c => c.CanvasFlags.Main);
+                        bool ok =
+                            canvases.Canvases.Count > 0
+                            && main is not null
+                            && !string.IsNullOrEmpty(main.CanvasName)
+                            && Guid.TryParse(main.CanvasUuid, out _)
+                            && main.CanvasVideoSettings.BaseWidth > 0
+                            && main.CanvasVideoSettings.BaseHeight > 0
+                            && main.CanvasVideoSettings.FpsNumerator > 0;
+
+                        return (
+                            ok,
+                            $"{canvases.Canvases.Count} canvas(es), main '{main?.CanvasName}' "
+                                + $"{main?.CanvasVideoSettings.BaseWidth}x{main?.CanvasVideoSettings.BaseHeight} "
+                                + $"@ {main?.CanvasVideoSettings.FpsNumerator}/{main?.CanvasVideoSettings.FpsDenominator}, "
+                                + $"flags MAIN={main?.CanvasFlags.Main} MIX_AUDIO={main?.CanvasFlags.MixAudio}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Request with neither payload", async () =>
+                    {
+                        // The one generated shape nothing else exercises: no request data and
+                        // no response. Pointing Preview at the scene already in Program makes
+                        // the transition a no-op, so the check is safe to run.
+                        GetStudioModeEnabledResponseData studio = await client
+                            .Ui.GetStudioModeEnabledAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        if (!studio.StudioModeEnabled)
+                        {
+                            await client
+                                .Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
+                                .ConfigureAwait(false);
+                        }
+
+                        try
+                        {
+                            GetSceneListResponseData before = await client
+                                .Scenes.GetSceneListAsync(new(), cancellationToken)
+                                .ConfigureAwait(false);
+                            string program = before.CurrentProgramSceneName!;
+
+                            // Plain switch, not the waiting variant: OBS raises no
+                            // CurrentPreviewSceneChanged when the preview is already that
+                            // scene, which enabling Studio Mode has just made it.
+                            await client
+                                .Scenes.SwitchPreviewSceneAsync(program, cancellationToken)
+                                .ConfigureAwait(false);
+
+                            await client
+                                .Transitions.TriggerStudioModeTransitionAsync(cancellationToken)
+                                .ConfigureAwait(false);
+
+                            GetSceneListResponseData after = await client
+                                .Scenes.GetSceneListAsync(new(), cancellationToken)
+                                .ConfigureAwait(false);
+
+                            return (
+                                string.Equals(
+                                    after.CurrentProgramSceneName,
+                                    program,
+                                    StringComparison.Ordinal
+                                ),
+                                $"transitioned, program still '{after.CurrentProgramSceneName}'"
                             );
-                            JsonElement? viaJsonBody = await client
+                        }
+                        finally
+                        {
+                            if (!studio.StudioModeEnabled)
+                            {
+                                await client
+                                    .Ui.SetStudioModeEnabledAsync(new(false), cancellationToken)
+                                    .ConfigureAwait(false);
+                            }
+                        }
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Nested request object", async () =>
+                    {
+                        // keyModifiers is the one generated nested record, a distinct shape
+                        // from the flat request payloads. F13 is not bound by default, so the
+                        // press does nothing.
+                        await client
+                            .General.TriggerHotkeyByKeySequenceAsync(
+                                new TriggerHotkeyByKeySequenceRequestData(
+                                    keyId: "OBS_KEY_F13",
+                                    keyModifiers: new TriggerHotkeyByKeySequenceRequestData_KeyModifiers(
+                                        shift: false,
+                                        control: true,
+                                        alt: false,
+                                        command: false
+                                    )
+                                ),
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        return (true, "nested keyModifiers accepted");
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Remaining stub types", async () =>
+                    {
+                        // Monitor, output and transition stubs are generated the same way as
+                        // the scene and input ones, so one read each covers the shape.
+                        GetMonitorListResponseData monitors = await client
+                            .Ui.GetMonitorListAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        GetSceneTransitionListResponseData transitions = await client
+                            .Transitions.GetSceneTransitionListAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        bool ok =
+                            monitors.Monitors.Count > 0
+                            && transitions.Transitions.Count > 0
+                            && outputs.Outputs.Count > 0
+                            && monitors.Monitors[0].MonitorWidth > 0
+                            && !string.IsNullOrEmpty(transitions.Transitions[0].TransitionName)
+                            && !string.IsNullOrEmpty(outputs.Outputs[0].OutputName);
+
+                        return (
+                            ok,
+                            $"{monitors.Monitors.Count} monitor(s) first {monitors.Monitors[0].MonitorWidth}px, "
+                                + $"{transitions.Transitions.Count} transition(s), {outputs.Outputs.Count} output(s)"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Classic handler and subscriptions", async () =>
+                    {
+                        // The stream path is covered above; this is the += path, plus the
+                        // negotiated subscription flags the client reports.
+                        TaskCompletionSource seen = new(
+                            TaskCreationOptions.RunContinuationsAsynchronously
+                        );
+                        string? observed = null;
+                        void Handler(object? sender, SceneCreatedEventArgs e)
+                        {
+                            observed = e.EventData.SceneName;
+                            _ = seen.TrySetResult();
+                        }
+
+                        client.Scenes.SceneCreated += Handler;
+                        string probe = $"__obsws_handler_{Guid.NewGuid():N}"[..24];
+                        try
+                        {
+                            await client
+                                .Scenes.CreateSceneAsync(
+                                    new CreateSceneRequestData(sceneName: probe),
+                                    cancellationToken
+                                )
+                                .ConfigureAwait(false);
+                            await seen
+                                .Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken)
+                                .ConfigureAwait(false);
+                        }
+                        finally
+                        {
+                            client.Scenes.SceneCreated -= Handler;
+                            await client
+                                .Scenes.RemoveSceneAsync(
+                                    new RemoveSceneRequestData(sceneName: probe),
+                                    CancellationToken.None
+                                )
+                                .ConfigureAwait(false);
+                        }
+
+                        EventSubscription? subs = client.CurrentEventSubscriptions;
+
+                        return (
+                            string.Equals(observed, probe, StringComparison.Ordinal)
+                                && subs is not null
+                                && subs.Value.HasFlag(EventSubscription.Scenes),
+                            $"handler saw '{observed}', subscriptions {subs}"
+                        );
+                    })
+                    .ConfigureAwait(false)
+            );
+
+            results.Add(
+                await TrySettingsCheckAsync("Every way of sending a request", async () =>
+                    {
+                        // One request, reached six ways, so no path is left unexercised.
+                        // 1. The generated request on its category group.
+                        GetVersionResponseData viaGroup = await client
+                            .General.GetVersionAsync(cancellationToken)
+                            .ConfigureAwait(false);
+
+                        // 2. The low level typed call, for a reference type response.
+                        GetVersionResponseData? viaCall = await client
+                            .CallAsync<GetVersionResponseData>(
+                                "GetVersion",
+                                null,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+
+                        // 3. The low level untyped call, for a value type response.
+                        JsonElement? viaValue = await client
+                            .CallAsyncValue<JsonElement>(
+                                "GetVersion",
+                                null,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        string? viaRawJson = viaValue?.GetProperty("obsVersion").GetString();
+
+                        // 4. A hand built JsonElement as the request payload.
+                        using JsonDocument requestBody = JsonDocument.Parse(
+                            $$"""{"sceneName":"{{sceneName}}"}"""
+                        );
+                        JsonElement? viaJsonBody = await client
+                            .CallAsyncValue<JsonElement>(
+                                "GetSceneItemList",
+                                requestBody.RootElement,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        int itemsViaJsonBody = viaJsonBody
+                            ?.GetProperty("sceneItems")
+                            .GetArrayLength()
+                            ?? -1;
+
+                        // 5. The typed batch builder.
+                        ObsBatchBuilder builder = new();
+                        BatchRef<GetVersionResponseData> batched = builder.General.GetVersion();
+                        BatchResults built = await client
+                            .CallBatchAsync(
+                                builder,
+                                executionType: RequestBatchExecutionType.SerialRealtime,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        string viaBatch = built.Get(batched).ObsVersion;
+
+                        // 6. A hand rolled batch item, with a JsonElement payload.
+                        using JsonDocument batchBody = JsonDocument.Parse(
+                            $$"""{"sceneName":"{{sceneName}}"}"""
+                        );
+                        List<RequestResponsePayload<object>> viaRawBatch = await client
+                            .CallBatchAsync(
+                                [
+                                    new BatchRequestItem("GetVersion", null),
+                                    new BatchRequestItem("GetSceneItemList", batchBody.RootElement),
+                                ],
+                                executionType: RequestBatchExecutionType.SerialRealtime,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        string? viaRawBatchVersion = viaRawBatch[0]
+                            .GetData<GetVersionResponseData>()
+                            ?.ObsVersion;
+
+                        // 7. A consumer's own JsonSerializerContext, so a type this library
+                        // has never heard of is sent without hand building a JsonElement.
+                        JsonElement? viaConsumerContext = await client
+                            .CallAsyncValue<JsonElement>(
+                                "GetSceneItemList",
+                                new ConsumerSceneRequest(sceneName),
+                                ExampleRequestContext.Default.ConsumerSceneRequest,
+                                cancellationToken: cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                        int itemsViaContext = viaConsumerContext
+                            ?.GetProperty("sceneItems")
+                            .GetArrayLength()
+                            ?? -1;
+
+                        // And the one shape that is not supported, asserted as unsupported:
+                        // an anonymous object has no metadata in the serializer context.
+                        string anonymous;
+                        try
+                        {
+                            _ = await client
                                 .CallAsyncValue<JsonElement>(
                                     "GetSceneItemList",
-                                    requestBody.RootElement,
+                                    new { sceneName },
                                     cancellationToken: cancellationToken
                                 )
                                 .ConfigureAwait(false);
-                            int itemsViaJsonBody =
-                                viaJsonBody?.GetProperty("sceneItems").GetArrayLength() ?? -1;
-
-                            // 5. The typed batch builder.
-                            ObsBatchBuilder builder = new();
-                            BatchRef<GetVersionResponseData> batched = builder.General.GetVersion();
-                            BatchResults built = await client
-                                .CallBatchAsync(
-                                    builder,
-                                    executionType: RequestBatchExecutionType.SerialRealtime,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            string viaBatch = built.Get(batched).ObsVersion;
-
-                            // 6. A hand rolled batch item, with a JsonElement payload.
-                            using JsonDocument batchBody = JsonDocument.Parse(
-                                $$"""{"sceneName":"{{sceneName}}"}"""
-                            );
-                            List<RequestResponsePayload<object>> viaRawBatch = await client
-                                .CallBatchAsync(
-                                    [
-                                        new BatchRequestItem("GetVersion", null),
-                                        new BatchRequestItem(
-                                            "GetSceneItemList",
-                                            batchBody.RootElement
-                                        ),
-                                    ],
-                                    executionType: RequestBatchExecutionType.SerialRealtime,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            string? viaRawBatchVersion = viaRawBatch[0]
-                                .GetData<GetVersionResponseData>()
-                                ?.ObsVersion;
-
-                            // 7. A consumer's own JsonSerializerContext, so a type this library
-                            // has never heard of is sent without hand building a JsonElement.
-                            JsonElement? viaConsumerContext = await client
-                                .CallAsyncValue<JsonElement>(
-                                    "GetSceneItemList",
-                                    new ConsumerSceneRequest(sceneName),
-                                    ExampleRequestContext.Default.ConsumerSceneRequest,
-                                    cancellationToken: cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            int itemsViaContext =
-                                viaConsumerContext?.GetProperty("sceneItems").GetArrayLength()
-                                ?? -1;
-
-                            // And the one shape that is not supported, asserted as unsupported:
-                            // an anonymous object has no metadata in the serializer context.
-                            string anonymous;
-                            try
-                            {
-                                _ = await client
-                                    .CallAsyncValue<JsonElement>(
-                                        "GetSceneItemList",
-                                        new { sceneName },
-                                        cancellationToken: cancellationToken
-                                    )
-                                    .ConfigureAwait(false);
-                                anonymous = "unexpectedly accepted";
-                            }
-                            catch (ObsWebSocketSerializationException)
-                            {
-                                anonymous = "refused";
-                            }
-
-                            string expected = viaGroup.ObsVersion;
-                            bool allAgree =
-                                viaCall?.ObsVersion == expected
-                                && viaRawJson == expected
-                                && viaBatch == expected
-                                && viaRawBatchVersion == expected
-                                && itemsViaJsonBody >= 0
-                                && itemsViaContext == itemsViaJsonBody
-                                && anonymous == "refused";
-
-                            return (
-                                allAgree,
-                                $"seven paths agree on {expected}, JsonElement body and consumer "
-                                    + $"context both read {itemsViaJsonBody} item(s), anonymous "
-                                    + $"object {anonymous}"
-                            );
+                            anonymous = "unexpectedly accepted";
                         }
-                    )
+                        catch (ObsWebSocketSerializationException)
+                        {
+                            anonymous = "refused";
+                        }
+
+                        string expected = viaGroup.ObsVersion;
+                        bool allAgree =
+                            viaCall?.ObsVersion == expected
+                            && viaRawJson == expected
+                            && viaBatch == expected
+                            && viaRawBatchVersion == expected
+                            && itemsViaJsonBody >= 0
+                            && itemsViaContext == itemsViaJsonBody
+                            && anonymous == "refused";
+
+                        return (
+                            allAgree,
+                            $"seven paths agree on {expected}, JsonElement body and consumer "
+                                + $"context both read {itemsViaJsonBody} item(s), anonymous "
+                                + $"object {anonymous}"
+                        );
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Typed exception on a rejected request",
-                        async () =>
+                await TrySettingsCheckAsync("Typed exception on a rejected request", async () =>
+                    {
+                        try
                         {
-                            try
-                            {
-                                _ = await client
-                                    .SceneItems.GetSceneItemListAsync(
-                                        new GetSceneItemListRequestData(
-                                            sceneName: "__no_such_scene__"
-                                        ),
-                                        cancellationToken
-                                    )
-                                    .ConfigureAwait(false);
-                                return (false, "no exception");
-                            }
-                            catch (ObsWebSocketRequestException ex)
-                            {
-                                return (
-                                    ex.StatusCode == RequestStatusCode.ResourceNotFound
-                                        && ex.RequestType == "GetSceneItemList",
-                                    $"{ex.RequestType} code {(int?)ex.StatusCode}"
-                                );
-                            }
+                            _ = await client
+                                .SceneItems.GetSceneItemListAsync(
+                                    new GetSceneItemListRequestData(sceneName: "__no_such_scene__"),
+                                    cancellationToken
+                                )
+                                .ConfigureAwait(false);
+                            return (false, "no exception");
                         }
-                    )
+                        catch (ObsWebSocketRequestException ex)
+                        {
+                            return (
+                                ex.StatusCode == RequestStatusCode.ResourceNotFound
+                                    && ex.RequestType == "GetSceneItemList",
+                                $"{ex.RequestType} code {(int?)ex.StatusCode}"
+                            );
+                        }
+                    })
                     .ConfigureAwait(false)
             );
 
             results.Add(
-                await TrySettingsCheckAsync(
-                        "Output state helpers",
-                        async () =>
-                        {
-                            bool recording = await client
-                                .Record.IsRecordActiveAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            bool streaming = await client
-                                .Stream.IsStreamActiveAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            bool virtualCam = await client
-                                .Outputs.IsVirtualCamActiveAsync(cancellationToken)
-                                .ConfigureAwait(false);
+                await TrySettingsCheckAsync("Output state helpers", async () =>
+                    {
+                        bool recording = await client
+                            .Record.IsRecordActiveAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        bool streaming = await client
+                            .Stream.IsStreamActiveAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        bool virtualCam = await client
+                            .Outputs.IsVirtualCamActiveAsync(cancellationToken)
+                            .ConfigureAwait(false);
 
-                            // Each helper has to agree with the request it wraps.
-                            GetRecordStatusResponseData? recordStatus = await client
-                                .Record.GetRecordStatusAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            GetStreamStatusResponseData? streamStatus = await client
-                                .Stream.GetStreamStatusAsync(cancellationToken)
-                                .ConfigureAwait(false);
-                            GetVirtualCamStatusResponseData? camStatus = await client
-                                .Outputs.GetVirtualCamStatusAsync(cancellationToken)
-                                .ConfigureAwait(false);
+                        // Each helper has to agree with the request it wraps.
+                        GetRecordStatusResponseData? recordStatus = await client
+                            .Record.GetRecordStatusAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        GetStreamStatusResponseData? streamStatus = await client
+                            .Stream.GetStreamStatusAsync(cancellationToken)
+                            .ConfigureAwait(false);
+                        GetVirtualCamStatusResponseData? camStatus = await client
+                            .Outputs.GetVirtualCamStatusAsync(cancellationToken)
+                            .ConfigureAwait(false);
 
-                            bool agrees =
-                                recording == recordStatus?.OutputActive
-                                && streaming == streamStatus?.OutputActive
-                                && virtualCam == camStatus?.OutputActive;
+                        bool agrees =
+                            recording == recordStatus?.OutputActive
+                            && streaming == streamStatus?.OutputActive
+                            && virtualCam == camStatus?.OutputActive;
 
-                            return (
-                                agrees,
-                                $"record={recording}, stream={streaming}, virtualCam={virtualCam}, agrees={agrees}"
-                            );
-                        }
-                    )
+                        return (
+                            agrees,
+                            $"record={recording}, stream={streaming}, virtualCam={virtualCam}, agrees={agrees}"
+                        );
+                    })
                     .ConfigureAwait(false)
             );
         }
@@ -2555,84 +2407,65 @@ internal static class ObsRequestSweeps
 
         try
         {
-            await Probe(
-                    "GetCanvasList",
-                    () => client.Canvases.GetCanvasListAsync(cancellationToken)
+            await Probe("GetCanvasList", () =>
+                    client.Canvases.GetCanvasListAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetPersistentData",
-                    () =>
-                        client.Config.GetPersistentDataAsync(
-                            new(
-                                realm: "OBS_WEBSOCKET_DATA_REALM_PROFILE",
-                                slotName: "__obsws_sweep"
-                            ),
-                            cancellationToken
-                        )
+            await Probe("GetPersistentData", () =>
+                    client.Config.GetPersistentDataAsync(
+                        new(realm: "OBS_WEBSOCKET_DATA_REALM_PROFILE", slotName: "__obsws_sweep"),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSceneCollectionList",
-                    () => client.Config.GetSceneCollectionListAsync(cancellationToken)
+            await Probe("GetSceneCollectionList", () =>
+                    client.Config.GetSceneCollectionListAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetProfileList",
-                    () => client.Config.GetProfileListAsync(cancellationToken)
+            await Probe("GetProfileList", () =>
+                    client.Config.GetProfileListAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetProfileParameter",
-                    () =>
-                        client.Config.GetProfileParameterAsync(
-                            new(parameterCategory: "General", parameterName: "Name"),
-                            cancellationToken
-                        )
+            await Probe("GetProfileParameter", () =>
+                    client.Config.GetProfileParameterAsync(
+                        new(parameterCategory: "General", parameterName: "Name"),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetVideoSettings",
-                    () => client.Config.GetVideoSettingsAsync(cancellationToken)
+            await Probe("GetVideoSettings", () =>
+                    client.Config.GetVideoSettingsAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetStreamServiceSettings",
-                    () => client.Config.GetStreamServiceSettingsAsync(cancellationToken)
+            await Probe("GetStreamServiceSettings", () =>
+                    client.Config.GetStreamServiceSettingsAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetRecordDirectory",
-                    () => client.Config.GetRecordDirectoryAsync(cancellationToken)
+            await Probe("GetRecordDirectory", () =>
+                    client.Config.GetRecordDirectoryAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetSourceFilterDefaultSettings",
-                    () =>
-                        client.Filters.GetSourceFilterDefaultSettingsAsync(
-                            new(filterKind: filterKind),
-                            cancellationToken
-                        )
+            await Probe("GetSourceFilterDefaultSettings", () =>
+                    client.Filters.GetSourceFilterDefaultSettingsAsync(
+                        new(filterKind: filterKind),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSourceFilterList",
-                    () =>
-                        client.Filters.GetSourceFilterListAsync(
-                            new(sourceName: mediaInput),
-                            cancellationToken
-                        )
+            await Probe("GetSourceFilterList", () =>
+                    client.Filters.GetSourceFilterListAsync(
+                        new(sourceName: mediaInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSourceFilter",
-                    () =>
-                        client.Filters.GetSourceFilterAsync(
-                            new(filterName: FixtureFilterName, sourceName: mediaInput),
-                            cancellationToken
-                        )
+            await Probe("GetSourceFilter", () =>
+                    client.Filters.GetSourceFilterAsync(
+                        new(filterName: FixtureFilterName, sourceName: mediaInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
@@ -2643,129 +2476,96 @@ internal static class ObsRequestSweeps
             await Probe("GetHotkeyList", () => client.General.GetHotkeyListAsync(cancellationToken))
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetSpecialInputs",
-                    () => client.Inputs.GetSpecialInputsAsync(cancellationToken)
+            await Probe("GetSpecialInputs", () =>
+                    client.Inputs.GetSpecialInputsAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputDefaultSettings",
-                    () =>
-                        client.Inputs.GetInputDefaultSettingsAsync(
-                            new(inputKind: inputKind),
-                            cancellationToken
-                        )
+            await Probe("GetInputDefaultSettings", () =>
+                    client.Inputs.GetInputDefaultSettingsAsync(
+                        new(inputKind: inputKind),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputSettings",
-                    () =>
-                        client.Inputs.GetInputSettingsAsync(
-                            new(inputName: inputName),
-                            cancellationToken
-                        )
+            await Probe("GetInputSettings", () =>
+                    client.Inputs.GetInputSettingsAsync(
+                        new(inputName: inputName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputMute",
-                    () =>
-                        client.Inputs.GetInputMuteAsync(
-                            new(inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("GetInputMute", () =>
+                    client.Inputs.GetInputMuteAsync(new(inputName: audioInput), cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputVolume",
-                    () =>
-                        client.Inputs.GetInputVolumeAsync(
-                            new(inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("GetInputVolume", () =>
+                    client.Inputs.GetInputVolumeAsync(new(inputName: audioInput), cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputAudioBalance",
-                    () =>
-                        client.Inputs.GetInputAudioBalanceAsync(
-                            new(inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("GetInputAudioBalance", () =>
+                    client.Inputs.GetInputAudioBalanceAsync(
+                        new(inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputAudioSyncOffset",
-                    () =>
-                        client.Inputs.GetInputAudioSyncOffsetAsync(
-                            new(inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("GetInputAudioSyncOffset", () =>
+                    client.Inputs.GetInputAudioSyncOffsetAsync(
+                        new(inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputAudioMonitorType",
-                    () =>
-                        client.Inputs.GetInputAudioMonitorTypeAsync(
-                            new(inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("GetInputAudioMonitorType", () =>
+                    client.Inputs.GetInputAudioMonitorTypeAsync(
+                        new(inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputAudioTracks",
-                    () =>
-                        client.Inputs.GetInputAudioTracksAsync(
-                            new(inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("GetInputAudioTracks", () =>
+                    client.Inputs.GetInputAudioTracksAsync(
+                        new(inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputDeinterlaceMode",
-                    () =>
-                        client.Inputs.GetInputDeinterlaceModeAsync(
-                            new(inputName: mediaInput),
-                            cancellationToken
-                        )
+            await Probe("GetInputDeinterlaceMode", () =>
+                    client.Inputs.GetInputDeinterlaceModeAsync(
+                        new(inputName: mediaInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputDeinterlaceFieldOrder",
-                    () =>
-                        client.Inputs.GetInputDeinterlaceFieldOrderAsync(
-                            new(inputName: mediaInput),
-                            cancellationToken
-                        )
+            await Probe("GetInputDeinterlaceFieldOrder", () =>
+                    client.Inputs.GetInputDeinterlaceFieldOrderAsync(
+                        new(inputName: mediaInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetInputPropertiesListPropertyItems",
-                    () =>
-                        client.Inputs.GetInputPropertiesListPropertyItemsAsync(
-                            new(propertyName: "device_id", inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("GetInputPropertiesListPropertyItems", () =>
+                    client.Inputs.GetInputPropertiesListPropertyItemsAsync(
+                        new(propertyName: "device_id", inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetMediaInputStatus",
-                    () =>
-                        client.MediaInputs.GetMediaInputStatusAsync(
-                            new(inputName: mediaInput),
-                            cancellationToken
-                        )
+            await Probe("GetMediaInputStatus", () =>
+                    client.MediaInputs.GetMediaInputStatusAsync(
+                        new(inputName: mediaInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetVirtualCamStatus",
-                    () => client.Outputs.GetVirtualCamStatusAsync(cancellationToken)
+            await Probe("GetVirtualCamStatus", () =>
+                    client.Outputs.GetVirtualCamStatusAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetReplayBufferStatus",
-                    () => client.Outputs.GetReplayBufferStatusAsync(cancellationToken)
+            await Probe("GetReplayBufferStatus", () =>
+                    client.Outputs.GetReplayBufferStatusAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
             // GetLastReplayBufferReplay is left untested rather than prepared for. Starting and
@@ -2773,46 +2573,38 @@ internal static class ObsRequestSweeps
             // GetOutputList, on obs_encoder_get_width against the encoder the buffer had just
             // freed. Enumerating outputs while one is being torn down is not something a client
             // can make safe, and this sweep is not worth an OBS restart per run.
-            await Probe(
-                    "GetLastReplayBufferReplay",
-                    () => client.Outputs.GetLastReplayBufferReplayAsync(cancellationToken)
+            await Probe("GetLastReplayBufferReplay", () =>
+                    client.Outputs.GetLastReplayBufferReplayAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetOutputStatus",
-                    () =>
-                        client.Outputs.GetOutputStatusAsync(
-                            new(outputName: outputName),
-                            cancellationToken
-                        )
+            await Probe("GetOutputStatus", () =>
+                    client.Outputs.GetOutputStatusAsync(
+                        new(outputName: outputName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetOutputSettings",
-                    () =>
-                        client.Outputs.GetOutputSettingsAsync(
-                            new(outputName: outputName),
-                            cancellationToken
-                        )
+            await Probe("GetOutputSettings", () =>
+                    client.Outputs.GetOutputSettingsAsync(
+                        new(outputName: outputName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetRecordStatus",
-                    () => client.Record.GetRecordStatusAsync(cancellationToken)
+            await Probe("GetRecordStatus", () =>
+                    client.Record.GetRecordStatusAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
 
             if (groupName is not null)
             {
-                await Probe(
-                        "GetGroupSceneItemList",
-                        () =>
-                            client.SceneItems.GetGroupSceneItemListAsync(
-                                new(sceneName: groupName),
-                                cancellationToken
-                            )
+                await Probe("GetGroupSceneItemList", () =>
+                        client.SceneItems.GetGroupSceneItemListAsync(
+                            new(sceneName: groupName),
+                            cancellationToken
+                        )
                     )
                     .ConfigureAwait(false);
             }
@@ -2823,139 +2615,111 @@ internal static class ObsRequestSweeps
                 untested.Add("GetGroupSceneItemList (no group; the protocol cannot create one)");
             }
 
-            await Probe(
-                    "GetSceneItemId",
-                    () =>
-                        client.SceneItems.GetSceneItemIdAsync(
-                            new(sourceName: itemSourceName, sceneName: readScene),
-                            cancellationToken
-                        )
+            await Probe("GetSceneItemId", () =>
+                    client.SceneItems.GetSceneItemIdAsync(
+                        new(sourceName: itemSourceName, sceneName: readScene),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSceneItemSource",
-                    () =>
-                        client.SceneItems.GetSceneItemSourceAsync(
-                            new(sceneItemId: sceneItemId, sceneName: readScene),
-                            cancellationToken
-                        )
+            await Probe("GetSceneItemSource", () =>
+                    client.SceneItems.GetSceneItemSourceAsync(
+                        new(sceneItemId: sceneItemId, sceneName: readScene),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSceneItemTransform",
-                    () =>
-                        client.SceneItems.GetSceneItemTransformAsync(
-                            new(sceneItemId: sceneItemId, sceneName: readScene),
-                            cancellationToken
-                        )
+            await Probe("GetSceneItemTransform", () =>
+                    client.SceneItems.GetSceneItemTransformAsync(
+                        new(sceneItemId: sceneItemId, sceneName: readScene),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSceneItemEnabled",
-                    () =>
-                        client.SceneItems.GetSceneItemEnabledAsync(
-                            new(sceneItemId: sceneItemId, sceneName: readScene),
-                            cancellationToken
-                        )
+            await Probe("GetSceneItemEnabled", () =>
+                    client.SceneItems.GetSceneItemEnabledAsync(
+                        new(sceneItemId: sceneItemId, sceneName: readScene),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSceneItemLocked",
-                    () =>
-                        client.SceneItems.GetSceneItemLockedAsync(
-                            new(sceneItemId: sceneItemId, sceneName: readScene),
-                            cancellationToken
-                        )
+            await Probe("GetSceneItemLocked", () =>
+                    client.SceneItems.GetSceneItemLockedAsync(
+                        new(sceneItemId: sceneItemId, sceneName: readScene),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSceneItemIndex",
-                    () =>
-                        client.SceneItems.GetSceneItemIndexAsync(
-                            new(sceneItemId: sceneItemId, sceneName: readScene),
-                            cancellationToken
-                        )
+            await Probe("GetSceneItemIndex", () =>
+                    client.SceneItems.GetSceneItemIndexAsync(
+                        new(sceneItemId: sceneItemId, sceneName: readScene),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSceneItemBlendMode",
-                    () =>
-                        client.SceneItems.GetSceneItemBlendModeAsync(
-                            new(sceneItemId: sceneItemId, sceneName: readScene),
-                            cancellationToken
-                        )
+            await Probe("GetSceneItemBlendMode", () =>
+                    client.SceneItems.GetSceneItemBlendModeAsync(
+                        new(sceneItemId: sceneItemId, sceneName: readScene),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetCurrentProgramScene",
-                    () => client.Scenes.GetCurrentProgramSceneAsync(cancellationToken)
+            await Probe("GetCurrentProgramScene", () =>
+                    client.Scenes.GetCurrentProgramSceneAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetCurrentPreviewScene",
-                    () => client.Scenes.GetCurrentPreviewSceneAsync(cancellationToken)
+            await Probe("GetCurrentPreviewScene", () =>
+                    client.Scenes.GetCurrentPreviewSceneAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSceneSceneTransitionOverride",
-                    () =>
-                        client.Scenes.GetSceneSceneTransitionOverrideAsync(
-                            new(sceneName: sceneName),
-                            cancellationToken
-                        )
+            await Probe("GetSceneSceneTransitionOverride", () =>
+                    client.Scenes.GetSceneSceneTransitionOverrideAsync(
+                        new(sceneName: sceneName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetSourceActive",
-                    () =>
-                        client.Sources.GetSourceActiveAsync(
-                            new(sourceName: inputName),
-                            cancellationToken
-                        )
+            await Probe("GetSourceActive", () =>
+                    client.Sources.GetSourceActiveAsync(
+                        new(sourceName: inputName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSourceScreenshot",
-                    () =>
-                        client.Sources.GetSourceScreenshotAsync(
-                            new(imageFormat: "png", sourceName: sceneName),
-                            cancellationToken
-                        )
+            await Probe("GetSourceScreenshot", () =>
+                    client.Sources.GetSourceScreenshotAsync(
+                        new(imageFormat: "png", sourceName: sceneName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetStreamStatus",
-                    () => client.Stream.GetStreamStatusAsync(cancellationToken)
+            await Probe("GetStreamStatus", () =>
+                    client.Stream.GetStreamStatusAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetTransitionKindList",
-                    () => client.Transitions.GetTransitionKindListAsync(cancellationToken)
+            await Probe("GetTransitionKindList", () =>
+                    client.Transitions.GetTransitionKindListAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetSceneTransitionList",
-                    () => client.Transitions.GetSceneTransitionListAsync(cancellationToken)
+            await Probe("GetSceneTransitionList", () =>
+                    client.Transitions.GetSceneTransitionListAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetCurrentSceneTransition",
-                    () => client.Transitions.GetCurrentSceneTransitionAsync(cancellationToken)
+            await Probe("GetCurrentSceneTransition", () =>
+                    client.Transitions.GetCurrentSceneTransitionAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "GetCurrentSceneTransitionCursor",
-                    () => client.Transitions.GetCurrentSceneTransitionCursorAsync(cancellationToken)
+            await Probe("GetCurrentSceneTransitionCursor", () =>
+                    client.Transitions.GetCurrentSceneTransitionCursorAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "GetStudioModeEnabled",
-                    () => client.Ui.GetStudioModeEnabledAsync(cancellationToken)
+            await Probe("GetStudioModeEnabled", () =>
+                    client.Ui.GetStudioModeEnabledAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
             await Probe("GetMonitorList", () => client.Ui.GetMonitorListAsync(cancellationToken))
@@ -3064,22 +2828,15 @@ internal static class ObsRequestSweeps
         string outputName = outputs.Outputs[0].OutputName;
 
         // ── Fixture ──────────────────────────────────────────────────────────
-        await Probe(
-                "CreateScene",
-                () => client.Scenes.CreateSceneAsync(new(sceneName: sceneName), cancellationToken)
+        await Probe("CreateScene", () =>
+                client.Scenes.CreateSceneAsync(new(sceneName: sceneName), cancellationToken)
             )
             .ConfigureAwait(false);
-        await Probe(
-                "CreateInput",
-                () =>
-                    client.Inputs.CreateInputAsync(
-                        new(
-                            inputName: inputName,
-                            inputKind: "color_source_v3",
-                            sceneName: sceneName
-                        ),
-                        cancellationToken
-                    )
+        await Probe("CreateInput", () =>
+                client.Inputs.CreateInputAsync(
+                    new(inputName: inputName, inputKind: "color_source_v3", sceneName: sceneName),
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
 
@@ -3087,31 +2844,27 @@ internal static class ObsRequestSweeps
         // request at one is how six read requests came back declined rather than exercised.
         string audioInput = $"__obsws_wsweep_audio_{suffix}";
         string mediaInput = $"__obsws_wsweep_media_{suffix}";
-        await Probe(
-                "CreateInput (audio)",
-                () =>
-                    client.Inputs.CreateInputAsync(
-                        new(
-                            inputName: audioInput,
-                            inputKind: kinds.AudioCapture!,
-                            sceneName: sceneName
-                        ),
-                        cancellationToken
-                    )
+        await Probe("CreateInput (audio)", () =>
+                client.Inputs.CreateInputAsync(
+                    new(
+                        inputName: audioInput,
+                        inputKind: kinds.AudioCapture!,
+                        sceneName: sceneName
+                    ),
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
-        await Probe(
-                "CreateInput (media)",
-                () =>
-                    client.Inputs.CreateInputAsync(
-                        new(
-                            inputName: mediaInput,
-                            inputKind: "ffmpeg_source",
-                            inputSettings: MediaFixtureSettings(),
-                            sceneName: sceneName
-                        ),
-                        cancellationToken
-                    )
+        await Probe("CreateInput (media)", () =>
+                client.Inputs.CreateInputAsync(
+                    new(
+                        inputName: mediaInput,
+                        inputKind: "ffmpeg_source",
+                        inputSettings: MediaFixtureSettings(),
+                        sceneName: sceneName
+                    ),
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
 
@@ -3123,74 +2876,60 @@ internal static class ObsRequestSweeps
             long itemId = fixtureItems.SceneItems[0].SceneItemId;
 
             // ── Scenes ───────────────────────────────────────────────────────
-            await Probe(
-                    "SetCurrentProgramScene",
-                    () =>
-                        client.Scenes.SetCurrentProgramSceneAsync(
-                            new(sceneName: sceneName),
-                            cancellationToken
-                        )
+            await Probe("SetCurrentProgramScene", () =>
+                    client.Scenes.SetCurrentProgramSceneAsync(
+                        new(sceneName: sceneName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetSceneSceneTransitionOverride",
-                    () =>
-                        client.Scenes.SetSceneSceneTransitionOverrideAsync(
-                            new(sceneName: sceneName, transitionName: "Fade"),
-                            cancellationToken
-                        )
+            await Probe("SetSceneSceneTransitionOverride", () =>
+                    client.Scenes.SetSceneSceneTransitionOverrideAsync(
+                        new(sceneName: sceneName, transitionName: "Fade"),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetSceneName",
-                    () =>
-                        client.Scenes.SetSceneNameAsync(
-                            new(newSceneName: renamedScene, sceneName: sceneName),
-                            cancellationToken
-                        )
+            await Probe("SetSceneName", () =>
+                    client.Scenes.SetSceneNameAsync(
+                        new(newSceneName: renamedScene, sceneName: sceneName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
             sceneName = renamedScene;
 
             // ── Scene items ──────────────────────────────────────────────────
-            await Probe(
-                    "SetSceneItemEnabled",
-                    () =>
-                        client.SceneItems.SetSceneItemEnabledAsync(
-                            new(sceneItemId: itemId, sceneItemEnabled: true, sceneName: sceneName),
-                            cancellationToken
-                        )
+            await Probe("SetSceneItemEnabled", () =>
+                    client.SceneItems.SetSceneItemEnabledAsync(
+                        new(sceneItemId: itemId, sceneItemEnabled: true, sceneName: sceneName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetSceneItemLocked",
-                    () =>
-                        client.SceneItems.SetSceneItemLockedAsync(
-                            new(sceneItemId: itemId, sceneItemLocked: false, sceneName: sceneName),
-                            cancellationToken
-                        )
+            await Probe("SetSceneItemLocked", () =>
+                    client.SceneItems.SetSceneItemLockedAsync(
+                        new(sceneItemId: itemId, sceneItemLocked: false, sceneName: sceneName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetSceneItemIndex",
-                    () =>
-                        client.SceneItems.SetSceneItemIndexAsync(
-                            new(sceneItemId: itemId, sceneItemIndex: 0, sceneName: sceneName),
-                            cancellationToken
-                        )
+            await Probe("SetSceneItemIndex", () =>
+                    client.SceneItems.SetSceneItemIndexAsync(
+                        new(sceneItemId: itemId, sceneItemIndex: 0, sceneName: sceneName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetSceneItemBlendMode",
-                    () =>
-                        client.SceneItems.SetSceneItemBlendModeAsync(
-                            new(
-                                sceneItemId: itemId,
-                                sceneItemBlendMode: "OBS_BLEND_NORMAL",
-                                sceneName: sceneName
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetSceneItemBlendMode", () =>
+                    client.SceneItems.SetSceneItemBlendModeAsync(
+                        new(
+                            sceneItemId: itemId,
+                            sceneItemBlendMode: "OBS_BLEND_NORMAL",
+                            sceneName: sceneName
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
@@ -3202,17 +2941,15 @@ internal static class ObsRequestSweeps
                 PositionY = 0.0,
                 Rotation = 0.0,
             };
-            await Probe(
-                    "SetSceneItemTransform",
-                    () =>
-                        client.SceneItems.SetSceneItemTransformAsync(
-                            new(
-                                sceneItemId: itemId,
-                                sceneItemTransform: transformPatch,
-                                sceneName: sceneName
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetSceneItemTransform", () =>
+                    client.SceneItems.SetSceneItemTransformAsync(
+                        new(
+                            sceneItemId: itemId,
+                            sceneItemTransform: transformPatch,
+                            sceneName: sceneName
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
@@ -3254,80 +2991,64 @@ internal static class ObsRequestSweeps
             // destroys the input, which took the audio and media fixtures with it.
             foreach (long extra in new[] { addedItemId, duplicatedItemId }.OfType<long>())
             {
-                await Probe(
-                        "RemoveSceneItem",
-                        () =>
-                            client.SceneItems.RemoveSceneItemAsync(
-                                new(sceneItemId: extra, sceneName: sceneName),
-                                cancellationToken
-                            )
+                await Probe("RemoveSceneItem", () =>
+                        client.SceneItems.RemoveSceneItemAsync(
+                            new(sceneItemId: extra, sceneName: sceneName),
+                            cancellationToken
+                        )
                     )
                     .ConfigureAwait(false);
             }
 
             // ── Inputs ───────────────────────────────────────────────────────
-            await Probe(
-                    "SetInputSettings",
-                    () =>
-                        client.Inputs.SetInputSettingsAsync(
-                            inputName,
-                            new ColorSourceSettings { Width = 320, Height = 180 },
-                            cancellationToken: cancellationToken
-                        )
+            await Probe("SetInputSettings", () =>
+                    client.Inputs.SetInputSettingsAsync(
+                        inputName,
+                        new ColorSourceSettings { Width = 320, Height = 180 },
+                        cancellationToken: cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetInputMute",
-                    () =>
-                        client.Inputs.SetInputMuteAsync(
-                            new(inputMuted: false, inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("SetInputMute", () =>
+                    client.Inputs.SetInputMuteAsync(
+                        new(inputMuted: false, inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "ToggleInputMute",
-                    () =>
-                        client.Inputs.ToggleInputMuteAsync(
-                            new(inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("ToggleInputMute", () =>
+                    client.Inputs.ToggleInputMuteAsync(
+                        new(inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetInputVolume",
-                    () =>
-                        client.Inputs.SetInputVolumeAsync(
-                            new(inputName: audioInput, inputVolumeMul: 1.0),
-                            cancellationToken
-                        )
+            await Probe("SetInputVolume", () =>
+                    client.Inputs.SetInputVolumeAsync(
+                        new(inputName: audioInput, inputVolumeMul: 1.0),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetInputAudioBalance",
-                    () =>
-                        client.Inputs.SetInputAudioBalanceAsync(
-                            new(inputAudioBalance: 0.5, inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("SetInputAudioBalance", () =>
+                    client.Inputs.SetInputAudioBalanceAsync(
+                        new(inputAudioBalance: 0.5, inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetInputAudioSyncOffset",
-                    () =>
-                        client.Inputs.SetInputAudioSyncOffsetAsync(
-                            new(inputAudioSyncOffset: 0, inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("SetInputAudioSyncOffset", () =>
+                    client.Inputs.SetInputAudioSyncOffsetAsync(
+                        new(inputAudioSyncOffset: 0, inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetInputAudioMonitorType",
-                    () =>
-                        client.Inputs.SetInputAudioMonitorTypeAsync(
-                            new(monitorType: "OBS_MONITORING_TYPE_NONE", inputName: audioInput),
-                            cancellationToken
-                        )
+            await Probe("SetInputAudioMonitorType", () =>
+                    client.Inputs.SetInputAudioMonitorTypeAsync(
+                        new(monitorType: "OBS_MONITORING_TYPE_NONE", inputName: audioInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
@@ -3344,64 +3065,54 @@ internal static class ObsRequestSweeps
                 // Deliberately not logged: the write below is probed either way and reports what
                 // OBS said about it.
             }
-            await Probe(
-                    "SetInputAudioTracks",
-                    () =>
-                        client.Inputs.SetInputAudioTracksAsync(
-                            new(
-                                inputAudioTracks: tracks?.InputAudioTracks
-                                    ?? new Dictionary<string, bool> { ["1"] = true },
-                                inputName: audioInput
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetInputAudioTracks", () =>
+                    client.Inputs.SetInputAudioTracksAsync(
+                        new(
+                            inputAudioTracks: tracks?.InputAudioTracks
+                                ?? new Dictionary<string, bool> { ["1"] = true },
+                            inputName: audioInput
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "SetInputDeinterlaceMode",
-                    () =>
-                        client.Inputs.SetInputDeinterlaceModeAsync(
-                            new(
-                                inputDeinterlaceMode: "OBS_DEINTERLACE_MODE_DISABLE",
-                                inputName: mediaInput
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetInputDeinterlaceMode", () =>
+                    client.Inputs.SetInputDeinterlaceModeAsync(
+                        new(
+                            inputDeinterlaceMode: "OBS_DEINTERLACE_MODE_DISABLE",
+                            inputName: mediaInput
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetInputDeinterlaceFieldOrder",
-                    () =>
-                        client.Inputs.SetInputDeinterlaceFieldOrderAsync(
-                            new(
-                                inputDeinterlaceFieldOrder: "OBS_DEINTERLACE_FIELD_ORDER_TOP",
-                                inputName: mediaInput
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetInputDeinterlaceFieldOrder", () =>
+                    client.Inputs.SetInputDeinterlaceFieldOrderAsync(
+                        new(
+                            inputDeinterlaceFieldOrder: "OBS_DEINTERLACE_FIELD_ORDER_TOP",
+                            inputName: mediaInput
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetInputName",
-                    () =>
-                        client.Inputs.SetInputNameAsync(
-                            new(newInputName: renamedInput, inputName: inputName),
-                            cancellationToken
-                        )
+            await Probe("SetInputName", () =>
+                    client.Inputs.SetInputNameAsync(
+                        new(newInputName: renamedInput, inputName: inputName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
             inputName = renamedInput;
 
             // ── Media inputs ─────────────────────────────────────────────────
             // The cursor requests only reach their own answer while the clip is playing.
-            await Probe(
-                    "TriggerMediaInputAction (play)",
-                    () =>
-                        client.MediaInputs.TriggerMediaInputActionAsync(
-                            new(mediaAction: MediaInputAction.Play, inputName: mediaInput),
-                            cancellationToken
-                        )
+            await Probe("TriggerMediaInputAction (play)", () =>
+                    client.MediaInputs.TriggerMediaInputActionAsync(
+                        new(mediaAction: MediaInputAction.Play, inputName: mediaInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
@@ -3423,150 +3134,124 @@ internal static class ObsRequestSweeps
                 await Task.Delay(100, cancellationToken).ConfigureAwait(false);
             }
 
-            await Probe(
-                    "SetMediaInputCursor",
-                    () =>
-                        client.MediaInputs.SetMediaInputCursorAsync(
-                            new(mediaCursor: 0, inputName: mediaInput),
-                            cancellationToken
-                        )
+            await Probe("SetMediaInputCursor", () =>
+                    client.MediaInputs.SetMediaInputCursorAsync(
+                        new(mediaCursor: 0, inputName: mediaInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "OffsetMediaInputCursor",
-                    () =>
-                        client.MediaInputs.OffsetMediaInputCursorAsync(
-                            new(mediaCursorOffset: 0, inputName: mediaInput),
-                            cancellationToken
-                        )
+            await Probe("OffsetMediaInputCursor", () =>
+                    client.MediaInputs.OffsetMediaInputCursorAsync(
+                        new(mediaCursorOffset: 0, inputName: mediaInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "TriggerMediaInputAction",
-                    () =>
-                        client.MediaInputs.TriggerMediaInputActionAsync(
-                            new(mediaAction: MediaInputAction.Stop, inputName: mediaInput),
-                            cancellationToken
-                        )
+            await Probe("TriggerMediaInputAction", () =>
+                    client.MediaInputs.TriggerMediaInputActionAsync(
+                        new(mediaAction: MediaInputAction.Stop, inputName: mediaInput),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "PressInputPropertiesButton",
-                    () =>
-                        client.Inputs.PressInputPropertiesButtonAsync(
-                            new(propertyName: "__obsws_no_such_button", inputName: inputName),
-                            cancellationToken
-                        )
+            await Probe("PressInputPropertiesButton", () =>
+                    client.Inputs.PressInputPropertiesButtonAsync(
+                        new(propertyName: "__obsws_no_such_button", inputName: inputName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
             // ── Filters ──────────────────────────────────────────────────────
-            await Probe(
-                    "CreateSourceFilter",
-                    () =>
-                        client.Filters.CreateSourceFilterAsync(
-                            new(
-                                filterName: filterName,
-                                filterKind: "color_filter_v2",
-                                sourceName: inputName
-                            ),
-                            cancellationToken
-                        )
+            await Probe("CreateSourceFilter", () =>
+                    client.Filters.CreateSourceFilterAsync(
+                        new(
+                            filterName: filterName,
+                            filterKind: "color_filter_v2",
+                            sourceName: inputName
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetSourceFilterEnabled",
-                    () =>
-                        client.Filters.SetSourceFilterEnabledAsync(
-                            new(filterName: filterName, filterEnabled: true, sourceName: inputName),
-                            cancellationToken
-                        )
+            await Probe("SetSourceFilterEnabled", () =>
+                    client.Filters.SetSourceFilterEnabledAsync(
+                        new(filterName: filterName, filterEnabled: true, sourceName: inputName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetSourceFilterIndex",
-                    () =>
-                        client.Filters.SetSourceFilterIndexAsync(
-                            new(filterName: filterName, filterIndex: 0, sourceName: inputName),
-                            cancellationToken
-                        )
+            await Probe("SetSourceFilterIndex", () =>
+                    client.Filters.SetSourceFilterIndexAsync(
+                        new(filterName: filterName, filterIndex: 0, sourceName: inputName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetSourceFilterSettings",
-                    () =>
-                        client.Filters.SetSourceFilterSettingsAsync(
-                            inputName,
-                            filterName,
-                            new ColorCorrectionFilterSettings { Opacity = 1.0 },
-                            cancellationToken: cancellationToken
-                        )
+            await Probe("SetSourceFilterSettings", () =>
+                    client.Filters.SetSourceFilterSettingsAsync(
+                        inputName,
+                        filterName,
+                        new ColorCorrectionFilterSettings { Opacity = 1.0 },
+                        cancellationToken: cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetSourceFilterName",
-                    () =>
-                        client.Filters.SetSourceFilterNameAsync(
-                            new(
-                                filterName: filterName,
-                                newFilterName: renamedFilter,
-                                sourceName: inputName
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetSourceFilterName", () =>
+                    client.Filters.SetSourceFilterNameAsync(
+                        new(
+                            filterName: filterName,
+                            newFilterName: renamedFilter,
+                            sourceName: inputName
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "RemoveSourceFilter",
-                    () =>
-                        client.Filters.RemoveSourceFilterAsync(
-                            new(filterName: renamedFilter, sourceName: inputName),
-                            cancellationToken
-                        )
+            await Probe("RemoveSourceFilter", () =>
+                    client.Filters.RemoveSourceFilterAsync(
+                        new(filterName: renamedFilter, sourceName: inputName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
             // ── General ──────────────────────────────────────────────────────
             using JsonDocument custom = JsonDocument.Parse("""{"obswsSweep":true}""");
-            await Probe(
-                    "BroadcastCustomEvent",
-                    () =>
-                        client.General.BroadcastCustomEventAsync(
-                            new(eventData: custom.RootElement.Clone()),
-                            cancellationToken
-                        )
+            await Probe("BroadcastCustomEvent", () =>
+                    client.General.BroadcastCustomEventAsync(
+                        new(eventData: custom.RootElement.Clone()),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "TriggerHotkeyByKeySequence",
-                    () =>
-                        client.General.TriggerHotkeyByKeySequenceAsync(
-                            new(
-                                keyId: "OBS_KEY_F13",
-                                keyModifiers: new TriggerHotkeyByKeySequenceRequestData_KeyModifiers(
-                                    shift: false,
-                                    control: false,
-                                    alt: false,
-                                    command: false
-                                )
-                            ),
-                            cancellationToken
-                        )
+            await Probe("TriggerHotkeyByKeySequence", () =>
+                    client.General.TriggerHotkeyByKeySequenceAsync(
+                        new(
+                            keyId: "OBS_KEY_F13",
+                            keyModifiers: new TriggerHotkeyByKeySequenceRequestData_KeyModifiers(
+                                shift: false,
+                                control: false,
+                                alt: false,
+                                command: false
+                            )
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
             // ── Config, every one a read then a write of the same value ──────
-            await Probe(
-                    "SetPersistentData",
-                    () =>
-                        client.Config.SetPersistentDataAsync(
-                            new(
-                                realm: "OBS_WEBSOCKET_DATA_REALM_PROFILE",
-                                slotName: "__obsws_sweep",
-                                slotValue: JsonDocument.Parse("\"probe\"").RootElement.Clone()
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetPersistentData", () =>
+                    client.Config.SetPersistentDataAsync(
+                        new(
+                            realm: "OBS_WEBSOCKET_DATA_REALM_PROFILE",
+                            slotName: "__obsws_sweep",
+                            slotValue: JsonDocument.Parse("\"probe\"").RootElement.Clone()
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
@@ -3579,13 +3264,11 @@ internal static class ObsRequestSweeps
                 .ConfigureAwait(false);
             string originalProfile = profilesBefore.CurrentProfileName!;
 
-            await Probe(
-                    "CreateProfile",
-                    () =>
-                        client.Config.CreateProfileAsync(
-                            new(profileName: sweepProfile),
-                            cancellationToken
-                        )
+            await Probe("CreateProfile", () =>
+                    client.Config.CreateProfileAsync(
+                        new(profileName: sweepProfile),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
@@ -3598,13 +3281,11 @@ internal static class ObsRequestSweeps
                     .ConfigureAwait(false)
             )
             {
-                await Probe(
-                        "SetCurrentProfile",
-                        () =>
-                            client.Config.SetCurrentProfileAsync(
-                                new(profileName: originalProfile),
-                                cancellationToken
-                            )
+                await Probe("SetCurrentProfile", () =>
+                        client.Config.SetCurrentProfileAsync(
+                            new(profileName: originalProfile),
+                            cancellationToken
+                        )
                     )
                     .ConfigureAwait(false);
 
@@ -3617,13 +3298,11 @@ internal static class ObsRequestSweeps
                         .ConfigureAwait(false)
                 )
                 {
-                    await Probe(
-                            "RemoveProfile",
-                            () =>
-                                client.Config.RemoveProfileAsync(
-                                    new(profileName: sweepProfile),
-                                    cancellationToken
-                                )
+                    await Probe("RemoveProfile", () =>
+                            client.Config.RemoveProfileAsync(
+                                new(profileName: sweepProfile),
+                                cancellationToken
+                            )
                         )
                         .ConfigureAwait(false);
                     _ = await WaitForProfileAsync(
@@ -3651,52 +3330,46 @@ internal static class ObsRequestSweeps
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetProfileParameter",
-                    () =>
-                        client.Config.SetProfileParameterAsync(
-                            new(
-                                parameterCategory: "Output",
-                                parameterName: "Mode",
-                                parameterValue: profileParameter.ParameterValue
-                                    ?? profileParameter.DefaultParameterValue
-                                    ?? "Simple"
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetProfileParameter", () =>
+                    client.Config.SetProfileParameterAsync(
+                        new(
+                            parameterCategory: "Output",
+                            parameterName: "Mode",
+                            parameterValue: profileParameter.ParameterValue
+                                ?? profileParameter.DefaultParameterValue
+                                ?? "Simple"
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
             GetVideoSettingsResponseData video = await client
                 .Config.GetVideoSettingsAsync(cancellationToken)
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetVideoSettings",
-                    () =>
-                        client.Config.SetVideoSettingsAsync(
-                            new(
-                                fpsNumerator: video.FpsNumerator,
-                                fpsDenominator: video.FpsDenominator,
-                                baseWidth: video.BaseWidth,
-                                baseHeight: video.BaseHeight,
-                                outputWidth: video.OutputWidth,
-                                outputHeight: video.OutputHeight
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetVideoSettings", () =>
+                    client.Config.SetVideoSettingsAsync(
+                        new(
+                            fpsNumerator: video.FpsNumerator,
+                            fpsDenominator: video.FpsDenominator,
+                            baseWidth: video.BaseWidth,
+                            baseHeight: video.BaseHeight,
+                            outputWidth: video.OutputWidth,
+                            outputHeight: video.OutputHeight
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
             GetRecordDirectoryResponseData recordDirectory = await client
                 .Config.GetRecordDirectoryAsync(cancellationToken)
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetRecordDirectory",
-                    () =>
-                        client.Config.SetRecordDirectoryAsync(
-                            new(recordDirectory: recordDirectory.RecordDirectory),
-                            cancellationToken
-                        )
+            await Probe("SetRecordDirectory", () =>
+                    client.Config.SetRecordDirectoryAsync(
+                        new(recordDirectory: recordDirectory.RecordDirectory),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
@@ -3714,16 +3387,14 @@ internal static class ObsRequestSweeps
                     : JsonDocument
                         .Parse("""{"server":"auto","service":"Twitch"}""")
                         .RootElement.Clone();
-            await Probe(
-                    "SetStreamServiceSettings",
-                    () =>
-                        client.Config.SetStreamServiceSettingsAsync(
-                            new(
-                                streamServiceType: streamService.StreamServiceType,
-                                streamServiceSettings: serviceSettings
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SetStreamServiceSettings", () =>
+                    client.Config.SetStreamServiceSettingsAsync(
+                        new(
+                            streamServiceType: streamService.StreamServiceType,
+                            streamServiceSettings: serviceSettings
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
 
@@ -3731,38 +3402,32 @@ internal static class ObsRequestSweeps
             GetCurrentSceneTransitionResponseData transition = await client
                 .Transitions.GetCurrentSceneTransitionAsync(cancellationToken)
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetCurrentSceneTransition",
-                    () =>
-                        client.Transitions.SetCurrentSceneTransitionAsync(
-                            new(transitionName: transition.TransitionName),
-                            cancellationToken
-                        )
+            await Probe("SetCurrentSceneTransition", () =>
+                    client.Transitions.SetCurrentSceneTransitionAsync(
+                        new(transitionName: transition.TransitionName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetCurrentSceneTransitionDuration",
-                    () =>
-                        client.Transitions.SetCurrentSceneTransitionDurationAsync(
-                            new(transitionDuration: transition.TransitionDuration ?? 300),
-                            cancellationToken
-                        )
+            await Probe("SetCurrentSceneTransitionDuration", () =>
+                    client.Transitions.SetCurrentSceneTransitionDurationAsync(
+                        new(transitionDuration: transition.TransitionDuration ?? 300),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
             // Fade and Cut have nothing to configure and OBS answers 606. Select a configurable
             // transition in OBS to exercise this one; the CI scene collection ships with one.
             if (transition.TransitionConfigurable)
             {
-                await Probe(
-                        "SetCurrentSceneTransitionSettings",
-                        () =>
-                            client.Transitions.SetCurrentSceneTransitionSettingsAsync(
-                                new(
-                                    transitionSettings: transition.TransitionSettings
-                                        ?? JsonDocument.Parse("{}").RootElement.Clone()
-                                ),
-                                cancellationToken
-                            )
+                await Probe("SetCurrentSceneTransitionSettings", () =>
+                        client.Transitions.SetCurrentSceneTransitionSettingsAsync(
+                            new(
+                                transitionSettings: transition.TransitionSettings
+                                    ?? JsonDocument.Parse("{}").RootElement.Clone()
+                            ),
+                            cancellationToken
+                        )
                     )
                     .ConfigureAwait(false);
             }
@@ -3777,32 +3442,26 @@ internal static class ObsRequestSweeps
             GetStudioModeEnabledResponseData studio = await client
                 .Ui.GetStudioModeEnabledAsync(cancellationToken)
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetStudioModeEnabled",
-                    () => client.Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
+            await Probe("SetStudioModeEnabled", () =>
+                    client.Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetCurrentPreviewScene",
-                    () =>
-                        client.Scenes.SetCurrentPreviewSceneAsync(
-                            new(sceneName: sceneName),
-                            cancellationToken
-                        )
+            await Probe("SetCurrentPreviewScene", () =>
+                    client.Scenes.SetCurrentPreviewSceneAsync(
+                        new(sceneName: sceneName),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SetTBarPosition",
-                    () =>
-                        client.Transitions.SetTBarPositionAsync(
-                            new(position: 0.0, release: true),
-                            cancellationToken
-                        )
+            await Probe("SetTBarPosition", () =>
+                    client.Transitions.SetTBarPositionAsync(
+                        new(position: 0.0, release: true),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "TriggerStudioModeTransition",
-                    () => client.Transitions.TriggerStudioModeTransitionAsync(cancellationToken)
+            await Probe("TriggerStudioModeTransition", () =>
+                    client.Transitions.TriggerStudioModeTransitionAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
             if (!studio.StudioModeEnabled)
@@ -3816,58 +3475,45 @@ internal static class ObsRequestSweeps
             //    request side is still exercised ───────────────────────────────
             await Probe("StopRecord", () => client.Record.StopRecordAsync(cancellationToken))
                 .ConfigureAwait(false);
-            await Probe(
-                    "ToggleRecordPause",
-                    () => client.Record.ToggleRecordPauseAsync(cancellationToken)
+            await Probe("ToggleRecordPause", () =>
+                    client.Record.ToggleRecordPauseAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
             await Probe("PauseRecord", () => client.Record.PauseRecordAsync(cancellationToken))
                 .ConfigureAwait(false);
             await Probe("ResumeRecord", () => client.Record.ResumeRecordAsync(cancellationToken))
                 .ConfigureAwait(false);
-            await Probe(
-                    "SplitRecordFile",
-                    () => client.Record.SplitRecordFileAsync(cancellationToken)
+            await Probe("SplitRecordFile", () =>
+                    client.Record.SplitRecordFileAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "CreateRecordChapter",
-                    () =>
-                        client.Record.CreateRecordChapterAsync(
-                            new(chapterName: "__obsws_sweep"),
-                            cancellationToken
-                        )
+            await Probe("CreateRecordChapter", () =>
+                    client.Record.CreateRecordChapterAsync(
+                        new(chapterName: "__obsws_sweep"),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
             await Probe("StopStream", () => client.Stream.StopStreamAsync(cancellationToken))
                 .ConfigureAwait(false);
-            await Probe(
-                    "SendStreamCaption",
-                    () =>
-                        client.Stream.SendStreamCaptionAsync(
-                            new(captionText: "__obsws_sweep"),
-                            cancellationToken
-                        )
+            await Probe("SendStreamCaption", () =>
+                    client.Stream.SendStreamCaptionAsync(
+                        new(captionText: "__obsws_sweep"),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "StopReplayBuffer",
-                    () => client.Outputs.StopReplayBufferAsync(cancellationToken)
+            await Probe("StopReplayBuffer", () =>
+                    client.Outputs.StopReplayBufferAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
-            await Probe(
-                    "SaveReplayBuffer",
-                    () => client.Outputs.SaveReplayBufferAsync(cancellationToken)
+            await Probe("SaveReplayBuffer", () =>
+                    client.Outputs.SaveReplayBufferAsync(cancellationToken)
                 )
                 .ConfigureAwait(false);
 
-            await Probe(
-                    "StopOutput",
-                    () =>
-                        client.Outputs.StopOutputAsync(
-                            new(outputName: outputName),
-                            cancellationToken
-                        )
+            await Probe("StopOutput", () =>
+                    client.Outputs.StopOutputAsync(new(outputName: outputName), cancellationToken)
                 )
                 .ConfigureAwait(false);
 
@@ -3878,17 +3524,15 @@ internal static class ObsRequestSweeps
 
             // ── Sources ──────────────────────────────────────────────────────
             string screenshotPath = Path.Combine(Path.GetTempPath(), $"obsws_sweep_{suffix}.png");
-            await Probe(
-                    "SaveSourceScreenshot",
-                    () =>
-                        client.Sources.SaveSourceScreenshotAsync(
-                            new(
-                                imageFormat: "png",
-                                imageFilePath: screenshotPath,
-                                sourceName: sceneName
-                            ),
-                            cancellationToken
-                        )
+            await Probe("SaveSourceScreenshot", () =>
+                    client.Sources.SaveSourceScreenshotAsync(
+                        new(
+                            imageFormat: "png",
+                            imageFilePath: screenshotPath,
+                            sourceName: sceneName
+                        ),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
             if (File.Exists(screenshotPath))
@@ -3907,23 +3551,19 @@ internal static class ObsRequestSweeps
 
             foreach (string fixture in new[] { inputName, audioInput, mediaInput })
             {
-                await Probe(
-                        "RemoveInput",
-                        () =>
-                            client.Inputs.RemoveInputAsync(
-                                new(inputName: fixture),
-                                CancellationToken.None
-                            )
+                await Probe("RemoveInput", () =>
+                        client.Inputs.RemoveInputAsync(
+                            new(inputName: fixture),
+                            CancellationToken.None
+                        )
                     )
                     .ConfigureAwait(false);
             }
-            await Probe(
-                    "RemoveScene",
-                    () =>
-                        client.Scenes.RemoveSceneAsync(
-                            new(sceneName: sceneName),
-                            CancellationToken.None
-                        )
+            await Probe("RemoveScene", () =>
+                    client.Scenes.RemoveSceneAsync(
+                        new(sceneName: sceneName),
+                        CancellationToken.None
+                    )
                 )
                 .ConfigureAwait(false);
         }
@@ -3968,33 +3608,30 @@ internal static class ObsRequestSweeps
         {
             // Mode 1: raw JsonElement via protocol-level call
             results.Add(
-                await TrySettingsCheckAsync(
-                    "InputSettings Mode1 (raw JsonElement)",
-                    async () =>
+                await TrySettingsCheckAsync("InputSettings Mode1 (raw JsonElement)", async () =>
+                {
+                    GetInputSettingsResponseData? r = await client.Inputs.GetInputSettingsAsync(
+                        new GetInputSettingsRequestData(browserInputName),
+                        cancellationToken
+                    );
+                    if (r?.InputSettings is not JsonElement el)
                     {
-                        GetInputSettingsResponseData? r = await client.Inputs.GetInputSettingsAsync(
-                            new GetInputSettingsRequestData(browserInputName),
-                            cancellationToken
-                        );
-                        if (r?.InputSettings is not JsonElement el)
-                        {
-                            return (false, "null InputSettings in response");
-                        }
-
-                        await client.Inputs.SetInputSettingsAsync(
-                            new SetInputSettingsRequestData(
-                                el,
-                                inputName: browserInputName,
-                                overlay: true
-                            ),
-                            cancellationToken
-                        );
-                        string url = el.TryGetProperty("url", out JsonElement p)
-                            ? p.GetString() ?? "(no url)"
-                            : "(no url key)";
-                        return (true, $"'{browserInputName}' url={url}");
+                        return (false, "null InputSettings in response");
                     }
-                )
+
+                    await client.Inputs.SetInputSettingsAsync(
+                        new SetInputSettingsRequestData(
+                            el,
+                            inputName: browserInputName,
+                            overlay: true
+                        ),
+                        cancellationToken
+                    );
+                    string url = el.TryGetProperty("url", out JsonElement p)
+                        ? p.GetString() ?? "(no url)"
+                        : "(no url key)";
+                    return (true, $"'{browserInputName}' url={url}");
+                })
             );
 
             // Mode 2: library-registered type via implicit GetTypeInfo lookup
@@ -4067,70 +3704,64 @@ internal static class ObsRequestSweeps
         {
             // Mode 1: raw JsonElement via protocol-level call
             results.Add(
-                await TrySettingsCheckAsync(
-                    "FilterSettings Mode1 (raw JsonElement)",
-                    async () =>
-                    {
-                        GetSourceFilterResponseData? r = await client.Filters.GetSourceFilterAsync(
-                            new GetSourceFilterRequestData
-                            {
-                                SourceName = filterSourceName,
-                                FilterName = gainFilterName,
-                            },
-                            cancellationToken
-                        );
-                        if (r?.FilterSettings is not JsonElement el)
+                await TrySettingsCheckAsync("FilterSettings Mode1 (raw JsonElement)", async () =>
+                {
+                    GetSourceFilterResponseData? r = await client.Filters.GetSourceFilterAsync(
+                        new GetSourceFilterRequestData
                         {
-                            return (false, "null FilterSettings in response");
-                        }
-
-                        await client.Filters.SetSourceFilterSettingsAsync(
-                            new SetSourceFilterSettingsRequestData(
-                                gainFilterName,
-                                el,
-                                sourceName: filterSourceName,
-                                overlay: true
-                            ),
-                            cancellationToken
-                        );
-                        string db = el.TryGetProperty("db", out JsonElement p)
-                            ? p.GetDouble().ToString("F1")
-                            : "(no db key)";
-                        return (true, $"'{filterSourceName}/{gainFilterName}' db={db}");
+                            SourceName = filterSourceName,
+                            FilterName = gainFilterName,
+                        },
+                        cancellationToken
+                    );
+                    if (r?.FilterSettings is not JsonElement el)
+                    {
+                        return (false, "null FilterSettings in response");
                     }
-                )
+
+                    await client.Filters.SetSourceFilterSettingsAsync(
+                        new SetSourceFilterSettingsRequestData(
+                            gainFilterName,
+                            el,
+                            sourceName: filterSourceName,
+                            overlay: true
+                        ),
+                        cancellationToken
+                    );
+                    string db = el.TryGetProperty("db", out JsonElement p)
+                        ? p.GetDouble().ToString("F1")
+                        : "(no db key)";
+                    return (true, $"'{filterSourceName}/{gainFilterName}' db={db}");
+                })
             );
 
             // Mode 2: library-registered type via implicit GetTypeInfo lookup
             results.Add(
-                await TrySettingsCheckAsync(
-                    "FilterSettings Mode2 (GainFilterSettings)",
-                    async () =>
-                    {
-                        GainFilterSettings? s =
-                            await client.Filters.GetSourceFilterSettingsAsync<GainFilterSettings>(
-                                filterSourceName,
-                                gainFilterName,
-                                cancellationToken
-                            );
-                        if (s is null)
-                        {
-                            return (false, "null result");
-                        }
-
-                        await client.Filters.SetSourceFilterSettingsAsync(
+                await TrySettingsCheckAsync("FilterSettings Mode2 (GainFilterSettings)", async () =>
+                {
+                    GainFilterSettings? s =
+                        await client.Filters.GetSourceFilterSettingsAsync<GainFilterSettings>(
                             filterSourceName,
                             gainFilterName,
-                            s,
-                            overlay: true,
-                            cancellationToken: cancellationToken
+                            cancellationToken
                         );
-                        return (
-                            true,
-                            $"'{filterSourceName}/{gainFilterName}' db={s.Db?.ToString("F1") ?? "(null)"}"
-                        );
+                    if (s is null)
+                    {
+                        return (false, "null result");
                     }
-                )
+
+                    await client.Filters.SetSourceFilterSettingsAsync(
+                        filterSourceName,
+                        gainFilterName,
+                        s,
+                        overlay: true,
+                        cancellationToken: cancellationToken
+                    );
+                    return (
+                        true,
+                        $"'{filterSourceName}/{gainFilterName}' db={s.Db?.ToString("F1") ?? "(null)"}"
+                    );
+                })
             );
 
             // Mode 3: consumer-defined type with explicit JsonTypeInfo<T>

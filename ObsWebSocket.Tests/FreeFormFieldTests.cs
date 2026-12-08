@@ -155,17 +155,13 @@ public sealed class FreeFormFieldTests
     {
         FakeObsServer server = new();
         string? stored = null;
-        _ = server.OnRequest(
-            "SetPersistentData",
-            data =>
-            {
-                stored = data?.GetProperty("slotValue").GetRawText();
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
-        _ = server.OnRequest(
-            "GetPersistentData",
-            _ => FakeObsServer.RequestOutcome.Success($$"""{"slotValue":{{stored ?? "null"}}}""")
+        _ = server.OnRequest("SetPersistentData", data =>
+        {
+            stored = data?.GetProperty("slotValue").GetRawText();
+            return FakeObsServer.RequestOutcome.Success();
+        });
+        _ = server.OnRequest("GetPersistentData", _ =>
+            FakeObsServer.RequestOutcome.Success($$"""{"slotValue":{{stored ?? "null"}}}""")
         );
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
         const string realm = "OBS_WEBSOCKET_DATA_REALM_GLOBAL";
@@ -200,16 +196,13 @@ public sealed class FreeFormFieldTests
     {
         FakeObsServer server = new();
         string? sentName = null;
-        _ = server.OnRequest(
-            "CallVendorRequest",
-            data =>
-            {
-                sentName = data?.GetProperty("requestData").GetProperty("name").GetString();
-                return FakeObsServer.RequestOutcome.Success(
-                    """{"vendorName":"cues","requestType":"Fire","responseData":{"name":"done","css":null}}"""
-                );
-            }
-        );
+        _ = server.OnRequest("CallVendorRequest", data =>
+        {
+            sentName = data?.GetProperty("requestData").GetProperty("name").GetString();
+            return FakeObsServer.RequestOutcome.Success(
+                """{"vendorName":"cues","requestType":"Fire","responseData":{"name":"done","css":null}}"""
+            );
+        });
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
         OverlayCue? reply = await fake.Client.General.CallVendorRequestAsync(
@@ -229,15 +222,12 @@ public sealed class FreeFormFieldTests
     public async Task BroadcastCustomEventAsync_TypedPayload_ReachesSubscribers()
     {
         FakeObsServer server = new();
-        _ = server.OnRequest(
-            "BroadcastCustomEvent",
-            data =>
-            {
-                // OBS echoes the broadcast to every subscribed client, the sender included.
-                server.RaiseEvent("CustomEvent", data!.Value.GetProperty("eventData").GetRawText());
-                return FakeObsServer.RequestOutcome.Success(null);
-            }
-        );
+        _ = server.OnRequest("BroadcastCustomEvent", data =>
+        {
+            // OBS echoes the broadcast to every subscribed client, the sender included.
+            server.RaiseEvent("CustomEvent", data!.Value.GetProperty("eventData").GetRawText());
+            return FakeObsServer.RequestOutcome.Success(null);
+        });
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
         TaskCompletionSource<OverlayCue?> received = new(

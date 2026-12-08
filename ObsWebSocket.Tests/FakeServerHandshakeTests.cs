@@ -40,9 +40,8 @@ public sealed class FakeServerHandshakeTests
     {
         FakeObsServer server = new() { Password = "secret" };
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
-            server,
-            options => options.Password = "secret"
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server, options =>
+            options.Password = "secret"
         );
 
         Assert.IsTrue(fake.Client.IsConnected);
@@ -69,17 +68,14 @@ public sealed class FakeServerHandshakeTests
         {
             RejectIdentifyWith = (int)WebSocketCloseCode.AuthenticationFailed,
         };
-        await using FakeObsClient fake = FakeObsClient.Build(
-            server,
-            options =>
-            {
-                options.Password = "wrong";
-                options.AutoReconnectEnabled = true;
-                options.MaxReconnectAttempts = 5;
-                options.InitialReconnectDelayMs = 1;
-                options.MaxReconnectDelayMs = 1;
-            }
-        );
+        await using FakeObsClient fake = FakeObsClient.Build(server, options =>
+        {
+            options.Password = "wrong";
+            options.AutoReconnectEnabled = true;
+            options.MaxReconnectAttempts = 5;
+            options.InitialReconnectDelayMs = 1;
+            options.MaxReconnectDelayMs = 1;
+        });
 
         _ = await Assert.ThrowsExactlyAsync<AuthenticationFailureException>(() =>
             fake.Client.ConnectAsync()

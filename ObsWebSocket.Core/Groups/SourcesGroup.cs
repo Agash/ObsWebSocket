@@ -63,8 +63,8 @@ public readonly partial struct SourcesGroup
                     .Scenes.GetSceneListAsync(new(), cancellationToken: cancellationToken)
                     .ConfigureAwait(false);
             return sceneListResponse?.Scenes?.Any(s =>
-                    string.Equals(s.SceneName, sourceName, StringComparison.Ordinal)
-                )
+                string.Equals(s.SceneName, sourceName, StringComparison.Ordinal)
+            )
                 ?? false;
         }
         catch (ObsWebSocketRequestException ex)

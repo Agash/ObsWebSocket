@@ -42,8 +42,8 @@ public sealed class FormatterCoverageTests
                     continue;
                 }
 
-                Type type =
-                    Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+                Type type = Nullable.GetUnderlyingType(property.PropertyType)
+                    ?? property.PropertyType;
 
                 // Primitives, enums and the generated records themselves are covered by the built
                 // in and source generated resolvers; the constructed generics are what get missed.

@@ -63,8 +63,8 @@ internal static class TestUtils
         // --- Create Mocks (Strict) ---
         Mock<IWebSocketConnection> mockConnection = new(MockBehavior.Strict);
         Mock<IWebSocketConnectionFactory> mockConnectionFactory = new(MockBehavior.Strict);
-        Mock<IWebSocketMessageSerializer> mockSerializer =
-            existingSerializerMock ?? new Mock<IWebSocketMessageSerializer>(MockBehavior.Strict);
+        Mock<IWebSocketMessageSerializer> mockSerializer = existingSerializerMock
+            ?? new Mock<IWebSocketMessageSerializer>(MockBehavior.Strict);
 
         // --- Default Mock Setups (Strict Behavior Compliance) ---
 
@@ -295,17 +295,18 @@ internal static class TestUtils
         object messageObject
     )
     {
-        ObsConnectionContext connection =
-            GetPrivateField<ObsConnectionContext>(client, "_connection")
+        ObsConnectionContext connection = GetPrivateField<ObsConnectionContext>(
+            client,
+            "_connection"
+        )
             ?? throw new InvalidOperationException(
                 "The client has no connection; use SetupConnectedClientForceState first."
             );
 
-        MethodInfo? method =
-            typeof(ObsWebSocketClient).GetMethod(
-                "ProcessIncomingMessage",
-                BindingFlags.NonPublic | BindingFlags.Instance
-            ) ?? throw new MissingMethodException("ObsWebSocketClient", "ProcessIncomingMessage");
+        MethodInfo? method = typeof(ObsWebSocketClient).GetMethod(
+            "ProcessIncomingMessage",
+            BindingFlags.NonPublic | BindingFlags.Instance
+        ) ?? throw new MissingMethodException("ObsWebSocketClient", "ProcessIncomingMessage");
         try
         {
             _ = method.Invoke(client, [connection, messageObject]);

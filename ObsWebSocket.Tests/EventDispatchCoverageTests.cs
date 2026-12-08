@@ -46,8 +46,7 @@ public sealed class EventDispatchCoverageTests
     {
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(new FakeObsServer());
 
-        EventInfo publicEvent =
-            typeof(ObsWebSocketClient).GetEvent(eventType)
+        EventInfo publicEvent = typeof(ObsWebSocketClient).GetEvent(eventType)
             ?? throw new AssertFailedException($"No public event is declared for {eventType}.");
 
         TaskCompletionSource<object> raised = new(

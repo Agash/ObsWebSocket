@@ -71,8 +71,8 @@ foreach (Type type in typeof(SceneStub).Assembly.GetTypes().Where(t => t.IsPubli
             continue;
         }
 
-        string name =
-            property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? property.Name;
+        string name = property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name
+            ?? property.Name;
         declared[name] = (type, property.PropertyType);
         if (isStub)
         {

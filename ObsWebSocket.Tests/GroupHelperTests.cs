@@ -81,17 +81,14 @@ public sealed class GroupHelperTests
     public async Task SwitchProgramSceneAndWaitAsync_Confirmed_Returns()
     {
         FakeObsServer server = ServerWithScenes();
-        _ = server.OnRequest(
-            "SetCurrentProgramScene",
-            _ =>
-            {
-                server.RaiseEvent(
-                    "CurrentProgramSceneChanged",
-                    """{"sceneName":"Standby","sceneUuid":"s"}"""
-                );
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("SetCurrentProgramScene", _ =>
+        {
+            server.RaiseEvent(
+                "CurrentProgramSceneChanged",
+                """{"sceneName":"Standby","sceneUuid":"s"}"""
+            );
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -103,17 +100,14 @@ public sealed class GroupHelperTests
     public async Task SwitchPreviewSceneAndWaitAsync_Confirmed_Returns()
     {
         FakeObsServer server = ServerWithScenes();
-        _ = server.OnRequest(
-            "SetCurrentPreviewScene",
-            _ =>
-            {
-                server.RaiseEvent(
-                    "CurrentPreviewSceneChanged",
-                    """{"sceneName":"Standby","sceneUuid":"s"}"""
-                );
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("SetCurrentPreviewScene", _ =>
+        {
+            server.RaiseEvent(
+                "CurrentPreviewSceneChanged",
+                """{"sceneName":"Standby","sceneUuid":"s"}"""
+            );
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -157,14 +151,11 @@ public sealed class GroupHelperTests
     public async Task SetVirtualCamActiveAndWaitAsync_Confirmed_ReturnsEventState()
     {
         FakeObsServer server = new();
-        _ = server.OnRequest(
-            "StartVirtualCam",
-            _ =>
-            {
-                server.RaiseEvent("VirtualcamStateChanged", """{"outputActive":true}""");
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("StartVirtualCam", _ =>
+        {
+            server.RaiseEvent("VirtualcamStateChanged", """{"outputActive":true}""");
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -204,17 +195,14 @@ public sealed class GroupHelperTests
     public async Task SetRecordActiveAndWaitAsync_Confirmed_ReturnsEventState()
     {
         FakeObsServer server = new();
-        _ = server.OnRequest(
-            "StartRecord",
-            _ =>
-            {
-                server.RaiseEvent(
-                    "RecordStateChanged",
-                    """{"outputActive":true,"outputState":"OBS_WEBSOCKET_OUTPUT_STARTED"}"""
-                );
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("StartRecord", _ =>
+        {
+            server.RaiseEvent(
+                "RecordStateChanged",
+                """{"outputActive":true,"outputState":"OBS_WEBSOCKET_OUTPUT_STARTED"}"""
+            );
+            return FakeObsServer.RequestOutcome.Success();
+        });
         _ = server.Returns(
             "GetRecordStatus",
             """{"outputActive":true,"outputPaused":false,"outputTimecode":"00:00:01.000","outputDuration":1000,"outputBytes":1}"""
@@ -251,17 +239,14 @@ public sealed class GroupHelperTests
     public async Task SetStreamActiveAndWaitAsync_Confirmed_ReturnsEventState()
     {
         FakeObsServer server = new();
-        _ = server.OnRequest(
-            "StartStream",
-            _ =>
-            {
-                server.RaiseEvent(
-                    "StreamStateChanged",
-                    """{"outputActive":true,"outputState":"OBS_WEBSOCKET_OUTPUT_STARTED"}"""
-                );
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("StartStream", _ =>
+        {
+            server.RaiseEvent(
+                "StreamStateChanged",
+                """{"outputActive":true,"outputState":"OBS_WEBSOCKET_OUTPUT_STARTED"}"""
+            );
+            return FakeObsServer.RequestOutcome.Success();
+        });
         _ = server.Returns(
             "GetStreamStatus",
             """{"outputActive":true,"outputReconnecting":false,"outputTimecode":"00:00:01.000","outputDuration":1000,"outputCongestion":0,"outputBytes":1,"outputSkippedFrames":0,"outputTotalFrames":1}"""
@@ -302,14 +287,11 @@ public sealed class GroupHelperTests
             """{"outputSettings":{"path":"C:/clips","format_name":"mkv"}}"""
         );
         JsonElement? sent = null;
-        _ = server.OnRequest(
-            "SetOutputSettings",
-            data =>
-            {
-                sent = data?.GetProperty("outputSettings");
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("SetOutputSettings", data =>
+        {
+            sent = data?.GetProperty("outputSettings");
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -337,14 +319,11 @@ public sealed class GroupHelperTests
     {
         FakeObsServer server = new();
         JsonElement? sent = null;
-        _ = server.OnRequest(
-            "SetInputSettings",
-            data =>
-            {
-                sent = data?.GetProperty("inputSettings");
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("SetInputSettings", data =>
+        {
+            sent = data?.GetProperty("inputSettings");
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -359,12 +338,10 @@ public sealed class GroupHelperTests
     {
         FakeObsServer server = new();
         int call = 0;
-        _ = server.OnRequest(
-            "SetInputMute",
-            _ =>
-                ++call == 2
-                    ? FakeObsServer.RequestOutcome.Failure((int)RequestStatusCode.ResourceNotFound)
-                    : FakeObsServer.RequestOutcome.Success()
+        _ = server.OnRequest("SetInputMute", _ =>
+            ++call == 2
+                ? FakeObsServer.RequestOutcome.Failure((int)RequestStatusCode.ResourceNotFound)
+                : FakeObsServer.RequestOutcome.Success()
         );
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
@@ -408,14 +385,11 @@ public sealed class GroupHelperTests
             """{"defaultInputSettings":{"url":"https://obsproject.com","width":800}}"""
         );
         JsonElement? sent = null;
-        _ = server.OnRequest(
-            "SetInputSettings",
-            data =>
-            {
-                sent = data?.GetProperty("inputSettings");
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("SetInputSettings", data =>
+        {
+            sent = data?.GetProperty("inputSettings");
+            return FakeObsServer.RequestOutcome.Success();
+        });
         _ = server.Returns(
             "CreateInput",
             """{"inputUuid":"00000000-0000-0000-0000-0000000000ff","sceneItemId":3}"""
@@ -462,23 +436,17 @@ public sealed class GroupHelperTests
             """{"filterEnabled":true,"filterIndex":0,"filterKind":"color_filter_v2","filterSettings":{"opacity":0.5}}"""
         );
         JsonElement? sentSettings = null;
-        _ = server.OnRequest(
-            "SetSourceFilterSettings",
-            data =>
-            {
-                sentSettings = data?.GetProperty("filterSettings");
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("SetSourceFilterSettings", data =>
+        {
+            sentSettings = data?.GetProperty("filterSettings");
+            return FakeObsServer.RequestOutcome.Success();
+        });
         JsonElement? createdSettings = null;
-        _ = server.OnRequest(
-            "CreateSourceFilter",
-            data =>
-            {
-                createdSettings = data?.GetProperty("filterSettings");
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("CreateSourceFilter", data =>
+        {
+            createdSettings = data?.GetProperty("filterSettings");
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -576,14 +544,11 @@ public sealed class GroupHelperTests
             """{"streamServiceType":"rtmp_common","streamServiceSettings":{"server":"auto","key":"live_1"}}"""
         );
         JsonElement? sent = null;
-        _ = server.OnRequest(
-            "SetStreamServiceSettings",
-            data =>
-            {
-                sent = data?.GetProperty("streamServiceSettings");
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("SetStreamServiceSettings", data =>
+        {
+            sent = data?.GetProperty("streamServiceSettings");
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -608,14 +573,11 @@ public sealed class GroupHelperTests
             """{"transitionName":"Swipe","transitionUuid":"t","transitionKind":"swipe_transition","transitionFixed":false,"transitionConfigurable":true,"transitionSettings":{"direction":"left"}}"""
         );
         JsonElement? sent = null;
-        _ = server.OnRequest(
-            "SetCurrentSceneTransitionSettings",
-            data =>
-            {
-                sent = data?.GetProperty("transitionSettings");
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("SetCurrentSceneTransitionSettings", data =>
+        {
+            sent = data?.GetProperty("transitionSettings");
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -638,14 +600,11 @@ public sealed class GroupHelperTests
     {
         FakeObsServer server = new();
         string? name = null;
-        _ = server.OnRequest(
-            "TriggerHotkeyByName",
-            data =>
-            {
-                name = data?.GetProperty("hotkeyName").GetString();
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("TriggerHotkeyByName", data =>
+        {
+            name = data?.GetProperty("hotkeyName").GetString();
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
@@ -714,14 +673,11 @@ public sealed class GroupHelperTests
         string path = Path.Combine(Path.GetTempPath(), $"obsws-{Guid.NewGuid():N}.png");
         FakeObsServer server = new();
         string? requestedPath = null;
-        _ = server.OnRequest(
-            "SaveSourceScreenshot",
-            data =>
-            {
-                requestedPath = data?.GetProperty("imageFilePath").GetString();
-                return FakeObsServer.RequestOutcome.Success();
-            }
-        );
+        _ = server.OnRequest("SaveSourceScreenshot", data =>
+        {
+            requestedPath = data?.GetProperty("imageFilePath").GetString();
+            return FakeObsServer.RequestOutcome.Success();
+        });
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 

@@ -81,8 +81,8 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
     )
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _serializerFactory =
-            serializerFactory ?? throw new ArgumentNullException(nameof(serializerFactory));
+        _serializerFactory = serializerFactory
+            ?? throw new ArgumentNullException(nameof(serializerFactory));
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _connectionFactory = connectionFactory ?? new WebSocketConnectionFactory();
         _timeProvider = timeProvider ?? TimeProvider.System;
@@ -884,8 +884,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
             // A batch is one round trip but OBS executes each item in turn, so allow the base
             // request timeout for the round trip plus a share of it per item.
             int baseTimeout = _options.Value.RequestTimeoutMs;
-            int effectiveTimeout =
-                timeoutMs
+            int effectiveTimeout = timeoutMs
                 ?? (
                     (baseTimeout * DefaultBatchTimeoutMultiplier)
                     + (baseTimeout * requestPayloads.Count / 2)
@@ -1647,8 +1646,9 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
             _connection = null;
         }
 
-        CancellationToken tokenForFailure =
-            connection?.ConnectionClosed ?? _clientLifetimeCts?.Token ?? CancellationToken.None;
+        CancellationToken tokenForFailure = connection?.ConnectionClosed
+            ?? _clientLifetimeCts?.Token
+            ?? CancellationToken.None;
 
         if (connection is not null)
         {
