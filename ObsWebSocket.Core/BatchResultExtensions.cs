@@ -54,7 +54,7 @@ public static class BatchResultExtensions
             try
             {
                 return MessagePack.MessagePackSerializer.Deserialize<TResponse>(
-                    packed,
+                    packed.Span,
                     MsgPackMessageSerializer.s_msgPackOptions
                 );
             }

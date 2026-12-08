@@ -490,22 +490,40 @@ internal static partial class Emitter
         );
         builder.AppendLine("/// </summary>");
         builder.AppendLine(
-            $"public sealed class {enumName}MessagePackFormatter : MessagePack.Formatters.IMessagePackFormatter<{enumName}>"
+            $"public sealed partial class {enumName}MessagePackFormatter<TWriteBuffer, TReadBuffer> : global::MessagePack.IMessagePackFormatter<TWriteBuffer, TReadBuffer, {enumName}>"
         );
         builder.AppendLine("{");
-        builder.AppendLine("    /// <inheritdoc/>");
         builder.AppendLine(
-            $"    public {enumName} Deserialize(ref MessagePack.MessagePackReader reader, MessagePack.MessagePackSerializerOptions options) =>"
-        );
-        builder.AppendLine(
-            $"        {enumName}Extensions.FromWireValue(reader.ReadString()) ?? {enumName}.{fallbackMember};"
+            "    private global::MessagePack.IMessagePackFormatter<TWriteBuffer, TReadBuffer, string?> _string = null!;"
         );
         builder.AppendLine();
         builder.AppendLine("    /// <inheritdoc/>");
         builder.AppendLine(
-            $"    public void Serialize(ref MessagePack.MessagePackWriter writer, {enumName} value, MessagePack.MessagePackSerializerOptions options) =>"
+            "    public void Initialize(global::MessagePack.MessagePackFormatterResolver resolver) =>"
         );
-        builder.AppendLine("        writer.Write(value.ToWireValue());");
+        builder.AppendLine(
+            "        _string = resolver.GetFormatter<TWriteBuffer, TReadBuffer, string?>();"
+        );
+        builder.AppendLine();
+        builder.AppendLine("    /// <inheritdoc/>");
+        builder.AppendLine(
+            $"    public void Serialize(ref TWriteBuffer buffer, ref global::MessagePack.SerializeState state, {enumName} value) =>"
+        );
+        builder.AppendLine(
+            "        _string.Serialize(ref buffer, ref state, value.ToWireValue());"
+        );
+        builder.AppendLine();
+        builder.AppendLine("    /// <inheritdoc/>");
+        builder.AppendLine(
+            $"    public void Deserialize(ref TReadBuffer buffer, ref global::MessagePack.DeserializeState state, ref {enumName} value)"
+        );
+        builder.AppendLine("    {");
+        builder.AppendLine("        string? wire = null;");
+        builder.AppendLine("        _string.Deserialize(ref buffer, ref state, ref wire);");
+        builder.AppendLine(
+            $"        value = {enumName}Extensions.FromWireValue(wire) ?? {enumName}.{fallbackMember};"
+        );
+        builder.AppendLine("    }");
         builder.AppendLine("}");
     }
 

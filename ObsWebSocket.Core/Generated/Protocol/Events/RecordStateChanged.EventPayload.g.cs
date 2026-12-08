@@ -46,7 +46,7 @@ public sealed partial record RecordStateChangedPayload
     [JsonPropertyName("outputState")]
     [Key("outputState")]
     [JsonConverter(typeof(ObsWebSocket.Core.Protocol.Generated.OutputStateJsonConverter))]
-    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.OutputStateMessagePackFormatter))]
+    [MessagePackFormatter(typeof(ObsWebSocket.Core.Protocol.Generated.OutputStateMessagePackFormatter<,>))]
     public ObsWebSocket.Core.Protocol.Generated.OutputState OutputState { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>

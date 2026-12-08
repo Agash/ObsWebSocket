@@ -198,22 +198,18 @@ jobs:
         2>&1 | tee aot-${{ matrix.rid }}.log
       shell: bash
 
-    - name: Check that no AOT warning comes from this library
-      # MessagePack resolves formatters reflectively and accounts for every warning this publish
-      # raises. Failing on all of them would fail on the dependency; excusing all of them would
-      # hide ours. The gate is attribution: this library must contribute none.
+    - name: Check that the publish raised no AOT warning
+      # MessagePack 4 generates every formatter at build time, so the whole graph publishes
+      # without a trim or AOT warning; any warning is a regression.
       shell: bash
       run: |
         set -euo pipefail
-        if grep -E 'IL[0-9]{4}:' "aot-${{ matrix.rid }}.log" \
-             | grep -vE 'IL[0-9]{4}: MessagePack' > offending.log; then
-          echo "::error::Native AOT warnings were raised outside the MessagePack dependency."
+        if grep -E 'IL[0-9]{4}:' "aot-${{ matrix.rid }}.log" > offending.log; then
+          echo "::error::The Native AOT publish raised warnings."
           cat offending.log
           exit 1
         fi
-        echo "No AOT warning outside MessagePack."
-        grep -cE 'IL[0-9]{4}: MessagePack' "aot-${{ matrix.rid }}.log" \
-          | xargs -I{} echo "MessagePack accounted for {} warnings." >> "$GITHUB_STEP_SUMMARY"
+        echo "No AOT warning."
 
     - name: Upload the AOT log
       if: always()

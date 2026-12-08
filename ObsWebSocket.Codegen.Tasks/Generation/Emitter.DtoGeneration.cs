@@ -602,7 +602,7 @@ internal static partial class Emitter
                     $"    [JsonConverter(typeof({GeneratedEnumsNamespace}.{propertyStringEnum}JsonConverter))]"
                 );
                 mainBuilder.AppendLine(
-                    $"    [MessagePackFormatter(typeof({GeneratedEnumsNamespace}.{propertyStringEnum}MessagePackFormatter))]"
+                    $"    [MessagePackFormatter(typeof({GeneratedEnumsNamespace}.{propertyStringEnum}MessagePackFormatter<,>))]"
                 );
             }
             mainBuilder.Append("    public ");

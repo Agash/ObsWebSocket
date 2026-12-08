@@ -48,26 +48,19 @@ public sealed class SettingsRoundTripTests
         Assert.AreEqual(instance.GetHashCode(), restored.GetHashCode());
     }
 
+    // The settings records carry no MessagePack attributes, so they go through the contractless tail.
+    private static readonly MessagePackSerializerOptions s_contractless = new(
+        MessagePackFormatterFactory.Default.WithContractless()
+    );
+
     [TestMethod]
     [DynamicData(nameof(AllSettingsTypes))]
     public void SettingsTypes_MessagePack_RoundTrip(Type settingsType)
     {
         object instance = CreateDefault(settingsType);
 
-        byte[] packed = MessagePackSerializer.Serialize(
-            settingsType,
-            instance,
-            MessagePackSerializerOptions.Standard.WithResolver(
-                MessagePack.Resolvers.ContractlessStandardResolver.Instance
-            )
-        );
-        object? restored = MessagePackSerializer.Deserialize(
-            settingsType,
-            packed,
-            MessagePackSerializerOptions.Standard.WithResolver(
-                MessagePack.Resolvers.ContractlessStandardResolver.Instance
-            )
-        );
+        byte[] packed = MessagePackSerializer.Serialize(settingsType, instance, s_contractless);
+        object? restored = MessagePackSerializer.Deserialize(settingsType, packed, s_contractless);
 
         Assert.IsNotNull(restored);
     }

@@ -31,22 +31,23 @@ public record IncomingMessage<TData>(
 );
 
 // --- Handshake Payloads (Internal) ---
-[MessagePackObject(AllowPrivate = true)]
+// Hello (OpCode 0) carries authentication only when the server requires it.
+[MessagePackObject]
 internal record HelloPayload(
     [property: JsonPropertyName("obsWebSocketVersion"), Key("obsWebSocketVersion")]
         string ObsWebSocketVersion,
     [property: JsonPropertyName("rpcVersion"), Key("rpcVersion")] int RpcVersion,
     [property: JsonPropertyName("authentication"), Key("authentication")]
-        AuthenticationData? Authentication
+        AuthenticationData? Authentication = null
 );
 
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject]
 internal record AuthenticationData(
     [property: JsonPropertyName("challenge"), Key("challenge")] string Challenge,
     [property: JsonPropertyName("salt"), Key("salt")] string Salt
 );
 
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject]
 internal record IdentifyPayload(
     [property: JsonPropertyName("rpcVersion"), Key("rpcVersion")] int RpcVersion,
     [property: JsonPropertyName("authentication"), Key("authentication")]
@@ -55,13 +56,13 @@ internal record IdentifyPayload(
         uint EventSubscriptions = 0
 );
 
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject]
 internal record IdentifiedPayload(
     [property: JsonPropertyName("negotiatedRpcVersion"), Key("negotiatedRpcVersion")]
         int NegotiatedRpcVersion
 );
 
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject]
 internal record ReidentifyPayload(
     [property:
         JsonPropertyName("eventSubscriptions"),
@@ -72,7 +73,7 @@ internal record ReidentifyPayload(
 );
 
 // --- Request/Response Payloads ---
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject]
 internal record RequestPayload(
     [property: JsonPropertyName("requestType"), Key("requestType")] string RequestType,
     [property: JsonPropertyName("requestId"), Key("requestId")] string RequestId,
@@ -158,7 +159,7 @@ public record BatchRequestItem(
     [property: Key("requestData")] object? RequestData = null
 );
 
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject]
 internal record RequestBatchPayload(
     [property: JsonPropertyName("requestId"), Key("requestId")] string RequestId,
     [property:
@@ -176,7 +177,7 @@ internal record RequestBatchPayload(
     [property: JsonPropertyName("requests"), Key("requests")] List<RequestPayload> Requests
 );
 
-[MessagePackObject(AllowPrivate = true, SuppressSourceGeneration = true)]
+[MessagePackObject(SuppressSourceGeneration = true)]
 internal record RequestBatchResponsePayload<TData>(
     [property: JsonPropertyName("requestId"), Key("requestId")] string RequestId,
     [property: JsonPropertyName("results"), Key("results")]

@@ -46,10 +46,7 @@ public sealed class WireEnumTests
         );
 
         // Converting to JSON shows what actually landed in the buffer.
-        string asJson = MessagePackSerializer.ConvertToJson(
-            bytes,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        string asJson = MessagePackSerializer.ConvertToJson(bytes);
 
         StringAssert.Contains(asJson, "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP");
     }
@@ -67,7 +64,7 @@ public sealed class WireEnumTests
             MsgPackMessageSerializer.s_msgPackOptions
         );
         StringAssert.Contains(
-            MessagePackSerializer.ConvertToJson(bytes, MsgPackMessageSerializer.s_msgPackOptions),
+            MessagePackSerializer.ConvertToJson(bytes),
             "OBS_WEBSOCKET_OUTPUT_RECONNECTING"
         );
 

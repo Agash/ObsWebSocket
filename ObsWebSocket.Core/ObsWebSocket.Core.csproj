@@ -45,8 +45,7 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
-    <PackageReference Include="MessagePack" ExcludeAssets="build;buildTransitive;analyzers" />
-    <PackageReference Include="MessagePackAnalyzer" IncludeAssets="none" PrivateAssets="all" />
+    <PackageReference Include="MessagePack" />
     <PackageReference Include="Microsoft.Extensions.Options" />
     <PackageReference Include="Microsoft.Extensions.Resilience" />
     <PackageReference Include="MinVer">
@@ -60,7 +59,7 @@
   </ItemGroup>
   <PropertyGroup>
     <ObsCodegenTaskProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\ObsWebSocket.Codegen.Tasks\ObsWebSocket.Codegen.Tasks.csproj'))</ObsCodegenTaskProject>
-    <ObsCodegenTaskAssembly>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\ObsWebSocket.Codegen.Tasks\bin\$(Configuration)\net9.0\ObsWebSocket.Codegen.Tasks.dll'))</ObsCodegenTaskAssembly>
+    <ObsCodegenTaskAssembly>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\ObsWebSocket.Codegen.Tasks\bin\$(Configuration)\net11.0\ObsWebSocket.Codegen.Tasks.dll'))</ObsCodegenTaskAssembly>
     <ObsCodegenProtocolPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\protocol.json'))</ObsCodegenProtocolPath>
     <ObsCodegenOutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated'))</ObsCodegenOutputPath>
     <ObsCodegenKeyFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated\Serialization\ObsWebSocketJsonContext.g.cs'))</ObsCodegenKeyFile>
