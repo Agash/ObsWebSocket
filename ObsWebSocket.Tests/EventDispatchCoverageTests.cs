@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ObsWebSocket.Core;
+using ObsWebSocket.Core.Events;
 using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
@@ -65,6 +66,51 @@ public sealed class EventDispatchCoverageTests
 
         object args = await raised.Task.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.IsInstanceOfType(args, publicEvent.EventHandlerType.GetGenericArguments()[0]);
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeout)]
+    [DynamicData(nameof(EventTypes))]
+    public async Task EventReceived_EveryProtocolEvent_CarriesTypedArgsAndWireJson(string eventType)
+    {
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(new FakeObsServer());
+
+        TaskCompletionSource<ObsEventReceivedEventArgs> raised = new(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        fake.Client.EventReceived += (_, e) =>
+        {
+            if (e.EventType == eventType)
+            {
+                _ = raised.TrySetResult(e);
+            }
+        };
+
+        JsonObject sample = SamplePayload(eventType);
+        fake.Server.RaiseEvent(eventType, sample.ToJsonString());
+
+        ObsEventReceivedEventArgs received = await raised.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.IsInstanceOfType(
+            received.EventArgs,
+            typeof(ObsWebSocketClient).GetEvent(eventType)!.EventHandlerType!.GetGenericArguments()[
+                0
+            ]
+        );
+
+        // CustomEvent relays the broadcast object as its data; every other event's JSON names
+        // the fields the protocol lists, as OBS sent them.
+        JsonElement json = received.EventArgs.ToJsonElement();
+        Assert.AreEqual(JsonValueKind.Object, json.ValueKind);
+        if (eventType != "CustomEvent")
+        {
+            foreach ((string field, JsonNode? _) in sample)
+            {
+                Assert.IsTrue(
+                    json.TryGetProperty(field, out _),
+                    $"{eventType} JSON lacks {field}."
+                );
+            }
+        }
     }
 
     private static void Capture<TArgs>(TaskCompletionSource<object> raised, object? _, TArgs e)

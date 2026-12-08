@@ -104,6 +104,49 @@ public static class BatchResultExtensions
     }
 
     /// <summary>
+    /// Reads a batch result's response data as JSON, whichever transport produced it.
+    /// </summary>
+    /// <param name="result">The result to read.</param>
+    /// <returns>The response data, or <see langword="null"/> when the request carried none.</returns>
+    /// <exception cref="ObsWebSocketSerializationException">
+    /// Thrown if the payload is neither JSON nor MessagePack.
+    /// </exception>
+    public static JsonElement? GetDataJson(this RequestResponsePayload<object> result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        switch (result.ResponseData)
+        {
+            case null:
+                return null;
+            case JsonElement element:
+                return element.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null
+                    ? null
+                    : element;
+            case ReadOnlyMemory<byte> packed:
+                try
+                {
+                    using JsonDocument document = JsonDocument.Parse(
+                        MessagePack.MessagePackSerializer.ConvertToJson(packed.Span)
+                    );
+                    return document.RootElement.Clone();
+                }
+                catch (Exception ex)
+                    when (ex is MessagePack.MessagePackSerializationException or JsonException)
+                {
+                    throw new ObsWebSocketSerializationException(
+                        $"Failed to read batch result for '{result.RequestType}' as JSON.",
+                        ex
+                    );
+                }
+            default:
+                throw new ObsWebSocketSerializationException(
+                    $"Batch result for '{result.RequestType}' carried {result.ResponseData.GetType().Name}, which cannot be read as JSON."
+                );
+        }
+    }
+
+    /// <summary>
     /// Deserializes a batch result, throwing when the request reported failure or carried no data.
     /// </summary>
     /// <typeparam name="TResponse">The response record for the request that produced this result.</typeparam>

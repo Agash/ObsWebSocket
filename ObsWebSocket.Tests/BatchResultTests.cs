@@ -257,4 +257,33 @@ public sealed class BatchResultTests
 
         return (List<RequestResponsePayload<object>>)method.Invoke(null, [results, sent])!;
     }
+
+    [TestMethod]
+    public void GetDataJson_JsonPayload_ReturnsElement()
+    {
+        RequestResponsePayload<object> result = JsonResult("GetVersion", TestUtils.SampleVersion());
+
+        Assert.AreEqual(
+            "32.2.2",
+            result.GetDataJson()!.Value.GetProperty("obsVersion").GetString()
+        );
+    }
+
+    [TestMethod]
+    public void GetDataJson_MsgPackPayload_ReturnsSameJson()
+    {
+        RequestResponsePayload<object> result = MsgPackResult(
+            "GetVersion",
+            TestUtils.SampleVersion()
+        );
+
+        Assert.AreEqual(
+            "32.2.2",
+            result.GetDataJson()!.Value.GetProperty("obsVersion").GetString()
+        );
+    }
+
+    [TestMethod]
+    public void GetDataJson_AbsentPayload_ReturnsNull() =>
+        Assert.IsNull(JsonResult("SetCurrentProgramScene", null).GetDataJson());
 }

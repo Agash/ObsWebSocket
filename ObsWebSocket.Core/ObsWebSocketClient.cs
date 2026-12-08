@@ -253,6 +253,18 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
     public event EventHandler<AuthenticationFailureEventArgs>? AuthenticationFailure;
     #endregion
 
+    /// <summary>
+    /// Occurs for every event received from OBS, after the event's own typed handler.
+    /// </summary>
+    /// <remarks>
+    /// For consumers that forward events generically, such as relaying them as JSON, without
+    /// subscribing to each event type.
+    /// </remarks>
+    public event EventHandler<ObsEventReceivedEventArgs>? EventReceived;
+
+    private void OnEventReceived(string eventType, ObsEventArgs e) =>
+        EventReceived?.Invoke(this, new ObsEventReceivedEventArgs(eventType, e));
+
     // Generated OBS event fields reside in ObsWebSocketClient.Events.g.cs
 
     #region Public API Methods

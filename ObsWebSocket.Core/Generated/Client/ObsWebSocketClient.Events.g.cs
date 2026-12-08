@@ -29,6 +29,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCanvasCreated(ObsWebSocket.Core.Events.Generated.CanvasCreatedEventArgs e)
     {
         CanvasCreated?.Invoke(this, e);
+        OnEventReceived("CanvasCreated", e);
     }
 
     /// <summary>
@@ -47,6 +48,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCanvasRemoved(ObsWebSocket.Core.Events.Generated.CanvasRemovedEventArgs e)
     {
         CanvasRemoved?.Invoke(this, e);
+        OnEventReceived("CanvasRemoved", e);
     }
 
     /// <summary>
@@ -65,6 +67,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCanvasNameChanged(ObsWebSocket.Core.Events.Generated.CanvasNameChangedEventArgs e)
     {
         CanvasNameChanged?.Invoke(this, e);
+        OnEventReceived("CanvasNameChanged", e);
     }
 
     /// <summary>
@@ -86,6 +89,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCurrentSceneCollectionChanging(ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangingEventArgs e)
     {
         CurrentSceneCollectionChanging?.Invoke(this, e);
+        OnEventReceived("CurrentSceneCollectionChanging", e);
     }
 
     /// <summary>
@@ -106,6 +110,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCurrentSceneCollectionChanged(ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangedEventArgs e)
     {
         CurrentSceneCollectionChanged?.Invoke(this, e);
+        OnEventReceived("CurrentSceneCollectionChanged", e);
     }
 
     /// <summary>
@@ -124,6 +129,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneCollectionListChanged(ObsWebSocket.Core.Events.Generated.SceneCollectionListChangedEventArgs e)
     {
         SceneCollectionListChanged?.Invoke(this, e);
+        OnEventReceived("SceneCollectionListChanged", e);
     }
 
     /// <summary>
@@ -142,6 +148,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCurrentProfileChanging(ObsWebSocket.Core.Events.Generated.CurrentProfileChangingEventArgs e)
     {
         CurrentProfileChanging?.Invoke(this, e);
+        OnEventReceived("CurrentProfileChanging", e);
     }
 
     /// <summary>
@@ -160,6 +167,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCurrentProfileChanged(ObsWebSocket.Core.Events.Generated.CurrentProfileChangedEventArgs e)
     {
         CurrentProfileChanged?.Invoke(this, e);
+        OnEventReceived("CurrentProfileChanged", e);
     }
 
     /// <summary>
@@ -178,6 +186,7 @@ public sealed partial class ObsWebSocketClient
     private void OnProfileListChanged(ObsWebSocket.Core.Events.Generated.ProfileListChangedEventArgs e)
     {
         ProfileListChanged?.Invoke(this, e);
+        OnEventReceived("ProfileListChanged", e);
     }
 
     /// <summary>
@@ -196,6 +205,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSourceFilterListReindexed(ObsWebSocket.Core.Events.Generated.SourceFilterListReindexedEventArgs e)
     {
         SourceFilterListReindexed?.Invoke(this, e);
+        OnEventReceived("SourceFilterListReindexed", e);
     }
 
     /// <summary>
@@ -214,6 +224,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSourceFilterCreated(ObsWebSocket.Core.Events.Generated.SourceFilterCreatedEventArgs e)
     {
         SourceFilterCreated?.Invoke(this, e);
+        OnEventReceived("SourceFilterCreated", e);
     }
 
     /// <summary>
@@ -232,6 +243,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSourceFilterRemoved(ObsWebSocket.Core.Events.Generated.SourceFilterRemovedEventArgs e)
     {
         SourceFilterRemoved?.Invoke(this, e);
+        OnEventReceived("SourceFilterRemoved", e);
     }
 
     /// <summary>
@@ -250,6 +262,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSourceFilterNameChanged(ObsWebSocket.Core.Events.Generated.SourceFilterNameChangedEventArgs e)
     {
         SourceFilterNameChanged?.Invoke(this, e);
+        OnEventReceived("SourceFilterNameChanged", e);
     }
 
     /// <summary>
@@ -268,6 +281,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSourceFilterSettingsChanged(ObsWebSocket.Core.Events.Generated.SourceFilterSettingsChangedEventArgs e)
     {
         SourceFilterSettingsChanged?.Invoke(this, e);
+        OnEventReceived("SourceFilterSettingsChanged", e);
     }
 
     /// <summary>
@@ -286,6 +300,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSourceFilterEnableStateChanged(ObsWebSocket.Core.Events.Generated.SourceFilterEnableStateChangedEventArgs e)
     {
         SourceFilterEnableStateChanged?.Invoke(this, e);
+        OnEventReceived("SourceFilterEnableStateChanged", e);
     }
 
     /// <summary>
@@ -304,6 +319,7 @@ public sealed partial class ObsWebSocketClient
     private void OnExitStarted(ObsWebSocket.Core.Events.Generated.ExitStartedEventArgs e)
     {
         ExitStarted?.Invoke(this, e);
+        OnEventReceived("ExitStarted", e);
     }
 
     /// <summary>
@@ -322,6 +338,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputCreated(ObsWebSocket.Core.Events.Generated.InputCreatedEventArgs e)
     {
         InputCreated?.Invoke(this, e);
+        OnEventReceived("InputCreated", e);
     }
 
     /// <summary>
@@ -340,6 +357,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputRemoved(ObsWebSocket.Core.Events.Generated.InputRemovedEventArgs e)
     {
         InputRemoved?.Invoke(this, e);
+        OnEventReceived("InputRemoved", e);
     }
 
     /// <summary>
@@ -358,6 +376,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputNameChanged(ObsWebSocket.Core.Events.Generated.InputNameChangedEventArgs e)
     {
         InputNameChanged?.Invoke(this, e);
+        OnEventReceived("InputNameChanged", e);
     }
 
     /// <summary>
@@ -378,6 +397,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputSettingsChanged(ObsWebSocket.Core.Events.Generated.InputSettingsChangedEventArgs e)
     {
         InputSettingsChanged?.Invoke(this, e);
+        OnEventReceived("InputSettingsChanged", e);
     }
 
     /// <summary>
@@ -398,6 +418,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputActiveStateChanged(ObsWebSocket.Core.Events.Generated.InputActiveStateChangedEventArgs e)
     {
         InputActiveStateChanged?.Invoke(this, e);
+        OnEventReceived("InputActiveStateChanged", e);
     }
 
     /// <summary>
@@ -418,6 +439,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputShowStateChanged(ObsWebSocket.Core.Events.Generated.InputShowStateChangedEventArgs e)
     {
         InputShowStateChanged?.Invoke(this, e);
+        OnEventReceived("InputShowStateChanged", e);
     }
 
     /// <summary>
@@ -436,6 +458,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputMuteStateChanged(ObsWebSocket.Core.Events.Generated.InputMuteStateChangedEventArgs e)
     {
         InputMuteStateChanged?.Invoke(this, e);
+        OnEventReceived("InputMuteStateChanged", e);
     }
 
     /// <summary>
@@ -454,6 +477,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputVolumeChanged(ObsWebSocket.Core.Events.Generated.InputVolumeChangedEventArgs e)
     {
         InputVolumeChanged?.Invoke(this, e);
+        OnEventReceived("InputVolumeChanged", e);
     }
 
     /// <summary>
@@ -472,6 +496,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputAudioBalanceChanged(ObsWebSocket.Core.Events.Generated.InputAudioBalanceChangedEventArgs e)
     {
         InputAudioBalanceChanged?.Invoke(this, e);
+        OnEventReceived("InputAudioBalanceChanged", e);
     }
 
     /// <summary>
@@ -490,6 +515,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputAudioSyncOffsetChanged(ObsWebSocket.Core.Events.Generated.InputAudioSyncOffsetChangedEventArgs e)
     {
         InputAudioSyncOffsetChanged?.Invoke(this, e);
+        OnEventReceived("InputAudioSyncOffsetChanged", e);
     }
 
     /// <summary>
@@ -508,6 +534,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputAudioTracksChanged(ObsWebSocket.Core.Events.Generated.InputAudioTracksChangedEventArgs e)
     {
         InputAudioTracksChanged?.Invoke(this, e);
+        OnEventReceived("InputAudioTracksChanged", e);
     }
 
     /// <summary>
@@ -532,6 +559,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputAudioMonitorTypeChanged(ObsWebSocket.Core.Events.Generated.InputAudioMonitorTypeChangedEventArgs e)
     {
         InputAudioMonitorTypeChanged?.Invoke(this, e);
+        OnEventReceived("InputAudioMonitorTypeChanged", e);
     }
 
     /// <summary>
@@ -550,6 +578,7 @@ public sealed partial class ObsWebSocketClient
     private void OnInputVolumeMeters(ObsWebSocket.Core.Events.Generated.InputVolumeMetersEventArgs e)
     {
         InputVolumeMeters?.Invoke(this, e);
+        OnEventReceived("InputVolumeMeters", e);
     }
 
     /// <summary>
@@ -568,6 +597,7 @@ public sealed partial class ObsWebSocketClient
     private void OnMediaInputPlaybackStarted(ObsWebSocket.Core.Events.Generated.MediaInputPlaybackStartedEventArgs e)
     {
         MediaInputPlaybackStarted?.Invoke(this, e);
+        OnEventReceived("MediaInputPlaybackStarted", e);
     }
 
     /// <summary>
@@ -586,6 +616,7 @@ public sealed partial class ObsWebSocketClient
     private void OnMediaInputPlaybackEnded(ObsWebSocket.Core.Events.Generated.MediaInputPlaybackEndedEventArgs e)
     {
         MediaInputPlaybackEnded?.Invoke(this, e);
+        OnEventReceived("MediaInputPlaybackEnded", e);
     }
 
     /// <summary>
@@ -604,6 +635,7 @@ public sealed partial class ObsWebSocketClient
     private void OnMediaInputActionTriggered(ObsWebSocket.Core.Events.Generated.MediaInputActionTriggeredEventArgs e)
     {
         MediaInputActionTriggered?.Invoke(this, e);
+        OnEventReceived("MediaInputActionTriggered", e);
     }
 
     /// <summary>
@@ -622,6 +654,7 @@ public sealed partial class ObsWebSocketClient
     private void OnStreamStateChanged(ObsWebSocket.Core.Events.Generated.StreamStateChangedEventArgs e)
     {
         StreamStateChanged?.Invoke(this, e);
+        OnEventReceived("StreamStateChanged", e);
     }
 
     /// <summary>
@@ -640,6 +673,7 @@ public sealed partial class ObsWebSocketClient
     private void OnRecordStateChanged(ObsWebSocket.Core.Events.Generated.RecordStateChangedEventArgs e)
     {
         RecordStateChanged?.Invoke(this, e);
+        OnEventReceived("RecordStateChanged", e);
     }
 
     /// <summary>
@@ -658,6 +692,7 @@ public sealed partial class ObsWebSocketClient
     private void OnRecordFileChanged(ObsWebSocket.Core.Events.Generated.RecordFileChangedEventArgs e)
     {
         RecordFileChanged?.Invoke(this, e);
+        OnEventReceived("RecordFileChanged", e);
     }
 
     /// <summary>
@@ -676,6 +711,7 @@ public sealed partial class ObsWebSocketClient
     private void OnReplayBufferStateChanged(ObsWebSocket.Core.Events.Generated.ReplayBufferStateChangedEventArgs e)
     {
         ReplayBufferStateChanged?.Invoke(this, e);
+        OnEventReceived("ReplayBufferStateChanged", e);
     }
 
     /// <summary>
@@ -694,6 +730,7 @@ public sealed partial class ObsWebSocketClient
     private void OnVirtualcamStateChanged(ObsWebSocket.Core.Events.Generated.VirtualcamStateChangedEventArgs e)
     {
         VirtualcamStateChanged?.Invoke(this, e);
+        OnEventReceived("VirtualcamStateChanged", e);
     }
 
     /// <summary>
@@ -712,6 +749,7 @@ public sealed partial class ObsWebSocketClient
     private void OnReplayBufferSaved(ObsWebSocket.Core.Events.Generated.ReplayBufferSavedEventArgs e)
     {
         ReplayBufferSaved?.Invoke(this, e);
+        OnEventReceived("ReplayBufferSaved", e);
     }
 
     /// <summary>
@@ -730,6 +768,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneItemCreated(ObsWebSocket.Core.Events.Generated.SceneItemCreatedEventArgs e)
     {
         SceneItemCreated?.Invoke(this, e);
+        OnEventReceived("SceneItemCreated", e);
     }
 
     /// <summary>
@@ -750,6 +789,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneItemRemoved(ObsWebSocket.Core.Events.Generated.SceneItemRemovedEventArgs e)
     {
         SceneItemRemoved?.Invoke(this, e);
+        OnEventReceived("SceneItemRemoved", e);
     }
 
     /// <summary>
@@ -768,6 +808,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneItemListReindexed(ObsWebSocket.Core.Events.Generated.SceneItemListReindexedEventArgs e)
     {
         SceneItemListReindexed?.Invoke(this, e);
+        OnEventReceived("SceneItemListReindexed", e);
     }
 
     /// <summary>
@@ -786,6 +827,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneItemEnableStateChanged(ObsWebSocket.Core.Events.Generated.SceneItemEnableStateChangedEventArgs e)
     {
         SceneItemEnableStateChanged?.Invoke(this, e);
+        OnEventReceived("SceneItemEnableStateChanged", e);
     }
 
     /// <summary>
@@ -804,6 +846,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneItemLockStateChanged(ObsWebSocket.Core.Events.Generated.SceneItemLockStateChangedEventArgs e)
     {
         SceneItemLockStateChanged?.Invoke(this, e);
+        OnEventReceived("SceneItemLockStateChanged", e);
     }
 
     /// <summary>
@@ -822,6 +865,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneItemSelected(ObsWebSocket.Core.Events.Generated.SceneItemSelectedEventArgs e)
     {
         SceneItemSelected?.Invoke(this, e);
+        OnEventReceived("SceneItemSelected", e);
     }
 
     /// <summary>
@@ -840,6 +884,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneItemTransformChanged(ObsWebSocket.Core.Events.Generated.SceneItemTransformChangedEventArgs e)
     {
         SceneItemTransformChanged?.Invoke(this, e);
+        OnEventReceived("SceneItemTransformChanged", e);
     }
 
     /// <summary>
@@ -858,6 +903,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneCreated(ObsWebSocket.Core.Events.Generated.SceneCreatedEventArgs e)
     {
         SceneCreated?.Invoke(this, e);
+        OnEventReceived("SceneCreated", e);
     }
 
     /// <summary>
@@ -876,6 +922,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneRemoved(ObsWebSocket.Core.Events.Generated.SceneRemovedEventArgs e)
     {
         SceneRemoved?.Invoke(this, e);
+        OnEventReceived("SceneRemoved", e);
     }
 
     /// <summary>
@@ -894,6 +941,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneNameChanged(ObsWebSocket.Core.Events.Generated.SceneNameChangedEventArgs e)
     {
         SceneNameChanged?.Invoke(this, e);
+        OnEventReceived("SceneNameChanged", e);
     }
 
     /// <summary>
@@ -912,6 +960,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCurrentProgramSceneChanged(ObsWebSocket.Core.Events.Generated.CurrentProgramSceneChangedEventArgs e)
     {
         CurrentProgramSceneChanged?.Invoke(this, e);
+        OnEventReceived("CurrentProgramSceneChanged", e);
     }
 
     /// <summary>
@@ -930,6 +979,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCurrentPreviewSceneChanged(ObsWebSocket.Core.Events.Generated.CurrentPreviewSceneChangedEventArgs e)
     {
         CurrentPreviewSceneChanged?.Invoke(this, e);
+        OnEventReceived("CurrentPreviewSceneChanged", e);
     }
 
     /// <summary>
@@ -950,6 +1000,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneListChanged(ObsWebSocket.Core.Events.Generated.SceneListChangedEventArgs e)
     {
         SceneListChanged?.Invoke(this, e);
+        OnEventReceived("SceneListChanged", e);
     }
 
     /// <summary>
@@ -968,6 +1019,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCurrentSceneTransitionChanged(ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionChangedEventArgs e)
     {
         CurrentSceneTransitionChanged?.Invoke(this, e);
+        OnEventReceived("CurrentSceneTransitionChanged", e);
     }
 
     /// <summary>
@@ -986,6 +1038,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCurrentSceneTransitionDurationChanged(ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionDurationChangedEventArgs e)
     {
         CurrentSceneTransitionDurationChanged?.Invoke(this, e);
+        OnEventReceived("CurrentSceneTransitionDurationChanged", e);
     }
 
     /// <summary>
@@ -1004,6 +1057,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneTransitionStarted(ObsWebSocket.Core.Events.Generated.SceneTransitionStartedEventArgs e)
     {
         SceneTransitionStarted?.Invoke(this, e);
+        OnEventReceived("SceneTransitionStarted", e);
     }
 
     /// <summary>
@@ -1024,6 +1078,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneTransitionEnded(ObsWebSocket.Core.Events.Generated.SceneTransitionEndedEventArgs e)
     {
         SceneTransitionEnded?.Invoke(this, e);
+        OnEventReceived("SceneTransitionEnded", e);
     }
 
     /// <summary>
@@ -1047,6 +1102,7 @@ public sealed partial class ObsWebSocketClient
     private void OnSceneTransitionVideoEnded(ObsWebSocket.Core.Events.Generated.SceneTransitionVideoEndedEventArgs e)
     {
         SceneTransitionVideoEnded?.Invoke(this, e);
+        OnEventReceived("SceneTransitionVideoEnded", e);
     }
 
     /// <summary>
@@ -1065,6 +1121,7 @@ public sealed partial class ObsWebSocketClient
     private void OnStudioModeStateChanged(ObsWebSocket.Core.Events.Generated.StudioModeStateChangedEventArgs e)
     {
         StudioModeStateChanged?.Invoke(this, e);
+        OnEventReceived("StudioModeStateChanged", e);
     }
 
     /// <summary>
@@ -1087,6 +1144,7 @@ public sealed partial class ObsWebSocketClient
     private void OnScreenshotSaved(ObsWebSocket.Core.Events.Generated.ScreenshotSavedEventArgs e)
     {
         ScreenshotSaved?.Invoke(this, e);
+        OnEventReceived("ScreenshotSaved", e);
     }
 
     /// <summary>
@@ -1108,6 +1166,7 @@ public sealed partial class ObsWebSocketClient
     private void OnVendorEvent(ObsWebSocket.Core.Events.Generated.VendorEventEventArgs e)
     {
         VendorEvent?.Invoke(this, e);
+        OnEventReceived("VendorEvent", e);
     }
 
     /// <summary>
@@ -1126,6 +1185,7 @@ public sealed partial class ObsWebSocketClient
     private void OnCustomEvent(ObsWebSocket.Core.Events.Generated.CustomEventEventArgs e)
     {
         CustomEvent?.Invoke(this, e);
+        OnEventReceived("CustomEvent", e);
     }
 
     /// <summary>Routes each protocol event type to the handler that raises its event.</summary>

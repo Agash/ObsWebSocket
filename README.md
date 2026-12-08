@@ -319,6 +319,15 @@ The group's event is the client's event, so both work at once.
 `Connected`, `Disconnected`, `ConnectionFailed` and `AuthenticationFailure` are on the client, since
 they belong to no protocol category.
 
+To handle every event in one place, for example to relay events as JSON, subscribe to
+`EventReceived`. It is raised after each event's own handler, with the event type and the typed
+arguments; `ToJsonElement()` returns the event data in the protocol's JSON form:
+
+```csharp
+client.EventReceived += (_, e) =>
+    Console.WriteLine($"{e.EventType}: {e.EventArgs.ToJsonElement()}");
+```
+
 To wait for a single occurrence, use `WaitForEventAsync`. It subscribes before returning, so you can
 start the wait and then trigger the action:
 
@@ -471,6 +480,8 @@ int failureCount = results.GetFailures().Count();
 
 `results.Raw` reaches every payload, and `GetData<T>` reads one without consulting the label, so a
 batch where every request returns the same type is fully recoverable.
+`GetDataJson` returns a payload as JSON on either transport, for results you pass on rather than
+read.
 
 Use `Parallel` for a set of writes you only need a pass or fail on. When you need results attributed
 to requests, send them concurrently instead; the client multiplexes on the request id:
