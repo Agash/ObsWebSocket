@@ -1223,14 +1223,15 @@ internal sealed partial class Worker(
             cancellationToken: cancellationToken
         );
 
-        if (videoSettings is null)
+        if (
+            videoSettings?.BaseWidth is not int canvasWidth
+            || videoSettings.BaseHeight is not int canvasHeight
+        )
         {
             UiWarn("Could not retrieve video settings from OBS.");
             return;
         }
 
-        int canvasWidth = (int)videoSettings.BaseWidth;
-        int canvasHeight = (int)videoSettings.BaseHeight;
         UiInfo($"Canvas resolution: {canvasWidth}x{canvasHeight}");
 
         // Step 6: Prompt for the overlay URL

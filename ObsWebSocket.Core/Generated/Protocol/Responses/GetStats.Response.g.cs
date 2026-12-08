@@ -94,14 +94,14 @@ public sealed partial record GetStatsResponseData
     /// </summary>
     [JsonPropertyName("webSocketSessionIncomingMessages")]
     [Key("webSocketSessionIncomingMessages")]
-    public required long WebSocketSessionIncomingMessages { get; init; }
+    public long? WebSocketSessionIncomingMessages { get; init; }
 
     /// <summary>
     /// Total number of messages sent by obs-websocket to the client
     /// </summary>
     [JsonPropertyName("webSocketSessionOutgoingMessages")]
     [Key("webSocketSessionOutgoingMessages")]
-    public required long WebSocketSessionOutgoingMessages { get; init; }
+    public long? WebSocketSessionOutgoingMessages { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -112,7 +112,7 @@ public sealed partial record GetStatsResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetStatsResponseData(double cpuUsage, double memoryUsage, double availableDiskSpace, double activeFps, double averageFrameRenderTime, long renderSkippedFrames, long renderTotalFrames, long outputSkippedFrames, long outputTotalFrames, long webSocketSessionIncomingMessages, long webSocketSessionOutgoingMessages)
+    public GetStatsResponseData(double cpuUsage, double memoryUsage, double availableDiskSpace, double activeFps, double averageFrameRenderTime, long renderSkippedFrames, long renderTotalFrames, long outputSkippedFrames, long outputTotalFrames, long? webSocketSessionIncomingMessages = null, long? webSocketSessionOutgoingMessages = null)
     {
         this.CpuUsage = cpuUsage;
         this.MemoryUsage = memoryUsage;

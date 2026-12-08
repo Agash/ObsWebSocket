@@ -237,8 +237,9 @@ public class ObsWebSocketClientRequestTests
 
     /// <summary>
     /// A request the protocol says has no response payload is generated as
-    /// <c>CallAsync&lt;object&gt;</c>. OBS sends a payload for some of them anyway, and there is no
-    /// metadata for <c>object</c>, so attempting the read failed a request that had succeeded.
+    /// <c>CallAsync&lt;object&gt;</c>. A handler can still write a payload its doc comment never tags,
+    /// and there is no metadata for <c>object</c>, so attempting the read would fail a request that
+    /// had succeeded.
     /// </summary>
     [TestMethod]
     [Timeout(TestTimeout)]
@@ -274,13 +275,13 @@ public class ObsWebSocketClientRequestTests
                     OutgoingMessage<RequestPayload>? requestMsg = JsonSerializer.Deserialize<
                         OutgoingMessage<RequestPayload>
                     >(buffer.Span, TestUtils.s_jsonSerializerOptions);
-                    if (requestMsg?.D?.RequestType != "ToggleRecordPause")
+                    if (requestMsg?.D?.RequestType != "PauseRecord")
                     {
                         return;
                     }
 
                     RequestResponsePayload<object> response = new(
-                        RequestType: "ToggleRecordPause",
+                        RequestType: "PauseRecord",
                         RequestId: requestMsg.D.RequestId,
                         RequestStatus: new RequestStatus(
                             Result: true,
@@ -298,7 +299,7 @@ public class ObsWebSocketClientRequestTests
             .Returns(ValueTask.CompletedTask);
 
         // Act
-        await client.Record.ToggleRecordPauseAsync();
+        await client.Record.PauseRecordAsync();
 
         // Assert
         mockSerializer.Verify(s => s.DeserializePayload<object>(It.IsAny<object>()), Times.Never);

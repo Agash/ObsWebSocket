@@ -496,9 +496,12 @@ internal static partial class Emitter
                     // therefore the signal, rather than whether C# happens to make the type
                     // nullable. Without this a string OBS always sends still arrives nullable and
                     // every read needs a "!".
-                    bool proseAllowsNull = DescriptionAllowsNull(
-                        associatedFieldDef.ValueDescription
-                    );
+                    bool proseAllowsNull =
+                        DescriptionAllowsNull(associatedFieldDef.ValueDescription)
+                        || NullableFieldTable.CanBeNull(
+                            reqDef?.RequestType ?? eventDef?.EventType,
+                            originalName
+                        );
 
                     if (proseAllowsNull)
                     {

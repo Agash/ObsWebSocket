@@ -60,6 +60,7 @@ internal static class ObsWebSocketPayloadSchema
         ["GetRecordStatusResponseData"] = ["outputActive", "outputBytes", "outputDuration", "outputPaused", "outputTimecode"],
         ["ToggleRecordResponseData"] = ["outputActive"],
         ["StopRecordResponseData"] = ["outputPath"],
+        ["ToggleRecordPauseResponseData"] = ["outputPaused"],
         ["GetSceneItemListResponseData"] = ["sceneItems"],
         ["GetGroupSceneItemListResponseData"] = ["sceneItems"],
         ["GetSceneItemIdResponseData"] = ["sceneItemId"],

@@ -33,42 +33,42 @@ public sealed partial record GetVideoSettingsResponseData
     /// </summary>
     [JsonPropertyName("baseHeight")]
     [Key("baseHeight")]
-    public required int BaseHeight { get; init; }
+    public int? BaseHeight { get; init; }
 
     /// <summary>
     /// Width of the base (canvas) resolution in pixels
     /// </summary>
     [JsonPropertyName("baseWidth")]
     [Key("baseWidth")]
-    public required int BaseWidth { get; init; }
+    public int? BaseWidth { get; init; }
 
     /// <summary>
     /// Denominator of the fractional FPS value
     /// </summary>
     [JsonPropertyName("fpsDenominator")]
     [Key("fpsDenominator")]
-    public required int FpsDenominator { get; init; }
+    public int? FpsDenominator { get; init; }
 
     /// <summary>
     /// Numerator of the fractional FPS value
     /// </summary>
     [JsonPropertyName("fpsNumerator")]
     [Key("fpsNumerator")]
-    public required int FpsNumerator { get; init; }
+    public int? FpsNumerator { get; init; }
 
     /// <summary>
     /// Height of the output resolution in pixels
     /// </summary>
     [JsonPropertyName("outputHeight")]
     [Key("outputHeight")]
-    public required int OutputHeight { get; init; }
+    public int? OutputHeight { get; init; }
 
     /// <summary>
     /// Width of the output resolution in pixels
     /// </summary>
     [JsonPropertyName("outputWidth")]
     [Key("outputWidth")]
-    public required int OutputWidth { get; init; }
+    public int? OutputWidth { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -78,8 +78,7 @@ public sealed partial record GetVideoSettingsResponseData
     /// Initializes a new instance with all properties specified.
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
-    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetVideoSettingsResponseData(int fpsNumerator, int fpsDenominator, int baseWidth, int baseHeight, int outputWidth, int outputHeight)
+    public GetVideoSettingsResponseData(int? fpsNumerator = null, int? fpsDenominator = null, int? baseWidth = null, int? baseHeight = null, int? outputWidth = null, int? outputHeight = null)
     {
         this.FpsNumerator = fpsNumerator;
         this.FpsDenominator = fpsDenominator;

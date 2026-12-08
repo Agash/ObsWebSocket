@@ -154,6 +154,7 @@ namespace ObsWebSocket.Core.Serialization;
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.GetRecordStatusResponseData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.ToggleRecordResponseData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.StopRecordResponseData))]
+[JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Requests.CreateRecordChapterRequestData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Requests.GetSceneItemListRequestData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.GetSceneItemListResponseData))]

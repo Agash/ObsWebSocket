@@ -31,7 +31,7 @@ public sealed partial record GetInputVolumeResponseData
     /// </summary>
     [JsonPropertyName("inputVolumeDb")]
     [Key("inputVolumeDb")]
-    public required double InputVolumeDb { get; init; }
+    public double? InputVolumeDb { get; init; }
 
     /// <summary>
     /// Volume setting in mul
@@ -49,7 +49,7 @@ public sealed partial record GetInputVolumeResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetInputVolumeResponseData(double inputVolumeMul, double inputVolumeDb)
+    public GetInputVolumeResponseData(double inputVolumeMul, double? inputVolumeDb = null)
     {
         this.InputVolumeMul = inputVolumeMul;
         this.InputVolumeDb = inputVolumeDb;

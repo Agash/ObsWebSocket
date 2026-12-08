@@ -36,6 +36,7 @@ internal static class ProtocolCodeGenerator
             return (unread.Sources, unread.Diagnostics);
         }
 
+        ProtocolAmendments.Apply(protocol);
         GenerationContext context = new(new ProtocolEnums(protocol));
         ReportEnumLinks(context);
         Emitter.PreGenerateNestedDtos(context, protocol);

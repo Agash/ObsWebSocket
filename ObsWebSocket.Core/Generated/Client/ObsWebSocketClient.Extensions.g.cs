@@ -1825,7 +1825,7 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// Toggles pause on the record output.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
-    /// <returns>A task representing the asynchronous operation. Completes when the request is processed successfully by the server.</returns>
+    /// <returns>A task representing the asynchronous operation. Yields the <see cref="ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData"/> response data.</returns>
     /// <remarks>
     /// <para>OBS WebSocket Protocol Category: record</para>
     /// <para>Complexity Rating: 1/5</para>
@@ -1834,9 +1834,9 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
     /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task ToggleRecordPauseAsync(CancellationToken cancellationToken = default)
+    public async Task<ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData> ToggleRecordPauseAsync(CancellationToken cancellationToken = default)
     {
-        await client.CallAsync("ToggleRecordPause", null, cancellationToken: cancellationToken).ConfigureAwait(false);
+        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData>("ToggleRecordPause", null, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>

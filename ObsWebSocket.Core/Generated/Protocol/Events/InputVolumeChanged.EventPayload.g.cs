@@ -45,7 +45,7 @@ public sealed partial record InputVolumeChangedPayload
     /// </summary>
     [JsonPropertyName("inputVolumeDb")]
     [Key("inputVolumeDb")]
-    public required double InputVolumeDb { get; init; }
+    public double? InputVolumeDb { get; init; }
 
     /// <summary>
     /// New volume level multiplier
@@ -63,7 +63,7 @@ public sealed partial record InputVolumeChangedPayload
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public InputVolumeChangedPayload(string inputName, string inputUuid, double inputVolumeMul, double inputVolumeDb)
+    public InputVolumeChangedPayload(string inputName, string inputUuid, double inputVolumeMul, double? inputVolumeDb = null)
     {
         this.InputName = inputName;
         this.InputUuid = inputUuid;

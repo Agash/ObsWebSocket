@@ -1013,7 +1013,7 @@ public readonly struct RecordBatchGroup(ObsBatchBuilder builder)
     /// <para>Toggles pause on the record output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef ToggleRecordPause() => new(builder.AddRequest("ToggleRecordPause", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData> ToggleRecordPause() => new(builder.AddRequest("ToggleRecordPause", null));
 
     /// <summary>
     /// Adds a <c>PauseRecord</c> request to the batch.

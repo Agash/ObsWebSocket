@@ -45,7 +45,7 @@ public sealed partial record GetOutputStatusResponseData
     /// </summary>
     [JsonPropertyName("outputCongestion")]
     [Key("outputCongestion")]
-    public required double OutputCongestion { get; init; }
+    public double? OutputCongestion { get; init; }
 
     /// <summary>
     /// Current duration in milliseconds for the output
@@ -91,7 +91,7 @@ public sealed partial record GetOutputStatusResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetOutputStatusResponseData(bool outputActive, bool outputReconnecting, string outputTimecode, long outputDuration, double outputCongestion, long outputBytes, long outputSkippedFrames, long outputTotalFrames)
+    public GetOutputStatusResponseData(bool outputActive, bool outputReconnecting, string outputTimecode, long outputDuration, long outputBytes, long outputSkippedFrames, long outputTotalFrames, double? outputCongestion = null)
     {
         this.OutputActive = outputActive;
         this.OutputReconnecting = outputReconnecting;
