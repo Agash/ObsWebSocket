@@ -797,6 +797,7 @@ internal static partial class Emitter
                 builder.AppendLine($"    private void On{eventName}({eventArgsTypeName} e)");
                 builder.AppendLine("    {");
                 builder.AppendLine($"        {eventName}?.Invoke(this, e);");
+                builder.AppendLine($"        OnEventReceived(\"{eventDef.EventType}\", e);");
                 builder.AppendLine("    }");
             }
             catch (Exception ex)
