@@ -46,9 +46,9 @@ We love new ideas! Feel free to suggest enhancements:
 To contribute code, you'll need to set up a local development environment:
 
 1.  **Prerequisites:**
-    *   [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) (Latest Preview)
+    *   [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
     *   [Git](https://git-scm.com/)
-    *   An IDE like Visual Studio 2022 (Preview), VS Code with C# Dev Kit, or JetBrains Rider.
+    *   An IDE like Visual Studio 2026, VS Code with C# Dev Kit, or JetBrains Rider.
     *   OBS Studio (v28+) installed locally for testing (manual setup required for integration tests).
 2.  **Clone the Repository:**
     ```bash
@@ -103,7 +103,7 @@ Exits non-zero when it finds a missing or narrow field.
 
 ## Code Style ✨
 
-*   Follow modern C# 13 / .NET 9 idioms (file-scoped namespaces, `using static`, pattern matching, etc.).
+*   Follow modern C# 15 / .NET 11 idioms (file-scoped namespaces, `using static`, pattern matching, etc.).
 *   Adhere to the [.NET Runtime Coding Guidelines](https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/coding-style.md) where applicable.
 *   Use meaningful names for variables, methods, and classes.
 *   Add XML documentation comments for all public APIs.

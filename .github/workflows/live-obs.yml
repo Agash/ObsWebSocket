@@ -138,7 +138,7 @@ jobs:
           }
 
           status=0
-          for framework in net9.0 net10.0 net11.0; do
+          for framework in net10.0 net11.0; do
             echo "::group::$framework"
             if start_obs "$framework"; then
               dotnet test --project ${{ github.workspace }}/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj \
