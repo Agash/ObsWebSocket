@@ -6,7 +6,7 @@
          ContinuousIntegrationBuild for every CI provider it recognises, and publishes the
          repository URL, branch and commit into the nuspec. Source Link itself ships in the
          SDK. Deterministic is already the SDK default. -->
-    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <!-- Explicit rather than 'latest', which ties accepted syntax to the installed compiler.
