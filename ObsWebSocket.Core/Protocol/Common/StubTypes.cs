@@ -394,6 +394,35 @@ public sealed class SceneItemTransformStub
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public SceneItemTransformStub() { }
+
+    /// <summary>
+    /// Returns the same transform as a patch with every member set, for code that handles a full
+    /// transform and a partial one the same way, or that sends a read transform back.
+    /// </summary>
+    public SceneItemTransformPatchStub ToPatch() =>
+        new()
+        {
+            PositionX = PositionX,
+            PositionY = PositionY,
+            Rotation = Rotation,
+            ScaleX = ScaleX,
+            ScaleY = ScaleY,
+            Width = Width,
+            Height = Height,
+            SourceWidth = SourceWidth,
+            SourceHeight = SourceHeight,
+            Alignment = Alignment,
+            BoundsType = BoundsType,
+            BoundsAlignment = BoundsAlignment,
+            BoundsWidth = BoundsWidth,
+            BoundsHeight = BoundsHeight,
+            CropLeft = CropLeft,
+            CropTop = CropTop,
+            CropRight = CropRight,
+            CropBottom = CropBottom,
+            CropToBounds = CropToBounds,
+            ExtensionData = ExtensionData is null ? null : new(ExtensionData),
+        };
 }
 
 /// <summary>
