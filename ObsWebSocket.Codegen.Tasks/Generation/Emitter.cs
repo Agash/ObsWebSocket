@@ -155,9 +155,7 @@ internal static partial class Emitter
                 builder.AppendLine($"    /// </remarks>");
                 if (member.Deprecated)
                 {
-                    builder.AppendLine(
-                        $"    [System.Obsolete(\"Deprecated in OBS Websocket version {member.InitialVersion}\")]"
-                    );
+                    builder.AppendLine($"    [System.Obsolete(\"Deprecated.\")]");
                 }
 
                 builder.AppendLine($"    {memberName} = {memberValueString},");
@@ -231,9 +229,7 @@ internal static partial class Emitter
                 builder.AppendLine($"    /// </remarks>");
                 if (member.Deprecated)
                 {
-                    builder.AppendLine(
-                        $"    [System.Obsolete(\"Deprecated in OBS Websocket version {member.InitialVersion}\")]"
-                    );
+                    builder.AppendLine($"    [System.Obsolete(\"Deprecated.\")]");
                 }
 
                 builder.AppendLine(
@@ -665,9 +661,7 @@ internal static partial class Emitter
             builder.AppendLine("/// Generated from obs-websocket protocol definition.</remarks>");
             if (eventDef.Deprecated)
             {
-                builder.AppendLine(
-                    $"[Obsolete(\"Event '{eventDef.EventType}' is deprecated since OBS WebSocket version {eventDef.InitialVersion}\")]"
-                );
+                builder.AppendLine($"[Obsolete(\"Event '{eventDef.EventType}' is deprecated.\")]");
             }
 
             if (hasData)
@@ -780,7 +774,7 @@ internal static partial class Emitter
                 if (eventDef.Deprecated)
                 {
                     builder.AppendLine(
-                        $"    [Obsolete(\"Event '{eventDef.EventType}' is deprecated since OBS WebSocket version {eventDef.InitialVersion}\")]"
+                        $"    [Obsolete(\"Event '{eventDef.EventType}' is deprecated.\")]"
                     );
                 }
 
@@ -1079,7 +1073,7 @@ internal static partial class Emitter
         if (reqDef.Deprecated)
         {
             builder.AppendLine(
-                $"    [Obsolete(\"Request '{reqDef.RequestType}' is deprecated since OBS WebSocket version {reqDef.InitialVersion}\")]"
+                $"    [Obsolete(\"Request '{reqDef.RequestType}' is deprecated.\")]"
             );
         }
 

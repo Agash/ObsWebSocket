@@ -21,7 +21,12 @@ internal sealed record OBSEvent(
     [property: JsonPropertyName("eventType")] string EventType,
     [property: JsonPropertyName("eventSubscription")] string EventSubscription,
     [property: JsonPropertyName("complexity")] int Complexity,
-    [property: JsonPropertyName("rpcVersion")] string RpcVersion,
+    [property:
+        JsonPropertyName("rpcVersion"),
+        // OBS writes a number for a deprecated item and a string for the others.
+        JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)
+    ]
+        int RpcVersion,
     [property: JsonPropertyName("deprecated")] bool Deprecated,
     [property: JsonPropertyName("initialVersion")] string InitialVersion,
     [property: JsonPropertyName("category")] string Category,
@@ -65,7 +70,12 @@ internal sealed record EnumDefinition(
 internal sealed record EnumIdentifier(
     [property: JsonPropertyName("enumIdentifier")] string IdentifierName,
     [property: JsonPropertyName("description")] string Description,
-    [property: JsonPropertyName("rpcVersion")] string RpcVersion,
+    [property:
+        JsonPropertyName("rpcVersion"),
+        // OBS writes a number for a deprecated item and a string for the others.
+        JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)
+    ]
+        int RpcVersion,
     [property: JsonPropertyName("deprecated")] bool Deprecated,
     [property: JsonPropertyName("initialVersion")] string InitialVersion,
     // Use JsonElement to handle potential number or string values initially
@@ -89,7 +99,12 @@ internal sealed record RequestDefinition(
     [property: JsonPropertyName("description")] string Description,
     [property: JsonPropertyName("requestType")] string RequestType,
     [property: JsonPropertyName("complexity")] int Complexity,
-    [property: JsonPropertyName("rpcVersion")] string RpcVersion,
+    [property:
+        JsonPropertyName("rpcVersion"),
+        // OBS writes a number for a deprecated item and a string for the others.
+        JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)
+    ]
+        int RpcVersion,
     [property: JsonPropertyName("deprecated")] bool Deprecated,
     [property: JsonPropertyName("initialVersion")] string InitialVersion,
     [property: JsonPropertyName("category")] string Category,

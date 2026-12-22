@@ -70,7 +70,7 @@
   />
   <Target
     Name="BuildObsCodegenTask"
-    Condition="'$(DesignTimeBuild)' != 'true' and ('$(Rebuild)' == 'true' or '$(ObsCodegenForceRegeneration)' == 'true' or !Exists('$(ObsCodegenKeyFile)'))"
+    Condition="'$(DesignTimeBuild)' != 'true' and ('$(ObsProtocolCommit)' != '' or '$(Rebuild)' == 'true' or '$(ObsCodegenForceRegeneration)' == 'true' or !Exists('$(ObsCodegenKeyFile)'))"
   >
     <Message Text="Building codegen task project $(ObsCodegenTaskProject)..." Importance="high" />
     <Exec

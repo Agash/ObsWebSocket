@@ -41,6 +41,16 @@ internal static partial class Emitter
             );
 
             // Fixed protocol wrapper and payload types.
+            if (
+                protocol.Requests?.Exists(static r => r.Deprecated) == true
+                || protocol.Events?.Exists(static e => e.Deprecated) == true
+            )
+            {
+                _ = builder.AppendLine(
+                    "#pragma warning disable CS0618 // Deprecated messages still serialize."
+                );
+            }
+
             _ = builder.AppendLine("[JsonSerializable(typeof(OutgoingMessage<RequestPayload>))]");
             _ = builder.AppendLine("[JsonSerializable(typeof(OutgoingMessage<IdentifyPayload>))]");
             _ = builder.AppendLine(

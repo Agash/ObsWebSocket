@@ -134,7 +134,7 @@ internal static partial class Emitter
             if (request.Deprecated)
             {
                 builder.AppendLine(
-                    $"    [System.Obsolete(\"Request '{requestType}' is deprecated since OBS Websocket version {request.InitialVersion}\")]"
+                    $"    [System.Obsolete(\"Request '{requestType}' is deprecated.\")]"
                 );
             }
 

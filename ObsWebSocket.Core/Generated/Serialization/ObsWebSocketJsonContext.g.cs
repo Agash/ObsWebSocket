@@ -16,6 +16,7 @@ namespace ObsWebSocket.Core.Serialization;
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+#pragma warning disable CS0618 // Deprecated messages still serialize.
 [JsonSerializable(typeof(OutgoingMessage<RequestPayload>))]
 [JsonSerializable(typeof(OutgoingMessage<IdentifyPayload>))]
 [JsonSerializable(typeof(OutgoingMessage<ReidentifyPayload>))]
@@ -119,6 +120,9 @@ namespace ObsWebSocket.Core.Serialization;
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorTypeRequestData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorTypeRequestData))]
+[JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorEnabledRequestData))]
+[JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData))]
+[JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorEnabledRequestData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Requests.GetInputAudioTracksRequestData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.GetInputAudioTracksResponseData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Requests.SetInputAudioTracksRequestData))]

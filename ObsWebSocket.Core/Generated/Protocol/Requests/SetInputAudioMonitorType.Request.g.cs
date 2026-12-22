@@ -17,9 +17,13 @@ namespace ObsWebSocket.Core.Protocol.Requests;
 /// </summary>
 /// <remarks>
 ///  Sets the audio monitor type of an input.
+///  
+///  Note: This is deprecated. Please use `SetInputAudioMonitorEnabled` instead
 /// <para>OBS WebSocket Protocol Category: inputs | Complexity: 2/5</para>
 /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
+/// <para>⚠️ This request is deprecated!</para>
 /// Generated from obs-websocket protocol definition.</remarks>
+[Obsolete("Associated request/event is deprecated.")]
 #pragma warning disable CS8618
 [MessagePackObject]
 [global::System.CodeDom.Compiler.GeneratedCode("ObsWebSocket.Codegen", "1.0.0.0")]

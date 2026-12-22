@@ -363,6 +363,13 @@ internal static partial class Emitter
             "CancellationToken cancellationToken = default",
         ];
 
+        if (request.Deprecated)
+        {
+            builder.AppendLine(
+                $"    [Obsolete(\"Request '{request.RequestType}' is deprecated.\")]"
+            );
+        }
+
         builder.AppendLine($"    public {returnType} {methodName}(");
         builder.AppendLine("        " + string.Join(",\n        ", parameters));
         builder.AppendLine("    ) =>");

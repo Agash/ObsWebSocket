@@ -171,7 +171,7 @@ internal sealed partial class ProtocolEnums
                         .. values.Select(value => new EnumIdentifier(
                             value,
                             $"Maps to {value}.",
-                            "1",
+                            1,
                             false,
                             "",
                             JsonSerializer.SerializeToElement(value)

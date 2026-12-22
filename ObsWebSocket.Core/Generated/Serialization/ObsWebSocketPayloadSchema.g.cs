@@ -43,6 +43,7 @@ internal static class ObsWebSocketPayloadSchema
         ["GetInputAudioBalanceResponseData"] = ["inputAudioBalance"],
         ["GetInputAudioSyncOffsetResponseData"] = ["inputAudioSyncOffset"],
         ["GetInputAudioMonitorTypeResponseData"] = ["monitorType"],
+        ["GetInputAudioMonitorEnabledResponseData"] = ["monitorEnabled"],
         ["GetInputAudioTracksResponseData"] = ["inputAudioTracks"],
         ["GetInputDeinterlaceModeResponseData"] = ["inputDeinterlaceMode"],
         ["GetInputDeinterlaceFieldOrderResponseData"] = ["inputDeinterlaceFieldOrder"],

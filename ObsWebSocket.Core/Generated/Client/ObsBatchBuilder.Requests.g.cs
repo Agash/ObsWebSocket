@@ -641,10 +641,11 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
 
     /// <summary>
     /// Adds a <c>GetInputAudioMonitorType</c> request to the batch.
-    /// <para>Gets the audio monitor type of an input. The available audio monitor types are: - `OBS_MONITORING_TYPE_NONE` - `OBS_MONITORING_TYPE_MONITOR_ONLY` - `OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT`</para>
+    /// <para>Gets the audio monitor type of an input. The available audio monitor types are: - `OBS_MONITORING_TYPE_NONE` - `OBS_MONITORING_TYPE_MONITOR_ONLY` - `OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT` Note: This is deprecated. Please use `GetInputAudioMonitorEnabled` instead</para>
     /// </summary>
     /// <param name="requestData">The payload for this request.</param>
     /// <returns>A reference used to read this request's result.</returns>
+    [System.Obsolete("Request 'GetInputAudioMonitorType' is deprecated.")]
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData> GetInputAudioMonitorType(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorTypeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
@@ -653,14 +654,39 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
 
     /// <summary>
     /// Adds a <c>SetInputAudioMonitorType</c> request to the batch.
-    /// <para>Sets the audio monitor type of an input.</para>
+    /// <para>Sets the audio monitor type of an input. Note: This is deprecated. Please use `SetInputAudioMonitorEnabled` instead</para>
     /// </summary>
     /// <param name="requestData">The payload for this request.</param>
     /// <returns>A reference used to read this request's result.</returns>
+    [System.Obsolete("Request 'SetInputAudioMonitorType' is deprecated.")]
     public BatchRef SetInputAudioMonitorType(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorTypeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
         return new(builder.AddRequest("SetInputAudioMonitorType", requestData));
+    }
+
+    /// <summary>
+    /// Adds a <c>GetInputAudioMonitorEnabled</c> request to the batch.
+    /// <para>Gets the audio monitor enabled status of an input.</para>
+    /// </summary>
+    /// <param name="requestData">The payload for this request.</param>
+    /// <returns>A reference used to read this request's result.</returns>
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData> GetInputAudioMonitorEnabled(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorEnabledRequestData requestData)
+    {
+        ArgumentNullException.ThrowIfNull(requestData);
+        return new(builder.AddRequest("GetInputAudioMonitorEnabled", requestData));
+    }
+
+    /// <summary>
+    /// Adds a <c>SetInputAudioMonitorEnabled</c> request to the batch.
+    /// <para>Sets the audio monitor enabled status of an input.</para>
+    /// </summary>
+    /// <param name="requestData">The payload for this request.</param>
+    /// <returns>A reference used to read this request's result.</returns>
+    public BatchRef SetInputAudioMonitorEnabled(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorEnabledRequestData requestData)
+    {
+        ArgumentNullException.ThrowIfNull(requestData);
+        return new(builder.AddRequest("SetInputAudioMonitorEnabled", requestData));
     }
 
     /// <summary>

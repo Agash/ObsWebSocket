@@ -2513,8 +2513,17 @@ internal static class ObsRequestSweeps
                     )
                 )
                 .ConfigureAwait(false);
+#pragma warning disable CS0618 // OBS still answers the deprecated request, so its shape is still covered.
             await Probe("GetInputAudioMonitorType", () =>
                     client.Inputs.GetInputAudioMonitorTypeAsync(
+                        new(inputName: audioInput),
+                        cancellationToken
+                    )
+                )
+                .ConfigureAwait(false);
+#pragma warning restore CS0618
+            await Probe("GetInputAudioMonitorEnabled", () =>
+                    client.Inputs.GetInputAudioMonitorEnabledAsync(
                         new(inputName: audioInput),
                         cancellationToken
                     )
@@ -3041,9 +3050,18 @@ internal static class ObsRequestSweeps
                     )
                 )
                 .ConfigureAwait(false);
+#pragma warning disable CS0618 // OBS still answers the deprecated request, so its shape is still covered.
             await Probe("SetInputAudioMonitorType", () =>
                     client.Inputs.SetInputAudioMonitorTypeAsync(
                         new(monitorType: MonitorType.None, inputName: audioInput),
+                        cancellationToken
+                    )
+                )
+                .ConfigureAwait(false);
+#pragma warning restore CS0618
+            await Probe("SetInputAudioMonitorEnabled", () =>
+                    client.Inputs.SetInputAudioMonitorEnabledAsync(
+                        new(monitorEnabled: false, inputName: audioInput),
                         cancellationToken
                     )
                 )

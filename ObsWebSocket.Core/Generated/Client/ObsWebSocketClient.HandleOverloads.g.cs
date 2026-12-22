@@ -220,6 +220,25 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
         );
 
     /// <summary>
+    /// Gets the audio monitor enabled status of an input.
+    /// </summary>
+    /// <remarks>
+    /// Sends the <c>GetInputAudioMonitorEnabled</c> request, with the identity supplied by the handle.
+    /// </remarks>
+    /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+    /// <returns>A task yielding the response data.</returns>
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData> GetAudioMonitorEnabledAsync(
+        CancellationToken cancellationToken = default
+    ) =>
+        client.Inputs.GetInputAudioMonitorEnabledAsync(
+            new ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorEnabledRequestData(
+                inputName: handle.Name,
+                inputUuid: handle.Uuid
+            ),
+            cancellationToken
+        );
+
+    /// <summary>
     /// Gets the audio monitor type of an input.
     /// 
     /// The available audio monitor types are:
@@ -227,12 +246,15 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// - `OBS_MONITORING_TYPE_NONE`
     /// - `OBS_MONITORING_TYPE_MONITOR_ONLY`
     /// - `OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT`
+    /// 
+    /// Note: This is deprecated. Please use `GetInputAudioMonitorEnabled` instead
     /// </summary>
     /// <remarks>
     /// Sends the <c>GetInputAudioMonitorType</c> request, with the identity supplied by the handle.
     /// </remarks>
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
     /// <returns>A task yielding the response data.</returns>
+    [Obsolete("Request 'GetInputAudioMonitorType' is deprecated.")]
     public Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData> GetAudioMonitorTypeAsync(
         CancellationToken cancellationToken = default
     ) =>
@@ -609,7 +631,31 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
         );
 
     /// <summary>
+    /// Sets the audio monitor enabled status of an input.
+    /// </summary>
+    /// <remarks>
+    /// Sends the <c>SetInputAudioMonitorEnabled</c> request, with the identity supplied by the handle.
+    /// </remarks>
+    /// <param name="monitorEnabled">Audio monitor enabled status</param>
+    /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+    /// <returns>A task that completes when OBS has processed the request.</returns>
+    public Task SetAudioMonitorEnabledAsync(
+        bool monitorEnabled,
+        CancellationToken cancellationToken = default
+    ) =>
+        client.Inputs.SetInputAudioMonitorEnabledAsync(
+            new ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorEnabledRequestData(
+                inputName: handle.Name,
+                inputUuid: handle.Uuid,
+                monitorEnabled: monitorEnabled
+            ),
+            cancellationToken
+        );
+
+    /// <summary>
     /// Sets the audio monitor type of an input.
+    /// 
+    /// Note: This is deprecated. Please use `SetInputAudioMonitorEnabled` instead
     /// </summary>
     /// <remarks>
     /// Sends the <c>SetInputAudioMonitorType</c> request, with the identity supplied by the handle.
@@ -617,6 +663,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// <param name="monitorType">Audio monitor type</param>
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
     /// <returns>A task that completes when OBS has processed the request.</returns>
+    [Obsolete("Request 'SetInputAudioMonitorType' is deprecated.")]
     public Task SetAudioMonitorTypeAsync(
         ObsWebSocket.Core.Protocol.Generated.MonitorType monitorType,
         CancellationToken cancellationToken = default
@@ -1756,4 +1803,4 @@ public static class ObsWebSocketHandleExtensions
 
 }
 
-// Requests reachable through a handle: 68
+// Requests reachable through a handle: 70

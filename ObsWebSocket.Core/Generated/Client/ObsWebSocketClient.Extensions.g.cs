@@ -1101,6 +1101,8 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// - `OBS_MONITORING_TYPE_NONE`
     /// - `OBS_MONITORING_TYPE_MONITOR_ONLY`
     /// - `OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT`
+    /// 
+    /// Note: This is deprecated. Please use `GetInputAudioMonitorEnabled` instead
     /// </summary>
     /// <param name="requestData">The data required for the request (<see cref="ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorTypeRequestData"/>).</param>
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
@@ -1109,10 +1111,12 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>OBS WebSocket Protocol Category: inputs</para>
     /// <para>Complexity Rating: 2/5</para>
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
+    /// <para>⚠️ This request is deprecated!</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
     /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
+    [Obsolete("Request 'GetInputAudioMonitorType' is deprecated.")]
     public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData> GetInputAudioMonitorTypeAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorTypeRequestData requestData, CancellationToken cancellationToken = default)
     {
         return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData>("GetInputAudioMonitorType", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -1120,6 +1124,8 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
 
     /// <summary>
     /// Sets the audio monitor type of an input.
+    /// 
+    /// Note: This is deprecated. Please use `SetInputAudioMonitorEnabled` instead
     /// </summary>
     /// <param name="requestData">The data required for the request (<see cref="ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorTypeRequestData"/>).</param>
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
@@ -1128,13 +1134,53 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>OBS WebSocket Protocol Category: inputs</para>
     /// <para>Complexity Rating: 2/5</para>
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
+    /// <para>⚠️ This request is deprecated!</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
     /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
+    [Obsolete("Request 'SetInputAudioMonitorType' is deprecated.")]
     public async Task SetInputAudioMonitorTypeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorTypeRequestData requestData, CancellationToken cancellationToken = default)
     {
         await client.CallAsync("SetInputAudioMonitorType", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Gets the audio monitor enabled status of an input.
+    /// </summary>
+    /// <param name="requestData">The data required for the request (<see cref="ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorEnabledRequestData"/>).</param>
+    /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+    /// <returns>A task representing the asynchronous operation. Yields the <see cref="ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData"/> response data.</returns>
+    /// <remarks>
+    /// <para>OBS WebSocket Protocol Category: inputs</para>
+    /// <para>Complexity Rating: 1/5</para>
+    /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.8.0</para>
+    /// Generated from obs-websocket protocol definition.</remarks>
+    /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
+    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData> GetInputAudioMonitorEnabledAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorEnabledRequestData requestData, CancellationToken cancellationToken = default)
+    {
+        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData>("GetInputAudioMonitorEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sets the audio monitor enabled status of an input.
+    /// </summary>
+    /// <param name="requestData">The data required for the request (<see cref="ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorEnabledRequestData"/>).</param>
+    /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
+    /// <returns>A task representing the asynchronous operation. Completes when the request is processed successfully by the server.</returns>
+    /// <remarks>
+    /// <para>OBS WebSocket Protocol Category: inputs</para>
+    /// <para>Complexity Rating: 1/5</para>
+    /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.8.0</para>
+    /// Generated from obs-websocket protocol definition.</remarks>
+    /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
+    public async Task SetInputAudioMonitorEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorEnabledRequestData requestData, CancellationToken cancellationToken = default)
+    {
+        await client.CallAsync("SetInputAudioMonitorEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
