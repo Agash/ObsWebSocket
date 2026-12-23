@@ -1,9 +1,11 @@
 using System.Net.WebSockets;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
 
@@ -164,6 +166,49 @@ public sealed class ConnectionFailurePathTests
         Assert.IsNotNull(failure);
         Assert.IsGreaterThan(1, attempts, "the retry limit allows more than the first attempt");
         Assert.IsFalse(client.IsConnected);
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeout)]
+    [DataRow(false, 0)]
+    [DataRow(true, 2)]
+    public async Task ConnectAsync_Refused_WarnsOnlyAboutItsOwnRetries(
+        bool autoReconnect,
+        int expectedWarnings
+    )
+    {
+        FakeTimeProvider time = new();
+        RecordingLogs logs = new();
+        (
+            ObsWebSocketClient client,
+            Mock<IWebSocketConnection> connection,
+            Mock<IWebSocketMessageSerializer> _,
+            Mock<IWebSocketConnectionFactory> __
+        ) = TestUtils.BuildMockedClientInfrastructure(
+            options =>
+            {
+                options.ServerUri = s_uri;
+                options.AutoReconnectEnabled = autoReconnect;
+                options.MaxReconnectAttempts = 2;
+                options.InitialReconnectDelayMs = 1;
+                options.MaxReconnectDelayMs = 2;
+            },
+            timeProvider: time,
+            logging: logs
+        );
+        await using ObsWebSocketClient owned = client;
+        _ = connection
+            .Setup(c => c.ConnectAsync(s_uri, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new WebSocketException("refused"));
+
+        Exception? failure = await PumpForFailureAsync(client.ConnectAsync(), time);
+
+        Assert.IsNotNull(failure, "the caller gets the failure");
+        // One for the attempt that is retried, one when the attempts are used up.
+        Assert.HasCount(
+            expectedWarnings,
+            logs.Entries.Where(static e => e.Level >= LogLevel.Warning)
+        );
     }
 
     [TestMethod]

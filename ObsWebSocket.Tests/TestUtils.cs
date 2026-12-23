@@ -41,6 +41,7 @@ internal static class TestUtils
     /// <param name="configureOptions">Optional action to configure client options.</param>
     /// <param name="existingSerializerMock">Optional existing serializer mock to reuse.</param>
     /// <param name="timeProvider">The clock the client runs on; the system clock when null.</param>
+    /// <param name="logging">Where the client also logs, besides the console.</param>
     /// <returns>A tuple containing the client, mocked connection, mocked serializer, and mocked factory.</returns>
     /// <remarks>
     /// Mocks use MockBehavior.Strict, requiring explicit setups in tests for any interaction not covered by these defaults.
@@ -53,12 +54,20 @@ internal static class TestUtils
     ) BuildMockedClientInfrastructure(
         Action<ObsWebSocketClientOptions>? configureOptions = null,
         Mock<IWebSocketMessageSerializer>? existingSerializerMock = null,
-        TimeProvider? timeProvider = null
+        TimeProvider? timeProvider = null,
+        ILoggerProvider? logging = null
     )
     {
         ServiceCollection services = new();
 
-        _ = services.AddLogging(builder => builder.AddConsole().SetMinimumLevel(LogLevel.Trace));
+        _ = services.AddLogging(builder =>
+        {
+            _ = builder.AddConsole().SetMinimumLevel(LogLevel.Trace);
+            if (logging is not null)
+            {
+                _ = builder.AddProvider(logging);
+            }
+        });
 
         // --- Create Mocks (Strict) ---
         Mock<IWebSocketConnection> mockConnection = new(MockBehavior.Strict);

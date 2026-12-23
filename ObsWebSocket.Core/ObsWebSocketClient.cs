@@ -1039,9 +1039,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
                 // would reconnect once after every lost connection.
                 if (connectionWasLost && !settings.AutoReconnectEnabled)
                 {
-                    _logger.LogMaxReconnectAttemptsReachedOrAutoReconnect(
-                        settings.MaxReconnectAttempts
-                    );
+                    LogNoMoreAttempts(settings);
                     break;
                 }
 
@@ -1069,12 +1067,9 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
                     if (attempt > 1) // Delay before Retry
                     {
                         int maxAttempts = settings.MaxReconnectAttempts;
-                        if (
-                            !settings.AutoReconnectEnabled
-                            || (maxAttempts >= 0 && (attempt - 1) >= maxAttempts)
-                        )
+                        if (!CanRetryAfter(settings, attempt - 1))
                         {
-                            _logger.LogMaxReconnectAttemptsReachedOrAutoReconnect(maxAttempts);
+                            LogNoMoreAttempts(settings);
                             _completionException = new ObsWebSocketException(
                                 $"Failed to connect after {attempt - 1} attempts.",
                                 _completionException
@@ -1145,55 +1140,10 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
                     _ = initialTcs.TrySetException(authEx); // Signal auth failure
                     break; // Auth failure is fatal
                 }
-                catch (ConnectionAttemptFailedException connEx)
-                {
-                    _logger.LogConnectAttemptFailedRetrying(
-                        connEx.InnerException ?? connEx,
-                        attempt
-                    );
-                    attemptException = connEx;
-                    RaiseConnectionFailedEvent(settings.ServerUri, attempt, connEx);
-                    // Only fail initial TCS if retries are disabled or exhausted on the *first* attempt
-                    if (
-                        attempt == 1
-                        && (!settings.AutoReconnectEnabled || settings.MaxReconnectAttempts == 0)
-                    )
-                    {
-                        _ = initialTcs.TrySetException(connEx);
-                    }
-                }
-                catch (WebSocketException wsEx)
-                {
-                    _logger.LogWebsocketexceptionDuringConnectionReceiveAttemptRetrying(
-                        wsEx,
-                        attempt
-                    );
-                    attemptException = wsEx;
-                    RaiseConnectionFailedEvent(settings.ServerUri, attempt, wsEx);
-                    if (
-                        attempt == 1
-                        && (!settings.AutoReconnectEnabled || settings.MaxReconnectAttempts == 0)
-                    )
-                    {
-                        _ = initialTcs.TrySetException(
-                            new ConnectionAttemptFailedException(wsEx.Message, wsEx)
-                        );
-                    }
-                }
                 catch (Exception ex)
                 {
-                    _logger.LogUnexpectedErrorInConnectionLoopAttemptRetrying(ex, attempt);
                     attemptException = ex;
-                    RaiseConnectionFailedEvent(settings.ServerUri, attempt, ex);
-                    if (
-                        attempt == 1
-                        && (!settings.AutoReconnectEnabled || settings.MaxReconnectAttempts == 0)
-                    )
-                    {
-                        _ = initialTcs.TrySetException(
-                            new ConnectionAttemptFailedException(ex.Message, ex)
-                        );
-                    }
+                    ReportFailedAttempt(settings, attempt, ex, initialTcs);
                 }
                 finally
                 {
@@ -1261,6 +1211,55 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
                     _completionException
                 )
                 .ConfigureAwait(false);
+        }
+    }
+
+    private static bool CanRetryAfter(ObsConnectionSettings settings, int attempts) =>
+        settings.AutoReconnectEnabled
+        && (settings.MaxReconnectAttempts < 0 || attempts < settings.MaxReconnectAttempts);
+
+    // With reconnecting off there was nothing to run out of.
+    private void LogNoMoreAttempts(ObsConnectionSettings settings)
+    {
+        if (settings.AutoReconnectEnabled)
+        {
+            _logger.LogReconnectAttemptsUsedUp(settings.MaxReconnectAttempts);
+        }
+    }
+
+    /// <summary>Logs a failed attempt, raises its event and fails the connect call when no retry follows.</summary>
+    private void ReportFailedAttempt(
+        ObsConnectionSettings settings,
+        int attempt,
+        Exception failure,
+        TaskCompletionSource initialTcs
+    )
+    {
+        Exception cause =
+            failure is ConnectionAttemptFailedException
+                ? failure.InnerException ?? failure
+                : failure;
+        if (failure is not (ConnectionAttemptFailedException or WebSocketException))
+        {
+            _logger.LogUnexpectedErrorInConnectionLoop(failure, attempt);
+        }
+        else if (CanRetryAfter(settings, attempt))
+        {
+            _logger.LogConnectAttemptFailedRetrying(cause, attempt);
+        }
+        else
+        {
+            // The caller of ConnectAsync, or whoever handles Disconnected, gets the failure.
+            _logger.LogConnectAttemptFailed(cause, attempt);
+        }
+
+        RaiseConnectionFailedEvent(settings.ServerUri, attempt, failure);
+        if (attempt == 1 && !CanRetryAfter(settings, attempt))
+        {
+            _ = initialTcs.TrySetException(
+                failure as ConnectionAttemptFailedException
+                    ?? new ConnectionAttemptFailedException(failure.Message, failure)
+            );
         }
     }
 

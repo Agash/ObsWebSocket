@@ -11,7 +11,7 @@ internal static partial class ObsWebSocketClientLog
 {
     [LoggerMessage(
         EventId = 1,
-        Level = LogLevel.Information,
+        Level = LogLevel.Debug,
         Message = "Starting connection sequence for {Uri}..."
     )]
     public static partial void LogStartingConnectionSequenceFor(this ILogger logger, Uri? uri);
@@ -27,7 +27,7 @@ internal static partial class ObsWebSocketClientLog
 
     [LoggerMessage(
         EventId = 3,
-        Level = LogLevel.Error,
+        Level = LogLevel.Debug,
         Message = "ConnectAsync failed to establish initial connection."
     )]
     public static partial void LogConnectasyncFailedToEstablishInitialConnection(
@@ -204,12 +204,9 @@ internal static partial class ObsWebSocketClientLog
     [LoggerMessage(
         EventId = 26,
         Level = LogLevel.Warning,
-        Message = "Max reconnect attempts ({MaxAttempts}) reached or auto-reconnect disabled. Stopping."
+        Message = "All {MaxAttempts} reconnect attempts failed. Stopping."
     )]
-    public static partial void LogMaxReconnectAttemptsReachedOrAutoReconnect(
-        this ILogger logger,
-        int maxAttempts
-    );
+    public static partial void LogReconnectAttemptsUsedUp(this ILogger logger, int maxAttempts);
 
     [LoggerMessage(
         EventId = 27,
@@ -303,10 +300,10 @@ internal static partial class ObsWebSocketClientLog
 
     [LoggerMessage(
         EventId = 36,
-        Level = LogLevel.Warning,
-        Message = "WebSocketException during connection/receive (Attempt {AttemptNumber}). Retrying..."
+        Level = LogLevel.Debug,
+        Message = "Connect attempt {AttemptNumber} failed."
     )]
-    public static partial void LogWebsocketexceptionDuringConnectionReceiveAttemptRetrying(
+    public static partial void LogConnectAttemptFailed(
         this ILogger logger,
         Exception exception,
         int attemptNumber
@@ -315,9 +312,9 @@ internal static partial class ObsWebSocketClientLog
     [LoggerMessage(
         EventId = 37,
         Level = LogLevel.Error,
-        Message = "Unexpected error in connection loop (Attempt {AttemptNumber}). Retrying..."
+        Message = "Unexpected error in connection loop (Attempt {AttemptNumber})."
     )]
-    public static partial void LogUnexpectedErrorInConnectionLoopAttemptRetrying(
+    public static partial void LogUnexpectedErrorInConnectionLoop(
         this ILogger logger,
         Exception exception,
         int attemptNumber
@@ -345,7 +342,7 @@ internal static partial class ObsWebSocketClientLog
 
     [LoggerMessage(
         EventId = 40,
-        Level = LogLevel.Information,
+        Level = LogLevel.Debug,
         Message = "Exited connection loop. Finalizing state."
     )]
     public static partial void LogExitedConnectionLoopFinalizingState(this ILogger logger);
@@ -619,7 +616,7 @@ internal static partial class ObsWebSocketClientLog
 
     [LoggerMessage(
         EventId = 69,
-        Level = LogLevel.Information,
+        Level = LogLevel.Debug,
         Message = "Client definitively disconnected. Reason: {DisconnectionReason}"
     )]
     public static partial void LogClientDefinitivelyDisconnectedReason(
