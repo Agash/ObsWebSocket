@@ -98,6 +98,65 @@ public sealed class ConnectionFailurePathTests
 
     [TestMethod]
     [Timeout(TestTimeout)]
+    public async Task ConnectAsync_Refused_LeavesNoUnobservedFailure()
+    {
+        WebSocketException refused = new("refused");
+        int unobserved = 0;
+        void Count(object? sender, UnobservedTaskExceptionEventArgs args)
+        {
+            for (Exception? e = args.Exception.InnerException; e is not null; e = e.InnerException)
+            {
+                // Tests run side by side, and the event is the process's.
+                if (ReferenceEquals(e, refused))
+                {
+                    _ = Interlocked.Increment(ref unobserved);
+                }
+            }
+        }
+
+        TaskScheduler.UnobservedTaskException += Count;
+        try
+        {
+            await FailToConnectAsync(refused);
+            for (int i = 0; i < 3; i++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        }
+        finally
+        {
+            TaskScheduler.UnobservedTaskException -= Count;
+        }
+
+        Assert.AreEqual(0, unobserved);
+    }
+
+    private static async Task FailToConnectAsync(WebSocketException refused)
+    {
+        (
+            ObsWebSocketClient client,
+            Mock<IWebSocketConnection> connection,
+            Mock<IWebSocketMessageSerializer> _,
+            Mock<IWebSocketConnectionFactory> __
+        ) = TestUtils.BuildMockedClientInfrastructure(options =>
+        {
+            options.ServerUri = s_uri;
+            options.AutoReconnectEnabled = false;
+            options.MaxReconnectAttempts = 0;
+        });
+        await using ObsWebSocketClient owned = client;
+        _ = connection
+            .Setup(c => c.ConnectAsync(s_uri, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(refused);
+
+        _ = await Assert.ThrowsExactlyAsync<ConnectionAttemptFailedException>(() =>
+            client.ConnectAsync()
+        );
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeout)]
     public async Task ConnectAsync_RefusedWithAutoReconnectOff_TriesOnce()
     {
         FakeTimeProvider time = new();

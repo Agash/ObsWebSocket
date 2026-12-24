@@ -417,7 +417,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
                 )
             {
                 _logger.LogReidentifyasyncFailed(ex);
-                _ = identified.TrySetException(ex);
+                identified.Fail(ex);
                 throw ex is ObsWebSocketException or OperationCanceledException
                     ? ex
                     : new ObsWebSocketException($"Reidentify failed: {ex.Message}", ex);
@@ -691,7 +691,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
 
             _logger.LogRequestFailed(ex, requestType, requestId);
 
-            _ = tcs.TrySetException(ex); // Ensure TCS is completed on failure
+            tcs.Fail(ex); // Ensure TCS is completed on failure
 
             throw;
         }
@@ -920,7 +920,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
             _ = activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
 
             _logger.LogCallbatchasyncFailedForBatch(ex, batchRequestId);
-            _ = tcs.TrySetException(ex);
+            tcs.Fail(ex);
             throw ex is ObsWebSocketException
                 ? ex
                 : new ObsWebSocketException($"Error in CallBatchAsync for '{batchRequestId}'.", ex);
@@ -1074,7 +1074,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
                                 $"Failed to connect after {attempt - 1} attempts.",
                                 _completionException
                             );
-                            _ = initialTcs.TrySetException(_completionException); // Fail the initial connect TCS
+                            initialTcs.Fail(_completionException); // Fail the initial connect TCS
                             break;
                         }
 
@@ -1137,7 +1137,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
                     _logger.LogAuthenticationFailedAttemptStopping(authEx, attempt);
                     attemptException = authEx;
                     RaiseAuthenticationFailureEvent(settings.ServerUri, attempt, authEx);
-                    _ = initialTcs.TrySetException(authEx); // Signal auth failure
+                    initialTcs.Fail(authEx); // Signal auth failure
                     break; // Auth failure is fatal
                 }
                 catch (Exception ex)
@@ -1193,13 +1193,13 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
         {
             _logger.LogCatastrophicErrorInConnectionloopasync(ex);
             _completionException = ex;
-            _ = initialTcs.TrySetException(ex); // Ensure TCS is faulted
+            initialTcs.Fail(ex); // Ensure TCS is faulted
         }
         finally
         {
             _logger.LogExitedConnectionLoopFinalizingState();
             // If the loop exited without success/explicit failure setting the initial TCS, fail it now.
-            _ = initialTcs.TrySetException(
+            initialTcs.Fail(
                 _completionException
                     ?? new ObsWebSocketException(
                         "Connection loop exited unexpectedly before initial connection completed."
@@ -1256,7 +1256,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
         RaiseConnectionFailedEvent(settings.ServerUri, attempt, failure);
         if (attempt == 1 && !CanRetryAfter(settings, attempt))
         {
-            _ = initialTcs.TrySetException(
+            initialTcs.Fail(
                 failure as ConnectionAttemptFailedException
                     ?? new ConnectionAttemptFailedException(failure.Message, failure)
             );
@@ -1419,8 +1419,8 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
             NegotiatedRpcVersion = null;
             CurrentEventSubscriptions = null;
 
-            _ = connection.Hello.TrySetException(ex);
-            _ = connection.Identified.TrySetException(ex);
+            connection.Hello.Fail(ex);
+            connection.Identified.Fail(ex);
 
             using (_connectionLock.EnterScope())
             {
@@ -1647,8 +1647,8 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
 
         if (connection is not null)
         {
-            _ = connection.Hello.TrySetException(reasonException);
-            _ = connection.Identified.TrySetException(reasonException);
+            connection.Hello.Fail(reasonException);
+            connection.Identified.Fail(reasonException);
         }
 
         FailPendingRequests(_pendingRequests, reasonException, tokenForFailure);
@@ -2419,8 +2419,14 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable
         bool isCancellation = ex is OperationCanceledException;
         foreach ((_, TaskCompletionSource<object> tcs) in requestsToFail)
         {
-            CancellationToken tokenToUse = isCancellation ? ct : CancellationToken.None;
-            _ = isCancellation ? tcs.TrySetCanceled(tokenToUse) : tcs.TrySetException(ex);
+            if (isCancellation)
+            {
+                _ = tcs.TrySetCanceled(ct);
+            }
+            else
+            {
+                tcs.Fail(ex);
+            }
         }
     }
 
