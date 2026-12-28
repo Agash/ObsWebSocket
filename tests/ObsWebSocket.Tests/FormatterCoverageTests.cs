@@ -21,6 +21,7 @@ public sealed class FormatterCoverageTests
         "ObsWebSocket.Core.Protocol.Requests",
         "ObsWebSocket.Core.Protocol.Responses",
         "ObsWebSocket.Core.Protocol.Events",
+        "ObsWebSocket.Core.Protocol.Common",
     ];
 
     [TestMethod]
@@ -63,13 +64,9 @@ public sealed class FormatterCoverageTests
         );
     }
 
-    /// <summary>
-    /// A stub is serialized whole through the JSON bridge, so what has to resolve is the stub and
-    /// its list, not the members inside it. Registering the bare form and forgetting the list is
-    /// the specific mistake that made <c>GetCanvasList</c> unreadable.
-    /// </summary>
+    /// <summary>Lists of them are covered above, for every list a protocol type has.</summary>
     [TestMethod]
-    public void Stubs_AloneAndInList_Resolve()
+    public void Stubs_Every_HasMessagePackFormatter()
     {
         List<string> missing = [];
 
@@ -81,12 +78,6 @@ public sealed class FormatterCoverageTests
             if (!Serves(stub))
             {
                 missing.Add(stub.Name);
-            }
-
-            Type list = typeof(List<>).MakeGenericType(stub);
-            if (!Serves(list))
-            {
-                missing.Add($"List<{stub.Name}>");
             }
         }
 

@@ -8,8 +8,8 @@ namespace ObsWebSocket.Core.Protocol.Common;
 /// Represents a common structure for scene data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject]
-public sealed class SceneStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class SceneStub : ObsObject
 {
     /// <summary>Scene name.</summary>
     [JsonPropertyName("sceneName")]
@@ -32,11 +32,6 @@ public sealed class SceneStub
     [Key("sceneIndex")]
     public int? SceneIndex { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public SceneStub() { }
@@ -50,8 +45,8 @@ public sealed class SceneStub
 /// which carries only the id and the index. Reading it as a full scene item fails on the source
 /// and transform fields it never sends.
 /// </remarks>
-[MessagePackObject]
-public sealed class SceneItemOrderStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class SceneItemOrderStub : ObsObject
 {
     /// <summary>Numeric ID of the scene item.</summary>
     [JsonPropertyName("sceneItemId")]
@@ -62,11 +57,6 @@ public sealed class SceneItemOrderStub
     [JsonPropertyName("sceneItemIndex")]
     [Key("sceneItemIndex")]
     public required int SceneItemIndex { get; init; }
-
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -80,8 +70,8 @@ public sealed class SceneItemOrderStub
 /// Not an <see cref="InputStub"/>: the meter payload carries only the name, the uuid and the
 /// levels, so reading it as one fails on the input kind it never sends.
 /// </remarks>
-[MessagePackObject]
-public sealed class InputVolumeMeterStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class InputVolumeMeterStub : ObsObject
 {
     /// <summary>Input name.</summary>
     [JsonPropertyName("inputName")]
@@ -100,11 +90,6 @@ public sealed class InputVolumeMeterStub
     [Key("inputLevelsMul")]
     public required List<List<double>> InputLevelsMul { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public InputVolumeMeterStub() { }
@@ -117,8 +102,8 @@ public sealed class InputVolumeMeterStub
 /// The protocol definition types the array as <c>Array&lt;Object&gt;</c> and says no more, so the
 /// shape is taken from the request handler: name, uuid, flags and video settings.
 /// </remarks>
-[MessagePackObject]
-public sealed class CanvasStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class CanvasStub : ObsObject
 {
     /// <summary>Canvas name. No request accepts it; it is for display and for looking up a uuid.</summary>
     [JsonPropertyName("canvasName")]
@@ -140,11 +125,6 @@ public sealed class CanvasStub
     [Key("canvasVideoSettings")]
     public required CanvasVideoSettingsStub CanvasVideoSettings { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public CanvasStub() { }
@@ -153,8 +133,8 @@ public sealed class CanvasStub
 /// <summary>
 /// The capability flags reported for a canvas.
 /// </summary>
-[MessagePackObject]
-public sealed class CanvasFlagsStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class CanvasFlagsStub : ObsObject
 {
     /// <summary>The main canvas, the one every request addresses when <c>canvasUuid</c> is omitted.</summary>
     [JsonPropertyName("MAIN")]
@@ -181,11 +161,6 @@ public sealed class CanvasFlagsStub
     [Key("EPHEMERAL")]
     public required bool Ephemeral { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public CanvasFlagsStub() { }
@@ -198,8 +173,8 @@ public sealed class CanvasFlagsStub
 /// Every field is nullable because OBS sends the whole object as nulls when it cannot read the
 /// canvas video info, rather than omitting it.
 /// </remarks>
-[MessagePackObject]
-public sealed class CanvasVideoSettingsStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class CanvasVideoSettingsStub : ObsObject
 {
     /// <summary>Numerator of the frame rate.</summary>
     [JsonPropertyName("fpsNumerator")]
@@ -231,11 +206,6 @@ public sealed class CanvasVideoSettingsStub
     [Key("outputHeight")]
     public int? OutputHeight { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public CanvasVideoSettingsStub() { }
@@ -245,8 +215,8 @@ public sealed class CanvasVideoSettingsStub
 /// Represents a common structure for scene item transform data. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject]
-public sealed class SceneItemTransformStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class SceneItemTransformStub : ObsObject
 {
     /// <summary>
     /// Position X value.
@@ -386,11 +356,6 @@ public sealed class SceneItemTransformStub
     [Key("cropToBounds")]
     public bool? CropToBounds { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public SceneItemTransformStub() { }
@@ -434,8 +399,8 @@ public sealed class SceneItemTransformStub
 /// A transform read back from OBS is refused, because it carries the source dimensions OBS
 /// computes for itself.
 /// </remarks>
-[MessagePackObject]
-public sealed class SceneItemTransformPatchStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class SceneItemTransformPatchStub : ObsObject
 {
     /// <summary>
     /// Position X value.
@@ -568,11 +533,6 @@ public sealed class SceneItemTransformPatchStub
     [Key("cropToBounds")]
     public bool? CropToBounds { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public SceneItemTransformPatchStub() { }
@@ -582,8 +542,8 @@ public sealed class SceneItemTransformPatchStub
 /// Represents a common structure for scene item data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject]
-public sealed class SceneItemStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class SceneItemStub : ObsObject
 {
     /// <summary>Scene item ID.</summary>
     [JsonPropertyName("sceneItemId")]
@@ -662,11 +622,6 @@ public sealed class SceneItemStub
     [Key("sceneItemTransform")]
     public required SceneItemTransformStub SceneItemTransform { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public SceneItemStub() { }
@@ -676,8 +631,8 @@ public sealed class SceneItemStub
 /// Represents a common structure for filter data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject]
-public sealed class FilterStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class FilterStub : ObsObject
 {
     /// <summary>Filter name.</summary>
     [JsonPropertyName("filterName")]
@@ -704,11 +659,6 @@ public sealed class FilterStub
     [Key("filterSettings")]
     public JsonElement? FilterSettings { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public FilterStub() { }
@@ -718,8 +668,8 @@ public sealed class FilterStub
 /// Represents a common structure for input data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject]
-public sealed class InputStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class InputStub : ObsObject
 {
     /// <summary>Input name.</summary>
     [JsonPropertyName("inputName")]
@@ -750,11 +700,6 @@ public sealed class InputStub
     [Key("inputKindCaps")]
     public long? InputKindCaps { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public InputStub() { }
@@ -764,8 +709,8 @@ public sealed class InputStub
 /// Represents a common structure for transition data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject]
-public sealed class TransitionStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class TransitionStub : ObsObject
 {
     /// <summary>Transition name.</summary>
     [JsonPropertyName("transitionName")]
@@ -792,11 +737,6 @@ public sealed class TransitionStub
     [Key("transitionFixed")]
     public required bool TransitionFixed { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public TransitionStub() { }
@@ -806,8 +746,8 @@ public sealed class TransitionStub
 /// Represents a common structure for output data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject]
-public sealed class OutputStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class OutputStub : ObsObject
 {
     /// <summary>Output name.</summary>
     [JsonPropertyName("outputName")]
@@ -856,11 +796,6 @@ public sealed class OutputStub
     [Key("outputFlags")]
     public Dictionary<string, bool>? OutputFlags { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public OutputStub() { }
@@ -870,8 +805,8 @@ public sealed class OutputStub
 /// Represents a common structure for monitor data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject]
-public sealed class MonitorStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class MonitorStub : ObsObject
 {
     /// <summary>Monitor name.</summary>
     [JsonPropertyName("monitorName")]
@@ -903,11 +838,6 @@ public sealed class MonitorStub
     [Key("monitorPositionY")]
     public required int MonitorPositionY { get; init; }
 
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
     public MonitorStub() { }
@@ -917,8 +847,8 @@ public sealed class MonitorStub
 /// Represents a common structure for input property list items. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject]
-public sealed class PropertyItemStub
+[MessagePackObject(AllowPrivate = true)]
+public sealed partial class PropertyItemStub : ObsObject
 {
     /// <summary>Item name.</summary>
     [JsonPropertyName("itemName")]
@@ -934,11 +864,6 @@ public sealed class PropertyItemStub
     [JsonPropertyName("itemEnabled")]
     [Key("itemEnabled")]
     public bool? ItemEnabled { get; init; }
-
-    /// <summary>Captures any extra fields not explicitly defined in the stub.</summary>
-    [IgnoreMember]
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]

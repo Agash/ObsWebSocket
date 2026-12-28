@@ -17,6 +17,47 @@ namespace ObsWebSocket.Tests;
 public sealed class StubArrayTests
 {
     [TestMethod]
+    public void UnknownFields_ReadAndWrittenOverMsgPack_AreKept()
+    {
+        byte[] sent = MessagePackSerializer.ConvertFromJson(
+            """{"sceneItemId":3,"sceneItemIndex":1,"future":{"a":[1,2.5,null]},"label":"y"}"""
+        );
+
+        SceneItemOrderStub read = MessagePackSerializer.Deserialize<SceneItemOrderStub>(
+            sent,
+            MsgPackMessageSerializer.s_msgPackOptions
+        );
+        Assert.AreEqual(3, read.SceneItemId);
+        Assert.IsNotNull(read.ExtensionData);
+        Assert.HasCount(2, read.ExtensionData);
+        Assert.AreEqual("""{"a":[1,2.5,null]}""", read.ExtensionData["future"].GetRawText());
+
+        Assert.AreSequenceEqual(
+            sent,
+            MessagePackSerializer.Serialize(read, MsgPackMessageSerializer.s_msgPackOptions)
+        );
+    }
+
+    [TestMethod]
+    public void TransformPatch_WithAFieldOfTheCaller_IsWrittenOverMsgPack()
+    {
+        SceneItemTransformPatchStub patch = new()
+        {
+            PositionX = 12.5,
+            ExtensionData = new() { ["custom"] = JsonElement.Parse("true") },
+        };
+
+        JsonElement written = JsonElement.Parse(
+            MessagePackSerializer.ConvertToJson(
+                MessagePackSerializer.Serialize(patch, MsgPackMessageSerializer.s_msgPackOptions)
+            )
+        );
+
+        Assert.AreEqual(12.5, written.GetProperty("positionX").GetDouble());
+        Assert.IsTrue(written.GetProperty("custom").GetBoolean());
+    }
+
+    [TestMethod]
     public void Canvases_RoundTripOverMsgPack_KeepsFlagsAndVideoSettings()
     {
         GetCanvasListResponseData original = new()

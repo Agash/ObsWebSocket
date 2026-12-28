@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using MessagePack;
 using SerializerFoundation;
 
@@ -53,46 +52,6 @@ internal sealed partial class NullableJsonElementFormatter<TWriteBuffer, TReadBu
         ref DeserializeState state,
         ref JsonElement? value
     ) => value = buffer.TryReadNil() ? null : MsgPackJson.ReadElement(ref buffer, ref state);
-}
-
-/// <summary>
-/// Reads and writes a value through its JSON contract, so keys its type does not declare reach its
-/// <c>[JsonExtensionData]</c> as they do on the JSON transport.
-/// </summary>
-internal sealed partial class JsonBridgeFormatter<TWriteBuffer, TReadBuffer, T>
-    : IMessagePackFormatter<TWriteBuffer, TReadBuffer, T?>
-    where TWriteBuffer : struct, IWriteBuffer, allows ref struct
-    where TReadBuffer : struct, IReadBuffer, allows ref struct
-    where T : class
-{
-    private static JsonTypeInfo<T> TypeInfo =>
-        (JsonTypeInfo<T>)ObsWebSocketJsonContext.Default.Options.GetTypeInfo(typeof(T));
-
-    public void Initialize(MessagePackFormatterResolver resolver) { }
-
-    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, T? value)
-    {
-        if (value is null)
-        {
-            buffer.WriteNil();
-            return;
-        }
-
-        MsgPackJson.Write(ref buffer, JsonSerializer.SerializeToElement(value, TypeInfo));
-    }
-
-    public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref T? value)
-    {
-        if (buffer.TryReadNil())
-        {
-            value = null;
-            return;
-        }
-
-        ArrayBufferWriter<byte> json = new();
-        MsgPackJson.Read(ref buffer, ref state, json);
-        value = JsonSerializer.Deserialize(json.WrittenSpan, TypeInfo);
-    }
 }
 
 /// <summary>
