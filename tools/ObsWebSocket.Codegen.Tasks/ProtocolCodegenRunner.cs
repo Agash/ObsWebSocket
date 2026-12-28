@@ -8,6 +8,7 @@ internal static class ProtocolCodegenRunner
 {
     public static async Task<int> GenerateAsync(
         string protocolPath,
+        string settingsPath,
         string outputDirectory,
         string? refreshCommit,
         CancellationToken cancellationToken,
@@ -17,6 +18,7 @@ internal static class ProtocolCodegenRunner
     )
     {
         ArgumentException.ThrowIfNullOrEmpty(protocolPath);
+        ArgumentException.ThrowIfNullOrEmpty(settingsPath);
         ArgumentException.ThrowIfNullOrEmpty(outputDirectory);
 
         try
@@ -67,7 +69,11 @@ internal static class ProtocolCodegenRunner
 
             string protocolJson = Encoding.UTF8.GetString(protocolBytes);
             (IReadOnlyDictionary<string, string> sources, IReadOnlyList<Diagnostic> diagnostics) =
-                ProtocolCodeGenerator.Generate(protocolJson);
+                ProtocolCodeGenerator.Generate(
+                    protocolJson,
+                    await File.ReadAllTextAsync(settingsPath, cancellationToken)
+                        .ConfigureAwait(false)
+                );
 
             Diagnostic[] errors =
             [

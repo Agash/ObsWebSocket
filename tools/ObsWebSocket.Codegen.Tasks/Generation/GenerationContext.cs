@@ -80,6 +80,8 @@ internal sealed class GenerationContext(ProtocolEnums? enums = null)
                 ? Path.Combine("Events", "Generated", fileName)
             : namespaceLine.Contains("ObsWebSocket.Core.Serialization", StringComparison.Ordinal)
                 ? Path.Combine("Serialization", fileName)
+            : namespaceLine.Contains("ObsWebSocket.Core.Settings", StringComparison.Ordinal)
+                ? Path.Combine("Settings", fileName)
             : Path.Combine("Client", fileName);
     }
 }

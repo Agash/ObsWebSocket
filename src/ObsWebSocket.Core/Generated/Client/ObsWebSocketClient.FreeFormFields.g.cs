@@ -4,6 +4,7 @@
 using System;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using ObsWebSocket.Core.Settings;
 
 namespace ObsWebSocket.Core;
 
@@ -24,14 +25,6 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetEventData<T>(JsonTypeInfo<T> typeInfo) => Read(payload.EventData, typeInfo, "eventData", "CustomEventPayload");
 
-        /// <summary>Reads <c>eventData</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
-        /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
-        public T? GetEventData<T>()
-            where T : class =>
-            Read(payload.EventData, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "eventData", "CustomEventPayload");
-
     }
 
     extension(ObsWebSocket.Core.Protocol.Events.InputCreatedPayload payload)
@@ -43,13 +36,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetInputSettings<T>(JsonTypeInfo<T> typeInfo) => Read(payload.InputSettings, typeInfo, "inputSettings", "InputCreatedPayload");
 
-        /// <summary>Reads <c>inputSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>inputSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetInputSettings<T>()
-            where T : class =>
-            Read(payload.InputSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "inputSettings", "InputCreatedPayload");
+            where T : class, IObsSettings<T> =>
+            Read(payload.InputSettings, T.TypeInfo, "inputSettings", "InputCreatedPayload");
 
         /// <summary>Reads <c>defaultInputSettings</c> as <typeparamref name="T"/>, using metadata the caller supplies.</summary>
         /// <typeparam name="T">The shape to read the field as.</typeparam>
@@ -58,13 +51,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetDefaultInputSettings<T>(JsonTypeInfo<T> typeInfo) => Read(payload.DefaultInputSettings, typeInfo, "defaultInputSettings", "InputCreatedPayload");
 
-        /// <summary>Reads <c>defaultInputSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>defaultInputSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetDefaultInputSettings<T>()
-            where T : class =>
-            Read(payload.DefaultInputSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "defaultInputSettings", "InputCreatedPayload");
+            where T : class, IObsSettings<T> =>
+            Read(payload.DefaultInputSettings, T.TypeInfo, "defaultInputSettings", "InputCreatedPayload");
 
     }
 
@@ -77,13 +70,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetInputSettings<T>(JsonTypeInfo<T> typeInfo) => Read(payload.InputSettings, typeInfo, "inputSettings", "InputSettingsChangedPayload");
 
-        /// <summary>Reads <c>inputSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>inputSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetInputSettings<T>()
-            where T : class =>
-            Read(payload.InputSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "inputSettings", "InputSettingsChangedPayload");
+            where T : class, IObsSettings<T> =>
+            Read(payload.InputSettings, T.TypeInfo, "inputSettings", "InputSettingsChangedPayload");
 
     }
 
@@ -96,13 +89,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetFilterSettings<T>(JsonTypeInfo<T> typeInfo) => Read(payload.FilterSettings, typeInfo, "filterSettings", "SourceFilterCreatedPayload");
 
-        /// <summary>Reads <c>filterSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>filterSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetFilterSettings<T>()
-            where T : class =>
-            Read(payload.FilterSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "filterSettings", "SourceFilterCreatedPayload");
+            where T : class, IObsSettings<T> =>
+            Read(payload.FilterSettings, T.TypeInfo, "filterSettings", "SourceFilterCreatedPayload");
 
         /// <summary>Reads <c>defaultFilterSettings</c> as <typeparamref name="T"/>, using metadata the caller supplies.</summary>
         /// <typeparam name="T">The shape to read the field as.</typeparam>
@@ -111,13 +104,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetDefaultFilterSettings<T>(JsonTypeInfo<T> typeInfo) => Read(payload.DefaultFilterSettings, typeInfo, "defaultFilterSettings", "SourceFilterCreatedPayload");
 
-        /// <summary>Reads <c>defaultFilterSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>defaultFilterSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetDefaultFilterSettings<T>()
-            where T : class =>
-            Read(payload.DefaultFilterSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "defaultFilterSettings", "SourceFilterCreatedPayload");
+            where T : class, IObsSettings<T> =>
+            Read(payload.DefaultFilterSettings, T.TypeInfo, "defaultFilterSettings", "SourceFilterCreatedPayload");
 
     }
 
@@ -130,13 +123,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetFilterSettings<T>(JsonTypeInfo<T> typeInfo) => Read(payload.FilterSettings, typeInfo, "filterSettings", "SourceFilterSettingsChangedPayload");
 
-        /// <summary>Reads <c>filterSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>filterSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetFilterSettings<T>()
-            where T : class =>
-            Read(payload.FilterSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "filterSettings", "SourceFilterSettingsChangedPayload");
+            where T : class, IObsSettings<T> =>
+            Read(payload.FilterSettings, T.TypeInfo, "filterSettings", "SourceFilterSettingsChangedPayload");
 
     }
 
@@ -149,14 +142,6 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetEventData<T>(JsonTypeInfo<T> typeInfo) => Read(payload.EventData, typeInfo, "eventData", "VendorEventPayload");
 
-        /// <summary>Reads <c>eventData</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
-        /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
-        public T? GetEventData<T>()
-            where T : class =>
-            Read(payload.EventData, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "eventData", "VendorEventPayload");
-
     }
 
     extension(ObsWebSocket.Core.Protocol.Responses.CallVendorRequestResponseData response)
@@ -167,14 +152,6 @@ public static class ObsWebSocketFreeFormFields
         /// <returns>The value, or <see langword="default"/> when OBS sent none.</returns>
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetResponseData<T>(JsonTypeInfo<T> typeInfo) => Read(response.ResponseData, typeInfo, "responseData", "CallVendorRequestResponseData");
-
-        /// <summary>Reads <c>responseData</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
-        /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
-        public T? GetResponseData<T>()
-            where T : class =>
-            Read(response.ResponseData, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "responseData", "CallVendorRequestResponseData");
 
     }
 
@@ -187,13 +164,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetTransitionSettings<T>(JsonTypeInfo<T> typeInfo) => Read(response.TransitionSettings, typeInfo, "transitionSettings", "GetCurrentSceneTransitionResponseData");
 
-        /// <summary>Reads <c>transitionSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>transitionSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetTransitionSettings<T>()
-            where T : class =>
-            Read(response.TransitionSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "transitionSettings", "GetCurrentSceneTransitionResponseData");
+            where T : class, IObsSettings<T> =>
+            Read(response.TransitionSettings, T.TypeInfo, "transitionSettings", "GetCurrentSceneTransitionResponseData");
 
     }
 
@@ -206,13 +183,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetDefaultInputSettings<T>(JsonTypeInfo<T> typeInfo) => Read(response.DefaultInputSettings, typeInfo, "defaultInputSettings", "GetInputDefaultSettingsResponseData");
 
-        /// <summary>Reads <c>defaultInputSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>defaultInputSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetDefaultInputSettings<T>()
-            where T : class =>
-            Read(response.DefaultInputSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "defaultInputSettings", "GetInputDefaultSettingsResponseData");
+            where T : class, IObsSettings<T> =>
+            Read(response.DefaultInputSettings, T.TypeInfo, "defaultInputSettings", "GetInputDefaultSettingsResponseData");
 
     }
 
@@ -225,13 +202,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetInputSettings<T>(JsonTypeInfo<T> typeInfo) => Read(response.InputSettings, typeInfo, "inputSettings", "GetInputSettingsResponseData");
 
-        /// <summary>Reads <c>inputSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>inputSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetInputSettings<T>()
-            where T : class =>
-            Read(response.InputSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "inputSettings", "GetInputSettingsResponseData");
+            where T : class, IObsSettings<T> =>
+            Read(response.InputSettings, T.TypeInfo, "inputSettings", "GetInputSettingsResponseData");
 
     }
 
@@ -244,13 +221,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetOutputSettings<T>(JsonTypeInfo<T> typeInfo) => Read(response.OutputSettings, typeInfo, "outputSettings", "GetOutputSettingsResponseData");
 
-        /// <summary>Reads <c>outputSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>outputSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetOutputSettings<T>()
-            where T : class =>
-            Read(response.OutputSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "outputSettings", "GetOutputSettingsResponseData");
+            where T : class, IObsSettings<T> =>
+            Read(response.OutputSettings, T.TypeInfo, "outputSettings", "GetOutputSettingsResponseData");
 
     }
 
@@ -263,14 +240,6 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetSlotValue<T>(JsonTypeInfo<T> typeInfo) => Read(response.SlotValue, typeInfo, "slotValue", "GetPersistentDataResponseData");
 
-        /// <summary>Reads <c>slotValue</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
-        /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
-        public T? GetSlotValue<T>()
-            where T : class =>
-            Read(response.SlotValue, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "slotValue", "GetPersistentDataResponseData");
-
     }
 
     extension(ObsWebSocket.Core.Protocol.Responses.GetSourceFilterResponseData response)
@@ -282,13 +251,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetFilterSettings<T>(JsonTypeInfo<T> typeInfo) => Read(response.FilterSettings, typeInfo, "filterSettings", "GetSourceFilterResponseData");
 
-        /// <summary>Reads <c>filterSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>filterSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetFilterSettings<T>()
-            where T : class =>
-            Read(response.FilterSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "filterSettings", "GetSourceFilterResponseData");
+            where T : class, IObsSettings<T> =>
+            Read(response.FilterSettings, T.TypeInfo, "filterSettings", "GetSourceFilterResponseData");
 
     }
 
@@ -301,13 +270,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetDefaultFilterSettings<T>(JsonTypeInfo<T> typeInfo) => Read(response.DefaultFilterSettings, typeInfo, "defaultFilterSettings", "GetSourceFilterDefaultSettingsResponseData");
 
-        /// <summary>Reads <c>defaultFilterSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>defaultFilterSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetDefaultFilterSettings<T>()
-            where T : class =>
-            Read(response.DefaultFilterSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "defaultFilterSettings", "GetSourceFilterDefaultSettingsResponseData");
+            where T : class, IObsSettings<T> =>
+            Read(response.DefaultFilterSettings, T.TypeInfo, "defaultFilterSettings", "GetSourceFilterDefaultSettingsResponseData");
 
     }
 
@@ -320,13 +289,13 @@ public static class ObsWebSocketFreeFormFields
         /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetStreamServiceSettings<T>(JsonTypeInfo<T> typeInfo) => Read(response.StreamServiceSettings, typeInfo, "streamServiceSettings", "GetStreamServiceSettingsResponseData");
 
-        /// <summary>Reads <c>streamServiceSettings</c> as a settings type this library registers.</summary>
-        /// <typeparam name="T">A library-registered settings type.</typeparam>
+        /// <summary>Reads <c>streamServiceSettings</c> as a settings type.</summary>
+        /// <typeparam name="T">A settings type, of the library or your own.</typeparam>
         /// <returns>The value, or <see langword="null"/> when OBS sent none.</returns>
-        /// <exception cref="ObsWebSocketException">Thrown when <typeparamref name="T"/> is not registered, or the field does not have that shape.</exception>
+        /// <exception cref="ObsWebSocketSerializationException">Thrown when the field does not have that shape.</exception>
         public T? GetStreamServiceSettings<T>()
-            where T : class =>
-            Read(response.StreamServiceSettings, ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>(), "streamServiceSettings", "GetStreamServiceSettingsResponseData");
+            where T : class, IObsSettings<T> =>
+            Read(response.StreamServiceSettings, T.TypeInfo, "streamServiceSettings", "GetStreamServiceSettingsResponseData");
 
     }
 

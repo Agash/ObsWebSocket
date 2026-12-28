@@ -1,5 +1,6 @@
 using System.Text.Json;
 using ObsWebSocket.Core;
+using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;

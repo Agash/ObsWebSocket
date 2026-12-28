@@ -7,14 +7,14 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
+using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
 using ObsWebSocket.Core.Protocol.Common.NestedTypes;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Settings;
 
 namespace ObsWebSocket.Tests.Integration;
 
@@ -78,15 +78,14 @@ internal static class ObsRequestSweeps
 
             await client
                 .Inputs.CreateInputAsync(
-                    inputKind: kinds.Browser,
-                    inputName: FixtureInputName,
-                    settings: new BrowserSourceSettings(
-                        Url: "https://obsproject.com",
-                        Width: 800,
-                        Height: 600
-                    ),
-                    sceneName: programScene.SceneName,
-                    sceneItemEnabled: true,
+                    programScene.SceneName,
+                    FixtureInputName,
+                    new BrowserSourceSettings
+                    {
+                        Url = "https://obsproject.com",
+                        Width = 800,
+                        Height = 600,
+                    },
                     cancellationToken: cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -201,10 +200,9 @@ internal static class ObsRequestSweeps
             // A media source carries audio, so the volume and media transport helpers apply.
             _ = await client
                 .Inputs.CreateInputAsync(
-                    "ffmpeg_source",
+                    sceneName,
                     inputName,
-                    new MediaSourceSettings(IsLocalFile: true),
-                    sceneName: sceneName,
+                    new MediaSourceSettings { IsLocalFile = true },
                     cancellationToken: cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -238,7 +236,7 @@ internal static class ObsRequestSweeps
             results.Add(
                 await TrySettingsCheckAsync("SetSceneItemEnabledAsync (toggle)", async () =>
                     {
-                        bool off = await client
+                        await client
                             .SceneItems.SetSceneItemEnabledAsync(
                                 sceneName,
                                 inputName,
@@ -247,14 +245,13 @@ internal static class ObsRequestSweeps
                             )
                             .ConfigureAwait(false);
                         bool toggled = await client
-                            .SceneItems.SetSceneItemEnabledAsync(
+                            .SceneItems.ToggleSceneItemEnabledAsync(
                                 sceneName,
                                 inputName,
-                                null,
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
-                        return (!off && toggled, $"set false -> {off}, toggled -> {toggled}");
+                        return (toggled, $"hidden, then toggled -> {toggled}");
                     })
                     .ConfigureAwait(false)
             );
@@ -381,7 +378,7 @@ internal static class ObsRequestSweeps
                                 TimeSpan.FromSeconds(5),
                                 cancellationToken
                             );
-                        _ = await client
+                        await client
                             .SceneItems.SetSceneItemEnabledAsync(
                                 sceneName,
                                 inputName,
@@ -594,7 +591,7 @@ internal static class ObsRequestSweeps
                             // Toggle more times than the buffer holds.
                             for (int i = 0; i < 4; i++)
                             {
-                                _ = await client
+                                await client
                                     .SceneItems.SetSceneItemEnabledAsync(
                                         sceneName,
                                         inputName,
@@ -844,7 +841,7 @@ internal static class ObsRequestSweeps
             results.Add(
                 await TrySettingsCheckAsync("Screenshot helpers", async () =>
                     {
-                        byte[]? bytes = await client
+                        byte[] bytes = await client
                             .Sources.GetSourceScreenshotBytesAsync(
                                 sceneName,
                                 "png",
@@ -1278,10 +1275,10 @@ internal static class ObsRequestSweeps
             );
 
             results.Add(
-                await TrySettingsCheckAsync("Canvas screenshot helper", async () =>
+                await TrySettingsCheckAsync("Scene screenshot helper", async () =>
                     {
-                        byte[]? bytes = await client
-                            .Sources.GetSourceScreenshotOnCanvasBytesAsync(
+                        byte[] bytes = await client
+                            .Sources.GetSourceScreenshotBytesAsync(
                                 sceneName,
                                 "png",
                                 cancellationToken: cancellationToken
@@ -1502,7 +1499,7 @@ internal static class ObsRequestSweeps
                             false
                         );
 
-                        SceneItemOrderStub? moved = args.EventData.SceneItems.Find(i =>
+                        ObsSceneItemOrder? moved = args.EventData.SceneItems.Find(i =>
                             i.SceneItemId == id
                         );
 
@@ -1523,7 +1520,7 @@ internal static class ObsRequestSweeps
             results.Add(
                 await TrySettingsCheckAsync("Input volume meters", async () =>
                     {
-                        // High rate event with its own stub. It was read as an InputStub and
+                        // High rate event with its own stub. It was read as an ObsInput and
                         // failed on the kind fields it never sends, so it never fired at all.
                         // A collection with no audio input reports no meters at all, which
                         // says nothing about whether the payload reads correctly.
@@ -1573,7 +1570,7 @@ internal static class ObsRequestSweeps
                                 )
                                 .ConfigureAwait(false);
 
-                            InputVolumeMeterStub? first =
+                            ObsInputVolumeMeter? first =
                                 meters.EventData.Inputs.Count > 0
                                     ? meters.EventData.Inputs[0]
                                     : null;
@@ -1766,7 +1763,7 @@ internal static class ObsRequestSweeps
                             .Canvases.GetCanvasListAsync(cancellationToken)
                             .ConfigureAwait(false);
 
-                        CanvasStub? main = canvases.Canvases.Find(c => c.CanvasFlags.Main);
+                        ObsCanvas? main = canvases.Canvases.Find(c => c.CanvasFlags.Main);
                         bool ok =
                             canvases.Canvases.Count > 0
                             && main is not null
@@ -2939,7 +2936,7 @@ internal static class ObsRequestSweeps
 
             // A whole transform read back from OBS is refused: it carries the source dimensions
             // OBS computes and will not accept back. A caller sets the fields they mean to.
-            SceneItemTransformPatchStub transformPatch = new()
+            ObsSceneItemTransformPatch transformPatch = new()
             {
                 PositionX = 0.0,
                 PositionY = 0.0,
@@ -3650,16 +3647,11 @@ internal static class ObsRequestSweeps
                     "InputSettings Mode2 (BrowserSourceSettings)",
                     async () =>
                     {
-                        BrowserSourceSettings? s =
+                        BrowserSourceSettings s =
                             await client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>(
                                 browserInputName,
                                 cancellationToken
                             );
-                        if (s is null)
-                        {
-                            return (false, "null result");
-                        }
-
                         await client.Inputs.SetInputSettingsAsync(
                             browserInputName,
                             s,
@@ -3680,16 +3672,11 @@ internal static class ObsRequestSweeps
                         JsonTypeInfo<WorkerBrowserUrlSettings> typeInfo = WorkerSettingsJsonContext
                             .Default
                             .WorkerBrowserUrlSettings;
-                        WorkerBrowserUrlSettings? s = await client.Inputs.GetInputSettingsAsync(
+                        WorkerBrowserUrlSettings s = await client.Inputs.GetInputSettingsAsync(
                             browserInputName,
                             typeInfo,
                             cancellationToken
                         );
-                        if (s is null)
-                        {
-                            return (false, "null result");
-                        }
-
                         await client.Inputs.SetInputSettingsAsync(
                             browserInputName,
                             s,
@@ -3749,17 +3736,12 @@ internal static class ObsRequestSweeps
             results.Add(
                 await TrySettingsCheckAsync("FilterSettings Mode2 (GainFilterSettings)", async () =>
                 {
-                    GainFilterSettings? s =
+                    GainFilterSettings s =
                         await client.Filters.GetSourceFilterSettingsAsync<GainFilterSettings>(
                             filterSourceName,
                             gainFilterName,
                             cancellationToken
                         );
-                    if (s is null)
-                    {
-                        return (false, "null result");
-                    }
-
                     await client.Filters.SetSourceFilterSettingsAsync(
                         filterSourceName,
                         gainFilterName,
@@ -3783,17 +3765,12 @@ internal static class ObsRequestSweeps
                         JsonTypeInfo<WorkerGainDbSettings> typeInfo = WorkerSettingsJsonContext
                             .Default
                             .WorkerGainDbSettings;
-                        WorkerGainDbSettings? s = await client.Filters.GetSourceFilterSettingsAsync(
+                        WorkerGainDbSettings s = await client.Filters.GetSourceFilterSettingsAsync(
                             filterSourceName,
                             gainFilterName,
                             typeInfo,
                             cancellationToken
                         );
-                        if (s is null)
-                        {
-                            return (false, "null result");
-                        }
-
                         await client.Filters.SetSourceFilterSettingsAsync(
                             filterSourceName,
                             gainFilterName,

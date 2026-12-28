@@ -224,20 +224,5 @@ public sealed class ClientSurfaceTests
         }
     }
 
-    [TestMethod]
-    public void SceneItemNotFoundException_Constructed_ExposesSceneAndSource()
-    {
-        InvalidOperationException cause = new("cause");
-
-        SceneItemNotFoundException plain = new("missing", "Live", "Camera");
-        SceneItemNotFoundException withCause = new("missing", cause, "Live", "Camera");
-
-        Assert.AreEqual("Live", plain.SceneName);
-        Assert.AreEqual("Camera", plain.SourceName);
-        Assert.AreEqual("Live", withCause.SceneName);
-        Assert.AreEqual("Camera", withCause.SourceName);
-        Assert.AreSame(cause, withCause.InnerException);
-    }
-
     #endregion
 }

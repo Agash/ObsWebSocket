@@ -25,7 +25,7 @@ public sealed class StubArrayTests
             """{"sceneItemId":3,"sceneItemIndex":1,"future":{"a":[1,2.5,null]},"label":"y"}"""
         );
 
-        SceneItemOrderStub read = MessagePackSerializer.Deserialize<SceneItemOrderStub>(
+        ObsSceneItemOrder read = MessagePackSerializer.Deserialize<ObsSceneItemOrder>(
             sent,
             MessagePackWireFormat.Options
         );
@@ -43,7 +43,7 @@ public sealed class StubArrayTests
     [TestMethod]
     public void TransformPatch_WithAFieldOfTheCaller_IsWrittenOverMsgPack()
     {
-        SceneItemTransformPatchStub patch = new()
+        ObsSceneItemTransformPatch patch = new()
         {
             PositionX = 12.5,
             ExtensionData = new() { ["custom"] = JsonElement.Parse("true") },
@@ -66,11 +66,11 @@ public sealed class StubArrayTests
         {
             Canvases =
             [
-                new CanvasStub
+                new ObsCanvas
                 {
                     CanvasName = "Main",
                     CanvasUuid = "0e57ad4c-2b2d-4f5b-9d05-3f4b0f4f1f10",
-                    CanvasFlags = new CanvasFlagsStub
+                    CanvasFlags = new ObsCanvasFlags
                     {
                         Main = true,
                         Activate = true,
@@ -78,7 +78,7 @@ public sealed class StubArrayTests
                         SceneRef = true,
                         Ephemeral = false,
                     },
-                    CanvasVideoSettings = new CanvasVideoSettingsStub
+                    CanvasVideoSettings = new ObsCanvasVideoSettings
                     {
                         FpsNumerator = 60,
                         FpsDenominator = 1,
@@ -147,7 +147,7 @@ public sealed class StubArrayTests
 
     /// <summary>
     /// The meter payload carries only the name, the uuid and the levels. Reading it as an
-    /// <see cref="InputStub"/> failed on the input kind it never sends.
+    /// <see cref="ObsInput"/> failed on the input kind it never sends.
     /// </summary>
     [TestMethod]
     public void InputVolumeMeters_ReadOverJson_KeepsPerChannelLevels()
@@ -184,7 +184,7 @@ public sealed class StubArrayTests
         {
             Inputs =
             [
-                new InputVolumeMeterStub
+                new ObsInputVolumeMeter
                 {
                     InputName = "Desktop Audio",
                     InputUuid = "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
@@ -243,7 +243,7 @@ public sealed class StubArrayTests
         {
             SceneName = "Intro",
             SceneUuid = "5d5db648-93a5-4985-bff8-45f4c9fe15f7",
-            SceneItems = [new SceneItemOrderStub { SceneItemId = 7, SceneItemIndex = 2 }],
+            SceneItems = [new ObsSceneItemOrder { SceneItemId = 7, SceneItemIndex = 2 }],
         };
 
         byte[] packed = MessagePackSerializer.Serialize(original, MessagePackWireFormat.Options);
@@ -259,7 +259,7 @@ public sealed class StubArrayTests
 
     /// <summary>
     /// Why the meter payload needs its own stub, stated as a test so the mapping cannot quietly go
-    /// back to <see cref="InputStub"/>: a real meter item has none of the kind fields that stub
+    /// back to <see cref="ObsInput"/>: a real meter item has none of the kind fields that stub
     /// requires, so reading one as an input fails outright.
     /// </summary>
     [TestMethod]
@@ -278,7 +278,7 @@ public sealed class StubArrayTests
             .RootElement.Clone();
 
         ObsWebSocketSerializationException ex =
-            Assert.ThrowsExactly<ObsWebSocketSerializationException>(() => Read<InputStub>(item));
+            Assert.ThrowsExactly<ObsWebSocketSerializationException>(() => Read<ObsInput>(item));
 
         StringAssert.Contains(ex.InnerException!.Message, "inputKind");
     }
@@ -326,7 +326,7 @@ public sealed class StubArrayTests
         {
             Outputs =
             [
-                new OutputStub
+                new ObsOutput
                 {
                     OutputName = "virtualcam_output",
                     OutputKind = "virtualcam_output",

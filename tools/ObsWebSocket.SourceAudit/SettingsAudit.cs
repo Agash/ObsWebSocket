@@ -1,0 +1,254 @@
+using System.Globalization;
+using System.Text.Json;
+using ObsWebSocket.Codegen.Tasks.Generation.Settings;
+
+namespace ObsWebSocket.SourceAudit;
+
+/// <summary>Compares <c>obs-settings.json</c> with the plug-ins of OBS.</summary>
+/// <param name="schema">The settings.</param>
+/// <param name="obsStudio">A clone of OBS with its submodules.</param>
+/// <param name="report">Where the differences go.</param>
+internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, AuditReport report)
+{
+    private static readonly string[] s_extensions = [".c", ".cpp", ".m", ".mm"];
+
+    private readonly Dictionary<string, ObsSourceFile> _files = new(StringComparer.Ordinal);
+    private readonly List<string> _missing = [];
+    private readonly List<string> _unknown = [];
+    private readonly List<string> _types = [];
+    private readonly List<string> _defaults = [];
+    private readonly List<string> _ranges = [];
+
+    /// <summary>Compares the two.</summary>
+    public void Run()
+    {
+        SettingsType[] ofObs =
+        [
+            .. schema.Settings.Where(settings =>
+                settings.Sources.All(source => source.Contains('/'))
+            ),
+        ];
+        foreach (SettingsType settings in ofObs)
+        {
+            ObsSourceFile[] sources = [.. settings.Sources.Select(FileOf)];
+            foreach (SettingsProperty property in settings.Properties)
+            {
+                Compare(settings, property, sources);
+            }
+        }
+
+        CompareKeys(ofObs);
+        report.Add("Settings OBS uses that the schema does not have", _missing);
+        report.Add("Settings the schema has that OBS does not use", _unknown);
+        report.Add("Settings with another type in OBS", _types);
+        report.Add("Settings with another default in OBS", _defaults);
+        report.Add("Settings with another range in OBS", _ranges);
+        CompareKinds(ofObs);
+    }
+
+    private static string TypeInObs(SettingsProperty property, SettingsValueType? values) =>
+        values?.Kind switch
+        {
+            SettingsValueKind.Text => "string",
+            SettingsValueKind.Number => "int",
+            _ => property.Type switch
+            {
+                SettingsPropertyTypes.Flag => "bool",
+                SettingsPropertyTypes.Double => "double",
+                SettingsPropertyTypes.Text => "string",
+                SettingsPropertyTypes.Font => "obj",
+                SettingsPropertyTypes.Files => "array",
+                SettingsPropertyTypes.FrameRate => "frames_per_second",
+                _ => "int",
+            },
+        };
+
+    private static string Stored(JsonElement value, SettingsValueType? values)
+    {
+        string text = value.ToString();
+        JsonElement stored = values?.Values.FirstOrDefault(known => known.Name == text)?.Value
+            ?? value;
+        return stored.ValueKind switch
+        {
+            JsonValueKind.Number => stored.GetDouble().ToString(CultureInfo.InvariantCulture),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            _ => stored.ToString(),
+        };
+    }
+
+    private ObsSourceFile FileOf(string source)
+    {
+        if (!_files.TryGetValue(source, out ObsSourceFile? file))
+        {
+            _files[source] = file = ObsSourceFile.Read(Path.Combine(obsStudio, "plugins", source));
+        }
+
+        return file;
+    }
+
+    private void Compare(SettingsType settings, SettingsProperty property, ObsSourceFile[] sources)
+    {
+        string name = $"{settings.Name}.{property.Name} ({property.Key})";
+        SettingsValueType? values = schema.ValuesOf(property);
+        ObsSourceFile[] readers = property.Source is { } elsewhere
+            ? [ObsSourceFile.Read(Path.Combine(obsStudio, elsewhere))]
+            : [.. sources.Where(source => source.Keys.ContainsKey(property.Key))];
+        if (readers.Length == 0)
+        {
+            if (!Array.Exists(sources, source => source.Composes(property.Key)))
+            {
+                _unknown.Add(name);
+            }
+
+            return;
+        }
+
+        HashSet<string> types = [.. readers.SelectMany(reader => reader.Keys[property.Key])];
+        string expected = TypeInObs(property, values);
+        if (
+            !types.Contains(expected)
+            && !(expected is "int" && types.Contains("uint32"))
+            && !(expected is "double" && types.Contains("int") && types.Contains("double"))
+        )
+        {
+            _types.Add($"{name}: {expected}, but OBS reads {string.Join('/', types)}");
+        }
+
+        CompareDefault(settings, name, property, values, readers);
+        CompareRange(name, property, readers);
+    }
+
+    /// <summary>Tells whether the defaults belong to another kind the same file registers.</summary>
+    private bool IsDefaultOfAnotherKind(
+        SettingsType settings,
+        SettingsProperty property,
+        HashSet<string> defaults
+    ) =>
+        schema
+            .Settings.Where(other =>
+                other != settings && other.Sources.Any(settings.Sources.Contains)
+            )
+            .SelectMany(other => other.Properties)
+            .Where(other => other.Key == property.Key && other.Default is not null)
+            .Select(other => Stored(other.Default!.Value, schema.ValuesOf(other)))
+            .Any(defaults.Contains);
+
+    private void CompareDefault(
+        SettingsType settings,
+        string name,
+        SettingsProperty property,
+        SettingsValueType? values,
+        ObsSourceFile[] readers
+    )
+    {
+        HashSet<string> defaults =
+        [
+            .. readers
+                .SelectMany(reader => reader.Defaults.GetValueOrDefault(property.Key) ?? [])
+                .Where(value => value.Length > 0),
+        ];
+        if (property.Type is SettingsPropertyTypes.Flag)
+        {
+            defaults =
+            [
+                .. defaults.Select(value =>
+                    value switch
+                    {
+                        "1" => "true",
+                        "0" => "false",
+                        _ => value,
+                    }
+                ),
+            ];
+        }
+
+        if (property.FormerDefault is { } former)
+        {
+            _ = defaults.Remove(Stored(former, values));
+        }
+
+        string? stated = property.Default is { } value ? Stored(value, values) : null;
+        if (
+            defaults.Count > 0
+            && (stated is null || !defaults.Contains(stated))
+            && !IsDefaultOfAnotherKind(settings, property, defaults)
+        )
+        {
+            _defaults.Add(
+                $"{name}: {stated ?? "none"}, but OBS has {string.Join(" or ", defaults)}"
+            );
+        }
+    }
+
+    private void CompareRange(string name, SettingsProperty property, ObsSourceFile[] readers)
+    {
+        HashSet<(double Minimum, double Maximum)> ranges =
+        [
+            .. readers.SelectMany(reader => reader.Ranges.GetValueOrDefault(property.Key) ?? []),
+        ];
+        if (
+            ranges.Count > 0
+            && !ranges.Contains((property.Minimum ?? double.NaN, property.Maximum ?? double.NaN))
+        )
+        {
+            _ranges.Add(
+                $"{name}: {property.Minimum}..{property.Maximum}, but OBS offers "
+                    + string.Join(
+                        " or ",
+                        ranges.Select(range => $"{range.Minimum}..{range.Maximum}")
+                    )
+            );
+        }
+    }
+
+    private void CompareKeys(SettingsType[] ofObs)
+    {
+        foreach ((string source, ObsSourceFile file) in _files)
+        {
+            HashSet<string> known =
+            [
+                .. ofObs
+                    .Where(settings => settings.Sources.Contains(source))
+                    .SelectMany(settings => settings.Properties)
+                    .Select(property => property.Key),
+                .. schema
+                    .Ignored.Where(ignored => ignored.Source == source)
+                    .SelectMany(ignored => ignored.Keys),
+            ];
+            _missing.AddRange(
+                file.Keys.Where(key => !known.Contains(key.Key))
+                    .Select(key => $"{source}: {key.Key} ({string.Join('/', key.Value)})")
+            );
+        }
+    }
+
+    private void CompareKinds(SettingsType[] ofObs)
+    {
+        HashSet<string> registered = new(StringComparer.Ordinal);
+        foreach (
+            string path in Directory
+                .EnumerateFiles(
+                    Path.Combine(obsStudio, "plugins"),
+                    "*",
+                    SearchOption.AllDirectories
+                )
+                .Where(path => s_extensions.Contains(Path.GetExtension(path)))
+        )
+        {
+            registered.UnionWith(ObsSourceFile.Read(path).Kinds);
+        }
+
+        HashSet<string> known =
+        [
+            .. ofObs
+                .Where(settings => settings.Category is not SettingsCategory.Output)
+                .SelectMany(settings => settings.Kinds),
+        ];
+        report.Add(
+            "Kinds OBS registers that the schema does not have",
+            registered.Except([.. known, .. schema.Unmodeled.Select(unmodeled => unmodeled.Kind)])
+        );
+        report.Add("Kinds the schema has that OBS does not register", known.Except(registered));
+    }
+}

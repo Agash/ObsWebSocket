@@ -1,0 +1,5729 @@
+{
+  "obsStudio": {
+    "repository": "https://github.com/obsproject/obs-studio",
+    "commit": "1aa92f2402ef4ef79c867e412a57ddc2f344e276"
+  },
+  "values": [
+    {
+      "name": "PlaybackBehavior",
+      "kind": "text",
+      "description": "What a playing source does while no scene shows it.",
+      "values": [
+        {
+          "name": "StopAndRestart",
+          "value": "stop_restart",
+          "description": "Stops when hidden and starts over when shown."
+        },
+        {
+          "name": "PauseAndResume",
+          "value": "pause_unpause",
+          "description": "Pauses when hidden and goes on when shown."
+        },
+        {
+          "name": "AlwaysPlay",
+          "value": "always_play",
+          "description": "Keeps playing while hidden."
+        }
+      ]
+    },
+    {
+      "name": "SlideshowAdvance",
+      "kind": "text",
+      "description": "What moves a slideshow to its next slide.",
+      "values": [
+        {
+          "name": "Automatic",
+          "value": "mode_auto",
+          "description": "The slide time."
+        },
+        {
+          "name": "Manual",
+          "value": "mode_manual",
+          "description": "A hotkey or a media request."
+        }
+      ]
+    },
+    {
+      "name": "SlideshowOrder",
+      "kind": "text",
+      "description": "The order a slideshow runs through its slides in.",
+      "values": [
+        {
+          "name": "Once",
+          "value": "once",
+          "description": "Runs through once and stops."
+        },
+        {
+          "name": "Loop",
+          "value": "loop",
+          "description": "Starts over at the end."
+        },
+        {
+          "name": "Random",
+          "value": "random",
+          "description": "Picks each next slide at random."
+        }
+      ]
+    },
+    {
+      "name": "SlideshowTransition",
+      "kind": "text",
+      "description": "The transition between two slides.",
+      "values": [
+        {
+          "name": "Cut",
+          "value": "cut",
+          "description": "A hard cut."
+        },
+        {
+          "name": "Fade",
+          "value": "fade",
+          "description": "A cross-fade."
+        },
+        {
+          "name": "Swipe",
+          "value": "swipe",
+          "description": "The next slide is swiped over the last one."
+        },
+        {
+          "name": "Slide",
+          "value": "slide",
+          "description": "Both slides move together."
+        }
+      ]
+    },
+    {
+      "name": "TextAlignment",
+      "kind": "text",
+      "description": "The horizontal alignment of a text.",
+      "values": [
+        {
+          "name": "Left",
+          "value": "left",
+          "description": "Left."
+        },
+        {
+          "name": "Center",
+          "value": "center",
+          "description": "Centered."
+        },
+        {
+          "name": "Right",
+          "value": "right",
+          "description": "Right."
+        }
+      ]
+    },
+    {
+      "name": "TextVerticalAlignment",
+      "kind": "text",
+      "description": "The vertical alignment of a text.",
+      "values": [
+        {
+          "name": "Top",
+          "value": "top",
+          "description": "Top."
+        },
+        {
+          "name": "Center",
+          "value": "center",
+          "description": "Centered."
+        },
+        {
+          "name": "Bottom",
+          "value": "bottom",
+          "description": "Bottom."
+        }
+      ]
+    },
+    {
+      "name": "TextTransform",
+      "kind": "number",
+      "description": "A change of letter case applied to a text.",
+      "values": [
+        {
+          "name": "None",
+          "value": 0,
+          "description": "The text as written."
+        },
+        {
+          "name": "Uppercase",
+          "value": 1,
+          "description": "Upper case."
+        },
+        {
+          "name": "Lowercase",
+          "value": 2,
+          "description": "Lower case."
+        },
+        {
+          "name": "StartCase",
+          "value": 3,
+          "description": "Every word starts with a capital letter."
+        }
+      ]
+    },
+    {
+      "name": "BrowserPageAccess",
+      "kind": "number",
+      "description": "How much of OBS a page in a browser source may use through its JavaScript object.",
+      "values": [
+        {
+          "name": "None",
+          "value": 0,
+          "description": "Nothing."
+        },
+        {
+          "name": "ReadStatus",
+          "value": 1,
+          "description": "Reads whether OBS streams, records and so on."
+        },
+        {
+          "name": "ReadUser",
+          "value": 2,
+          "description": "Also reads the scene collection and the transitions."
+        },
+        {
+          "name": "Basic",
+          "value": 3,
+          "description": "Also saves the replay buffer and similar."
+        },
+        {
+          "name": "Advanced",
+          "value": 4,
+          "description": "Also changes scenes and starts or stops the replay buffer."
+        },
+        {
+          "name": "Full",
+          "value": 5,
+          "description": "Everything, starting and stopping the stream included."
+        }
+      ]
+    },
+    {
+      "name": "VideoColorRange",
+      "kind": "number",
+      "description": "The range of values a video uses for its colors.",
+      "values": [
+        {
+          "name": "Default",
+          "value": 0,
+          "description": "What the video or device says."
+        },
+        {
+          "name": "Limited",
+          "value": 1,
+          "description": "Limited range (16 to 235)."
+        },
+        {
+          "name": "Full",
+          "value": 2,
+          "description": "Full range (0 to 255)."
+        }
+      ]
+    },
+    {
+      "name": "VideoColorSpace",
+      "kind": "number",
+      "description": "The color space a video is read in.",
+      "values": [
+        {
+          "name": "Default",
+          "value": 0,
+          "description": "What the video or device says."
+        },
+        {
+          "name": "Rec601",
+          "value": 1,
+          "description": "Rec. 601."
+        },
+        {
+          "name": "Rec709",
+          "value": 2,
+          "description": "Rec. 709."
+        },
+        {
+          "name": "Srgb",
+          "value": 3,
+          "description": "sRGB."
+        },
+        {
+          "name": "Rec2100Pq",
+          "value": 4,
+          "description": "Rec. 2100 with PQ."
+        },
+        {
+          "name": "Rec2100Hlg",
+          "value": 5,
+          "description": "Rec. 2100 with HLG."
+        }
+      ]
+    },
+    {
+      "name": "SpeakerLayout",
+      "kind": "number",
+      "description": "A speaker layout.",
+      "values": [
+        {
+          "name": "None",
+          "value": 0,
+          "description": "No audio, or not known."
+        },
+        {
+          "name": "Mono",
+          "value": 1,
+          "description": "One channel."
+        },
+        {
+          "name": "Stereo",
+          "value": 2,
+          "description": "Two channels."
+        },
+        {
+          "name": "Surround21",
+          "value": 3,
+          "description": "2.1 channels."
+        },
+        {
+          "name": "Surround40",
+          "value": 4,
+          "description": "4 channels."
+        },
+        {
+          "name": "Surround41",
+          "value": 5,
+          "description": "4.1 channels."
+        },
+        {
+          "name": "Surround51",
+          "value": 6,
+          "description": "5.1 channels."
+        },
+        {
+          "name": "Surround71",
+          "value": 8,
+          "description": "7.1 channels."
+        }
+      ]
+    },
+    {
+      "name": "MonitorCaptureMethod",
+      "kind": "number",
+      "description": "How a display is captured on Windows.",
+      "values": [
+        {
+          "name": "Automatic",
+          "value": 0,
+          "description": "OBS picks one."
+        },
+        {
+          "name": "DesktopDuplication",
+          "value": 1,
+          "description": "DXGI desktop duplication."
+        },
+        {
+          "name": "WindowsGraphicsCapture",
+          "value": 2,
+          "description": "Windows Graphics Capture."
+        }
+      ]
+    },
+    {
+      "name": "WindowCaptureMethod",
+      "kind": "number",
+      "description": "How a window is captured on Windows.",
+      "values": [
+        {
+          "name": "Automatic",
+          "value": 0,
+          "description": "OBS picks one."
+        },
+        {
+          "name": "BitBlt",
+          "value": 1,
+          "description": "BitBlt, for old programs."
+        },
+        {
+          "name": "WindowsGraphicsCapture",
+          "value": 2,
+          "description": "Windows Graphics Capture."
+        }
+      ]
+    },
+    {
+      "name": "WindowMatchPriority",
+      "kind": "number",
+      "description": "What a window must share with the chosen one when that is not open.",
+      "values": [
+        {
+          "name": "Class",
+          "value": 0,
+          "description": "Otherwise a window of the same type."
+        },
+        {
+          "name": "Title",
+          "value": 1,
+          "description": "The title must match."
+        },
+        {
+          "name": "Executable",
+          "value": 2,
+          "description": "Otherwise a window of the same program."
+        }
+      ]
+    },
+    {
+      "name": "GameCaptureMode",
+      "kind": "text",
+      "description": "Which game a game capture hooks.",
+      "values": [
+        {
+          "name": "AnyFullscreen",
+          "value": "any_fullscreen",
+          "description": "Any full screen program."
+        },
+        {
+          "name": "Window",
+          "value": "window",
+          "description": "One window."
+        },
+        {
+          "name": "Hotkey",
+          "value": "hotkey",
+          "description": "The window in front when the hotkey is pressed."
+        }
+      ]
+    },
+    {
+      "name": "GameCaptureHookRate",
+      "kind": "number",
+      "description": "How often a game capture looks for its game.",
+      "values": [
+        {
+          "name": "Slow",
+          "value": 0,
+          "description": "Slow."
+        },
+        {
+          "name": "Normal",
+          "value": 1,
+          "description": "Normal, which OBS recommends."
+        },
+        {
+          "name": "Fast",
+          "value": 2,
+          "description": "Fast."
+        },
+        {
+          "name": "Fastest",
+          "value": 3,
+          "description": "Fastest."
+        }
+      ]
+    },
+    {
+      "name": "GameColorSpace",
+      "kind": "text",
+      "description": "The color space of games that render in RGB10A2.",
+      "values": [
+        {
+          "name": "Srgb",
+          "value": "srgb",
+          "description": "sRGB."
+        },
+        {
+          "name": "Rec2100Pq",
+          "value": "2100pq",
+          "description": "Rec. 2100 with PQ."
+        }
+      ]
+    },
+    {
+      "name": "DeviceFormatMode",
+      "kind": "number",
+      "description": "Where a capture device gets its resolution and frame rate from.",
+      "values": [
+        {
+          "name": "DeviceDefault",
+          "value": 0,
+          "description": "The device."
+        },
+        {
+          "name": "Custom",
+          "value": 1,
+          "description": "The settings."
+        }
+      ]
+    },
+    {
+      "name": "DeviceBuffering",
+      "kind": "number",
+      "description": "Whether the video of a capture device is buffered.",
+      "values": [
+        {
+          "name": "Automatic",
+          "value": 0,
+          "description": "OBS decides by device."
+        },
+        {
+          "name": "On",
+          "value": 1,
+          "description": "Buffered."
+        },
+        {
+          "name": "Off",
+          "value": 2,
+          "description": "Not buffered."
+        }
+      ]
+    },
+    {
+      "name": "DeviceAudioOutput",
+      "kind": "number",
+      "description": "Where the audio of a capture device goes.",
+      "values": [
+        {
+          "name": "Capture",
+          "value": 0,
+          "description": "Into OBS only."
+        },
+        {
+          "name": "DirectSound",
+          "value": 1,
+          "description": "To the desktop through DirectSound."
+        },
+        {
+          "name": "WaveOut",
+          "value": 2,
+          "description": "To the desktop through WaveOut."
+        }
+      ]
+    },
+    {
+      "name": "DeviceColorSpace",
+      "kind": "text",
+      "description": "The color space a capture device is read in.",
+      "values": [
+        {
+          "name": "Default",
+          "value": "default",
+          "description": "What the device says."
+        },
+        {
+          "name": "Rec709",
+          "value": "709",
+          "description": "Rec. 709."
+        },
+        {
+          "name": "Rec601",
+          "value": "601",
+          "description": "Rec. 601."
+        },
+        {
+          "name": "Rec2100Pq",
+          "value": "2100PQ",
+          "description": "Rec. 2100 with PQ."
+        },
+        {
+          "name": "Rec2100Hlg",
+          "value": "2100HLG",
+          "description": "Rec. 2100 with HLG."
+        }
+      ]
+    },
+    {
+      "name": "DeviceColorRange",
+      "kind": "text",
+      "description": "The color range a capture device is read in.",
+      "values": [
+        {
+          "name": "Default",
+          "value": "default",
+          "description": "What the device says."
+        },
+        {
+          "name": "Limited",
+          "value": "partial",
+          "description": "Limited range (16 to 235)."
+        },
+        {
+          "name": "Full",
+          "value": "full",
+          "description": "Full range (0 to 255)."
+        }
+      ]
+    },
+    {
+      "name": "DeckLinkVideoConnection",
+      "kind": "number",
+      "description": "A video connector of a DeckLink device.",
+      "values": [
+        {
+          "name": "Unspecified",
+          "value": 0,
+          "description": "Not chosen."
+        },
+        {
+          "name": "Sdi",
+          "value": 1,
+          "description": "SDI."
+        },
+        {
+          "name": "Hdmi",
+          "value": 2,
+          "description": "HDMI."
+        },
+        {
+          "name": "OpticalSdi",
+          "value": 4,
+          "description": "Optical SDI."
+        },
+        {
+          "name": "Component",
+          "value": 8,
+          "description": "Component."
+        },
+        {
+          "name": "Composite",
+          "value": 16,
+          "description": "Composite."
+        },
+        {
+          "name": "SVideo",
+          "value": 32,
+          "description": "S-Video."
+        }
+      ]
+    },
+    {
+      "name": "DeckLinkAudioConnection",
+      "kind": "number",
+      "description": "An audio connector of a DeckLink device.",
+      "values": [
+        {
+          "name": "Unspecified",
+          "value": 0,
+          "description": "Not chosen."
+        },
+        {
+          "name": "Embedded",
+          "value": 1,
+          "description": "Embedded in the video signal."
+        },
+        {
+          "name": "AesEbu",
+          "value": 2,
+          "description": "AES/EBU."
+        },
+        {
+          "name": "Analog",
+          "value": 4,
+          "description": "Analog."
+        },
+        {
+          "name": "AnalogXlr",
+          "value": 8,
+          "description": "Analog, XLR."
+        },
+        {
+          "name": "AnalogRca",
+          "value": 16,
+          "description": "Analog, RCA."
+        },
+        {
+          "name": "Microphone",
+          "value": 32,
+          "description": "Microphone."
+        }
+      ]
+    },
+    {
+      "name": "DeckLinkPixelFormat",
+      "kind": "number",
+      "description": "The pixel format a DeckLink device is read in.",
+      "values": [
+        {
+          "name": "Yuv8Bit",
+          "value": 846624121,
+          "description": "8-bit YUV."
+        },
+        {
+          "name": "Yuv10Bit",
+          "value": 1983000880,
+          "description": "10-bit YUV."
+        },
+        {
+          "name": "Bgra8Bit",
+          "value": 1111970369,
+          "description": "8-bit BGRA."
+        }
+      ]
+    },
+    {
+      "name": "MacScreenCaptureType",
+      "kind": "number",
+      "description": "What a macOS screen capture shows.",
+      "values": [
+        {
+          "name": "Display",
+          "value": 0,
+          "description": "A display."
+        },
+        {
+          "name": "Window",
+          "value": 1,
+          "description": "A window."
+        },
+        {
+          "name": "Application",
+          "value": 2,
+          "description": "All windows of an application."
+        }
+      ]
+    },
+    {
+      "name": "MacAudioCaptureType",
+      "kind": "number",
+      "description": "What a macOS audio capture hears.",
+      "values": [
+        {
+          "name": "Desktop",
+          "value": 0,
+          "description": "Everything the Mac plays."
+        },
+        {
+          "name": "Application",
+          "value": 1,
+          "description": "One application."
+        }
+      ]
+    },
+    {
+      "name": "MacDisplayCropMode",
+      "kind": "number",
+      "description": "How a macOS display capture is cropped.",
+      "values": [
+        {
+          "name": "None",
+          "value": 0,
+          "description": "Not at all."
+        },
+        {
+          "name": "Manual",
+          "value": 1,
+          "description": "By the sizes given."
+        },
+        {
+          "name": "Window",
+          "value": 2,
+          "description": "To a window."
+        },
+        {
+          "name": "WindowAndManual",
+          "value": 3,
+          "description": "To a window, then by the sizes given."
+        }
+      ]
+    },
+    {
+      "name": "SpoutCompositeMode",
+      "kind": "number",
+      "description": "How a Spout capture uses the alpha channel.",
+      "values": [
+        {
+          "name": "Opaque",
+          "value": 1,
+          "description": "Ignores it."
+        },
+        {
+          "name": "Alpha",
+          "value": 2,
+          "description": "Straight alpha."
+        },
+        {
+          "name": "Default",
+          "value": 3,
+          "description": "The way OBS draws other sources."
+        },
+        {
+          "name": "Premultiplied",
+          "value": 4,
+          "description": "Premultiplied alpha."
+        }
+      ]
+    },
+    {
+      "name": "KeyColorType",
+      "kind": "text",
+      "description": "The color a key filter removes.",
+      "values": [
+        {
+          "name": "Green",
+          "value": "green",
+          "description": "Green."
+        },
+        {
+          "name": "Blue",
+          "value": "blue",
+          "description": "Blue."
+        },
+        {
+          "name": "Red",
+          "value": "red",
+          "description": "Red, which only the color key has."
+        },
+        {
+          "name": "Magenta",
+          "value": "magenta",
+          "description": "Magenta."
+        },
+        {
+          "name": "Custom",
+          "value": "custom",
+          "description": "The color given."
+        }
+      ]
+    },
+    {
+      "name": "ImageMaskType",
+      "kind": "text",
+      "description": "How an image mask changes the picture.",
+      "values": [
+        {
+          "name": "AlphaMaskColorChannel",
+          "value": "mask_color_filter.effect",
+          "description": "Alpha from the brightness of the image."
+        },
+        {
+          "name": "AlphaMaskAlphaChannel",
+          "value": "mask_alpha_filter.effect",
+          "description": "Alpha from the alpha of the image."
+        },
+        {
+          "name": "Multiply",
+          "value": "blend_mul_filter.effect",
+          "description": "Multiplies the colors."
+        },
+        {
+          "name": "Add",
+          "value": "blend_add_filter.effect",
+          "description": "Adds the colors."
+        },
+        {
+          "name": "Subtract",
+          "value": "blend_sub_filter.effect",
+          "description": "Subtracts the colors."
+        }
+      ]
+    },
+    {
+      "name": "ScaleSampling",
+      "kind": "text",
+      "description": "The filter a picture is scaled with.",
+      "values": [
+        {
+          "name": "Point",
+          "value": "point",
+          "description": "Nearest pixel."
+        },
+        {
+          "name": "Bilinear",
+          "value": "bilinear",
+          "description": "Bilinear."
+        },
+        {
+          "name": "Bicubic",
+          "value": "bicubic",
+          "description": "Bicubic."
+        },
+        {
+          "name": "Lanczos",
+          "value": "lanczos",
+          "description": "Lanczos."
+        },
+        {
+          "name": "Area",
+          "value": "area",
+          "description": "Area."
+        }
+      ]
+    },
+    {
+      "name": "HdrToneTransform",
+      "kind": "number",
+      "description": "The curve of the HDR tone mapping filter.",
+      "values": [
+        {
+          "name": "SdrReinhard",
+          "value": 0,
+          "description": "To SDR with Reinhard."
+        },
+        {
+          "name": "HdrMaxRgb",
+          "value": 1,
+          "description": "To HDR with maxRGB."
+        },
+        {
+          "name": "SdrMaxRgb",
+          "value": 2,
+          "description": "To SDR with maxRGB."
+        }
+      ]
+    },
+    {
+      "name": "SdrGamma",
+      "kind": "number",
+      "description": "The gamma SDR content is decoded with.",
+      "values": [
+        {
+          "name": "Srgb",
+          "value": 1,
+          "description": "sRGB."
+        },
+        {
+          "name": "Power",
+          "value": 2,
+          "description": "The power given."
+        }
+      ]
+    },
+    {
+      "name": "NoiseSuppressionMethod",
+      "kind": "text",
+      "description": "How noise is suppressed.",
+      "values": [
+        {
+          "name": "Speex",
+          "value": "speex",
+          "description": "Speex: little CPU, low quality."
+        },
+        {
+          "name": "RnNoise",
+          "value": "rnnoise",
+          "description": "RNNoise: more CPU, good quality."
+        }
+      ]
+    },
+    {
+      "name": "NvidiaAudioEffect",
+      "kind": "text",
+      "description": "An NVIDIA audio effect.",
+      "values": [
+        {
+          "name": "NoiseRemoval",
+          "value": "denoiser",
+          "description": "Removes noise."
+        },
+        {
+          "name": "RoomEchoRemoval",
+          "value": "dereverb",
+          "description": "Removes room echo."
+        },
+        {
+          "name": "NoiseAndRoomEchoRemoval",
+          "value": "dereverb_denoiser",
+          "description": "Removes both."
+        }
+      ]
+    },
+    {
+      "name": "NvidiaBackgroundMode",
+      "kind": "number",
+      "description": "How NVIDIA background removal weighs quality against load.",
+      "values": [
+        {
+          "name": "Quality",
+          "value": 0,
+          "description": "Better quality, more load."
+        },
+        {
+          "name": "Performance",
+          "value": 1,
+          "description": "Good quality, less load."
+        },
+        {
+          "name": "QualityWithoutChair",
+          "value": 2,
+          "description": "Better quality, and removes the chair too."
+        },
+        {
+          "name": "PerformanceWithoutChair",
+          "value": 3,
+          "description": "Less load, and removes the chair too."
+        }
+      ]
+    },
+    {
+      "name": "ExpanderPreset",
+      "kind": "text",
+      "description": "What an expander starts from.",
+      "values": [
+        {
+          "name": "Expander",
+          "value": "expander",
+          "description": "An expander."
+        },
+        {
+          "name": "Gate",
+          "value": "gate",
+          "description": "A gate."
+        }
+      ]
+    },
+    {
+      "name": "LevelDetector",
+      "kind": "text",
+      "description": "How a dynamics filter measures the level.",
+      "values": [
+        {
+          "name": "Rms",
+          "value": "RMS",
+          "description": "The average (root mean square)."
+        },
+        {
+          "name": "Peak",
+          "value": "peak",
+          "description": "The peak."
+        }
+      ]
+    },
+    {
+      "name": "TransitionDirection",
+      "kind": "text",
+      "description": "The direction a transition moves in.",
+      "values": [
+        {
+          "name": "Left",
+          "value": "left",
+          "description": "Left."
+        },
+        {
+          "name": "Right",
+          "value": "right",
+          "description": "Right."
+        },
+        {
+          "name": "Up",
+          "value": "up",
+          "description": "Up."
+        },
+        {
+          "name": "Down",
+          "value": "down",
+          "description": "Down."
+        }
+      ]
+    },
+    {
+      "name": "StingerPointUnit",
+      "kind": "number",
+      "description": "What the transition point of a stinger counts.",
+      "values": [
+        {
+          "name": "Milliseconds",
+          "value": 0,
+          "description": "Milliseconds."
+        },
+        {
+          "name": "Frames",
+          "value": 1,
+          "description": "Frames."
+        }
+      ]
+    },
+    {
+      "name": "TrackMatteLayout",
+      "kind": "number",
+      "description": "Where the track matte of a stinger is.",
+      "values": [
+        {
+          "name": "SideBySide",
+          "value": 0,
+          "description": "In the same file, right of the stinger."
+        },
+        {
+          "name": "Stacked",
+          "value": 1,
+          "description": "In the same file, below the stinger."
+        },
+        {
+          "name": "SeparateFile",
+          "value": 2,
+          "description": "In its own file."
+        },
+        {
+          "name": "MaskOnly",
+          "value": 3,
+          "description": "The file is only the matte."
+        }
+      ]
+    },
+    {
+      "name": "StingerAudioFade",
+      "kind": "number",
+      "description": "How a stinger fades the audio of the two scenes.",
+      "values": [
+        {
+          "name": "FadeOutFadeIn",
+          "value": 0,
+          "description": "Out until the transition point, then in."
+        },
+        {
+          "name": "CrossFade",
+          "value": 1,
+          "description": "Over each other."
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "name": "ImageSourceSettings",
+      "category": "input",
+      "kinds": [
+        "image_source"
+      ],
+      "sources": [
+        "image-source/image-source.c"
+      ],
+      "description": "an image",
+      "properties": [
+        {
+          "key": "file",
+          "name": "File",
+          "type": "text",
+          "description": "The image file."
+        },
+        {
+          "key": "unload",
+          "name": "Unload",
+          "type": "flag",
+          "description": "Unloads the image while no scene shows it.",
+          "default": false
+        },
+        {
+          "key": "linear_alpha",
+          "name": "LinearAlpha",
+          "type": "flag",
+          "description": "Applies the alpha channel in linear space.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "ColorSourceSettings",
+      "category": "input",
+      "kinds": [
+        "color_source_v3",
+        "color_source_v2",
+        "color_source"
+      ],
+      "sources": [
+        "image-source/color-source.c"
+      ],
+      "description": "a color source",
+      "properties": [
+        {
+          "key": "color",
+          "name": "Color",
+          "type": "color",
+          "description": "The color.",
+          "default": 4291940817
+        },
+        {
+          "key": "width",
+          "name": "Width",
+          "type": "int",
+          "description": "The width.",
+          "minimum": 1,
+          "maximum": 4096,
+          "default": 1920
+        },
+        {
+          "key": "height",
+          "name": "Height",
+          "type": "int",
+          "description": "The height.",
+          "minimum": 1,
+          "maximum": 4096,
+          "default": 1080
+        }
+      ]
+    },
+    {
+      "name": "SlideshowSettings",
+      "category": "input",
+      "kinds": [
+        "slideshow_v2",
+        "slideshow"
+      ],
+      "sources": [
+        "image-source/obs-slideshow-mk2.c",
+        "image-source/obs-slideshow.c"
+      ],
+      "description": "an image slideshow",
+      "properties": [
+        {
+          "key": "files",
+          "name": "Files",
+          "type": "files",
+          "description": "The images and folders to show."
+        },
+        {
+          "key": "playback_behavior",
+          "name": "PlaybackBehavior",
+          "type": "PlaybackBehavior",
+          "description": "What happens while no scene shows it.",
+          "default": "AlwaysPlay"
+        },
+        {
+          "key": "slide_mode",
+          "name": "SlideMode",
+          "type": "SlideshowAdvance",
+          "description": "What moves on to the next slide.",
+          "default": "Automatic"
+        },
+        {
+          "key": "playback_mode",
+          "name": "PlaybackMode",
+          "type": "SlideshowOrder",
+          "description": "The order of the slides. The first version has Loop and Randomize for it.",
+          "default": "Loop"
+        },
+        {
+          "key": "slide_time",
+          "name": "SlideTime",
+          "type": "int",
+          "description": "How long one slide stays.",
+          "minimum": 50,
+          "maximum": 3600000,
+          "default": 2000,
+          "unit": "ms"
+        },
+        {
+          "key": "transition",
+          "name": "Transition",
+          "type": "SlideshowTransition",
+          "description": "The transition between slides.",
+          "default": "Fade"
+        },
+        {
+          "key": "transition_speed",
+          "name": "TransitionSpeed",
+          "type": "int",
+          "description": "How long the transition takes.",
+          "minimum": 0,
+          "maximum": 3600000,
+          "default": 700,
+          "unit": "ms"
+        },
+        {
+          "key": "hide",
+          "name": "HideWhenDone",
+          "type": "flag",
+          "description": "Hides the source after the last slide."
+        },
+        {
+          "key": "use_custom_size",
+          "name": "Size",
+          "type": "text",
+          "description": "The size to show the slides in: a resolution (\"1920x1080\") or an aspect ratio (\"16:9\").",
+          "default": "1920x1080"
+        },
+        {
+          "key": "loop",
+          "name": "Loop",
+          "type": "flag",
+          "description": "First version only: starts over at the end.",
+          "default": true
+        },
+        {
+          "key": "randomize",
+          "name": "Randomize",
+          "type": "flag",
+          "description": "First version only: plays the slides in random order."
+        }
+      ]
+    },
+    {
+      "name": "BrowserSourceSettings",
+      "category": "input",
+      "kinds": [
+        "browser_source"
+      ],
+      "sources": [
+        "obs-browser/obs-browser-plugin.cpp",
+        "obs-browser/obs-browser-source.cpp"
+      ],
+      "description": "a browser source",
+      "properties": [
+        {
+          "key": "is_local_file",
+          "name": "IsLocalFile",
+          "type": "flag",
+          "description": "Shows LocalFile in place of Url."
+        },
+        {
+          "key": "local_file",
+          "name": "LocalFile",
+          "type": "text",
+          "description": "The local page to show."
+        },
+        {
+          "key": "url",
+          "name": "Url",
+          "type": "text",
+          "description": "The page to show.",
+          "default": "https://obsproject.com/browser-source"
+        },
+        {
+          "key": "width",
+          "name": "Width",
+          "type": "int",
+          "description": "The width of the page.",
+          "minimum": 1,
+          "maximum": 8192,
+          "default": 800
+        },
+        {
+          "key": "height",
+          "name": "Height",
+          "type": "int",
+          "description": "The height of the page.",
+          "minimum": 1,
+          "maximum": 8192,
+          "default": 600
+        },
+        {
+          "key": "fps_custom",
+          "name": "FpsCustom",
+          "type": "flag",
+          "description": "Renders at Fps in place of the frame rate of OBS.",
+          "default": false
+        },
+        {
+          "key": "fps",
+          "name": "Fps",
+          "type": "int",
+          "description": "The frame rate, with FpsCustom.",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 30
+        },
+        {
+          "key": "reroute_audio",
+          "name": "RerouteAudio",
+          "type": "flag",
+          "description": "Sends the audio of the page to the mixer of OBS.",
+          "default": false
+        },
+        {
+          "key": "css",
+          "name": "Css",
+          "type": "text",
+          "description": "Style sheet rules added to the page.",
+          "default": "body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }"
+        },
+        {
+          "key": "shutdown",
+          "name": "Shutdown",
+          "type": "flag",
+          "description": "Closes the page while no scene shows it.",
+          "default": false
+        },
+        {
+          "key": "restart_when_active",
+          "name": "RestartWhenActive",
+          "type": "flag",
+          "description": "Loads the page again when its scene goes live.",
+          "default": false
+        },
+        {
+          "key": "webpage_control_level",
+          "name": "PageAccess",
+          "type": "BrowserPageAccess",
+          "description": "How much of OBS the page may use.",
+          "default": "ReadStatus"
+        }
+      ]
+    },
+    {
+      "name": "MediaSourceSettings",
+      "category": "input",
+      "kinds": [
+        "ffmpeg_source"
+      ],
+      "sources": [
+        "obs-ffmpeg/obs-ffmpeg-source.c"
+      ],
+      "description": "a media source",
+      "properties": [
+        {
+          "key": "is_local_file",
+          "name": "IsLocalFile",
+          "type": "flag",
+          "description": "Plays LocalFile in place of Input.",
+          "default": true
+        },
+        {
+          "key": "local_file",
+          "name": "LocalFile",
+          "type": "text",
+          "description": "The media file."
+        },
+        {
+          "key": "looping",
+          "name": "Looping",
+          "type": "flag",
+          "description": "Starts over at the end.",
+          "default": false
+        },
+        {
+          "key": "restart_on_activate",
+          "name": "RestartOnActivate",
+          "type": "flag",
+          "description": "Starts over when its scene goes live.",
+          "default": true
+        },
+        {
+          "key": "input",
+          "name": "Input",
+          "type": "text",
+          "description": "The network address or device to play, as FFmpeg takes it."
+        },
+        {
+          "key": "input_format",
+          "name": "InputFormat",
+          "type": "text",
+          "description": "The FFmpeg format of Input, when FFmpeg does not find it out."
+        },
+        {
+          "key": "buffering_mb",
+          "name": "BufferingMb",
+          "type": "int",
+          "description": "How much of a network stream is buffered.",
+          "minimum": 0,
+          "maximum": 16,
+          "default": 2,
+          "unit": "MB"
+        },
+        {
+          "key": "reconnect_delay_sec",
+          "name": "ReconnectDelaySec",
+          "type": "int",
+          "description": "How long to wait before connecting again.",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 10,
+          "unit": "s"
+        },
+        {
+          "key": "seekable",
+          "name": "Seekable",
+          "type": "flag",
+          "description": "Lets a network stream be sought in."
+        },
+        {
+          "key": "hw_decode",
+          "name": "HwDecode",
+          "type": "flag",
+          "description": "Decodes on the GPU when it can."
+        },
+        {
+          "key": "clear_on_media_end",
+          "name": "ClearOnMediaEnd",
+          "type": "flag",
+          "description": "Shows nothing after the end.",
+          "default": true
+        },
+        {
+          "key": "close_when_inactive",
+          "name": "CloseWhenInactive",
+          "type": "flag",
+          "description": "Closes the file while its scene is not live."
+        },
+        {
+          "key": "speed_percent",
+          "name": "SpeedPercent",
+          "type": "int",
+          "description": "The playback speed.",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 100,
+          "unit": "%"
+        },
+        {
+          "key": "color_range",
+          "name": "ColorRange",
+          "type": "VideoColorRange",
+          "description": "The color range of the video."
+        },
+        {
+          "key": "linear_alpha",
+          "name": "LinearAlpha",
+          "type": "flag",
+          "description": "Applies the alpha channel in linear space.",
+          "default": false
+        },
+        {
+          "key": "ffmpeg_options",
+          "name": "FfmpegOptions",
+          "type": "text",
+          "description": "Options passed on to FFmpeg, as \"option=value\" separated by spaces."
+        },
+        {
+          "key": "full_decode",
+          "name": "FullDecode",
+          "type": "flag",
+          "description": "Decodes the whole file into memory first."
+        },
+        {
+          "key": "log_changes",
+          "name": "LogChanges",
+          "type": "flag",
+          "description": "Writes changes of these settings to the log of OBS.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "TextGdiPlusSettings",
+      "category": "input",
+      "kinds": [
+        "text_gdiplus_v3",
+        "text_gdiplus_v2",
+        "text_gdiplus"
+      ],
+      "sources": [
+        "obs-text/gdiplus/obs-text.cpp"
+      ],
+      "description": "a text source on Windows",
+      "properties": [
+        {
+          "key": "text",
+          "name": "Text",
+          "type": "text",
+          "description": "The text."
+        },
+        {
+          "key": "read_from_file",
+          "name": "ReadFromFile",
+          "type": "flag",
+          "description": "Shows the content of File in place of Text."
+        },
+        {
+          "key": "file",
+          "name": "File",
+          "type": "text",
+          "description": "The text file, in UTF-8."
+        },
+        {
+          "key": "font",
+          "name": "Font",
+          "type": "font",
+          "description": "The font."
+        },
+        {
+          "key": "antialiasing",
+          "name": "Antialiasing",
+          "type": "flag",
+          "description": "Smooths the edges.",
+          "default": true
+        },
+        {
+          "key": "transform",
+          "name": "Transform",
+          "type": "TextTransform",
+          "description": "A change of letter case.",
+          "default": "None"
+        },
+        {
+          "key": "vertical",
+          "name": "Vertical",
+          "type": "flag",
+          "description": "Writes from top to bottom."
+        },
+        {
+          "key": "color",
+          "name": "Color",
+          "type": "color",
+          "description": "The color. Its alpha is ignored; Opacity sets it.",
+          "default": 16777215
+        },
+        {
+          "key": "opacity",
+          "name": "Opacity",
+          "type": "int",
+          "description": "The opacity of the text.",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 100,
+          "unit": "%"
+        },
+        {
+          "key": "gradient",
+          "name": "Gradient",
+          "type": "flag",
+          "description": "Fades from Color to GradientColor."
+        },
+        {
+          "key": "gradient_color",
+          "name": "GradientColor",
+          "type": "color",
+          "description": "The second color of the gradient.",
+          "default": 16777215
+        },
+        {
+          "key": "gradient_opacity",
+          "name": "GradientOpacity",
+          "type": "int",
+          "description": "The opacity of the second color.",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 100,
+          "unit": "%"
+        },
+        {
+          "key": "gradient_dir",
+          "name": "GradientDirection",
+          "type": "double",
+          "description": "The direction of the gradient.",
+          "minimum": 0,
+          "maximum": 360,
+          "default": 90,
+          "unit": "°"
+        },
+        {
+          "key": "bk_color",
+          "name": "BackgroundColor",
+          "type": "color",
+          "description": "The color behind the text.",
+          "default": 0
+        },
+        {
+          "key": "bk_opacity",
+          "name": "BackgroundOpacity",
+          "type": "int",
+          "description": "The opacity of the background.",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0,
+          "unit": "%"
+        },
+        {
+          "key": "align",
+          "name": "Align",
+          "type": "TextAlignment",
+          "description": "The horizontal alignment.",
+          "default": "Left"
+        },
+        {
+          "key": "valign",
+          "name": "VerticalAlign",
+          "type": "TextVerticalAlignment",
+          "description": "The vertical alignment.",
+          "default": "Top"
+        },
+        {
+          "key": "outline",
+          "name": "Outline",
+          "type": "flag",
+          "description": "Draws an outline."
+        },
+        {
+          "key": "outline_size",
+          "name": "OutlineSize",
+          "type": "int",
+          "description": "The width of the outline.",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 2
+        },
+        {
+          "key": "outline_color",
+          "name": "OutlineColor",
+          "type": "color",
+          "description": "The color of the outline.",
+          "default": 16777215
+        },
+        {
+          "key": "outline_opacity",
+          "name": "OutlineOpacity",
+          "type": "int",
+          "description": "The opacity of the outline.",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 100,
+          "unit": "%"
+        },
+        {
+          "key": "chatlog",
+          "name": "ChatLog",
+          "type": "flag",
+          "description": "Shows only the last ChatLogLines lines."
+        },
+        {
+          "key": "chatlog_lines",
+          "name": "ChatLogLines",
+          "type": "int",
+          "description": "How many lines a chat log shows.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 6
+        },
+        {
+          "key": "extents",
+          "name": "UseExtents",
+          "type": "flag",
+          "description": "Limits the text to ExtentsWidth by ExtentsHeight."
+        },
+        {
+          "key": "extents_cx",
+          "name": "ExtentsWidth",
+          "type": "int",
+          "description": "The width of the text area.",
+          "minimum": 32,
+          "maximum": 8000,
+          "default": 100
+        },
+        {
+          "key": "extents_cy",
+          "name": "ExtentsHeight",
+          "type": "int",
+          "description": "The height of the text area.",
+          "minimum": 32,
+          "maximum": 8000,
+          "default": 100
+        },
+        {
+          "key": "extents_wrap",
+          "name": "ExtentsWrap",
+          "type": "flag",
+          "description": "Wraps the text at the width of its area.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "TextFreetype2Settings",
+      "category": "input",
+      "kinds": [
+        "text_ft2_source_v2",
+        "text_ft2_source"
+      ],
+      "sources": [
+        "text-freetype2/text-freetype2.c",
+        "text-freetype2/text-functionality.c"
+      ],
+      "description": "a FreeType 2 text source",
+      "properties": [
+        {
+          "key": "text",
+          "name": "Text",
+          "type": "text",
+          "description": "The text."
+        },
+        {
+          "key": "from_file",
+          "name": "ReadFromFile",
+          "type": "flag",
+          "description": "Shows the content of TextFile in place of Text."
+        },
+        {
+          "key": "text_file",
+          "name": "TextFile",
+          "type": "text",
+          "description": "The text file."
+        },
+        {
+          "key": "font",
+          "name": "Font",
+          "type": "font",
+          "description": "The font."
+        },
+        {
+          "key": "antialiasing",
+          "name": "Antialiasing",
+          "type": "flag",
+          "description": "Smooths the edges.",
+          "default": true
+        },
+        {
+          "key": "log_mode",
+          "name": "ChatLog",
+          "type": "flag",
+          "description": "Shows only the last ChatLogLines lines."
+        },
+        {
+          "key": "log_lines",
+          "name": "ChatLogLines",
+          "type": "int",
+          "description": "How many lines a chat log shows.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 6
+        },
+        {
+          "key": "color1",
+          "name": "Color1",
+          "type": "color",
+          "description": "The color at the top.",
+          "default": 4294967295
+        },
+        {
+          "key": "color2",
+          "name": "Color2",
+          "type": "color",
+          "description": "The color at the bottom.",
+          "default": 4294967295
+        },
+        {
+          "key": "outline",
+          "name": "Outline",
+          "type": "flag",
+          "description": "Draws an outline.",
+          "default": false
+        },
+        {
+          "key": "drop_shadow",
+          "name": "DropShadow",
+          "type": "flag",
+          "description": "Draws a shadow.",
+          "default": false
+        },
+        {
+          "key": "custom_width",
+          "name": "CustomWidth",
+          "type": "int",
+          "description": "The width of the text area; 0 fits the text.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "word_wrap",
+          "name": "WordWrap",
+          "type": "flag",
+          "description": "Wraps the text at CustomWidth.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "VlcSourceSettings",
+      "category": "input",
+      "kinds": [
+        "vlc_source"
+      ],
+      "sources": [
+        "vlc-video/vlc-video-source.c"
+      ],
+      "description": "a VLC video source",
+      "properties": [
+        {
+          "key": "playlist",
+          "name": "Playlist",
+          "type": "files",
+          "description": "The files, folders and addresses to play."
+        },
+        {
+          "key": "loop",
+          "name": "Loop",
+          "type": "flag",
+          "description": "Starts over at the end.",
+          "default": true
+        },
+        {
+          "key": "shuffle",
+          "name": "Shuffle",
+          "type": "flag",
+          "description": "Plays in random order.",
+          "default": false
+        },
+        {
+          "key": "playback_behavior",
+          "name": "PlaybackBehavior",
+          "type": "PlaybackBehavior",
+          "description": "What happens while no scene shows it.",
+          "default": "StopAndRestart"
+        },
+        {
+          "key": "network_caching",
+          "name": "NetworkCaching",
+          "type": "int",
+          "description": "How much of a network stream is buffered.",
+          "minimum": 100,
+          "maximum": 60000,
+          "default": 400,
+          "unit": "ms"
+        },
+        {
+          "key": "track",
+          "name": "AudioTrack",
+          "type": "int",
+          "description": "The audio track.",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 1
+        },
+        {
+          "key": "subtitle_enable",
+          "name": "SubtitlesEnabled",
+          "type": "flag",
+          "description": "Shows subtitles.",
+          "default": false
+        },
+        {
+          "key": "subtitle",
+          "name": "SubtitleTrack",
+          "type": "int",
+          "description": "The subtitle track.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "MonitorCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "monitor_capture"
+      ],
+      "sources": [
+        "win-capture/duplicator-monitor-capture.c"
+      ],
+      "description": "a display capture on Windows",
+      "properties": [
+        {
+          "key": "monitor_id",
+          "name": "MonitorId",
+          "type": "text",
+          "description": "The display. The property monitor_id of an input lists the displays there are.",
+          "default": "DUMMY"
+        },
+        {
+          "key": "method",
+          "name": "Method",
+          "type": "MonitorCaptureMethod",
+          "description": "How the display is captured.",
+          "default": "Automatic"
+        },
+        {
+          "key": "capture_cursor",
+          "name": "CaptureCursor",
+          "type": "flag",
+          "description": "Shows the mouse cursor.",
+          "default": true
+        },
+        {
+          "key": "force_sdr",
+          "name": "ForceSdr",
+          "type": "flag",
+          "description": "Captures an HDR display in SDR.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "WindowCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "window_capture"
+      ],
+      "sources": [
+        "win-capture/window-capture.c"
+      ],
+      "description": "a window capture on Windows",
+      "properties": [
+        {
+          "key": "window",
+          "name": "Window",
+          "type": "text",
+          "description": "The window, as \"title:class:executable\". The property window of an input lists the windows there are."
+        },
+        {
+          "key": "priority",
+          "name": "Priority",
+          "type": "WindowMatchPriority",
+          "description": "What must match when that window is not open."
+        },
+        {
+          "key": "method",
+          "name": "Method",
+          "type": "WindowCaptureMethod",
+          "description": "How the window is captured.",
+          "default": "Automatic"
+        },
+        {
+          "key": "capture_audio",
+          "name": "CaptureAudio",
+          "type": "flag",
+          "description": "Also captures the audio of the program."
+        },
+        {
+          "key": "cursor",
+          "name": "CaptureCursor",
+          "type": "flag",
+          "description": "Shows the mouse cursor.",
+          "default": true
+        },
+        {
+          "key": "client_area",
+          "name": "ClientArea",
+          "type": "flag",
+          "description": "Leaves out the title bar and borders.",
+          "default": true
+        },
+        {
+          "key": "compatibility",
+          "name": "Compatibility",
+          "type": "flag",
+          "description": "Works across several graphics cards.",
+          "default": false
+        },
+        {
+          "key": "force_sdr",
+          "name": "ForceSdr",
+          "type": "flag",
+          "description": "Captures an HDR window in SDR.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "GameCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "game_capture"
+      ],
+      "sources": [
+        "win-capture/game-capture.c"
+      ],
+      "description": "a game capture",
+      "properties": [
+        {
+          "key": "capture_mode",
+          "name": "CaptureMode",
+          "type": "GameCaptureMode",
+          "description": "Which game to capture.",
+          "default": "AnyFullscreen"
+        },
+        {
+          "key": "window",
+          "name": "Window",
+          "type": "text",
+          "description": "The window, with the mode for one window, as \"title:class:executable\"."
+        },
+        {
+          "key": "priority",
+          "name": "Priority",
+          "type": "WindowMatchPriority",
+          "description": "What must match when that window is not open.",
+          "default": "Executable"
+        },
+        {
+          "key": "capture_audio",
+          "name": "CaptureAudio",
+          "type": "flag",
+          "description": "Also captures the audio of the game."
+        },
+        {
+          "key": "capture_cursor",
+          "name": "CaptureCursor",
+          "type": "flag",
+          "description": "Shows the mouse cursor.",
+          "default": true
+        },
+        {
+          "key": "allow_transparency",
+          "name": "AllowTransparency",
+          "type": "flag",
+          "description": "Keeps the alpha channel of the game.",
+          "default": false
+        },
+        {
+          "key": "premultiplied_alpha",
+          "name": "PremultipliedAlpha",
+          "type": "flag",
+          "description": "Reads that alpha channel as premultiplied.",
+          "default": false
+        },
+        {
+          "key": "limit_framerate",
+          "name": "LimitFramerate",
+          "type": "flag",
+          "description": "Captures no faster than OBS renders.",
+          "default": false
+        },
+        {
+          "key": "capture_overlays",
+          "name": "CaptureOverlays",
+          "type": "flag",
+          "description": "Captures overlays of other programs too, such as Steam's.",
+          "default": false
+        },
+        {
+          "key": "anti_cheat_hook",
+          "name": "AntiCheatHook",
+          "type": "flag",
+          "description": "Hooks in a way that works with anti-cheat programs.",
+          "default": true
+        },
+        {
+          "key": "hook_rate",
+          "name": "HookRate",
+          "type": "GameCaptureHookRate",
+          "description": "How often to look for the game.",
+          "default": "Normal"
+        },
+        {
+          "key": "rgb10a2_space",
+          "name": "Rgb10A2ColorSpace",
+          "type": "GameColorSpace",
+          "description": "The color space of games that render in RGB10A2.",
+          "default": "Srgb"
+        },
+        {
+          "key": "sli_compatibility",
+          "name": "SliCompatibility",
+          "type": "flag",
+          "description": "Works with SLI and Crossfire, slowly.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "WasapiInputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "wasapi_input_capture"
+      ],
+      "sources": [
+        "win-wasapi/win-wasapi.cpp"
+      ],
+      "description": "an audio input capture on Windows",
+      "properties": [
+        {
+          "key": "device_id",
+          "name": "DeviceId",
+          "type": "text",
+          "description": "The device; \"default\" follows Windows.",
+          "default": "default"
+        },
+        {
+          "key": "use_device_timing",
+          "name": "UseDeviceTiming",
+          "type": "flag",
+          "description": "Uses the timestamps of the device.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "WasapiOutputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "wasapi_output_capture"
+      ],
+      "sources": [
+        "win-wasapi/win-wasapi.cpp"
+      ],
+      "description": "an audio output capture on Windows",
+      "properties": [
+        {
+          "key": "device_id",
+          "name": "DeviceId",
+          "type": "text",
+          "description": "The device; \"default\" follows Windows.",
+          "default": "default"
+        },
+        {
+          "key": "use_device_timing",
+          "name": "UseDeviceTiming",
+          "type": "flag",
+          "description": "Uses the timestamps of the device.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "WasapiProcessCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "wasapi_process_output_capture"
+      ],
+      "sources": [
+        "win-wasapi/win-wasapi.cpp"
+      ],
+      "description": "an application audio capture on Windows",
+      "properties": [
+        {
+          "key": "window",
+          "name": "Window",
+          "type": "text",
+          "description": "The window of the application, as \"title:class:executable\"."
+        },
+        {
+          "key": "priority",
+          "name": "Priority",
+          "type": "WindowMatchPriority",
+          "description": "What must match when that window is not open."
+        }
+      ]
+    },
+    {
+      "name": "DShowInputSettings",
+      "category": "input",
+      "kinds": [
+        "dshow_input"
+      ],
+      "sources": [
+        "win-dshow/win-dshow.cpp"
+      ],
+      "description": "a video capture device on Windows",
+      "properties": [
+        {
+          "key": "video_device_id",
+          "name": "VideoDeviceId",
+          "type": "text",
+          "description": "The device. The property video_device_id of an input lists the devices there are."
+        },
+        {
+          "key": "active",
+          "name": "Active",
+          "type": "flag",
+          "description": "Whether the device is running.",
+          "default": true
+        },
+        {
+          "key": "deactivate_when_not_showing",
+          "name": "DeactivateWhenNotShowing",
+          "type": "flag",
+          "description": "Stops the device while no scene shows it."
+        },
+        {
+          "key": "res_type",
+          "name": "FormatMode",
+          "type": "DeviceFormatMode",
+          "description": "Where the resolution and frame rate come from.",
+          "default": "DeviceDefault"
+        },
+        {
+          "key": "resolution",
+          "name": "Resolution",
+          "type": "text",
+          "description": "The resolution (\"1920x1080\"), with a custom format."
+        },
+        {
+          "key": "frame_interval",
+          "name": "FrameInterval",
+          "type": "long",
+          "description": "The time between frames in units of 100 ns; -1 follows OBS and 0 is the fastest.",
+          "default": -1
+        },
+        {
+          "key": "video_format",
+          "name": "VideoFormat",
+          "type": "int",
+          "description": "The video format, as the property video_format of an input lists it; 0 is any.",
+          "default": 0
+        },
+        {
+          "key": "color_space",
+          "name": "ColorSpace",
+          "type": "DeviceColorSpace",
+          "description": "The color space.",
+          "default": "Default"
+        },
+        {
+          "key": "color_range",
+          "name": "ColorRange",
+          "type": "DeviceColorRange",
+          "description": "The color range.",
+          "default": "Default"
+        },
+        {
+          "key": "buffering",
+          "name": "Buffering",
+          "type": "DeviceBuffering",
+          "description": "Whether the video is buffered."
+        },
+        {
+          "key": "flip_vertically",
+          "name": "FlipVertically",
+          "type": "flag",
+          "description": "Turns the picture upside down."
+        },
+        {
+          "key": "autorotation",
+          "name": "Autorotation",
+          "type": "flag",
+          "description": "Turns the picture as the camera says.",
+          "default": true
+        },
+        {
+          "key": "hw_decode",
+          "name": "HwDecode",
+          "type": "flag",
+          "description": "Decodes on the GPU when it can.",
+          "default": false
+        },
+        {
+          "key": "audio_output_mode",
+          "name": "AudioOutputMode",
+          "type": "DeviceAudioOutput",
+          "description": "Where the audio goes.",
+          "default": "Capture"
+        },
+        {
+          "key": "use_custom_audio_device",
+          "name": "UseCustomAudioDevice",
+          "type": "flag",
+          "description": "Takes the audio from AudioDeviceId."
+        },
+        {
+          "key": "audio_device_id",
+          "name": "AudioDeviceId",
+          "type": "text",
+          "description": "The audio device."
+        },
+        {
+          "key": "synchronous_activate",
+          "name": "SynchronousActivate",
+          "type": "flag",
+          "description": "Waits for the device when it is started, which can hold up OBS."
+        }
+      ]
+    },
+    {
+      "name": "AsioInputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "asio_input"
+      ],
+      "sources": [
+        "win-asio/win-asio.c"
+      ],
+      "description": "an ASIO input capture",
+      "remarks": "New in OBS 33.1, whose beta calls the kind asio_input_capture.",
+      "properties": [
+        {
+          "key": "device_name",
+          "name": "DeviceName",
+          "type": "text",
+          "description": "The ASIO driver."
+        },
+        {
+          "key": "OBS.Channels.0",
+          "name": "Channel1",
+          "type": "int",
+          "description": "The channel of the device that channel 1 of OBS takes; -1 is silence.",
+          "default": -1
+        },
+        {
+          "key": "OBS.Channels.1",
+          "name": "Channel2",
+          "type": "int",
+          "description": "The channel of the device that channel 2 of OBS takes; -1 is silence.",
+          "default": -1
+        },
+        {
+          "key": "OBS.Channels.2",
+          "name": "Channel3",
+          "type": "int",
+          "description": "The channel of the device that channel 3 of OBS takes; -1 is silence.",
+          "default": -1
+        },
+        {
+          "key": "OBS.Channels.3",
+          "name": "Channel4",
+          "type": "int",
+          "description": "The channel of the device that channel 4 of OBS takes; -1 is silence.",
+          "default": -1
+        },
+        {
+          "key": "OBS.Channels.4",
+          "name": "Channel5",
+          "type": "int",
+          "description": "The channel of the device that channel 5 of OBS takes; -1 is silence.",
+          "default": -1
+        },
+        {
+          "key": "OBS.Channels.5",
+          "name": "Channel6",
+          "type": "int",
+          "description": "The channel of the device that channel 6 of OBS takes; -1 is silence.",
+          "default": -1
+        },
+        {
+          "key": "OBS.Channels.6",
+          "name": "Channel7",
+          "type": "int",
+          "description": "The channel of the device that channel 7 of OBS takes; -1 is silence.",
+          "default": -1
+        },
+        {
+          "key": "OBS.Channels.7",
+          "name": "Channel8",
+          "type": "int",
+          "description": "The channel of the device that channel 8 of OBS takes; -1 is silence.",
+          "default": -1
+        }
+      ]
+    },
+    {
+      "name": "AsioOutputSettings",
+      "category": "output",
+      "kinds": [
+        "asio_output"
+      ],
+      "sources": [
+        "win-asio/win-asio.c"
+      ],
+      "description": "an ASIO output",
+      "remarks": "New in OBS 33.1. It also has one setting per output channel of the device (device_ch0, device_ch1, …), which depend on the device.",
+      "properties": [
+        {
+          "key": "device_name",
+          "name": "DeviceName",
+          "type": "text",
+          "description": "The ASIO driver."
+        }
+      ]
+    },
+    {
+      "name": "DeckLinkInputSettings",
+      "category": "input",
+      "kinds": [
+        "decklink-input"
+      ],
+      "sources": [
+        "decklink/decklink-source.cpp"
+      ],
+      "description": "a Blackmagic DeckLink device",
+      "properties": [
+        {
+          "key": "device_hash",
+          "name": "DeviceHash",
+          "type": "text",
+          "description": "The device."
+        },
+        {
+          "key": "device_name",
+          "name": "DeviceName",
+          "type": "text",
+          "description": "The name of the device."
+        },
+        {
+          "key": "video_connection",
+          "name": "VideoConnection",
+          "type": "DeckLinkVideoConnection",
+          "description": "The video connector."
+        },
+        {
+          "key": "audio_connection",
+          "name": "AudioConnection",
+          "type": "DeckLinkAudioConnection",
+          "description": "The audio connector."
+        },
+        {
+          "key": "mode_id",
+          "name": "ModeId",
+          "type": "int",
+          "description": "The video mode, as the property mode_id of an input lists it; -1 finds it out."
+        },
+        {
+          "key": "mode_name",
+          "name": "ModeName",
+          "type": "text",
+          "description": "The name of the video mode."
+        },
+        {
+          "key": "pixel_format",
+          "name": "PixelFormat",
+          "type": "DeckLinkPixelFormat",
+          "description": "The pixel format.",
+          "default": "Yuv8Bit"
+        },
+        {
+          "key": "color_space",
+          "name": "ColorSpace",
+          "type": "VideoColorSpace",
+          "description": "The color space.",
+          "default": "Default"
+        },
+        {
+          "key": "color_range",
+          "name": "ColorRange",
+          "type": "VideoColorRange",
+          "description": "The color range.",
+          "default": "Default"
+        },
+        {
+          "key": "channel_format",
+          "name": "ChannelFormat",
+          "type": "SpeakerLayout",
+          "description": "The audio channels.",
+          "default": "Stereo"
+        },
+        {
+          "key": "swap",
+          "name": "SwapCenterAndLfe",
+          "type": "flag",
+          "description": "Swaps the center and the LFE channel.",
+          "default": false
+        },
+        {
+          "key": "buffering",
+          "name": "Buffering",
+          "type": "flag",
+          "description": "Buffers the video.",
+          "default": false
+        },
+        {
+          "key": "deactivate_when_not_showing",
+          "name": "DeactivateWhenNotShowing",
+          "type": "flag",
+          "description": "Stops the device while no scene shows it."
+        },
+        {
+          "key": "allow_10_bit",
+          "name": "Allow10Bit",
+          "type": "flag",
+          "description": "Allows 10-bit video, which captions over SDI need."
+        }
+      ]
+    },
+    {
+      "name": "AjaInputSettings",
+      "category": "input",
+      "kinds": [
+        "aja_source_v2",
+        "aja_source"
+      ],
+      "sources": [
+        "aja/aja-source.cpp"
+      ],
+      "description": "an AJA device",
+      "remarks": "The numbers are those of the AJA SDK, as the properties of an input list them.",
+      "properties": [
+        {
+          "key": "ui_prop_device",
+          "name": "Device",
+          "type": "text",
+          "description": "The device."
+        },
+        {
+          "key": "ui_prop_input",
+          "name": "Input",
+          "type": "int",
+          "description": "The input of the device."
+        },
+        {
+          "key": "ui_prop_vid_fmt",
+          "name": "VideoFormat",
+          "type": "int",
+          "description": "The video format."
+        },
+        {
+          "key": "ui_prop_pix_fmt",
+          "name": "PixelFormat",
+          "type": "int",
+          "description": "The pixel format."
+        },
+        {
+          "key": "ui_prop_sdi_transport",
+          "name": "SdiTransport",
+          "type": "int",
+          "description": "The SDI transport."
+        },
+        {
+          "key": "ui_prop_sdi_transport_4k",
+          "name": "SdiTransport4K",
+          "type": "int",
+          "description": "The SDI transport for 4K."
+        },
+        {
+          "key": "ui_prop_channel_format",
+          "name": "ChannelFormat",
+          "type": "SpeakerLayout",
+          "description": "The audio channels."
+        },
+        {
+          "key": "ui_prop_channel_swap_fc_lfe",
+          "name": "SwapCenterAndLfe",
+          "type": "flag",
+          "description": "Swaps the center and the LFE channel.",
+          "default": false
+        },
+        {
+          "key": "ui_prop_deactivate_when_not_showing",
+          "name": "DeactivateWhenNotShowing",
+          "type": "flag",
+          "description": "Stops the device while no scene shows it.",
+          "default": false
+        },
+        {
+          "key": "ui_prop_buffering",
+          "name": "Buffering",
+          "type": "flag",
+          "description": "Buffers the video.",
+          "formerDefault": true
+        }
+      ]
+    },
+    {
+      "name": "SpoutCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "spout_capture"
+      ],
+      "sources": [
+        "obs-spout2-plugin"
+      ],
+      "description": "a Spout2 capture",
+      "remarks": "Comes with the Spout2 plugin, which is not part of OBS.",
+      "properties": [
+        {
+          "key": "spoutsenders",
+          "name": "Sender",
+          "type": "text",
+          "description": "The Spout sender; \"usefirstavailablesender\" takes the first there is.",
+          "default": "usefirstavailablesender"
+        },
+        {
+          "key": "tickspeedlimit",
+          "name": "TickSpeedLimit",
+          "type": "int",
+          "description": "How often to look for the sender.",
+          "default": 100,
+          "unit": "ms"
+        },
+        {
+          "key": "compositemode",
+          "name": "CompositeMode",
+          "type": "SpoutCompositeMode",
+          "description": "How the alpha channel is used.",
+          "default": "Opaque"
+        }
+      ]
+    },
+    {
+      "name": "MacVideoCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "macos-avcapture",
+        "macos-avcapture-fast"
+      ],
+      "sources": [
+        "mac-avcapture/plugin-main.m",
+        "mac-avcapture/OBSAVCapture.m",
+        "mac-avcapture/plugin-properties.m"
+      ],
+      "description": "a video capture device on macOS",
+      "properties": [
+        {
+          "key": "device",
+          "name": "Device",
+          "type": "text",
+          "description": "The device."
+        },
+        {
+          "key": "device_name",
+          "name": "DeviceName",
+          "type": "text",
+          "description": "The name of the device."
+        },
+        {
+          "key": "use_preset",
+          "name": "UsePreset",
+          "type": "flag",
+          "description": "Uses Preset in place of FrameRate and SupportedFormat.",
+          "default": true
+        },
+        {
+          "key": "preset",
+          "name": "Preset",
+          "type": "text",
+          "description": "The AVFoundation preset, such as \"AVCaptureSessionPresetHigh\"."
+        },
+        {
+          "key": "frame_rate",
+          "name": "FrameRate",
+          "type": "framerate",
+          "description": "The frame rate, without a preset."
+        },
+        {
+          "key": "supported_format",
+          "name": "SupportedFormat",
+          "type": "text",
+          "description": "The format, without a preset, as the property supported_format of an input lists it."
+        },
+        {
+          "key": "buffering",
+          "name": "Buffering",
+          "type": "flag",
+          "description": "Buffers the video."
+        },
+        {
+          "key": "enable_audio",
+          "name": "EnableAudio",
+          "type": "flag",
+          "description": "Captures the audio of the device too.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "MacScreenCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "screen_capture"
+      ],
+      "sources": [
+        "mac-capture/mac-sck-video-capture.m"
+      ],
+      "description": "a screen capture on macOS",
+      "properties": [
+        {
+          "key": "type",
+          "name": "Type",
+          "type": "MacScreenCaptureType",
+          "description": "What to capture.",
+          "default": "Display"
+        },
+        {
+          "key": "display_uuid",
+          "name": "DisplayUuid",
+          "type": "text",
+          "description": "The display."
+        },
+        {
+          "key": "window",
+          "name": "Window",
+          "type": "long",
+          "description": "The number of the window.",
+          "default": 0
+        },
+        {
+          "key": "application",
+          "name": "Application",
+          "type": "text",
+          "description": "The bundle identifier of the application."
+        },
+        {
+          "key": "show_cursor",
+          "name": "ShowCursor",
+          "type": "flag",
+          "description": "Shows the mouse cursor.",
+          "default": true
+        },
+        {
+          "key": "hide_obs",
+          "name": "HideObs",
+          "type": "flag",
+          "description": "Leaves out the windows of OBS.",
+          "default": false
+        },
+        {
+          "key": "show_empty_names",
+          "name": "ShowEmptyNames",
+          "type": "flag",
+          "description": "Lists windows without a name too.",
+          "default": false
+        },
+        {
+          "key": "show_hidden_windows",
+          "name": "ShowHiddenWindows",
+          "type": "flag",
+          "description": "Lists full screen and hidden windows too.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "MacAudioCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "sck_audio_capture"
+      ],
+      "sources": [
+        "mac-capture/mac-sck-audio-capture.m"
+      ],
+      "description": "an audio capture on macOS",
+      "properties": [
+        {
+          "key": "type",
+          "name": "Type",
+          "type": "MacAudioCaptureType",
+          "description": "What to capture.",
+          "default": "Desktop"
+        },
+        {
+          "key": "application",
+          "name": "Application",
+          "type": "text",
+          "description": "The bundle identifier of the application."
+        }
+      ]
+    },
+    {
+      "name": "MacDisplayCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "display_capture"
+      ],
+      "sources": [
+        "mac-capture/mac-display-capture.m",
+        "mac-capture/window-utils.m"
+      ],
+      "description": "the older display capture on macOS",
+      "properties": [
+        {
+          "key": "display_uuid",
+          "name": "DisplayUuid",
+          "type": "text",
+          "description": "The display."
+        },
+        {
+          "key": "show_cursor",
+          "name": "ShowCursor",
+          "type": "flag",
+          "description": "Shows the mouse cursor.",
+          "default": true
+        },
+        {
+          "key": "crop_mode",
+          "name": "CropMode",
+          "type": "MacDisplayCropMode",
+          "description": "How the picture is cropped.",
+          "default": "None"
+        },
+        {
+          "key": "manual.origin.x",
+          "name": "ManualCropLeft",
+          "type": "double",
+          "description": "The crop from the left, in the manual mode.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "manual.origin.y",
+          "name": "ManualCropTop",
+          "type": "double",
+          "description": "The crop from the top, in the manual mode.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "manual.size.width",
+          "name": "ManualCropRight",
+          "type": "double",
+          "description": "The crop from the right, in the manual mode.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "manual.size.height",
+          "name": "ManualCropBottom",
+          "type": "double",
+          "description": "The crop from the bottom, in the manual mode.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "window.origin.x",
+          "name": "WindowCropLeft",
+          "type": "double",
+          "description": "The crop from the left of the window.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "window.origin.y",
+          "name": "WindowCropTop",
+          "type": "double",
+          "description": "The crop from the top of the window.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "window.size.width",
+          "name": "WindowCropRight",
+          "type": "double",
+          "description": "The crop from the right of the window.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "window.size.height",
+          "name": "WindowCropBottom",
+          "type": "double",
+          "description": "The crop from the bottom of the window.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "window",
+          "name": "Window",
+          "type": "long",
+          "description": "The number of the window to crop to.",
+          "default": 0
+        },
+        {
+          "key": "owner_name",
+          "name": "OwnerName",
+          "type": "text",
+          "description": "The application of that window."
+        },
+        {
+          "key": "window_name",
+          "name": "WindowName",
+          "type": "text",
+          "description": "The title of that window."
+        },
+        {
+          "key": "show_empty_names",
+          "name": "ShowEmptyNames",
+          "type": "flag",
+          "description": "Lists windows without a name too.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "MacWindowCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "window_capture"
+      ],
+      "sources": [
+        "mac-capture/mac-window-capture.m",
+        "mac-capture/window-utils.m"
+      ],
+      "description": "the older window capture on macOS",
+      "properties": [
+        {
+          "key": "window",
+          "name": "Window",
+          "type": "long",
+          "description": "The number of the window.",
+          "default": 0
+        },
+        {
+          "key": "owner_name",
+          "name": "OwnerName",
+          "type": "text",
+          "description": "The application of the window."
+        },
+        {
+          "key": "window_name",
+          "name": "WindowName",
+          "type": "text",
+          "description": "The title of the window."
+        },
+        {
+          "key": "show_empty_names",
+          "name": "ShowEmptyNames",
+          "type": "flag",
+          "description": "Lists windows without a name too.",
+          "default": false
+        },
+        {
+          "key": "show_shadow",
+          "name": "ShowShadow",
+          "type": "flag",
+          "description": "Shows the shadow of the window.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "CoreAudioInputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "coreaudio_input_capture"
+      ],
+      "sources": [
+        "mac-capture/mac-audio.c"
+      ],
+      "description": "an audio input capture on macOS",
+      "remarks": "It also has one setting per output channel (output-…-1, output-…-2), which depend on the device.",
+      "properties": [
+        {
+          "key": "device_id",
+          "name": "DeviceId",
+          "type": "text",
+          "description": "The device; \"default\" follows macOS.",
+          "default": "default"
+        },
+        {
+          "key": "enable_downmix",
+          "name": "EnableDownmix",
+          "type": "flag",
+          "description": "Mixes all channels of the device down.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "CoreAudioOutputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "coreaudio_output_capture"
+      ],
+      "sources": [
+        "mac-capture/mac-audio.c"
+      ],
+      "description": "an audio output capture on macOS",
+      "remarks": "It also has one setting per output channel (output-…-1, output-…-2), which depend on the device.",
+      "properties": [
+        {
+          "key": "device_id",
+          "name": "DeviceId",
+          "type": "text",
+          "description": "The device; \"default\" follows macOS.",
+          "default": "default"
+        },
+        {
+          "key": "enable_downmix",
+          "name": "EnableDownmix",
+          "type": "flag",
+          "description": "Mixes all channels of the device down.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "SyphonInputSettings",
+      "category": "input",
+      "kinds": [
+        "syphon-input"
+      ],
+      "sources": [
+        "mac-syphon/syphon.m"
+      ],
+      "description": "a Syphon client on macOS",
+      "properties": [
+        {
+          "key": "uuid",
+          "name": "Uuid",
+          "type": "text",
+          "description": "The Syphon server."
+        },
+        {
+          "key": "app_name",
+          "name": "AppName",
+          "type": "text",
+          "description": "The application of the server."
+        },
+        {
+          "key": "name",
+          "name": "Name",
+          "type": "text",
+          "description": "The name of the server."
+        },
+        {
+          "key": "allow_transparency",
+          "name": "AllowTransparency",
+          "type": "flag",
+          "description": "Keeps the alpha channel."
+        },
+        {
+          "key": "crop",
+          "name": "Crop",
+          "type": "flag",
+          "description": "Crops the picture."
+        },
+        {
+          "key": "crop.origin.x",
+          "name": "CropLeft",
+          "type": "double",
+          "description": "The crop from the left.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "crop.origin.y",
+          "name": "CropTop",
+          "type": "double",
+          "description": "The crop from the top.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "crop.size.width",
+          "name": "CropRight",
+          "type": "double",
+          "description": "The crop from the right.",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        {
+          "key": "crop.size.height",
+          "name": "CropBottom",
+          "type": "double",
+          "description": "The crop from the bottom.",
+          "minimum": 0,
+          "maximum": 4096
+        }
+      ]
+    },
+    {
+      "name": "XshmInputSettings",
+      "category": "input",
+      "kinds": [
+        "xshm_input_v2",
+        "xshm_input"
+      ],
+      "sources": [
+        "linux-capture/xshm-input.c"
+      ],
+      "description": "a display capture on X11",
+      "properties": [
+        {
+          "key": "screen",
+          "name": "Screen",
+          "type": "int",
+          "description": "The number of the display."
+        },
+        {
+          "key": "show_cursor",
+          "name": "ShowCursor",
+          "type": "flag",
+          "description": "Shows the mouse cursor.",
+          "default": true
+        },
+        {
+          "key": "advanced",
+          "name": "Advanced",
+          "type": "flag",
+          "description": "Captures from Server.",
+          "default": false
+        },
+        {
+          "key": "server",
+          "name": "Server",
+          "type": "text",
+          "description": "The X server."
+        },
+        {
+          "key": "cut_top",
+          "name": "CropTop",
+          "type": "int",
+          "description": "The crop from the top.",
+          "minimum": -4096,
+          "maximum": 4096,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "key": "cut_left",
+          "name": "CropLeft",
+          "type": "int",
+          "description": "The crop from the left.",
+          "minimum": -4096,
+          "maximum": 4096,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "key": "cut_right",
+          "name": "CropRight",
+          "type": "int",
+          "description": "The crop from the right.",
+          "minimum": 0,
+          "maximum": 4096,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "key": "cut_bot",
+          "name": "CropBottom",
+          "type": "int",
+          "description": "The crop from the bottom.",
+          "minimum": 0,
+          "maximum": 4096,
+          "default": 0,
+          "unit": "px"
+        }
+      ]
+    },
+    {
+      "name": "XCompositeInputSettings",
+      "category": "input",
+      "kinds": [
+        "xcomposite_input"
+      ],
+      "sources": [
+        "linux-capture/xcomposite-input.c"
+      ],
+      "description": "a window capture on X11",
+      "properties": [
+        {
+          "key": "capture_window",
+          "name": "Window",
+          "type": "text",
+          "description": "The window, as the property capture_window of an input lists it."
+        },
+        {
+          "key": "cut_top",
+          "name": "CropTop",
+          "type": "int",
+          "description": "The crop from the top.",
+          "minimum": 0,
+          "maximum": 4096,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "key": "cut_left",
+          "name": "CropLeft",
+          "type": "int",
+          "description": "The crop from the left.",
+          "minimum": 0,
+          "maximum": 4096,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "key": "cut_right",
+          "name": "CropRight",
+          "type": "int",
+          "description": "The crop from the right.",
+          "minimum": 0,
+          "maximum": 4096,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "key": "cut_bot",
+          "name": "CropBottom",
+          "type": "int",
+          "description": "The crop from the bottom.",
+          "minimum": 0,
+          "maximum": 4096,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "key": "show_cursor",
+          "name": "ShowCursor",
+          "type": "flag",
+          "description": "Shows the mouse cursor.",
+          "default": true
+        },
+        {
+          "key": "include_border",
+          "name": "IncludeBorder",
+          "type": "flag",
+          "description": "Includes the border of the window.",
+          "default": false
+        },
+        {
+          "key": "exclude_alpha",
+          "name": "ExcludeAlpha",
+          "type": "flag",
+          "description": "Captures without alpha, which some Mesa drivers need.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "PipeWireScreenCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "pipewire-screen-capture-source",
+        "pipewire-desktop-capture-source",
+        "pipewire-window-capture-source"
+      ],
+      "sources": [
+        "linux-pipewire/screencast-portal.c"
+      ],
+      "description": "a screen capture through PipeWire",
+      "properties": [
+        {
+          "key": "ShowCursor",
+          "name": "ShowCursor",
+          "type": "flag",
+          "description": "Shows the mouse cursor.",
+          "default": true
+        },
+        {
+          "key": "RestoreToken",
+          "name": "RestoreToken",
+          "type": "text",
+          "description": "The token that lets OBS capture the same screen again without asking."
+        }
+      ]
+    },
+    {
+      "name": "PipeWireCameraSettings",
+      "category": "input",
+      "kinds": [
+        "pipewire-camera-source"
+      ],
+      "sources": [
+        "linux-pipewire/camera-portal.c"
+      ],
+      "description": "a camera through PipeWire",
+      "remarks": "It also has the controls of the camera, which depend on the device.",
+      "properties": [
+        {
+          "key": "device_id",
+          "name": "DeviceId",
+          "type": "text",
+          "description": "The camera."
+        },
+        {
+          "key": "format",
+          "name": "Format",
+          "type": "text",
+          "description": "The video format, as the property format of an input lists it."
+        },
+        {
+          "key": "framerate",
+          "name": "FrameRate",
+          "type": "text",
+          "description": "The frame rate, as the property framerate of an input lists it."
+        }
+      ]
+    },
+    {
+      "name": "V4L2InputSettings",
+      "category": "input",
+      "kinds": [
+        "v4l2_input"
+      ],
+      "sources": [
+        "linux-v4l2/v4l2-input.c"
+      ],
+      "description": "a video capture device on Linux",
+      "remarks": "It also has the controls of the camera, which depend on the device.",
+      "properties": [
+        {
+          "key": "device_id",
+          "name": "DeviceId",
+          "type": "text",
+          "description": "The device, such as \"/dev/video0\"."
+        },
+        {
+          "key": "input",
+          "name": "Input",
+          "type": "int",
+          "description": "The input of the device; -1 leaves it as it is.",
+          "default": -1
+        },
+        {
+          "key": "pixelformat",
+          "name": "PixelFormat",
+          "type": "int",
+          "description": "The V4L2 pixel format; -1 leaves it as it is.",
+          "default": -1
+        },
+        {
+          "key": "standard",
+          "name": "Standard",
+          "type": "long",
+          "description": "The video standard; -1 leaves it as it is.",
+          "default": -1
+        },
+        {
+          "key": "dv_timing",
+          "name": "DvTiming",
+          "type": "int",
+          "description": "The DV timing; -1 leaves it as it is.",
+          "default": -1
+        },
+        {
+          "key": "resolution",
+          "name": "Resolution",
+          "type": "long",
+          "description": "The resolution, as the property resolution of an input lists it; -1 leaves it as it is.",
+          "default": -1
+        },
+        {
+          "key": "framerate",
+          "name": "FrameRate",
+          "type": "long",
+          "description": "The frame rate, as the property framerate of an input lists it; -1 leaves it as it is.",
+          "default": -1
+        },
+        {
+          "key": "color_range",
+          "name": "ColorRange",
+          "type": "VideoColorRange",
+          "description": "The color range.",
+          "default": "Default"
+        },
+        {
+          "key": "buffering",
+          "name": "Buffering",
+          "type": "flag",
+          "description": "Buffers the video.",
+          "default": true
+        },
+        {
+          "key": "auto_reset",
+          "name": "AutoReset",
+          "type": "flag",
+          "description": "Restarts the device when no frames arrive.",
+          "default": false
+        },
+        {
+          "key": "timeout_frames",
+          "name": "TimeoutFrames",
+          "type": "int",
+          "description": "How many frames may be missing before that.",
+          "minimum": 2,
+          "maximum": 120,
+          "default": 5
+        }
+      ]
+    },
+    {
+      "name": "PulseInputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "pulse_input_capture"
+      ],
+      "sources": [
+        "linux-pulseaudio/pulse-input.c"
+      ],
+      "description": "an audio input capture on Linux",
+      "properties": [
+        {
+          "key": "device_id",
+          "name": "DeviceId",
+          "type": "text",
+          "description": "The device; \"default\" follows the system.",
+          "default": "default"
+        }
+      ]
+    },
+    {
+      "name": "PulseOutputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "pulse_output_capture"
+      ],
+      "sources": [
+        "linux-pulseaudio/pulse-input.c"
+      ],
+      "description": "an audio output capture on Linux",
+      "properties": [
+        {
+          "key": "device_id",
+          "name": "DeviceId",
+          "type": "text",
+          "description": "The device; \"default\" follows the system.",
+          "default": "default"
+        }
+      ]
+    },
+    {
+      "name": "AlsaInputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "alsa_input_capture"
+      ],
+      "sources": [
+        "linux-alsa/alsa-input.c"
+      ],
+      "description": "an ALSA capture",
+      "properties": [
+        {
+          "key": "device_id",
+          "name": "DeviceId",
+          "type": "text",
+          "description": "The device; \"__custom__\" takes CustomPcm.",
+          "default": "default"
+        },
+        {
+          "key": "custom_pcm",
+          "name": "CustomPcm",
+          "type": "text",
+          "description": "The name of a PCM.",
+          "default": "default"
+        },
+        {
+          "key": "rate",
+          "name": "SampleRate",
+          "type": "int",
+          "description": "The sample rate.",
+          "default": 44100,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "name": "JackInputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "jack_output_capture"
+      ],
+      "sources": [
+        "linux-jack/jack-input.c"
+      ],
+      "description": "a JACK client",
+      "properties": [
+        {
+          "key": "startjack",
+          "name": "StartServer",
+          "type": "flag",
+          "description": "Starts the JACK server when it is not running.",
+          "default": false
+        },
+        {
+          "key": "channels",
+          "name": "Channels",
+          "type": "int",
+          "description": "The number of channels.",
+          "minimum": 1,
+          "maximum": 8,
+          "default": 2
+        }
+      ]
+    },
+    {
+      "name": "OssInputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "oss_input_capture"
+      ],
+      "sources": [
+        "oss-audio/oss-input.c"
+      ],
+      "description": "an OSS capture",
+      "properties": [
+        {
+          "key": "dsp",
+          "name": "Device",
+          "type": "text",
+          "description": "The device.",
+          "default": "/dev/dsp"
+        },
+        {
+          "key": "custom_dsp",
+          "name": "CustomDevice",
+          "type": "text",
+          "description": "Another device, when Device is \"/\"."
+        },
+        {
+          "key": "channels",
+          "name": "Channels",
+          "type": "int",
+          "description": "The number of channels.",
+          "default": 2
+        },
+        {
+          "key": "rate",
+          "name": "SampleRate",
+          "type": "int",
+          "description": "The sample rate.",
+          "default": 48000,
+          "unit": "Hz"
+        },
+        {
+          "key": "sample_fmt",
+          "name": "SampleFormat",
+          "type": "int",
+          "description": "The OSS sample format."
+        }
+      ]
+    },
+    {
+      "name": "SndioInputCaptureSettings",
+      "category": "input",
+      "kinds": [
+        "sndio_output_capture"
+      ],
+      "sources": [
+        "sndio/sndio-input.c"
+      ],
+      "description": "a sndio client",
+      "properties": [
+        {
+          "key": "device",
+          "name": "Device",
+          "type": "text",
+          "description": "The device.",
+          "default": "default"
+        },
+        {
+          "key": "rate",
+          "name": "SampleRate",
+          "type": "int",
+          "description": "The sample rate.",
+          "default": 48000,
+          "unit": "Hz"
+        },
+        {
+          "key": "bits",
+          "name": "Bits",
+          "type": "int",
+          "description": "The bits per sample.",
+          "default": 16
+        },
+        {
+          "key": "channels",
+          "name": "Channels",
+          "type": "int",
+          "description": "The number of channels.",
+          "minimum": 1,
+          "maximum": 8,
+          "default": 2
+        }
+      ]
+    },
+    {
+      "name": "ImageMaskBlendFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "mask_filter_v2",
+        "mask_filter"
+      ],
+      "sources": [
+        "obs-filters/mask-filter.c"
+      ],
+      "description": "the image mask or blend filter",
+      "properties": [
+        {
+          "key": "type",
+          "name": "Type",
+          "type": "ImageMaskType",
+          "description": "How the image changes the picture.",
+          "default": "AlphaMaskColorChannel"
+        },
+        {
+          "key": "image_path",
+          "name": "ImagePath",
+          "type": "text",
+          "description": "The image file or folder."
+        },
+        {
+          "key": "color",
+          "name": "Color",
+          "type": "color",
+          "description": "The color the image is multiplied with.",
+          "default": 16777215
+        },
+        {
+          "key": "opacity",
+          "name": "Opacity",
+          "type": "double",
+          "description": "The opacity. The first version counts from 0 to 100.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        {
+          "key": "stretch",
+          "name": "StretchImage",
+          "type": "flag",
+          "description": "Stretches the image over the whole picture."
+        }
+      ]
+    },
+    {
+      "name": "CropPadFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "crop_filter"
+      ],
+      "sources": [
+        "obs-filters/crop-filter.c"
+      ],
+      "description": "the crop and pad filter",
+      "properties": [
+        {
+          "key": "relative",
+          "name": "Relative",
+          "type": "flag",
+          "description": "Crops from each edge; otherwise Left and Top are a position with Width and Height.",
+          "default": true
+        },
+        {
+          "key": "left",
+          "name": "Left",
+          "type": "int",
+          "description": "The crop from the left; below 0 adds space.",
+          "minimum": -8192,
+          "maximum": 8192
+        },
+        {
+          "key": "top",
+          "name": "Top",
+          "type": "int",
+          "description": "The crop from the top; below 0 adds space.",
+          "minimum": -8192,
+          "maximum": 8192
+        },
+        {
+          "key": "right",
+          "name": "Right",
+          "type": "int",
+          "description": "The crop from the right; below 0 adds space.",
+          "minimum": -8192,
+          "maximum": 8192
+        },
+        {
+          "key": "bottom",
+          "name": "Bottom",
+          "type": "int",
+          "description": "The crop from the bottom; below 0 adds space.",
+          "minimum": -8192,
+          "maximum": 8192
+        },
+        {
+          "key": "cx",
+          "name": "Width",
+          "type": "int",
+          "description": "The width, when not relative.",
+          "minimum": 0,
+          "maximum": 8192
+        },
+        {
+          "key": "cy",
+          "name": "Height",
+          "type": "int",
+          "description": "The height, when not relative.",
+          "minimum": 0,
+          "maximum": 8192
+        }
+      ]
+    },
+    {
+      "name": "GainFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "gain_filter"
+      ],
+      "sources": [
+        "obs-filters/gain-filter.c"
+      ],
+      "description": "the gain filter",
+      "properties": [
+        {
+          "key": "db",
+          "name": "Db",
+          "type": "double",
+          "description": "The gain.",
+          "minimum": -30,
+          "maximum": 30,
+          "default": 0,
+          "unit": "dB"
+        }
+      ]
+    },
+    {
+      "name": "BasicEqFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "basic_eq_filter"
+      ],
+      "sources": [
+        "obs-filters/eq-filter.c"
+      ],
+      "description": "the three-band equalizer",
+      "properties": [
+        {
+          "key": "low",
+          "name": "Low",
+          "type": "double",
+          "description": "The low band.",
+          "minimum": -20,
+          "maximum": 20,
+          "default": 0,
+          "unit": "dB"
+        },
+        {
+          "key": "mid",
+          "name": "Mid",
+          "type": "double",
+          "description": "The middle band.",
+          "minimum": -20,
+          "maximum": 20,
+          "default": 0,
+          "unit": "dB"
+        },
+        {
+          "key": "high",
+          "name": "High",
+          "type": "double",
+          "description": "The high band.",
+          "minimum": -20,
+          "maximum": 20,
+          "default": 0,
+          "unit": "dB"
+        }
+      ]
+    },
+    {
+      "name": "HdrTonemapFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "hdr_tonemap_filter"
+      ],
+      "sources": [
+        "obs-filters/hdr-tonemap-filter.c"
+      ],
+      "description": "the HDR tone mapping filter",
+      "properties": [
+        {
+          "key": "transform",
+          "name": "Transform",
+          "type": "HdrToneTransform",
+          "description": "The curve.",
+          "default": "SdrReinhard"
+        },
+        {
+          "key": "sdr_white_level_nits",
+          "name": "SdrWhiteLevelNits",
+          "type": "int",
+          "description": "The brightness of SDR white.",
+          "minimum": 80,
+          "maximum": 480,
+          "default": 300,
+          "unit": "nits"
+        },
+        {
+          "key": "hdr_input_maximum_nits",
+          "name": "HdrInputMaximumNits",
+          "type": "int",
+          "description": "The brightest HDR input.",
+          "minimum": 5,
+          "maximum": 10000,
+          "default": 4000,
+          "unit": "nits"
+        },
+        {
+          "key": "hdr_output_maximum_nits",
+          "name": "HdrOutputMaximumNits",
+          "type": "int",
+          "description": "The brightest HDR output.",
+          "minimum": 5,
+          "maximum": 10000,
+          "default": 1000,
+          "unit": "nits"
+        },
+        {
+          "key": "sdr_input_maximum_nits",
+          "name": "SdrInputMaximumNits",
+          "type": "int",
+          "description": "The brightest input for SDR.",
+          "minimum": 5,
+          "maximum": 10000,
+          "default": 1000,
+          "unit": "nits"
+        },
+        {
+          "key": "sdr_output_maximum_nits",
+          "name": "SdrOutputMaximumNits",
+          "type": "int",
+          "description": "The brightest SDR output.",
+          "minimum": 5,
+          "maximum": 10000,
+          "default": 300,
+          "unit": "nits"
+        }
+      ]
+    },
+    {
+      "name": "SdrOnHdrFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "sdr_on_hdr_filter"
+      ],
+      "sources": [
+        "obs-filters/sdr-on-hdr-filter.c"
+      ],
+      "description": "the filter for SDR on an HDR canvas",
+      "properties": [
+        {
+          "key": "gamma",
+          "name": "Gamma",
+          "type": "SdrGamma",
+          "description": "The gamma the content is decoded with.",
+          "default": "Srgb"
+        },
+        {
+          "key": "power",
+          "name": "Power",
+          "type": "double",
+          "description": "The power, with that gamma.",
+          "minimum": 1.8,
+          "maximum": 2.6,
+          "default": 2.4
+        },
+        {
+          "key": "sdr_white_level_nits",
+          "name": "SdrWhiteLevelNits",
+          "type": "int",
+          "description": "The brightness of SDR white.",
+          "minimum": 80,
+          "maximum": 480,
+          "default": 300,
+          "unit": "nits"
+        }
+      ]
+    },
+    {
+      "name": "ColorCorrectionFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "color_filter_v2",
+        "color_filter"
+      ],
+      "sources": [
+        "obs-filters/color-correction-filter.c"
+      ],
+      "description": "the color correction filter",
+      "properties": [
+        {
+          "key": "gamma",
+          "name": "Gamma",
+          "type": "double",
+          "description": "The gamma.",
+          "minimum": -3,
+          "maximum": 3,
+          "default": 0
+        },
+        {
+          "key": "contrast",
+          "name": "Contrast",
+          "type": "double",
+          "description": "The contrast. The first version goes from -2 to 2.",
+          "minimum": -4,
+          "maximum": 4,
+          "default": 0
+        },
+        {
+          "key": "brightness",
+          "name": "Brightness",
+          "type": "double",
+          "description": "The brightness.",
+          "minimum": -1,
+          "maximum": 1,
+          "default": 0
+        },
+        {
+          "key": "saturation",
+          "name": "Saturation",
+          "type": "double",
+          "description": "The saturation.",
+          "minimum": -1,
+          "maximum": 5,
+          "default": 0
+        },
+        {
+          "key": "hue_shift",
+          "name": "HueShift",
+          "type": "double",
+          "description": "The shift of the hue.",
+          "minimum": -180,
+          "maximum": 180,
+          "default": 0,
+          "unit": "°"
+        },
+        {
+          "key": "opacity",
+          "name": "Opacity",
+          "type": "double",
+          "description": "The opacity. The first version counts from 0 to 100.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        {
+          "key": "color_multiply",
+          "name": "ColorMultiply",
+          "type": "color",
+          "description": "The color the picture is multiplied with.",
+          "default": 16777215
+        },
+        {
+          "key": "color_add",
+          "name": "ColorAdd",
+          "type": "color",
+          "description": "The color added to the picture.",
+          "default": 0
+        },
+        {
+          "key": "color",
+          "name": "Color",
+          "type": "color",
+          "description": "First version only: the color the picture is multiplied with.",
+          "default": 16777215
+        }
+      ]
+    },
+    {
+      "name": "ScaleFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "scale_filter"
+      ],
+      "sources": [
+        "obs-filters/scale-filter.c"
+      ],
+      "description": "the scaling filter",
+      "properties": [
+        {
+          "key": "resolution",
+          "name": "Resolution",
+          "type": "text",
+          "description": "The resolution (\"1280x720\") or aspect ratio (\"16:9\"), or \"None\" and \"Base (Canvas) Resolution\" in the language of OBS.",
+          "default": "None"
+        },
+        {
+          "key": "sampling",
+          "name": "Sampling",
+          "type": "ScaleSampling",
+          "description": "The filter to scale with.",
+          "default": "Bicubic"
+        },
+        {
+          "key": "undistort",
+          "name": "Undistort",
+          "type": "flag",
+          "description": "Keeps the center undistorted when scaling from ultrawide.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "ScrollFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "scroll_filter"
+      ],
+      "sources": [
+        "obs-filters/scroll-filter.c"
+      ],
+      "description": "the scroll filter",
+      "properties": [
+        {
+          "key": "speed_x",
+          "name": "SpeedX",
+          "type": "double",
+          "description": "The horizontal speed.",
+          "minimum": -500,
+          "maximum": 500
+        },
+        {
+          "key": "speed_y",
+          "name": "SpeedY",
+          "type": "double",
+          "description": "The vertical speed.",
+          "minimum": -500,
+          "maximum": 500
+        },
+        {
+          "key": "limit_cx",
+          "name": "LimitWidth",
+          "type": "flag",
+          "description": "Limits the width to Width."
+        },
+        {
+          "key": "cx",
+          "name": "Width",
+          "type": "int",
+          "description": "The width.",
+          "minimum": 1,
+          "maximum": 8192,
+          "default": 100
+        },
+        {
+          "key": "limit_cy",
+          "name": "LimitHeight",
+          "type": "flag",
+          "description": "Limits the height to Height."
+        },
+        {
+          "key": "cy",
+          "name": "Height",
+          "type": "int",
+          "description": "The height.",
+          "minimum": 1,
+          "maximum": 8192,
+          "default": 100
+        },
+        {
+          "key": "loop",
+          "name": "Loop",
+          "type": "flag",
+          "description": "Starts over at the end.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "GpuDelayFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "gpu_delay"
+      ],
+      "sources": [
+        "obs-filters/gpu-delay.c"
+      ],
+      "description": "the render delay filter",
+      "properties": [
+        {
+          "key": "delay_ms",
+          "name": "Delay",
+          "type": "int",
+          "description": "The delay.",
+          "minimum": 0,
+          "maximum": 500,
+          "unit": "ms"
+        }
+      ]
+    },
+    {
+      "name": "AsyncDelayFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "async_delay_filter"
+      ],
+      "sources": [
+        "obs-filters/async-delay-filter.c"
+      ],
+      "description": "the video delay filter",
+      "properties": [
+        {
+          "key": "delay_ms",
+          "name": "Delay",
+          "type": "int",
+          "description": "The delay.",
+          "minimum": 0,
+          "maximum": 20000,
+          "unit": "ms"
+        }
+      ]
+    },
+    {
+      "name": "ColorKeyFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "color_key_filter_v2",
+        "color_key_filter"
+      ],
+      "sources": [
+        "obs-filters/color-key-filter.c"
+      ],
+      "description": "the color key filter",
+      "properties": [
+        {
+          "key": "key_color_type",
+          "name": "KeyColorType",
+          "type": "KeyColorType",
+          "description": "Which color to remove.",
+          "default": "Green"
+        },
+        {
+          "key": "key_color",
+          "name": "KeyColor",
+          "type": "color",
+          "description": "The color, when it is a custom one.",
+          "default": 65280
+        },
+        {
+          "key": "similarity",
+          "name": "Similarity",
+          "type": "int",
+          "description": "How close a color must be.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 80
+        },
+        {
+          "key": "smoothness",
+          "name": "Smoothness",
+          "type": "int",
+          "description": "How soft the edge is.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 50
+        },
+        {
+          "key": "opacity",
+          "name": "Opacity",
+          "type": "double",
+          "description": "The opacity. The first version counts from 0 to 100.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        {
+          "key": "contrast",
+          "name": "Contrast",
+          "type": "double",
+          "description": "The contrast. The first version goes from -1 to 1.",
+          "minimum": -4,
+          "maximum": 4,
+          "default": 0
+        },
+        {
+          "key": "brightness",
+          "name": "Brightness",
+          "type": "double",
+          "description": "The brightness.",
+          "minimum": -1,
+          "maximum": 1,
+          "default": 0
+        },
+        {
+          "key": "gamma",
+          "name": "Gamma",
+          "type": "double",
+          "description": "The gamma.",
+          "minimum": -1,
+          "maximum": 1,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "ChromaKeyFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "chroma_key_filter_v2",
+        "chroma_key_filter"
+      ],
+      "sources": [
+        "obs-filters/chroma-key-filter.c"
+      ],
+      "description": "the chroma key filter",
+      "properties": [
+        {
+          "key": "key_color_type",
+          "name": "KeyColorType",
+          "type": "KeyColorType",
+          "description": "Which color to remove.",
+          "default": "Green"
+        },
+        {
+          "key": "key_color",
+          "name": "KeyColor",
+          "type": "color",
+          "description": "The color, when it is a custom one.",
+          "default": 65280
+        },
+        {
+          "key": "similarity",
+          "name": "Similarity",
+          "type": "int",
+          "description": "How close a color must be.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 400
+        },
+        {
+          "key": "smoothness",
+          "name": "Smoothness",
+          "type": "int",
+          "description": "How soft the edge is.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 80
+        },
+        {
+          "key": "spill",
+          "name": "Spill",
+          "type": "int",
+          "description": "How much of the key color is taken out of what stays.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100
+        },
+        {
+          "key": "opacity",
+          "name": "Opacity",
+          "type": "double",
+          "description": "The opacity. The first version counts from 0 to 100.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        {
+          "key": "contrast",
+          "name": "Contrast",
+          "type": "double",
+          "description": "The contrast. The first version goes from -1 to 1.",
+          "minimum": -4,
+          "maximum": 4,
+          "default": 0
+        },
+        {
+          "key": "brightness",
+          "name": "Brightness",
+          "type": "double",
+          "description": "The brightness.",
+          "minimum": -1,
+          "maximum": 1,
+          "default": 0
+        },
+        {
+          "key": "gamma",
+          "name": "Gamma",
+          "type": "double",
+          "description": "The gamma.",
+          "minimum": -1,
+          "maximum": 1,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "LumaKeyFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "luma_key_filter_v2",
+        "luma_key_filter"
+      ],
+      "sources": [
+        "obs-filters/luma-key-filter.c"
+      ],
+      "description": "the luma key filter",
+      "properties": [
+        {
+          "key": "luma_max",
+          "name": "LumaMax",
+          "type": "double",
+          "description": "The brightest that stays.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        {
+          "key": "luma_max_smooth",
+          "name": "LumaMaxSmooth",
+          "type": "double",
+          "description": "How soft that end is.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0
+        },
+        {
+          "key": "luma_min",
+          "name": "LumaMin",
+          "type": "double",
+          "description": "The darkest that stays.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0
+        },
+        {
+          "key": "luma_min_smooth",
+          "name": "LumaMinSmooth",
+          "type": "double",
+          "description": "How soft that end is.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "LutFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "clut_filter"
+      ],
+      "sources": [
+        "obs-filters/color-grade-filter.c"
+      ],
+      "description": "the LUT filter",
+      "properties": [
+        {
+          "key": "image_path",
+          "name": "ImagePath",
+          "type": "text",
+          "description": "The LUT, as a PNG or CUBE file."
+        },
+        {
+          "key": "clut_amount",
+          "name": "Amount",
+          "type": "double",
+          "description": "How much of it is applied.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        {
+          "key": "passthrough_alpha",
+          "name": "PassthroughAlpha",
+          "type": "flag",
+          "description": "Leaves the alpha channel alone.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "SharpnessFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "sharpness_filter_v2",
+        "sharpness_filter"
+      ],
+      "sources": [
+        "obs-filters/sharpness-filter.c"
+      ],
+      "description": "the sharpening filter",
+      "properties": [
+        {
+          "key": "sharpness",
+          "name": "Sharpness",
+          "type": "double",
+          "description": "How much to sharpen.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.08
+        }
+      ]
+    },
+    {
+      "name": "NoiseSuppressionFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "noise_suppress_filter_v2",
+        "noise_suppress_filter"
+      ],
+      "sources": [
+        "obs-filters/noise-suppress-filter.c"
+      ],
+      "description": "the noise suppression filter",
+      "properties": [
+        {
+          "key": "method",
+          "name": "Method",
+          "type": "NoiseSuppressionMethod",
+          "description": "How the noise is suppressed. The first version starts with Speex.",
+          "default": "RnNoise"
+        },
+        {
+          "key": "suppress_level",
+          "name": "SuppressLevel",
+          "type": "int",
+          "description": "How much Speex suppresses.",
+          "minimum": -60,
+          "maximum": 0,
+          "default": -30,
+          "unit": "dB"
+        }
+      ]
+    },
+    {
+      "name": "InvertPolarityFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "invert_polarity_filter"
+      ],
+      "sources": [
+        "obs-filters/invert-audio-polarity.c"
+      ],
+      "description": "the filter that inverts the audio polarity; it has no settings",
+      "properties": []
+    },
+    {
+      "name": "NoiseGateFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "noise_gate_filter"
+      ],
+      "sources": [
+        "obs-filters/noise-gate-filter.c"
+      ],
+      "description": "the noise gate",
+      "properties": [
+        {
+          "key": "close_threshold",
+          "name": "CloseThreshold",
+          "type": "double",
+          "description": "The level below which the gate closes.",
+          "minimum": -96,
+          "maximum": 0,
+          "default": -32,
+          "unit": "dB"
+        },
+        {
+          "key": "open_threshold",
+          "name": "OpenThreshold",
+          "type": "double",
+          "description": "The level above which the gate opens.",
+          "minimum": -96,
+          "maximum": 0,
+          "default": -26,
+          "unit": "dB"
+        },
+        {
+          "key": "attack_time",
+          "name": "AttackTime",
+          "type": "int",
+          "description": "How long opening takes.",
+          "minimum": 0,
+          "maximum": 10000,
+          "default": 25,
+          "unit": "ms"
+        },
+        {
+          "key": "hold_time",
+          "name": "HoldTime",
+          "type": "int",
+          "description": "How long the gate stays open.",
+          "minimum": 0,
+          "maximum": 10000,
+          "default": 200,
+          "unit": "ms"
+        },
+        {
+          "key": "release_time",
+          "name": "ReleaseTime",
+          "type": "int",
+          "description": "How long closing takes.",
+          "minimum": 0,
+          "maximum": 10000,
+          "default": 150,
+          "unit": "ms"
+        }
+      ]
+    },
+    {
+      "name": "CompressorFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "compressor_filter"
+      ],
+      "sources": [
+        "obs-filters/compressor-filter.c"
+      ],
+      "description": "the compressor",
+      "properties": [
+        {
+          "key": "ratio",
+          "name": "Ratio",
+          "type": "double",
+          "description": "The ratio, to 1.",
+          "minimum": 1,
+          "maximum": 32,
+          "default": 10
+        },
+        {
+          "key": "threshold",
+          "name": "Threshold",
+          "type": "double",
+          "description": "The level above which it compresses.",
+          "minimum": -60,
+          "maximum": 0,
+          "default": -18,
+          "unit": "dB"
+        },
+        {
+          "key": "attack_time",
+          "name": "AttackTime",
+          "type": "int",
+          "description": "How long it takes to set in.",
+          "minimum": 1,
+          "maximum": 500,
+          "default": 6,
+          "unit": "ms"
+        },
+        {
+          "key": "release_time",
+          "name": "ReleaseTime",
+          "type": "int",
+          "description": "How long it takes to let go.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 60,
+          "unit": "ms"
+        },
+        {
+          "key": "output_gain",
+          "name": "OutputGain",
+          "type": "double",
+          "description": "The gain at the end.",
+          "minimum": -32,
+          "maximum": 32,
+          "default": 0,
+          "unit": "dB"
+        },
+        {
+          "key": "sidechain_source",
+          "name": "SidechainSource",
+          "type": "text",
+          "description": "The audio source that sets the level (ducking), or \"none\".",
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "name": "LimiterFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "limiter_filter"
+      ],
+      "sources": [
+        "obs-filters/limiter-filter.c"
+      ],
+      "description": "the limiter",
+      "properties": [
+        {
+          "key": "threshold",
+          "name": "Threshold",
+          "type": "double",
+          "description": "The level it holds.",
+          "minimum": -60,
+          "maximum": 0,
+          "default": -6,
+          "unit": "dB"
+        },
+        {
+          "key": "release_time",
+          "name": "ReleaseTime",
+          "type": "int",
+          "description": "How long it takes to let go.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 60,
+          "unit": "ms"
+        }
+      ]
+    },
+    {
+      "name": "ExpanderFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "expander_filter"
+      ],
+      "sources": [
+        "obs-filters/expander-filter.c"
+      ],
+      "description": "the expander",
+      "properties": [
+        {
+          "key": "presets",
+          "name": "Preset",
+          "type": "ExpanderPreset",
+          "description": "What the settings start from.",
+          "default": "Expander"
+        },
+        {
+          "key": "ratio",
+          "name": "Ratio",
+          "type": "double",
+          "description": "The ratio, to 1.",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 2
+        },
+        {
+          "key": "threshold",
+          "name": "Threshold",
+          "type": "double",
+          "description": "The level below which it works.",
+          "minimum": -60,
+          "maximum": 0,
+          "default": -40,
+          "unit": "dB"
+        },
+        {
+          "key": "attack_time",
+          "name": "AttackTime",
+          "type": "int",
+          "description": "How long it takes to set in.",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10,
+          "unit": "ms"
+        },
+        {
+          "key": "release_time",
+          "name": "ReleaseTime",
+          "type": "int",
+          "description": "How long it takes to let go.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 50,
+          "unit": "ms"
+        },
+        {
+          "key": "output_gain",
+          "name": "OutputGain",
+          "type": "double",
+          "description": "The gain at the end.",
+          "minimum": -32,
+          "maximum": 32,
+          "default": 0,
+          "unit": "dB"
+        },
+        {
+          "key": "detector",
+          "name": "Detector",
+          "type": "LevelDetector",
+          "description": "How the level is measured.",
+          "default": "Rms"
+        }
+      ]
+    },
+    {
+      "name": "UpwardCompressorFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "upward_compressor_filter"
+      ],
+      "sources": [
+        "obs-filters/expander-filter.c"
+      ],
+      "description": "the upward compressor",
+      "properties": [
+        {
+          "key": "ratio",
+          "name": "Ratio",
+          "type": "double",
+          "description": "The ratio, to 1.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5
+        },
+        {
+          "key": "threshold",
+          "name": "Threshold",
+          "type": "double",
+          "description": "The level below which it works.",
+          "minimum": -60,
+          "maximum": 0,
+          "default": -20,
+          "unit": "dB"
+        },
+        {
+          "key": "knee_width",
+          "name": "KneeWidth",
+          "type": "int",
+          "description": "How gradually it sets in.",
+          "minimum": 0,
+          "maximum": 20,
+          "default": 10,
+          "unit": "dB"
+        },
+        {
+          "key": "attack_time",
+          "name": "AttackTime",
+          "type": "int",
+          "description": "How long it takes to set in.",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10,
+          "unit": "ms"
+        },
+        {
+          "key": "release_time",
+          "name": "ReleaseTime",
+          "type": "int",
+          "description": "How long it takes to let go.",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 50,
+          "unit": "ms"
+        },
+        {
+          "key": "output_gain",
+          "name": "OutputGain",
+          "type": "double",
+          "description": "The gain at the end.",
+          "minimum": -32,
+          "maximum": 32,
+          "default": 0,
+          "unit": "dB"
+        },
+        {
+          "key": "detector",
+          "name": "Detector",
+          "type": "LevelDetector",
+          "description": "How the level is measured.",
+          "default": "Rms"
+        }
+      ]
+    },
+    {
+      "name": "VstFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "vst_filter"
+      ],
+      "sources": [
+        "obs-vst/obs-vst.cpp"
+      ],
+      "description": "a VST 2 plug-in",
+      "properties": [
+        {
+          "key": "plugin_path",
+          "name": "PluginPath",
+          "type": "text",
+          "description": "The plug-in file."
+        },
+        {
+          "key": "open_when_active_vst_settings",
+          "name": "OpenWhenActive",
+          "type": "flag",
+          "description": "Opens the window of the plug-in when its source goes live."
+        },
+        {
+          "key": "chunk_data",
+          "name": "ChunkData",
+          "type": "text",
+          "description": "The state of the plug-in, in Base64."
+        },
+        {
+          "key": "chunk_hash",
+          "name": "ChunkHash",
+          "type": "text",
+          "description": "The checksum OBS keeps for that state."
+        }
+      ]
+    },
+    {
+      "name": "Vst3FilterSettings",
+      "category": "filter",
+      "kinds": [
+        "vst3_filter"
+      ],
+      "sources": [
+        "obs-vst3/obs-vst3.cpp"
+      ],
+      "description": "a VST 3 plug-in",
+      "remarks": "New in OBS 33.1.",
+      "properties": [
+        {
+          "key": "vst3_plugin",
+          "name": "Plugin",
+          "type": "text",
+          "description": "The plug-in, as the property vst3_plugin of a filter lists it."
+        },
+        {
+          "key": "vst3_path",
+          "name": "Path",
+          "type": "text",
+          "description": "The plug-in file."
+        },
+        {
+          "key": "vst3_name",
+          "name": "Name",
+          "type": "text",
+          "description": "The name of the plug-in."
+        },
+        {
+          "key": "sidechain_source",
+          "name": "SidechainSource",
+          "type": "text",
+          "description": "The audio source for the side chain, or \"none\"."
+        },
+        {
+          "key": "vst3_state",
+          "name": "State",
+          "type": "text",
+          "description": "The state of the plug-in."
+        },
+        {
+          "key": "vst3_ctrl_state",
+          "name": "ControllerState",
+          "type": "text",
+          "description": "The state of the controller of the plug-in."
+        }
+      ]
+    },
+    {
+      "name": "NvidiaAudioFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "nvidia_audiofx_filter"
+      ],
+      "sources": [
+        "nv-filters/nvidia-audiofx-filter.c"
+      ],
+      "description": "the NVIDIA audio effects",
+      "properties": [
+        {
+          "key": "method",
+          "name": "Method",
+          "type": "NvidiaAudioEffect",
+          "description": "The effect.",
+          "default": "NoiseRemoval"
+        },
+        {
+          "key": "intensity",
+          "name": "Intensity",
+          "type": "double",
+          "description": "How strong it is.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        {
+          "key": "vad",
+          "name": "VoiceOptimized",
+          "type": "flag",
+          "description": "Listens for voice.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "NvidiaBlurFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "nv_blur_filter"
+      ],
+      "sources": [
+        "nv-filters/nvidia-videofx-filter.c"
+      ],
+      "description": "the NVIDIA blur",
+      "properties": [
+        {
+          "key": "intensity",
+          "name": "Strength",
+          "type": "double",
+          "description": "How strong the blur is.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5
+        }
+      ]
+    },
+    {
+      "name": "NvidiaBackgroundRemovalFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "nv_greenscreen_filter"
+      ],
+      "sources": [
+        "nv-filters/nvidia-videofx-filter.c"
+      ],
+      "description": "the NVIDIA background removal",
+      "properties": [
+        {
+          "key": "mode",
+          "name": "Mode",
+          "type": "NvidiaBackgroundMode",
+          "description": "Quality or less load.",
+          "default": "Quality"
+        },
+        {
+          "key": "threshold",
+          "name": "Threshold",
+          "type": "double",
+          "description": "How sure it must be that something is background.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        {
+          "key": "processing_interval",
+          "name": "ProcessingInterval",
+          "type": "int",
+          "description": "How many frames one mask is used for.",
+          "minimum": 1,
+          "maximum": 4,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "NvidiaBackgroundBlurFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "nv_background_blur_filter"
+      ],
+      "sources": [
+        "nv-filters/nvidia-videofx-filter.c"
+      ],
+      "description": "the NVIDIA background blur",
+      "properties": [
+        {
+          "key": "mode",
+          "name": "Mode",
+          "type": "NvidiaBackgroundMode",
+          "description": "Quality or less load.",
+          "default": "Quality"
+        },
+        {
+          "key": "intensity",
+          "name": "Strength",
+          "type": "double",
+          "description": "How strong the blur is.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5
+        },
+        {
+          "key": "threshold",
+          "name": "Threshold",
+          "type": "double",
+          "description": "How sure it must be that something is background.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        {
+          "key": "processing_interval",
+          "name": "ProcessingInterval",
+          "type": "int",
+          "description": "How many frames one mask is used for.",
+          "minimum": 1,
+          "maximum": 4,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "name": "SpoutFilterSettings",
+      "category": "filter",
+      "kinds": [
+        "win_spout_filter"
+      ],
+      "sources": [
+        "obs-spout2-plugin"
+      ],
+      "description": "the Spout2 sender filter",
+      "remarks": "Comes with the Spout2 plugin, which is not part of OBS.",
+      "properties": [
+        {
+          "key": "spout_filter_name",
+          "name": "SenderName",
+          "type": "text",
+          "description": "The name of the Spout sender.",
+          "default": "Spout_OBS_Filter"
+        }
+      ]
+    },
+    {
+      "name": "SwipeTransitionSettings",
+      "category": "transition",
+      "kinds": [
+        "swipe_transition"
+      ],
+      "sources": [
+        "obs-transitions/transition-swipe.c"
+      ],
+      "description": "a swipe",
+      "properties": [
+        {
+          "key": "direction",
+          "name": "Direction",
+          "type": "TransitionDirection",
+          "description": "The direction."
+        },
+        {
+          "key": "swipe_in",
+          "name": "SwipeIn",
+          "type": "flag",
+          "description": "Swipes the new scene in, over the old one."
+        }
+      ]
+    },
+    {
+      "name": "SlideTransitionSettings",
+      "category": "transition",
+      "kinds": [
+        "slide_transition"
+      ],
+      "sources": [
+        "obs-transitions/transition-slide.c"
+      ],
+      "description": "a slide",
+      "properties": [
+        {
+          "key": "direction",
+          "name": "Direction",
+          "type": "TransitionDirection",
+          "description": "The direction."
+        }
+      ]
+    },
+    {
+      "name": "FadeToColorTransitionSettings",
+      "category": "transition",
+      "kinds": [
+        "fade_to_color_transition"
+      ],
+      "sources": [
+        "obs-transitions/transition-fade-to-color.c"
+      ],
+      "description": "a fade to a color",
+      "properties": [
+        {
+          "key": "color",
+          "name": "Color",
+          "type": "color",
+          "description": "The color.",
+          "default": 4278190080
+        },
+        {
+          "key": "switch_point",
+          "name": "PeakColorPoint",
+          "type": "int",
+          "description": "When the color is reached.",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 50,
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "name": "LumaWipeTransitionSettings",
+      "category": "transition",
+      "kinds": [
+        "wipe_transition"
+      ],
+      "sources": [
+        "obs-transitions/transition-luma-wipe.c"
+      ],
+      "description": "a luma wipe",
+      "properties": [
+        {
+          "key": "luma_image",
+          "name": "Image",
+          "type": "text",
+          "description": "The image that shapes the wipe.",
+          "default": "linear-h.png"
+        },
+        {
+          "key": "luma_softness",
+          "name": "Softness",
+          "type": "double",
+          "description": "How soft the edge is.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.03
+        },
+        {
+          "key": "luma_invert",
+          "name": "Invert",
+          "type": "flag",
+          "description": "Turns the image around.",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "StingerTransitionSettings",
+      "category": "transition",
+      "kinds": [
+        "obs_stinger_transition"
+      ],
+      "sources": [
+        "obs-transitions/transition-stinger.c"
+      ],
+      "description": "a stinger",
+      "properties": [
+        {
+          "key": "path",
+          "name": "Path",
+          "type": "text",
+          "description": "The video file."
+        },
+        {
+          "key": "tp_type",
+          "name": "TransitionPointUnit",
+          "type": "StingerPointUnit",
+          "description": "What TransitionPoint counts."
+        },
+        {
+          "key": "transition_point",
+          "name": "TransitionPoint",
+          "type": "int",
+          "description": "When the scenes change.",
+          "minimum": 0,
+          "maximum": 120000
+        },
+        {
+          "key": "hw_decode",
+          "name": "HwDecode",
+          "type": "flag",
+          "description": "Decodes on the GPU when it can.",
+          "default": true
+        },
+        {
+          "key": "preload",
+          "name": "Preload",
+          "type": "flag",
+          "description": "Loads the whole video into memory."
+        },
+        {
+          "key": "track_matte_enabled",
+          "name": "TrackMatteEnabled",
+          "type": "flag",
+          "description": "Uses a track matte."
+        },
+        {
+          "key": "track_matte_layout",
+          "name": "TrackMatteLayout",
+          "type": "TrackMatteLayout",
+          "description": "Where the track matte is."
+        },
+        {
+          "key": "track_matte_path",
+          "name": "TrackMattePath",
+          "type": "text",
+          "description": "The file of the track matte, when it is its own."
+        },
+        {
+          "key": "invert_matte",
+          "name": "InvertMatte",
+          "type": "flag",
+          "description": "Turns the track matte around."
+        },
+        {
+          "key": "enable_monitoring",
+          "name": "EnableMonitoring",
+          "type": "flag",
+          "description": "Plays the audio of the stinger on the monitoring device."
+        },
+        {
+          "key": "audio_fade_style",
+          "name": "AudioFadeStyle",
+          "type": "StingerAudioFade",
+          "description": "How the audio of the scenes is faded."
+        }
+      ]
+    },
+    {
+      "name": "RtmpCommonStreamServiceSettings",
+      "category": "streamService",
+      "kinds": [
+        "rtmp_common"
+      ],
+      "sources": [
+        "rtmp-services/rtmp-common.c"
+      ],
+      "description": "a streaming service OBS knows, such as Twitch or YouTube",
+      "properties": [
+        {
+          "key": "service",
+          "name": "Service",
+          "type": "text",
+          "description": "The service, as OBS names it."
+        },
+        {
+          "key": "server",
+          "name": "Server",
+          "type": "text",
+          "description": "The ingest server, or \"auto\"."
+        },
+        {
+          "key": "key",
+          "name": "Key",
+          "type": "text",
+          "description": "The stream key."
+        },
+        {
+          "key": "protocol",
+          "name": "Protocol",
+          "type": "text",
+          "description": "The protocol, such as \"RTMPS\"."
+        },
+        {
+          "key": "show_all",
+          "name": "ShowAll",
+          "type": "flag",
+          "description": "Lists all services in the settings of OBS."
+        },
+        {
+          "key": "bwtest",
+          "name": "BandwidthTest",
+          "type": "flag",
+          "description": "Streams to Twitch as a bandwidth test that nobody sees.",
+          "source": "frontend/settings/OBSBasicSettings_Stream.cpp"
+        },
+        {
+          "key": "stream_key_link",
+          "name": "StreamKeyLink",
+          "type": "text",
+          "description": "Where the service shows the stream key."
+        },
+        {
+          "key": "more_info_link",
+          "name": "MoreInfoLink",
+          "type": "text",
+          "description": "Where the service explains its settings."
+        },
+        {
+          "key": "multitrack_video_name",
+          "name": "MultitrackVideoName",
+          "type": "text",
+          "description": "What the service calls multitrack video."
+        },
+        {
+          "key": "multitrack_video_disclaimer",
+          "name": "MultitrackVideoDisclaimer",
+          "type": "text",
+          "description": "What the service says about multitrack video.",
+          "source": "frontend/settings/OBSBasicSettings.cpp"
+        },
+        {
+          "key": "multitrack_video_configuration_url",
+          "name": "MultitrackVideoConfiguration",
+          "type": "text",
+          "description": "Where OBS gets the multitrack configuration."
+        }
+      ]
+    },
+    {
+      "name": "RtmpCustomStreamServiceSettings",
+      "category": "streamService",
+      "kinds": [
+        "rtmp_custom"
+      ],
+      "sources": [
+        "rtmp-services/rtmp-custom.c"
+      ],
+      "description": "a custom RTMP, RTMPS, SRT or RIST server",
+      "properties": [
+        {
+          "key": "server",
+          "name": "Server",
+          "type": "text",
+          "description": "The address of the server."
+        },
+        {
+          "key": "key",
+          "name": "Key",
+          "type": "text",
+          "description": "The stream key."
+        },
+        {
+          "key": "use_auth",
+          "name": "UseAuth",
+          "type": "flag",
+          "description": "Signs in with Username and Password."
+        },
+        {
+          "key": "username",
+          "name": "Username",
+          "type": "text",
+          "description": "The user name."
+        },
+        {
+          "key": "password",
+          "name": "Password",
+          "type": "text",
+          "description": "The password."
+        },
+        {
+          "key": "bwtest",
+          "name": "BandwidthTest",
+          "type": "flag",
+          "description": "Streams as a bandwidth test, where the server knows it.",
+          "source": "frontend/settings/OBSBasicSettings_Stream.cpp"
+        }
+      ]
+    },
+    {
+      "name": "WhipStreamServiceSettings",
+      "category": "streamService",
+      "kinds": [
+        "whip_custom"
+      ],
+      "sources": [
+        "obs-webrtc/whip-service.cpp"
+      ],
+      "description": "a WHIP server",
+      "properties": [
+        {
+          "key": "server",
+          "name": "Server",
+          "type": "text",
+          "description": "The address of the endpoint."
+        },
+        {
+          "key": "bearer_token",
+          "name": "BearerToken",
+          "type": "text",
+          "description": "The bearer token."
+        }
+      ]
+    },
+    {
+      "name": "FileOutputSettings",
+      "category": "output",
+      "kinds": [
+        "ffmpeg_muxer",
+        "mp4_output",
+        "mov_output"
+      ],
+      "sources": [
+        "obs-ffmpeg/obs-ffmpeg-mux.c",
+        "obs-outputs/mp4-output.c"
+      ],
+      "description": "a recording to a file",
+      "properties": [
+        {
+          "key": "path",
+          "name": "Path",
+          "type": "text",
+          "description": "The file."
+        },
+        {
+          "key": "muxer_settings",
+          "name": "MuxerSettings",
+          "type": "text",
+          "description": "Options of the muxer, as \"option=value\" separated by spaces."
+        },
+        {
+          "key": "allow_overwrite",
+          "name": "AllowOverwrite",
+          "type": "flag",
+          "description": "Overwrites a file that exists."
+        },
+        {
+          "key": "split_file",
+          "name": "SplitFile",
+          "type": "flag",
+          "description": "Starts a new file at MaxTime or MaxSize."
+        },
+        {
+          "key": "max_time_sec",
+          "name": "MaxTime",
+          "type": "int",
+          "description": "How long one file gets.",
+          "unit": "s"
+        },
+        {
+          "key": "max_size_mb",
+          "name": "MaxSize",
+          "type": "int",
+          "description": "How large one file gets.",
+          "unit": "MB"
+        },
+        {
+          "key": "directory",
+          "name": "Directory",
+          "type": "text",
+          "description": "The folder of the next file."
+        },
+        {
+          "key": "format",
+          "name": "FileNameFormat",
+          "type": "text",
+          "description": "The name of the next file, in the format of OBS."
+        },
+        {
+          "key": "extension",
+          "name": "Extension",
+          "type": "text",
+          "description": "The file extension."
+        },
+        {
+          "key": "allow_spaces",
+          "name": "AllowSpaces",
+          "type": "flag",
+          "description": "Allows spaces in the file name."
+        }
+      ]
+    },
+    {
+      "name": "ReplayBufferOutputSettings",
+      "category": "output",
+      "kinds": [
+        "replay_buffer"
+      ],
+      "sources": [
+        "obs-ffmpeg/obs-ffmpeg-mux.c"
+      ],
+      "description": "the replay buffer",
+      "properties": [
+        {
+          "key": "max_time_sec",
+          "name": "MaxTime",
+          "type": "int",
+          "description": "How much of the past is kept.",
+          "default": 15,
+          "unit": "s"
+        },
+        {
+          "key": "max_size_mb",
+          "name": "MaxSize",
+          "type": "int",
+          "description": "How large it may get.",
+          "default": 500,
+          "unit": "MB"
+        },
+        {
+          "key": "directory",
+          "name": "Directory",
+          "type": "text",
+          "description": "The folder replays are saved to."
+        },
+        {
+          "key": "format",
+          "name": "FileNameFormat",
+          "type": "text",
+          "description": "The name of a replay, in the format of OBS.",
+          "default": "%CCYY-%MM-%DD %hh-%mm-%ss"
+        },
+        {
+          "key": "extension",
+          "name": "Extension",
+          "type": "text",
+          "description": "The file extension.",
+          "default": "mp4"
+        },
+        {
+          "key": "allow_spaces",
+          "name": "AllowSpaces",
+          "type": "flag",
+          "description": "Allows spaces in the file name.",
+          "default": true
+        },
+        {
+          "key": "muxer_settings",
+          "name": "MuxerSettings",
+          "type": "text",
+          "description": "Options of the muxer, as \"option=value\" separated by spaces."
+        }
+      ]
+    },
+    {
+      "name": "SpoutOutputSettings",
+      "category": "output",
+      "kinds": [
+        "spout_output"
+      ],
+      "sources": [
+        "obs-spout2-plugin"
+      ],
+      "description": "the Spout2 output",
+      "remarks": "Comes with the Spout2 plugin, which is not part of OBS.",
+      "properties": [
+        {
+          "key": "senderName",
+          "name": "SenderName",
+          "type": "text",
+          "description": "The name of the Spout sender."
+        }
+      ]
+    }
+  ],
+  "ignored": [
+    {
+      "source": "mac-capture/window-utils.m",
+      "keys": [
+        "display",
+        "owner_pid"
+      ],
+      "reason": "Kept by OBS to find a window again, and the display in older versions."
+    },
+    {
+      "source": "win-capture/game-capture.c",
+      "keys": [
+        "capture_any_fullscreen"
+      ],
+      "reason": "Read from the settings of older versions."
+    },
+    {
+      "source": "image-source/image-source.c",
+      "keys": [
+        "is_slide"
+      ],
+      "reason": "Set by the slideshow on the images it owns."
+    },
+    {
+      "source": "image-source/obs-slideshow.c",
+      "keys": [
+        "file",
+        "unload",
+        "value"
+      ],
+      "reason": "Set on the images it owns, or part of a list entry."
+    },
+    {
+      "source": "image-source/obs-slideshow-mk2.c",
+      "keys": [
+        "file",
+        "unload",
+        "is_slide",
+        "value"
+      ],
+      "reason": "Set on the images it owns, or part of a list entry."
+    },
+    {
+      "source": "obs-browser/obs-browser-plugin.cpp",
+      "keys": [
+        "BrowserHWAccel",
+        "event_name",
+        "event_data"
+      ],
+      "reason": "A setting of the program, and the arguments of its own requests."
+    },
+    {
+      "source": "obs-ffmpeg/obs-ffmpeg-source.c",
+      "keys": [
+        "is_stinger",
+        "is_track_matte"
+      ],
+      "reason": "Set by the stinger on the media source it owns."
+    },
+    {
+      "source": "vlc-video/vlc-video-source.c",
+      "keys": [
+        "value"
+      ],
+      "reason": "Part of a list entry."
+    },
+    {
+      "source": "text-freetype2/text-freetype2.c",
+      "keys": [
+        "face",
+        "style",
+        "size",
+        "flags"
+      ],
+      "reason": "Part of the font."
+    },
+    {
+      "source": "obs-text/gdiplus/obs-text.cpp",
+      "keys": [
+        "face",
+        "style",
+        "size",
+        "flags"
+      ],
+      "reason": "Part of the font."
+    },
+    {
+      "source": "win-capture/duplicator-monitor-capture.c",
+      "keys": [
+        "monitor_wgc"
+      ],
+      "reason": "Written by OBS for older versions."
+    },
+    {
+      "source": "win-wasapi/win-wasapi.cpp",
+      "keys": [
+        "device_stable_id"
+      ],
+      "reason": "Kept by OBS to find a device again."
+    },
+    {
+      "source": "win-dshow/win-dshow.cpp",
+      "keys": [
+        "last_resolution",
+        "last_video_device_id"
+      ],
+      "reason": "Kept by OBS while its settings window is open."
+    },
+    {
+      "source": "mac-avcapture/OBSAVCapture.m",
+      "keys": [
+        "resolution",
+        "video_range",
+        "input_format",
+        "color_space"
+      ],
+      "reason": "Read from the settings of the older source."
+    },
+    {
+      "source": "linux-pipewire/camera-portal.c",
+      "keys": [
+        "encoded",
+        "video_format",
+        "width",
+        "height",
+        "pixelformat",
+        "resolution"
+      ],
+      "reason": "Parts of a format, and the form older versions stored it in."
+    },
+    {
+      "source": "obs-filters/scroll-filter.c",
+      "keys": [
+        "limit_size"
+      ],
+      "reason": "OBS sets a default and never reads it."
+    },
+    {
+      "source": "obs-transitions/transition-stinger.c",
+      "keys": [
+        "local_file",
+        "looping",
+        "full_decode",
+        "is_stinger",
+        "is_track_matte"
+      ],
+      "reason": "Set on the media source it owns."
+    },
+    {
+      "source": "obs-vst3/obs-vst3.cpp",
+      "keys": [
+        "plugins",
+        "name",
+        "id",
+        "path",
+        "pluginName",
+        "discardable",
+        "isFX"
+      ],
+      "reason": "The list of plug-ins OBS keeps."
+    },
+    {
+      "source": "rtmp-services/rtmp-common.c",
+      "keys": [
+        "keyint_sec",
+        "rate_control",
+        "profile",
+        "bitrate",
+        "buffer_size",
+        "bf",
+        "x264opts"
+      ],
+      "reason": "Encoder settings the service limits."
+    },
+    {
+      "source": "rtmp-services/rtmp-custom.c",
+      "keys": [
+        "repeat_headers",
+        "set_to_ADTS"
+      ],
+      "reason": "Encoder settings the service sets."
+    },
+    {
+      "source": "obs-webrtc/whip-service.cpp",
+      "keys": [
+        "bf",
+        "repeat_headers"
+      ],
+      "reason": "Encoder settings the service sets."
+    },
+    {
+      "source": "obs-ffmpeg/obs-ffmpeg-mux.c",
+      "keys": [
+        "bitrate",
+        "codec_type"
+      ],
+      "reason": "Read from the encoders."
+    },
+    {
+      "source": "aja/aja-source.cpp",
+      "keys": [
+        "aja_output_id"
+      ],
+      "reason": "Names the source to the device manager of the plug-in."
+    }
+  ],
+  "unmodeled": [
+    {
+      "kind": "cut_transition",
+      "reason": "It has no settings."
+    },
+    {
+      "kind": "fade_transition",
+      "reason": "It has no settings."
+    },
+    {
+      "kind": "av_capture_input",
+      "reason": "Replaced by macos-avcapture."
+    }
+  ]
+}

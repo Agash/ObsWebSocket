@@ -2,6 +2,7 @@
 #nullable enable
 
 using System;
+using ObsWebSocket.Core.Handles;
 using System.Threading;
 using System.Threading.Tasks;
 using ObsWebSocket.Core.Protocol.Requests;
@@ -1584,7 +1585,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <param name="cancellationToken">A token to cancel the asynchronous operation.</param>
     /// <returns>A task that completes when OBS has processed the request.</returns>
     public Task SetTransformAsync(
-        ObsWebSocket.Core.Protocol.Common.SceneItemTransformPatchStub? sceneItemTransform,
+        ObsWebSocket.Core.Protocol.Common.ObsSceneItemTransformPatch? sceneItemTransform,
         CancellationToken cancellationToken = default
     ) =>
         client.SceneItems.SetSceneItemTransformAsync(

@@ -2,9 +2,9 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
 using ObsWebSocket.Core.Protocol.Events;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
@@ -33,7 +33,7 @@ public sealed class FreeFormFieldTests
             );
 
     [TestMethod]
-    public void Readers_EveryInboundFreeFormField_HasBothOverloads()
+    public void Readers_EveryInboundFreeFormField_HasItsOverloads()
     {
         MethodInfo[] readers = typeof(ObsWebSocketFreeFormFields).GetMethods(
             BindingFlags.Public | BindingFlags.Static
@@ -53,10 +53,11 @@ public sealed class FreeFormFieldTests
                 ),
             ];
 
+            // The library knows the types of settings. What the other fields hold is up to whoever sent it.
             Assert.HasCount(
-                2,
+                field.Name.EndsWith("Settings", StringComparison.Ordinal) ? 2 : 1,
                 forField,
-                $"{payload.Name}.{field.Name} needs a registered and an explicit reader"
+                $"{payload.Name}.{field.Name}"
             );
         }
     }
@@ -129,24 +130,6 @@ public sealed class FreeFormFieldTests
                 payload.GetInputSettings<BrowserSourceSettings>()
             );
         Assert.Contains("inputSettings", error.Message);
-    }
-
-    [TestMethod]
-    public void GetInputSettings_UnregisteredTypeWithoutMetadata_Throws()
-    {
-        InputSettingsChangedPayload payload = new()
-        {
-            InputName = "Web",
-            InputUuid = "u",
-            InputSettings = JsonDocument.Parse("{}").RootElement.Clone(),
-        };
-
-        _ = Assert.ThrowsExactly<ObsWebSocketException>(() =>
-            payload.GetInputSettings<OverlayCue>()
-        );
-        _ = Assert.ThrowsExactly<ArgumentNullException>(() =>
-            payload.GetInputSettings<OverlayCue>(null!)
-        );
     }
 
     [TestMethod]

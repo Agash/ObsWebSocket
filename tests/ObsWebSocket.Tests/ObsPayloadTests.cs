@@ -30,7 +30,7 @@ public sealed class ObsPayloadTests
             """
         );
 
-        SceneItemStub item = payload.Read<GetSceneItemListResponseData>()!.SceneItems![0];
+        ObsSceneItem item = payload.Read<GetSceneItemListResponseData>()!.SceneItems![0];
 
         Assert.AreEqual("Camera", item.SourceName);
         Assert.AreEqual(1.5, item.SceneItemTransform!.PositionX);

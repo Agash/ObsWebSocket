@@ -1,207 +1,165 @@
-using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Microsoft.Extensions.Logging;
-using ObsWebSocket.Core.Events;
-using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Settings;
 
 namespace ObsWebSocket.Core;
 
-/// <summary>
-/// Conveniences for the <c>Filters</c> category, alongside its generated requests.
-/// </summary>
+/// <summary>Conveniences for the <c>Filters</c> category, alongside its generated requests.</summary>
 public readonly partial struct FiltersGroup
 {
-    /// <summary>
-    /// Retrieves the settings for a specific filter on a source and deserializes them using an explicit <see cref="JsonTypeInfo{T}"/>.
-    /// Suitable for both library-defined and consumer-defined settings types.
-    /// </summary>
-    /// <typeparam name="T">The C# type to deserialize the filter settings into.</typeparam>
-    /// <param name="sourceName">The name of the source.</param>
+    /// <summary>Gets the settings of a filter.</summary>
+    /// <typeparam name="T">The settings type of the filter's kind.</typeparam>
+    /// <param name="source">The source, by name or uuid.</param>
     /// <param name="filterName">The name of the filter.</param>
-    /// <param name="typeInfo">The JSON type metadata for <typeparamref name="T"/>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The deserialized settings, or null if the source/filter is not found or deserialization fails.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown for OBS errors other than 'ResourceNotFound'.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<T?> GetSourceFilterSettingsAsync<T>(
-        string sourceName,
+    /// <returns>The settings somebody has set. The others are <see langword="null"/>.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because there is no such filter.</exception>
+    /// <exception cref="ObsWebSocketSerializationException">The settings do not have that shape.</exception>
+    public Task<T> GetSourceFilterSettingsAsync<T>(
+        SourceHandle source,
+        string filterName,
+        CancellationToken cancellationToken = default
+    )
+        where T : class, IObsFilterSettings<T> =>
+        GetSourceFilterSettingsAsync(source, filterName, T.TypeInfo, cancellationToken);
+
+    /// <summary>Gets the settings of a filter.</summary>
+    /// <typeparam name="T">The type to read the settings as.</typeparam>
+    /// <param name="source">The source, by name or uuid.</param>
+    /// <param name="filterName">The name of the filter.</param>
+    /// <param name="typeInfo">What reads <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The settings somebody has set. The others are <see langword="null"/>.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because there is no such filter.</exception>
+    /// <exception cref="ObsWebSocketSerializationException">The settings do not have that shape.</exception>
+    public async Task<T> GetSourceFilterSettingsAsync<T>(
+        SourceHandle source,
         string filterName,
         JsonTypeInfo<T> typeInfo,
         CancellationToken cancellationToken = default
     )
         where T : class
     {
-        ArgumentException.ThrowIfNullOrEmpty(sourceName);
+        ArgumentNullException.ThrowIfNull(source);
         ArgumentException.ThrowIfNullOrEmpty(filterName);
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
-        GetSourceFilterResponseData? filterInfo;
-        try
-        {
-            filterInfo = await client
-                .Filters.GetSourceFilterAsync(
-                    new GetSourceFilterRequestData(sourceName: sourceName, filterName: filterName),
-                    cancellationToken: cancellationToken
-                )
-                .ConfigureAwait(false);
-        }
-        catch (ObsWebSocketRequestException ex)
-            when (ex.StatusCode is RequestStatusCode.ResourceNotFound)
-        {
-            // Deliberately not logged: a source or filter that does not exist is this method's
-            // documented null result.
-            return null;
-        }
-
-        if (filterInfo?.FilterSettings == null)
-        {
-            return null;
-        }
-
-        try
-        {
-            return filterInfo.FilterSettings.Value.Deserialize(typeInfo);
-        }
-        catch (JsonException jsonEx)
-        {
-            client._logger.LogFilterSettingsUnreadable(
-                jsonEx,
-                filterName,
-                sourceName,
-                typeof(T).Name
-            );
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// Retrieves the settings for a specific filter on a source. The type must be registered in <c>ObsWebSocketJsonContext</c>.
-    /// </summary>
-    /// <typeparam name="T">The C# type to deserialize the filter settings into. Must be a library-registered settings type.</typeparam>
-    /// <param name="sourceName">The name of the source.</param>
-    /// <param name="filterName">The name of the filter.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The deserialized settings, or null if the source/filter is not found or deserialization fails.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown for OBS errors other than 'ResourceNotFound'.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public Task<T?> GetSourceFilterSettingsAsync<T>(
-        string sourceName,
-        string filterName,
-        CancellationToken cancellationToken = default
-    )
-        where T : class
-    {
-        JsonTypeInfo<T> typeInfo = ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>();
-        return client.Filters.GetSourceFilterSettingsAsync(
-            sourceName,
-            filterName,
-            typeInfo,
-            cancellationToken
-        );
-    }
-
-    /// <summary>
-    /// Sets the settings for a specific filter on a source using a strongly-typed settings object and an explicit <see cref="JsonTypeInfo{T}"/>.
-    /// Suitable for both library-defined and consumer-defined settings types.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the filter settings.</typeparam>
-    /// <param name="sourceName">The name of the source.</param>
-    /// <param name="filterName">The name of the filter.</param>
-    /// <param name="settings">The settings object to apply.</param>
-    /// <param name="typeInfo">The JSON type metadata for <typeparamref name="T"/>.</param>
-    /// <param name="overlay">True (default) to merge settings; false to reset to defaults and then apply.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS fails or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task SetSourceFilterSettingsAsync<T>(
-        string sourceName,
-        string filterName,
-        T settings,
-        JsonTypeInfo<T> typeInfo,
-        bool overlay = true,
-        CancellationToken cancellationToken = default
-    )
-        where T : class
-    {
-        ArgumentException.ThrowIfNullOrEmpty(sourceName);
-        ArgumentException.ThrowIfNullOrEmpty(filterName);
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
-        JsonElement settingsElement = ObsWebSocketClientOperations.SerializeFreeForm(
-            settings,
-            typeInfo,
-            "filterSettings"
-        );
-
-        await client
-            .Filters.SetSourceFilterSettingsAsync(
-                new SetSourceFilterSettingsRequestData(
-                    filterSettings: settingsElement,
-                    sourceName: sourceName,
+        GetSourceFilterResponseData filter = await client
+            .Filters.GetSourceFilterAsync(
+                new GetSourceFilterRequestData(
                     filterName: filterName,
-                    overlay: overlay
+                    canvasUuid: source.Canvas.Uuid,
+                    sourceName: source.Name,
+                    sourceUuid: source.Uuid
                 ),
-                cancellationToken: cancellationToken
+                cancellationToken
             )
             .ConfigureAwait(false);
+        return ObsFreeForm.Required(filter.GetFilterSettings(typeInfo), "filterSettings");
     }
 
-    /// <summary>
-    /// Sets the settings for a specific filter on a source using a strongly-typed settings object. The type must be registered in <c>ObsWebSocketJsonContext</c>.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the filter settings. Must be a library-registered settings type.</typeparam>
-    /// <param name="sourceName">The name of the source.</param>
+    /// <summary>Changes the settings of a filter.</summary>
+    /// <typeparam name="T">The settings type of the filter's kind.</typeparam>
+    /// <param name="source">The source, by name or uuid.</param>
     /// <param name="filterName">The name of the filter.</param>
-    /// <param name="settings">The settings object to apply.</param>
-    /// <param name="overlay">True (default) to merge settings; false to reset to defaults and then apply.</param>
+    /// <param name="settings">The settings.</param>
+    /// <param name="overlay">
+    /// <see langword="true"/> to keep the settings that are not given, <see langword="false"/> to reset them.
+    /// </param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
+    /// <returns>A task that completes when OBS has taken the settings.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because there is no such filter.</exception>
     public Task SetSourceFilterSettingsAsync<T>(
-        string sourceName,
+        SourceHandle source,
         string filterName,
         T settings,
         bool overlay = true,
         CancellationToken cancellationToken = default
     )
-        where T : class
-    {
-        JsonTypeInfo<T> typeInfo = ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>();
-        return client.Filters.SetSourceFilterSettingsAsync(
-            sourceName,
+        where T : class, IObsFilterSettings<T> =>
+        SetSourceFilterSettingsAsync(
+            source,
             filterName,
             settings,
-            typeInfo,
+            T.TypeInfo,
             overlay,
             cancellationToken
         );
+
+    /// <summary>Changes the settings of a filter.</summary>
+    /// <typeparam name="T">The type of the settings.</typeparam>
+    /// <param name="source">The source, by name or uuid.</param>
+    /// <param name="filterName">The name of the filter.</param>
+    /// <param name="settings">The settings.</param>
+    /// <param name="typeInfo">What writes <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
+    /// <param name="overlay">
+    /// <see langword="true"/> to keep the settings that are not given, <see langword="false"/> to reset them.
+    /// </param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>A task that completes when OBS has taken the settings.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because there is no such filter.</exception>
+    public Task SetSourceFilterSettingsAsync<T>(
+        SourceHandle source,
+        string filterName,
+        T settings,
+        JsonTypeInfo<T> typeInfo,
+        bool overlay = true,
+        CancellationToken cancellationToken = default
+    )
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentException.ThrowIfNullOrEmpty(filterName);
+        ArgumentNullException.ThrowIfNull(settings);
+        return client.Filters.SetSourceFilterSettingsAsync(
+            new SetSourceFilterSettingsRequestData(
+                filterName: filterName,
+                filterSettings: ObsFreeForm.Write(settings, typeInfo, "filterSettings"),
+                canvasUuid: source.Canvas.Uuid,
+                sourceName: source.Name,
+                sourceUuid: source.Uuid,
+                overlay: overlay
+            ),
+            cancellationToken
+        );
     }
 
-    /// <summary>
-    /// Creates a new filter on a source with strongly-typed settings and an explicit <see cref="JsonTypeInfo{T}"/>.
-    /// Suitable for both library-defined and consumer-defined settings types.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the filter settings.</typeparam>
-    /// <param name="sourceName">The name of the source to add the filter to.</param>
-    /// <param name="filterName">The name for the new filter.</param>
-    /// <param name="filterKind">The kind of filter to create (e.g., "gain_filter").</param>
-    /// <param name="settings">The initial settings for the filter.</param>
-    /// <param name="typeInfo">The JSON type metadata for <typeparamref name="T"/>.</param>
+    /// <summary>Adds a filter to a source.</summary>
+    /// <typeparam name="T">The settings type of the filter's kind, which also says the kind.</typeparam>
+    /// <param name="source">The source, by name or uuid.</param>
+    /// <param name="filterName">The name of the new filter.</param>
+    /// <param name="settings">The settings to start with.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS fails or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task CreateSourceFilterAsync<T>(
-        string sourceName,
+    /// <returns>A task that completes when OBS has added the filter.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because the name is taken.</exception>
+    public Task CreateSourceFilterAsync<T>(
+        SourceHandle source,
+        string filterName,
+        T settings,
+        CancellationToken cancellationToken = default
+    )
+        where T : class, IObsFilterSettings<T> =>
+        CreateSourceFilterAsync(
+            source,
+            filterName,
+            T.Kind,
+            settings,
+            T.TypeInfo,
+            cancellationToken
+        );
+
+    /// <summary>Adds a filter to a source.</summary>
+    /// <typeparam name="T">The type of the settings.</typeparam>
+    /// <param name="source">The source, by name or uuid.</param>
+    /// <param name="filterName">The name of the new filter.</param>
+    /// <param name="filterKind">The kind of the filter.</param>
+    /// <param name="settings">The settings to start with.</param>
+    /// <param name="typeInfo">What writes <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>A task that completes when OBS has added the filter.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because the name is taken.</exception>
+    public Task CreateSourceFilterAsync<T>(
+        SourceHandle source,
         string filterName,
         string filterKind,
         T settings,
@@ -210,74 +168,44 @@ public readonly partial struct FiltersGroup
     )
         where T : class
     {
-        ArgumentException.ThrowIfNullOrEmpty(sourceName);
+        ArgumentNullException.ThrowIfNull(source);
         ArgumentException.ThrowIfNullOrEmpty(filterName);
         ArgumentException.ThrowIfNullOrEmpty(filterKind);
         ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
-        JsonElement settingsElement = ObsWebSocketClientOperations.SerializeFreeForm(
-            settings,
-            typeInfo,
-            "filterSettings"
-        );
-
-        await client
-            .Filters.CreateSourceFilterAsync(
-                new CreateSourceFilterRequestData(
-                    filterName: filterName,
-                    filterKind: filterKind,
-                    sourceName: sourceName,
-                    filterSettings: settingsElement
-                ),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Creates a new filter on a source with strongly-typed settings. The type must be registered in <c>ObsWebSocketJsonContext</c>.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the filter settings. Must be a library-registered settings type.</typeparam>
-    /// <param name="sourceName">The name of the source to add the filter to.</param>
-    /// <param name="filterName">The name for the new filter.</param>
-    /// <param name="filterKind">The kind of filter to create (e.g., "gain_filter").</param>
-    /// <param name="settings">The initial settings for the filter.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public Task CreateSourceFilterAsync<T>(
-        string sourceName,
-        string filterName,
-        string filterKind,
-        T settings,
-        CancellationToken cancellationToken = default
-    )
-        where T : class
-    {
-        JsonTypeInfo<T> typeInfo = ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>();
         return client.Filters.CreateSourceFilterAsync(
-            sourceName,
-            filterName,
-            filterKind,
-            settings,
-            typeInfo,
+            new CreateSourceFilterRequestData(
+                filterName: filterName,
+                filterKind: filterKind,
+                canvasUuid: source.Canvas.Uuid,
+                sourceName: source.Name,
+                sourceUuid: source.Uuid,
+                filterSettings: ObsFreeForm.Write(settings, typeInfo, "filterSettings")
+            ),
             cancellationToken
         );
     }
 
-    /// <summary>
-    /// Gets the default settings for a source filter kind as a strongly-typed object.
-    /// </summary>
-    /// <typeparam name="T">The C# type to deserialize default filter settings into.</typeparam>
-    /// <param name="filterKind">The identifier of the filter kind (e.g., "gain_filter").</param>
-    /// <param name="typeInfo">The <see cref="JsonTypeInfo{T}"/> for <typeparamref name="T"/>.</param>
+    /// <summary>Gets the settings a kind of filter starts with.</summary>
+    /// <typeparam name="T">The settings type of the kind.</typeparam>
+    /// <param name="filterKind">The kind, when it is an older version than the one of <typeparamref name="T"/>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The deserialized default settings, or <see langword="null"/> if no settings are present.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<T?> GetSourceFilterDefaultSettingsAsync<T>(
+    /// <returns>The settings.</returns>
+    /// <exception cref="ObsWebSocketRequestException">This OBS does not have the kind.</exception>
+    public Task<T> GetSourceFilterDefaultSettingsAsync<T>(
+        string? filterKind = null,
+        CancellationToken cancellationToken = default
+    )
+        where T : class, IObsFilterSettings<T> =>
+        GetSourceFilterDefaultSettingsAsync(filterKind ?? T.Kind, T.TypeInfo, cancellationToken);
+
+    /// <summary>Gets the settings a kind of filter starts with.</summary>
+    /// <typeparam name="T">The type to read the settings as.</typeparam>
+    /// <param name="filterKind">The kind.</param>
+    /// <param name="typeInfo">What reads <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The settings.</returns>
+    /// <exception cref="ObsWebSocketRequestException">This OBS does not have the kind.</exception>
+    public async Task<T> GetSourceFilterDefaultSettingsAsync<T>(
         string filterKind,
         JsonTypeInfo<T> typeInfo,
         CancellationToken cancellationToken = default
@@ -285,41 +213,15 @@ public readonly partial struct FiltersGroup
         where T : class
     {
         ArgumentException.ThrowIfNullOrEmpty(filterKind);
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
-        GetSourceFilterDefaultSettingsResponseData? response = await client
+        GetSourceFilterDefaultSettingsResponseData response = await client
             .Filters.GetSourceFilterDefaultSettingsAsync(
                 new GetSourceFilterDefaultSettingsRequestData(filterKind: filterKind),
-                cancellationToken: cancellationToken
+                cancellationToken
             )
             .ConfigureAwait(false);
-
-        return response?.DefaultFilterSettings is not { } element
-            ? null
-            : JsonSerializer.Deserialize(element, typeInfo);
-    }
-
-    /// <summary>
-    /// Gets the default settings for a source filter kind as a strongly-typed object. The type must be registered in <c>ObsWebSocketJsonContext</c>.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the default filter settings. Must be a library-registered settings type.</typeparam>
-    /// <param name="filterKind">The identifier of the filter kind (e.g., "gain_filter").</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The deserialized default settings, or <see langword="null"/> if no settings are present.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public Task<T?> GetSourceFilterDefaultSettingsAsync<T>(
-        string filterKind,
-        CancellationToken cancellationToken = default
-    )
-        where T : class
-    {
-        JsonTypeInfo<T> typeInfo = ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>();
-        return client.Filters.GetSourceFilterDefaultSettingsAsync(
-            filterKind,
-            typeInfo,
-            cancellationToken
+        return ObsFreeForm.Required(
+            response.GetDefaultFilterSettings(typeInfo),
+            "defaultFilterSettings"
         );
     }
 }

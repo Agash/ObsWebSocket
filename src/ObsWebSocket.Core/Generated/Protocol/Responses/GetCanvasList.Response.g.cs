@@ -31,7 +31,7 @@ public sealed partial record GetCanvasListResponseData
     /// </summary>
     [JsonPropertyName("canvases")]
     [Key("canvases")]
-    public required System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.CanvasStub> Canvases { get; init; }
+    public required System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsCanvas> Canvases { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -42,7 +42,7 @@ public sealed partial record GetCanvasListResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetCanvasListResponseData(System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.CanvasStub> canvases)
+    public GetCanvasListResponseData(System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsCanvas> canvases)
     {
         this.Canvases = canvases;
     }

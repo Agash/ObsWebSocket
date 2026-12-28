@@ -1,84 +1,48 @@
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-using Microsoft.Extensions.Logging;
-using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
 using ObsWebSocket.Core.Protocol.Generated;
-using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 
 namespace ObsWebSocket.Core;
 
-/// <summary>
-/// Conveniences for the <c>Record</c> category, alongside its generated requests.
-/// </summary>
+/// <summary>Conveniences for the <c>Record</c> category, alongside its generated requests.</summary>
 public readonly partial struct RecordGroup
 {
-    private static readonly TimeSpan s_defaultOutputTimeout = TimeSpan.FromSeconds(10);
+    /// <summary>Tells whether OBS is recording.</summary>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>Whether it is.</returns>
+    public async Task<bool> IsRecordActiveAsync(CancellationToken cancellationToken = default)
+    {
+        GetRecordStatusResponseData status = await client
+            .Record.GetRecordStatusAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return status.OutputActive;
+    }
 
-    /// <summary>
-    /// Starts or stops recording and waits for OBS to confirm the state change.
-    /// </summary>
-    /// <param name="activate"><see langword="true"/> to start recording; <see langword="false"/> to stop it.</param>
-    /// <param name="timeout">Maximum time to wait for the state-change event. Defaults to 10 seconds.</param>
+    /// <summary>Starts or stops the recording and waits until OBS has.</summary>
+    /// <param name="activate">Whether OBS is to be recording.</param>
+    /// <param name="timeout">How long to wait, 10 seconds by default.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>
-    /// The state reported by the event, or <see langword="null"/> if the timeout elapsed first.
+    /// The state it ended in. After turning it on, <see cref="OutputState.Stopped"/> says that it failed to start.
     /// </returns>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<OutputState?> SetRecordActiveAndWaitAsync(
+    /// <exception cref="ObsWebSocketTimeoutException">OBS did not confirm it in time.</exception>
+    public async Task<OutputState> SetRecordActiveAndWaitAsync(
         bool activate,
         TimeSpan? timeout = null,
         CancellationToken cancellationToken = default
     )
     {
-        client.EnsureConnected();
-
-        // Set up the wait before issuing the command to avoid missing the event.
-        Task<RecordStateChangedEventArgs> waitTask =
-            client.WaitForEventAsync<RecordStateChangedEventArgs>(
-                predicate: _ => true,
-                timeout: timeout ?? s_defaultOutputTimeout,
-                cancellationToken: cancellationToken
-            );
-
-        if (activate)
-        {
-            await client.Record.StartRecordAsync(cancellationToken).ConfigureAwait(false);
-        }
-        else
-        {
-            _ = await client.Record.StopRecordAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        try
-        {
-            RecordStateChangedEventArgs ev = await waitTask.ConfigureAwait(false);
-            return ev.EventData.OutputState;
-        }
-        catch (ObsWebSocketTimeoutException)
-        {
-            // Deliberately not logged: no confirming event within the timeout is this method's
-            // documented null result.
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// Returns whether recording is currently active.
-    /// </summary>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<bool> IsRecordActiveAsync(CancellationToken cancellationToken = default)
-    {
-        client.EnsureConnected();
-        GetRecordStatusResponseData? status = await client
-            .Record.GetRecordStatusAsync(cancellationToken)
+        RecordGroup group = this;
+        return await OutputSwitch
+            .SetAsync<RecordStateChangedEventArgs>(
+                client,
+                activate,
+                await IsRecordActiveAsync(cancellationToken).ConfigureAwait(false),
+                token => activate ? group.StartRecordAsync(token) : group.StopRecordAsync(token),
+                static changed => changed.EventData.OutputState,
+                timeout,
+                cancellationToken
+            )
             .ConfigureAwait(false);
-        return status?.OutputActive ?? false;
     }
 }

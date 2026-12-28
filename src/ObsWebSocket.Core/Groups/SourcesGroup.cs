@@ -1,187 +1,79 @@
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-using Microsoft.Extensions.Logging;
-using ObsWebSocket.Core.Events;
-using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol;
+using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 
 namespace ObsWebSocket.Core;
 
-/// <summary>
-/// Conveniences for the <c>Sources</c> category, alongside its generated requests.
-/// </summary>
+/// <summary>Conveniences for the <c>Sources</c> category, alongside its generated requests.</summary>
 public readonly partial struct SourcesGroup
 {
-    /// <summary>
-    /// Checks if an input or scene source with the given name exists in OBS.
-    /// </summary>
-    /// <param name="sourceName">The name of the input or scene to check.</param>
+    /// <summary>Tells whether there is an input, a scene or a group of that name.</summary>
+    /// <param name="sourceName">The name.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>True if a source (input or scene) with the specified name exists, false otherwise.</returns>
-    /// <exception cref="ObsWebSocketException">
-    /// Thrown if the lookup could not be completed, for example because the connection dropped.
-    /// A request OBS refuses is reported as the source not existing.
-    /// </exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
+    /// <returns>Whether the name is taken by one of them.</returns>
     public async Task<bool> SourceExistsAsync(
         string sourceName,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentException.ThrowIfNullOrEmpty(sourceName);
-        client.EnsureConnected();
-
-        try
+        GetInputListResponseData inputs = await client
+            .Inputs.GetInputListAsync(new GetInputListRequestData(), cancellationToken)
+            .ConfigureAwait(false);
+        if (inputs.Inputs.Exists(input => input.InputName == sourceName))
         {
-            // Check inputs first
-            GetInputListResponseData? inputListResponse = await client
-                .Inputs.GetInputListAsync(
-                    new GetInputListRequestData(),
-                    cancellationToken: cancellationToken
-                )
-                .ConfigureAwait(false);
-            if (
-                inputListResponse?.Inputs?.Any(i =>
-                    string.Equals(i.InputName, sourceName, StringComparison.Ordinal)
-                )
-                ?? false
-            )
-            {
-                return true;
-            }
+            return true;
+        }
 
-            // Check scenes if not found in inputs
-            ObsWebSocket.Core.Protocol.Responses.GetSceneListResponseData? sceneListResponse =
-                await client
-                    .Scenes.GetSceneListAsync(new(), cancellationToken: cancellationToken)
-                    .ConfigureAwait(false);
-            return sceneListResponse?.Scenes?.Any(s =>
-                string.Equals(s.SceneName, sourceName, StringComparison.Ordinal)
-            )
-                ?? false;
-        }
-        catch (ObsWebSocketRequestException ex)
+        if (
+            await client
+                .Scenes.SceneExistsAsync(sourceName, cancellationToken)
+                .ConfigureAwait(false)
+        )
         {
-            // Only OBS refusing the lookup means "not there". A lost connection or a timeout
-            // propagates, because reporting it as absent invites the caller to create a duplicate.
-            client._logger.LogSourceLookupRefused(ex, sourceName);
-            return false;
+            return true;
         }
-        // Let other exceptions (like ObsWebSocketNotConnectedException) propagate
+
+        GetGroupListResponseData groups = await client
+            .Scenes.GetGroupListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return groups.Groups.Contains(sourceName);
     }
 
-    /// <summary>
-    /// Gets a screenshot of a source and returns it as a byte array.
-    /// </summary>
-    /// <param name="sourceName">The name of the source (input or scene).</param>
-    /// <param name="imageFormat">The desired image format (e.g., "png", "jpg", "bmp"). Use GetVersion for supported formats.</param>
-    /// <param name="width">Optional width to scale the screenshot to.</param>
-    /// <param name="height">Optional height to scale the screenshot to.</param>
-    /// <param name="compressionQuality">Optional compression quality (0-100 for formats like jpg, -1 for default).</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>A byte array containing the image data, or null if the source was not found or an error occurred.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown for OBS errors other than 'ResourceNotFound' or Base64 decoding errors.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<byte[]?> GetSourceScreenshotBytesAsync(
-        string sourceName,
-        string imageFormat = "png", // Common default
-        int? width = null,
-        int? height = null,
-        int? compressionQuality = -1, // Use -1 for OBS default quality
-        CancellationToken cancellationToken = default
-    )
-    {
-        ArgumentException.ThrowIfNullOrEmpty(sourceName);
-        ArgumentException.ThrowIfNullOrEmpty(imageFormat);
-        client.EnsureConnected();
-
-        GetSourceScreenshotResponseData? response;
-        try
-        {
-            response = await client
-                .Sources.GetSourceScreenshotAsync(
-                    new GetSourceScreenshotRequestData(
-                        sourceName: sourceName,
-                        imageFormat: imageFormat,
-                        imageWidth: width,
-                        imageHeight: height,
-                        imageCompressionQuality: compressionQuality
-                    ),
-                    cancellationToken: cancellationToken
-                )
-                .ConfigureAwait(false);
-        }
-        catch (ObsWebSocketRequestException ex)
-            when (ex.StatusCode is RequestStatusCode.ResourceNotFound)
-        {
-            client._logger.LogScreenshotSourceNotFound(sourceName);
-            return null;
-        }
-        // Let other exceptions propagate
-
-        if (string.IsNullOrEmpty(response?.ImageData))
-        {
-            client._logger.LogScreenshotEmpty(sourceName);
-            return null;
-        }
-
-        try
-        {
-            return DecodeImageData(response.ImageData);
-        }
-        catch (FormatException formatEx)
-        {
-            client._logger.LogScreenshotUndecodable(formatEx, sourceName);
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// Captures a screenshot of the named source and returns the raw image bytes.
-    /// The <paramref name="sourceUuid"/> parameter can be used to identify the source
-    /// unambiguously when multiple sources share the same display name.
-    /// </summary>
-    /// <param name="sourceName">The name of the source or scene to capture.</param>
-    /// <param name="imageFormat">Image format: <c>"png"</c>, <c>"jpg"</c>, or <c>"bmp"</c>.</param>
-    /// <param name="width">Optional output width. <see langword="null"/> uses the source width.</param>
-    /// <param name="height">Optional output height. <see langword="null"/> uses the source height.</param>
+    /// <summary>Takes a screenshot of a source.</summary>
+    /// <param name="source">The source, by name or uuid.</param>
+    /// <param name="imageFormat">The format, one of those <c>GetVersion</c> lists.</param>
+    /// <param name="width">The width to scale to, from 8 to 4096.</param>
+    /// <param name="height">The height to scale to, from 8 to 4096.</param>
     /// <param name="compressionQuality">
-    /// JPEG compression quality 0 to 100 (<c>-1</c> uses the OBS default).
-    /// Ignored for lossless formats.
-    /// </param>
-    /// <param name="sourceUuid">
-    /// Optional source UUID for unambiguous identification.
-    /// When <see langword="null"/> the lookup is by <paramref name="sourceName"/> alone.
+    /// The quality, from 0 for the smallest file to 100 for the best picture, or <see langword="null"/> for the
+    /// default of the format.
     /// </param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The decoded image bytes, or an empty array if OBS returned no data.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS rejects the request.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<byte[]> GetSourceScreenshotOnCanvasBytesAsync(
-        string sourceName,
+    /// <returns>The image file.</returns>
+    /// <exception cref="ObsWebSocketRequestException">
+    /// OBS refuses, for example because there is no such source or because it has nothing to show.
+    /// </exception>
+    /// <exception cref="ObsWebSocketSerializationException">OBS sent no image.</exception>
+    public async Task<byte[]> GetSourceScreenshotBytesAsync(
+        SourceHandle source,
         string imageFormat = "png",
         int? width = null,
         int? height = null,
-        int compressionQuality = -1,
-        string? sourceUuid = null,
+        int? compressionQuality = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(sourceName);
-        client.EnsureConnected();
-
-        GetSourceScreenshotResponseData? response = await client
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentException.ThrowIfNullOrEmpty(imageFormat);
+        GetSourceScreenshotResponseData response = await client
             .Sources.GetSourceScreenshotAsync(
                 new GetSourceScreenshotRequestData(
                     imageFormat: imageFormat,
-                    sourceName: sourceName,
-                    sourceUuid: sourceUuid,
+                    canvasUuid: source.Canvas.Uuid,
+                    sourceName: source.Name,
+                    sourceUuid: source.Uuid,
                     imageWidth: width,
                     imageHeight: height,
                     imageCompressionQuality: compressionQuality
@@ -189,76 +81,133 @@ public readonly partial struct SourcesGroup
                 cancellationToken
             )
             .ConfigureAwait(false);
-
-        string? b64 = response?.ImageData;
-        if (string.IsNullOrEmpty(b64))
-        {
-            return [];
-        }
-
-        int commaIdx = b64.IndexOf(',', StringComparison.Ordinal);
-        string base64 = commaIdx >= 0 ? b64[(commaIdx + 1)..] : b64;
-        return Convert.FromBase64String(base64);
+        return DecodeImageData(response.ImageData);
     }
 
-    /// <summary>
-    /// Saves a screenshot of the named source directly to a file on the OBS host machine.
-    /// The <paramref name="sourceUuid"/> parameter can be used to identify the source
-    /// unambiguously when multiple sources share the same display name.
-    /// </summary>
-    /// <param name="sourceName">The name of the source or scene to capture.</param>
-    /// <param name="filePath">Absolute path on the OBS host where the image will be saved.</param>
-    /// <param name="imageFormat">Image format: <c>"png"</c>, <c>"jpg"</c>, or <c>"bmp"</c>.</param>
-    /// <param name="width">Optional output width. <see langword="null"/> uses the source width.</param>
-    /// <param name="height">Optional output height. <see langword="null"/> uses the source height.</param>
-    /// <param name="compressionQuality">JPEG compression quality 0 to 100 (<c>-1</c> uses the OBS default).</param>
-    /// <param name="sourceUuid">
-    /// Optional source UUID for unambiguous identification.
-    /// When <see langword="null"/> the lookup is by <paramref name="sourceName"/> alone.
+    /// <summary>Has OBS save a screenshot of a source to a file on its own computer.</summary>
+    /// <param name="source">The source, by name or uuid.</param>
+    /// <param name="filePath">The file, as the computer OBS runs on names it.</param>
+    /// <param name="imageFormat">The format, one of those <c>GetVersion</c> lists.</param>
+    /// <param name="width">The width to scale to, from 8 to 4096.</param>
+    /// <param name="height">The height to scale to, from 8 to 4096.</param>
+    /// <param name="compressionQuality">
+    /// The quality, from 0 for the smallest file to 100 for the best picture, or <see langword="null"/> for the
+    /// default of the format.
     /// </param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS rejects the request.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task SaveSourceScreenshotToFileAsync(
-        string sourceName,
+    /// <returns>A task that completes when the file is written.</returns>
+    /// <exception cref="ObsWebSocketRequestException">
+    /// OBS refuses, for example because there is no such source or because it cannot write the file.
+    /// </exception>
+    public Task SaveSourceScreenshotToFileAsync(
+        SourceHandle source,
         string filePath,
         string imageFormat = "png",
         int? width = null,
         int? height = null,
-        int compressionQuality = -1,
-        string? sourceUuid = null,
+        int? compressionQuality = null,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(sourceName);
+        ArgumentNullException.ThrowIfNull(source);
         ArgumentException.ThrowIfNullOrEmpty(filePath);
-        client.EnsureConnected();
+        ArgumentException.ThrowIfNullOrEmpty(imageFormat);
+        return client.Sources.SaveSourceScreenshotAsync(
+            new SaveSourceScreenshotRequestData(
+                imageFormat: imageFormat,
+                imageFilePath: filePath,
+                canvasUuid: source.Canvas.Uuid,
+                sourceName: source.Name,
+                sourceUuid: source.Uuid,
+                imageWidth: width,
+                imageHeight: height,
+                imageCompressionQuality: compressionQuality
+            ),
+            cancellationToken
+        );
+    }
 
-        await client
-            .Sources.SaveSourceScreenshotAsync(
-                new SaveSourceScreenshotRequestData(
-                    imageFormat: imageFormat,
-                    imageFilePath: filePath,
-                    sourceName: sourceName,
-                    sourceUuid: sourceUuid,
-                    imageWidth: width,
-                    imageHeight: height,
-                    imageCompressionQuality: compressionQuality
-                ),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
+    /// <summary>Reads the image out of a data URI, or out of Base64 alone.</summary>
+    /// <param name="imageData">What OBS sent.</param>
+    /// <returns>The image file.</returns>
+    /// <exception cref="ObsWebSocketSerializationException">There is no image in it.</exception>
+    internal static byte[] DecodeImageData(string? imageData)
+    {
+        if (string.IsNullOrEmpty(imageData))
+        {
+            throw new ObsWebSocketSerializationException("OBS sent no image.");
+        }
+
+        int comma = imageData.IndexOf(',', StringComparison.Ordinal);
+        try
+        {
+            return Convert.FromBase64String(imageData[(comma + 1)..]);
+        }
+        catch (FormatException exception)
+        {
+            throw new ObsWebSocketSerializationException(
+                "The image OBS sent is not valid Base64.",
+                exception
+            );
+        }
     }
 
     /// <summary>
-    /// Decodes the image OBS returns, which arrives as a data URI rather than bare Base64.
+    /// Looks up a source's uuid. A source is a scene or an input, so this may take two lookups.
     /// </summary>
-    /// <param name="imageData">The value of the response's image data field.</param>
-    internal static byte[] DecodeImageData(string imageData)
+    /// <remarks>
+    /// Inputs are checked first, because the requests that take a bare source are mostly about
+    /// inputs, so the scene list is usually never fetched at all.
+    /// </remarks>
+    /// <param name="source">The source to resolve. Already-resolved handles are returned unchanged.</param>
+    /// <param name="cancellationToken">A token to cancel the lookup.</param>
+    /// <exception cref="ObsWebSocketResourceNotFoundException">
+    /// Thrown when neither the inputs nor the scenes have that name.
+    /// </exception>
+    public async ValueTask<SourceHandle> ResolveAsync(
+        SourceHandle source,
+        CancellationToken cancellationToken = default
+    )
     {
-        ArgumentException.ThrowIfNullOrEmpty(imageData);
+        ArgumentNullException.ThrowIfNull(source);
+        if (source.IsResolved)
+        {
+            return source;
+        }
 
-        int comma = imageData.IndexOf(',', StringComparison.Ordinal);
-        return Convert.FromBase64String(comma >= 0 ? imageData[(comma + 1)..] : imageData);
+        GetInputListResponseData inputs = await client
+            .Inputs.GetInputListAsync(new GetInputListRequestData(), cancellationToken)
+            .ConfigureAwait(false);
+
+        ObsInput? input = inputs.Inputs.Find(i =>
+            string.Equals(i.InputName, source.Name, StringComparison.Ordinal)
+        );
+        if (input is not null)
+        {
+            return SourceHandle.FromUuid(input.InputUuid);
+        }
+
+        GetSceneListResponseData scenes = await client
+            .Scenes.GetSceneListAsync(
+                new GetSceneListRequestData(canvasUuid: source.Canvas.Uuid),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+
+        ObsScene? scene = scenes.Scenes.Find(s =>
+            string.Equals(s.SceneName, source.Name, StringComparison.Ordinal)
+        );
+
+        return scene is not null
+            ? SourceHandle.FromUuid(scene.SceneUuid)
+            : throw ObsWebSocketResourceNotFoundException.For(
+                "source",
+                source.Name!,
+                [
+                    .. inputs.Inputs.ConvertAll(i => i.InputName),
+                    .. scenes.Scenes.ConvertAll(s => s.SceneName),
+                ],
+                source.Canvas
+            );
     }
 }

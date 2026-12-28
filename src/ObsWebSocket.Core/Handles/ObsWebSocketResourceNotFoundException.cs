@@ -1,3 +1,5 @@
+using ObsWebSocket.Core.Handles;
+
 namespace ObsWebSocket.Core;
 
 /// <summary>

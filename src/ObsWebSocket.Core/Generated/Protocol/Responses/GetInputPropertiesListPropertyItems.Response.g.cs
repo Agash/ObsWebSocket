@@ -33,7 +33,7 @@ public sealed partial record GetInputPropertiesListPropertyItemsResponseData
     /// </summary>
     [JsonPropertyName("propertyItems")]
     [Key("propertyItems")]
-    public required System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.PropertyItemStub> PropertyItems { get; init; }
+    public required System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsPropertyItem> PropertyItems { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -44,7 +44,7 @@ public sealed partial record GetInputPropertiesListPropertyItemsResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetInputPropertiesListPropertyItemsResponseData(System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.PropertyItemStub> propertyItems)
+    public GetInputPropertiesListPropertyItemsResponseData(System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsPropertyItem> propertyItems)
     {
         this.PropertyItems = propertyItems;
     }

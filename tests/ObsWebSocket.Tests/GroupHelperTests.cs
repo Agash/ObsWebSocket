@@ -1,11 +1,8 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
-using ObsWebSocket.Core.Protocol.Common.StreamServiceSettings;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
@@ -51,7 +48,11 @@ public sealed class GroupHelperTests
         FakeObsServer server = ServerWithScenes();
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
-        await fake.Client.Scenes.SwitchProgramSceneAsync("Standby", "Fade", 300);
+        await fake.Client.Scenes.SwitchProgramSceneAsync(
+            "Standby",
+            "Fade",
+            TimeSpan.FromMilliseconds(300)
+        );
 
         CollectionAssert.AreEqual(
             new[]
@@ -137,7 +138,7 @@ public sealed class GroupHelperTests
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketTimeoutException>(() =>
             fake.Client.Scenes.SwitchProgramSceneAndWaitAsync(
                 "Standby",
-                TimeSpan.FromMilliseconds(200)
+                timeout: TimeSpan.FromMilliseconds(200)
             )
         );
     }
@@ -145,38 +146,6 @@ public sealed class GroupHelperTests
     #endregion
 
     #region Outputs, record and stream
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
-    public async Task SetVirtualCamActiveAndWaitAsync_Confirmed_ReturnsEventState()
-    {
-        FakeObsServer server = new();
-        _ = server.OnRequest("StartVirtualCam", _ =>
-        {
-            server.RaiseEvent("VirtualcamStateChanged", """{"outputActive":true}""");
-            return FakeObsServer.RequestOutcome.Success();
-        });
-
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
-
-        Assert.IsTrue(await fake.Client.Outputs.SetVirtualCamActiveAndWaitAsync(activate: true));
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
-    public async Task SetVirtualCamActiveAndWaitAsync_NoConfirmation_ReturnsNull()
-    {
-        FakeObsServer server = new();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
-
-        Assert.IsNull(
-            await fake.Client.Outputs.SetVirtualCamActiveAndWaitAsync(
-                activate: false,
-                TimeSpan.FromMilliseconds(200)
-            )
-        );
-        CollectionAssert.Contains(server.Requests.ToList(), "StopVirtualCam");
-    }
 
     [TestMethod]
     [Timeout(TestTimeout)]
@@ -192,99 +161,12 @@ public sealed class GroupHelperTests
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    public async Task SetRecordActiveAndWaitAsync_Confirmed_ReturnsEventState()
-    {
-        FakeObsServer server = new();
-        _ = server.OnRequest("StartRecord", _ =>
-        {
-            server.RaiseEvent(
-                "RecordStateChanged",
-                """{"outputActive":true,"outputState":"OBS_WEBSOCKET_OUTPUT_STARTED"}"""
-            );
-            return FakeObsServer.RequestOutcome.Success();
-        });
-        _ = server.Returns(
-            "GetRecordStatus",
-            """{"outputActive":true,"outputPaused":false,"outputTimecode":"00:00:01.000","outputDuration":1000,"outputBytes":1}"""
-        );
-
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
-
-        Assert.AreEqual(
-            OutputState.Started,
-            await fake.Client.Record.SetRecordActiveAndWaitAsync(activate: true)
-        );
-        Assert.IsTrue(await fake.Client.Record.IsRecordActiveAsync());
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
-    public async Task SetRecordActiveAndWaitAsync_NoConfirmation_ReturnsNull()
-    {
-        FakeObsServer server = new();
-        _ = server.Returns("StopRecord", """{"outputPath":"C:/clips/one.mkv"}""");
-
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
-
-        Assert.IsNull(
-            await fake.Client.Record.SetRecordActiveAndWaitAsync(
-                activate: false,
-                TimeSpan.FromMilliseconds(200)
-            )
-        );
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
-    public async Task SetStreamActiveAndWaitAsync_Confirmed_ReturnsEventState()
-    {
-        FakeObsServer server = new();
-        _ = server.OnRequest("StartStream", _ =>
-        {
-            server.RaiseEvent(
-                "StreamStateChanged",
-                """{"outputActive":true,"outputState":"OBS_WEBSOCKET_OUTPUT_STARTED"}"""
-            );
-            return FakeObsServer.RequestOutcome.Success();
-        });
-        _ = server.Returns(
-            "GetStreamStatus",
-            """{"outputActive":true,"outputReconnecting":false,"outputTimecode":"00:00:01.000","outputDuration":1000,"outputCongestion":0,"outputBytes":1,"outputSkippedFrames":0,"outputTotalFrames":1}"""
-        );
-
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
-
-        Assert.AreEqual(
-            OutputState.Started,
-            await fake.Client.Stream.SetStreamActiveAndWaitAsync(activate: true)
-        );
-        Assert.IsTrue(await fake.Client.Stream.IsStreamActiveAsync());
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
-    public async Task SetStreamActiveAndWaitAsync_NoConfirmation_ReturnsNull()
-    {
-        FakeObsServer server = new();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
-
-        Assert.IsNull(
-            await fake.Client.Stream.SetStreamActiveAndWaitAsync(
-                activate: false,
-                TimeSpan.FromMilliseconds(200)
-            )
-        );
-        CollectionAssert.Contains(server.Requests.ToList(), "StopStream");
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
     public async Task OutputSettingsAsync_TypedHelpers_RoundTrip()
     {
         FakeObsServer server = new();
         _ = server.Returns(
             "GetOutputSettings",
-            """{"outputSettings":{"path":"C:/clips","format_name":"mkv"}}"""
+            """{"outputSettings":{"path":"C:/clips","muxer_settings":"movflags=faststart"}}"""
         );
         JsonElement? sent = null;
         _ = server.OnRequest("SetOutputSettings", data =>
@@ -295,16 +177,13 @@ public sealed class GroupHelperTests
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
-        RecordOutputSettings? read = await fake.Client.Outputs.GetOutputSettingsAsync(
-            "adv_file_output",
-            HelperSettingsContext.Default.RecordOutputSettings
-        );
-        Assert.AreEqual("C:/clips", read?.Path);
+        FileOutputSettings read =
+            await fake.Client.Outputs.GetOutputSettingsAsync<FileOutputSettings>("adv_file_output");
+        Assert.AreEqual("C:/clips", read.Path);
 
         await fake.Client.Outputs.SetOutputSettingsAsync(
             "adv_file_output",
-            new RecordOutputSettings("D:/clips"),
-            HelperSettingsContext.Default.RecordOutputSettings
+            new FileOutputSettings { Path = "D:/clips" }
         );
         Assert.AreEqual("D:/clips", sent?.GetProperty("path").GetString());
     }
@@ -397,29 +276,26 @@ public sealed class GroupHelperTests
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
-        BrowserSourceSettings? read =
+        BrowserSourceSettings read =
             await fake.Client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("Web");
-        Assert.AreEqual("https://example.com", read?.Url);
+        Assert.AreEqual("https://example.com", read.Url);
 
-        BrowserSourceSettings? defaults =
-            await fake.Client.Inputs.GetInputDefaultSettingsAsync<BrowserSourceSettings>(
-                "browser_source"
-            );
-        Assert.AreEqual("https://obsproject.com", defaults?.Url);
+        BrowserSourceSettings defaults =
+            await fake.Client.Inputs.GetInputDefaultSettingsAsync<BrowserSourceSettings>();
+        Assert.AreEqual("https://obsproject.com", defaults.Url);
 
         await fake.Client.Inputs.SetInputSettingsAsync(
             "Web",
-            new BrowserSourceSettings(Url: "https://example.net")
+            new BrowserSourceSettings { Url = "https://example.net" }
         );
         Assert.AreEqual("https://example.net", sent?.GetProperty("url").GetString());
 
-        CreateInputResponseData? created = await fake.Client.Inputs.CreateInputAsync(
-            "browser_source",
+        CreateInputResponseData created = await fake.Client.Inputs.CreateInputAsync(
+            "Live",
             "Web 2",
-            new BrowserSourceSettings(Url: "https://example.org"),
-            sceneName: "Live"
+            new BrowserSourceSettings { Url = "https://example.org" }
         );
-        Assert.AreEqual(3, created?.SceneItemId);
+        Assert.AreEqual(3, created.SceneItemId);
     }
 
     [TestMethod]
@@ -450,31 +326,28 @@ public sealed class GroupHelperTests
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
-        ColorCorrectionFilterSettings? read =
+        ColorCorrectionFilterSettings read =
             await fake.Client.Filters.GetSourceFilterSettingsAsync<ColorCorrectionFilterSettings>(
                 "Cam",
                 "Grade"
             );
-        Assert.AreEqual(0.5, read?.Opacity);
+        Assert.AreEqual(0.5, read.Opacity);
 
-        ColorCorrectionFilterSettings? defaults =
-            await fake.Client.Filters.GetSourceFilterDefaultSettingsAsync<ColorCorrectionFilterSettings>(
-                "color_filter_v2"
-            );
-        Assert.AreEqual(1.0, defaults?.Opacity);
+        ColorCorrectionFilterSettings defaults =
+            await fake.Client.Filters.GetSourceFilterDefaultSettingsAsync<ColorCorrectionFilterSettings>();
+        Assert.AreEqual(1.0, defaults.Opacity);
 
         await fake.Client.Filters.SetSourceFilterSettingsAsync(
             "Cam",
             "Grade",
-            new ColorCorrectionFilterSettings(Opacity: 0.25)
+            new ColorCorrectionFilterSettings { Opacity = 0.25 }
         );
         Assert.AreEqual(0.25, sentSettings?.GetProperty("opacity").GetDouble());
 
         await fake.Client.Filters.CreateSourceFilterAsync(
             "Cam",
             "Grade 2",
-            "color_filter_v2",
-            new ColorCorrectionFilterSettings(Opacity: 0.75)
+            new ColorCorrectionFilterSettings { Opacity = 0.75 }
         );
         Assert.AreEqual(0.75, createdSettings?.GetProperty("opacity").GetDouble());
     }
@@ -512,9 +385,7 @@ public sealed class GroupHelperTests
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    [DataRow((int)RequestStatusCode.ResourceNotFound)]
-    [DataRow((int)RequestStatusCode.InvalidRequestField)]
-    public async Task EnsureActiveAsync_UnknownName_ReturnsFalse(int code)
+    public async Task EnsureActiveAsync_UnknownName_ReturnsFalse()
     {
         FakeObsServer server = new();
         _ = server.Returns(
@@ -525,13 +396,13 @@ public sealed class GroupHelperTests
             "GetProfileList",
             """{"currentProfileName":"Stream","profiles":["Stream"]}"""
         );
-        _ = server.Fails("SetCurrentSceneCollection", code);
-        _ = server.Fails("SetCurrentProfile", code);
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
         Assert.IsFalse(await fake.Client.Config.EnsureSceneCollectionActiveAsync("Absent"));
         Assert.IsFalse(await fake.Client.Config.EnsureProfileActiveAsync("Absent"));
+        Assert.DoesNotContain("SetCurrentSceneCollection", server.Requests.ToList());
+        Assert.DoesNotContain("SetCurrentProfile", server.Requests.ToList());
     }
 
     [TestMethod]
@@ -552,13 +423,12 @@ public sealed class GroupHelperTests
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
-        RtmpCommonStreamServiceSettings? read =
+        RtmpCommonStreamServiceSettings read =
             await fake.Client.Config.GetStreamServiceSettingsAsync<RtmpCommonStreamServiceSettings>();
-        Assert.AreEqual("live_1", read?.Key);
+        Assert.AreEqual("live_1", read.Key);
 
         await fake.Client.Config.SetStreamServiceSettingsAsync(
-            "rtmp_common",
-            new RtmpCommonStreamServiceSettings(Server: "auto", Key: "live_2")
+            new RtmpCommonStreamServiceSettings { Server = "auto", Key = "live_2" }
         );
         Assert.AreEqual("live_2", sent?.GetProperty("key").GetString());
     }
@@ -582,14 +452,11 @@ public sealed class GroupHelperTests
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
         SwipeTransitionSettings? read =
-            await fake.Client.Transitions.GetCurrentSceneTransitionSettingsAsync(
-                HelperSettingsContext.Default.SwipeTransitionSettings
-            );
-        Assert.AreEqual("left", read?.Direction);
+            await fake.Client.Transitions.GetCurrentSceneTransitionSettingsAsync<SwipeTransitionSettings>();
+        Assert.AreEqual(TransitionDirection.Left, read?.Direction);
 
         await fake.Client.Transitions.SetCurrentSceneTransitionSettingsAsync(
-            new SwipeTransitionSettings("right"),
-            HelperSettingsContext.Default.SwipeTransitionSettings
+            new SwipeTransitionSettings { Direction = TransitionDirection.Right }
         );
         Assert.AreEqual("right", sent?.GetProperty("direction").GetString());
     }
@@ -618,18 +485,20 @@ public sealed class GroupHelperTests
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    public async Task SourceExistsAsync_Name_ChecksInputsThenScenes()
+    public async Task SourceExistsAsync_Name_ChecksInputsScenesAndGroups()
     {
         FakeObsServer server = ServerWithScenes();
         _ = server.Returns(
             "GetInputList",
             """{"inputs":[{"inputName":"Mic","inputUuid":"i","inputKind":"wasapi_input_capture","unversionedInputKind":"wasapi_input_capture"}]}"""
         );
+        _ = server.Returns("GetGroupList", """{"groups":["Band"]}""");
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
         Assert.IsTrue(await fake.Client.Sources.SourceExistsAsync("Mic"), "an input counts");
         Assert.IsTrue(await fake.Client.Sources.SourceExistsAsync("Live"), "a scene counts too");
+        Assert.IsTrue(await fake.Client.Sources.SourceExistsAsync("Band"), "and so does a group");
         Assert.IsFalse(await fake.Client.Sources.SourceExistsAsync("Absent"));
     }
 
@@ -648,22 +517,20 @@ public sealed class GroupHelperTests
             image,
             await fake.Client.Sources.GetSourceScreenshotBytesAsync("Cam")
         );
-        CollectionAssert.AreEqual(
-            image,
-            await fake.Client.Sources.GetSourceScreenshotOnCanvasBytesAsync("Cam")
-        );
     }
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    public async Task GetSourceScreenshotBytesAsync_UnknownSource_ReturnsNull()
+    public async Task GetSourceScreenshotBytesAsync_UnknownSource_Throws()
     {
         FakeObsServer server = new();
         _ = server.Fails("GetSourceScreenshot", (int)RequestStatusCode.ResourceNotFound);
 
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
-        Assert.IsNull(await fake.Client.Sources.GetSourceScreenshotBytesAsync("Absent"));
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketRequestException>(() =>
+            fake.Client.Sources.GetSourceScreenshotBytesAsync("Absent")
+        );
     }
 
     [TestMethod]
@@ -717,19 +584,3 @@ public sealed class GroupHelperTests
 
     #endregion
 }
-
-/// <summary>An output settings shape a consumer would define, with no library registration.</summary>
-/// <param name="Path">Where the output writes.</param>
-internal sealed record RecordOutputSettings(
-    [property: JsonPropertyName("path")] string? Path = null
-);
-
-/// <summary>A transition settings shape a consumer would define.</summary>
-/// <param name="Direction">The direction the swipe runs in.</param>
-internal sealed record SwipeTransitionSettings(
-    [property: JsonPropertyName("direction")] string? Direction = null
-);
-
-[JsonSerializable(typeof(RecordOutputSettings))]
-[JsonSerializable(typeof(SwipeTransitionSettings))]
-internal sealed partial class HelperSettingsContext : JsonSerializerContext { }

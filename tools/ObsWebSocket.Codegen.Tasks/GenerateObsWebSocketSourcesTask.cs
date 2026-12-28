@@ -9,6 +9,10 @@ public sealed class GenerateObsWebSocketSourcesTask : Microsoft.Build.Utilities.
     [Required]
     public string ProtocolPath { get; set; } = string.Empty;
 
+    /// <summary>The checked-in settings of OBS's own sources and filters.</summary>
+    [Required]
+    public string SettingsPath { get; set; } = string.Empty;
+
     /// <summary>The directory the sources are written to.</summary>
     [Required]
     public string OutputDirectory { get; set; } = string.Empty;
@@ -28,6 +32,7 @@ public sealed class GenerateObsWebSocketSourcesTask : Microsoft.Build.Utilities.
         int exitCode = ProtocolCodegenRunner
             .GenerateAsync(
                 protocolPath: ProtocolPath,
+                settingsPath: SettingsPath,
                 outputDirectory: OutputDirectory,
                 refreshCommit: RefreshCommit,
                 cancellationToken: CancellationToken.None,

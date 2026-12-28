@@ -85,7 +85,7 @@ internal sealed class ObsCommands(ObsWebSocketClient client)
             new(),
             cancellationToken
         );
-        foreach (SceneStub scene in list.Scenes ?? [])
+        foreach (ObsScene scene in list.Scenes ?? [])
         {
             Console.WriteLine(
                 scene.SceneName == list.CurrentProgramSceneName
@@ -117,10 +117,9 @@ internal sealed class ObsCommands(ObsWebSocketClient client)
         CancellationToken cancellationToken
     )
     {
-        bool visible = await client.SceneItems.SetSceneItemEnabledAsync(
+        bool visible = await client.SceneItems.ToggleSceneItemEnabledAsync(
             scene,
             source,
-            isEnabled: null,
             cancellationToken
         );
         Console.WriteLine(visible ? $"{source} is visible." : $"{source} is hidden.");

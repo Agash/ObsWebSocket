@@ -1,13 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Microsoft.Extensions.Logging;
-using ObsWebSocket.Core.Events;
-using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 
@@ -31,7 +23,6 @@ public readonly partial struct GeneralGroup
     )
     {
         ArgumentException.ThrowIfNullOrEmpty(hotkeyName);
-        client.EnsureConnected();
 
         await client
             .General.TriggerHotkeyByNameAsync(
@@ -69,13 +60,8 @@ public readonly partial struct GeneralGroup
         ArgumentException.ThrowIfNullOrEmpty(requestType);
         ArgumentNullException.ThrowIfNull(requestTypeInfo);
         ArgumentNullException.ThrowIfNull(responseTypeInfo);
-        client.EnsureConnected();
 
-        JsonElement data = ObsWebSocketClientOperations.SerializeFreeForm(
-            requestData,
-            requestTypeInfo,
-            "requestData"
-        );
+        JsonElement data = ObsFreeForm.Write(requestData, requestTypeInfo, "requestData");
 
         CallVendorRequestResponseData response = await client
             .General.CallVendorRequestAsync(
@@ -108,13 +94,8 @@ public readonly partial struct GeneralGroup
     )
     {
         ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
 
-        JsonElement data = ObsWebSocketClientOperations.SerializeFreeForm(
-            eventData,
-            typeInfo,
-            "eventData"
-        );
+        JsonElement data = ObsFreeForm.Write(eventData, typeInfo, "eventData");
 
         await client
             .General.BroadcastCustomEventAsync(

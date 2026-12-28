@@ -74,14 +74,28 @@ with `protocol.json` and `protocol.lock.json`, and run the integration tests
 against a live OBS before opening the pull request: a refresh is the change
 most likely to alter a field's order, width or nullability, and that is not visible to the compiler.
 
-## Checking the stub types
+## The settings of sources and filters
 
-`protocol.json` describes 14 array fields only as `Array<Object>`; their shape exists only in the C++ code of
-obs-websocket. `ObsWebSocket.StubAudit` compares our types with those sources and reports fields that are missing,
-unused or too narrow. It needs local clones and exits non-zero when a field is missing or too narrow:
+The protocol does not describe the settings of inputs, filters, transitions, outputs and stream services.
+`obs-settings.json` does: their kinds, keys, types, defaults and ranges, as the source of OBS has them at the commit
+it names. The types in `ObsWebSocket.Core.Settings` are generated from it. After a change to the file, regenerate:
 
 ```bash
-dotnet run --project tools/ObsWebSocket.StubAudit -- /path/to/obs-websocket /path/to/obs-studio
+dotnet build src/ObsWebSocket.Core -p:ObsCodegenForceRegeneration=true
+```
+
+`ObsWebSocket.SourceAudit` compares the file with the source of OBS and reports kinds and settings that are missing or
+gone, and types, defaults and ranges that differ. Run it after moving to a newer OBS. What is left out on purpose stands
+in `ignored` and `unmodeled`, with the reason. The integration tests compare the defaults with a running OBS as well.
+
+## Checking the hand-written types
+
+`protocol.json` describes 14 array fields only as `Array<Object>`; their shape exists only in the C++ code of
+obs-websocket. `ObsWebSocket.SourceAudit` compares our types with those sources and reports fields that are missing,
+unused or too narrow. It needs a clone of obs-studio with its submodules, and exits non-zero when anything is off:
+
+```bash
+dotnet run --project tools/ObsWebSocket.SourceAudit -- obs-settings.json /path/to/obs-studio
 ```
 
 ## Tests

@@ -3,8 +3,7 @@ using ObsWebSocket.Core;
 namespace ObsWebSocket.Tests;
 
 /// <summary>
-/// OBS returns screenshots as a data URI, not as bare Base64. Decoding the whole string
-/// throws, so the in-memory screenshot helper silently returned nothing for every call.
+/// OBS returns screenshots as a data URI, whose prefix has to go before the Base64 is decoded.
 /// </summary>
 [TestClass]
 public sealed class ScreenshotDecodeTests
@@ -32,5 +31,7 @@ public sealed class ScreenshotDecodeTests
 
     [TestMethod]
     public void DecodeImageData_WhenEmpty_Throws() =>
-        Assert.ThrowsExactly<ArgumentException>(() => SourcesGroup.DecodeImageData(""));
+        Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
+            SourcesGroup.DecodeImageData("")
+        );
 }

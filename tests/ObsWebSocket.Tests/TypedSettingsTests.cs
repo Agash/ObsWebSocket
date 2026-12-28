@@ -3,10 +3,9 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using MessagePack;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Core.Wire;
 using ObsWebSocket.Tests.Fakes;
 
@@ -30,27 +29,29 @@ internal sealed partial class TestConsumerSettingsJsonContext : JsonSerializerCo
 // ─────────────────────────────────────────────────────────────────────────────
 
 [TestClass]
-public class TypedSettingsTests
+public sealed class TypedSettingsTests
 {
+    private static JsonTypeInfo<T> TypeInfoOf<T>()
+        where T : class, IObsSettings<T> => T.TypeInfo;
+
     // ── Section 1: Direct serialization (no client infrastructure) ────────────
 
     [TestMethod]
     public void BrowserSourceSettings_SerializeToJson_ProducesCorrectKeys()
     {
-        JsonTypeInfo<BrowserSourceSettings> typeInfo = ObsWebSocketSettingsJsonContext
-            .Default
-            .BrowserSourceSettings;
-        BrowserSourceSettings settings = new(
-            Url: "https://example.com",
-            Width: 1920,
-            Height: 1080,
-            FpsCustom: false,
-            Fps: 30,
-            Css: "body { margin: 0; }",
-            RerouteAudio: true,
-            WebpageControlLevel: 5,
-            RestartWhenActive: true
-        );
+        JsonTypeInfo<BrowserSourceSettings> typeInfo = TypeInfoOf<BrowserSourceSettings>();
+        BrowserSourceSettings settings = new()
+        {
+            Url = "https://example.com",
+            Width = 1920,
+            Height = 1080,
+            FpsCustom = false,
+            Fps = 30,
+            Css = "body { margin: 0; }",
+            RerouteAudio = true,
+            PageAccess = BrowserPageAccess.Full,
+            RestartWhenActive = true,
+        };
 
         JsonElement element = JsonSerializer.SerializeToElement(settings, typeInfo);
 
@@ -68,10 +69,8 @@ public class TypedSettingsTests
     [TestMethod]
     public void BrowserSourceSettings_NullProperties_AreOmittedFromJson()
     {
-        JsonTypeInfo<BrowserSourceSettings> typeInfo = ObsWebSocketSettingsJsonContext
-            .Default
-            .BrowserSourceSettings;
-        BrowserSourceSettings settings = new(Url: "https://example.com"); // only Url set
+        JsonTypeInfo<BrowserSourceSettings> typeInfo = TypeInfoOf<BrowserSourceSettings>();
+        BrowserSourceSettings settings = new() { Url = "https://example.com" }; // only Url set
 
         JsonElement element = JsonSerializer.SerializeToElement(settings, typeInfo);
 
@@ -92,10 +91,8 @@ public class TypedSettingsTests
     [TestMethod]
     public void GainFilterSettings_SerializeToJson_ProducesCorrectKey()
     {
-        JsonTypeInfo<GainFilterSettings> typeInfo = ObsWebSocketSettingsJsonContext
-            .Default
-            .GainFilterSettings;
-        GainFilterSettings settings = new(Db: -6.0);
+        JsonTypeInfo<GainFilterSettings> typeInfo = TypeInfoOf<GainFilterSettings>();
+        GainFilterSettings settings = new() { Db = -6.0 };
 
         JsonElement element = JsonSerializer.SerializeToElement(settings, typeInfo);
 
@@ -120,18 +117,17 @@ public class TypedSettingsTests
     [TestMethod]
     public void BrowserSourceSettings_MsgPackRoundtrip_ThroughGetInputSettingsResponse()
     {
-        JsonTypeInfo<BrowserSourceSettings> typeInfo = ObsWebSocketSettingsJsonContext
-            .Default
-            .BrowserSourceSettings;
-        BrowserSourceSettings original = new(
-            Url: "https://example.com",
-            Width: 1920,
-            Height: 1080,
-            FpsCustom: false,
-            Fps: 30,
-            RerouteAudio: true,
-            WebpageControlLevel: 5
-        );
+        JsonTypeInfo<BrowserSourceSettings> typeInfo = TypeInfoOf<BrowserSourceSettings>();
+        BrowserSourceSettings original = new()
+        {
+            Url = "https://example.com",
+            Width = 1920,
+            Height = 1080,
+            FpsCustom = false,
+            Fps = 30,
+            RerouteAudio = true,
+            PageAccess = BrowserPageAccess.Full,
+        };
 
         JsonElement settingsElement = JsonSerializer.SerializeToElement(original, typeInfo);
         GetInputSettingsResponseData response = new(
@@ -156,16 +152,14 @@ public class TypedSettingsTests
         Assert.IsFalse(result.FpsCustom, "false bool? should survive MsgPack roundtrip");
         Assert.AreEqual(30, result.Fps);
         Assert.IsTrue(result.RerouteAudio);
-        Assert.AreEqual(5, result.WebpageControlLevel);
+        Assert.AreEqual(BrowserPageAccess.Full, result.PageAccess);
     }
 
     [TestMethod]
     public void GainFilterSettings_MsgPackRoundtrip_ThroughGetSourceFilterResponse()
     {
-        JsonTypeInfo<GainFilterSettings> typeInfo = ObsWebSocketSettingsJsonContext
-            .Default
-            .GainFilterSettings;
-        GainFilterSettings original = new(Db: -3.5);
+        JsonTypeInfo<GainFilterSettings> typeInfo = TypeInfoOf<GainFilterSettings>();
+        GainFilterSettings original = new() { Db = -3.5 };
 
         JsonElement settingsElement = JsonSerializer.SerializeToElement(original, typeInfo);
         GetSourceFilterResponseData response = new(
@@ -210,7 +204,7 @@ public class TypedSettingsTests
             options.Format = format
         );
         ObsWebSocketClient client = fake.Client;
-        BrowserSourceSettings browser = new(Url: "https://test.com", Width: 1280);
+        BrowserSourceSettings browser = new() { Url = "https://test.com", Width = 1280 };
         const string OwnJson = """{"custom_key":"abc","custom_count":99}""";
         const string BrowserJson = """{"url":"https://test.com","width":1280}""";
 
@@ -219,24 +213,17 @@ public class TypedSettingsTests
         await client.Inputs.SetInputSettingsAsync("Input", s_own, s_ownInfo, overlay: true);
         AssertSent("SetInputSettings", "inputSettings", OwnJson);
 
-        CreateInputResponseData? created = await client.Inputs.CreateInputAsync(
-            "browser_source",
+        CreateInputResponseData created = await client.Inputs.CreateInputAsync(
+            "Scene",
             "New",
-            browser,
-            sceneName: "Scene",
-            sceneItemEnabled: true
+            browser
         );
-        Assert.AreEqual(7, created!.SceneItemId);
+        Assert.AreEqual(7, created.SceneItemId);
         AssertSent("CreateInput", "inputSettings", BrowserJson);
-        _ = await client.Inputs.CreateInputAsync(
-            "custom",
-            "Own",
-            settings: s_own,
-            typeInfo: s_ownInfo
-        );
+        _ = await client.Inputs.CreateInputAsync("Scene", "Own", "custom", s_own, s_ownInfo);
         AssertSent("CreateInput", "inputSettings", OwnJson);
 
-        GainFilterSettings gain = new(Db: -12.5);
+        GainFilterSettings gain = new() { Db = -12.5 };
         await client.Filters.SetSourceFilterSettingsAsync("Source", "Gain", gain, overlay: true);
         AssertSent("SetSourceFilterSettings", "filterSettings", """{"db":-12.5}""");
         await client.Filters.SetSourceFilterSettingsAsync(
@@ -247,7 +234,7 @@ public class TypedSettingsTests
             overlay: true
         );
         AssertSent("SetSourceFilterSettings", "filterSettings", OwnJson);
-        await client.Filters.CreateSourceFilterAsync("Source", "Gain", "gain_filter", gain);
+        await client.Filters.CreateSourceFilterAsync("Source", "Gain", gain);
         AssertSent("CreateSourceFilter", "filterSettings", """{"db":-12.5}""");
         await client.Filters.CreateSourceFilterAsync("Source", "Own", "own", s_own, s_ownInfo);
         AssertSent("CreateSourceFilter", "filterSettings", OwnJson);
@@ -274,28 +261,18 @@ public class TypedSettingsTests
         );
         ObsWebSocketClient client = fake.Client;
 
-        BrowserSourceSettings? browser =
+        BrowserSourceSettings browser =
             await client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("Input");
-        Assert.AreEqual("https://obs.test", browser!.Url);
+        Assert.AreEqual("https://obs.test", browser.Url);
         Assert.IsNull(browser.FpsCustom);
         Assert.AreEqual(s_own, await client.Inputs.GetInputSettingsAsync("Input", s_ownInfo));
 
-        GainFilterSettings? gain =
+        GainFilterSettings gain =
             await client.Filters.GetSourceFilterSettingsAsync<GainFilterSettings>("Source", "Gain");
-        Assert.AreEqual(-6.5, gain!.Db);
+        Assert.AreEqual(-6.5, gain.Db);
         Assert.AreEqual(
             s_own,
             await client.Filters.GetSourceFilterSettingsAsync("Source", "Own", s_ownInfo)
-        );
-    }
-
-    [TestMethod]
-    public async Task SetInputSettingsAsync_UnregisteredType_ThrowsObsWebSocketException()
-    {
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(new FakeObsServer());
-
-        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketException>(() =>
-            fake.Client.Inputs.SetInputSettingsAsync("Input", s_own, overlay: true)
         );
     }
 }

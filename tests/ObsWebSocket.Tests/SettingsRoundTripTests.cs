@@ -1,93 +1,114 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using MessagePack;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
+using ObsWebSocket.Core;
+using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Settings;
+using ObsWebSocket.Core.Wire;
 
 namespace ObsWebSocket.Tests;
 
-/// <summary>
-/// The settings records exist to cross the wire, so every one of them is round tripped on both
-/// formats rather than trusting the shapes by inspection.
-/// </summary>
+/// <summary>Writes and reads every settings type with all of its properties set, in both wire formats.</summary>
 [TestClass]
 public sealed class SettingsRoundTripTests
 {
-    private static IEnumerable<Type> SettingsTypes =>
+    /// <summary>Gets the settings types of the library.</summary>
+    public static IEnumerable<TestDataRow<Type>> SettingsTypes =>
         typeof(GainFilterSettings)
             .Assembly.GetExportedTypes()
-            .Where(type =>
-                type is { IsClass: true, IsAbstract: false }
-                && type.Name.EndsWith("Settings", StringComparison.Ordinal)
-                && type.Namespace is not null
-                && (
-                    type.Namespace.EndsWith(".FilterSettings", StringComparison.Ordinal)
-                    || type.Namespace.EndsWith(".InputSettings", StringComparison.Ordinal)
-                )
-            );
-
-    public static IEnumerable<object[]> AllSettingsTypes =>
-        SettingsTypes.Select(type => new object[] { type });
+            .Where(type => type.IsSubclassOf(typeof(ObsSettings)))
+            .Select(type => new TestDataRow<Type>(type) { DisplayName = type.Name });
 
     [TestMethod]
-    public void SettingsTypes_Reflected_AllDiscovered() =>
-        Assert.IsGreaterThan(20, SettingsTypes.Count());
+    public void SettingsTypes_Library_AreAllTested() =>
+        Assert.IsGreaterThan(70, SettingsTypes.Count());
 
     [TestMethod]
-    [DynamicData(nameof(AllSettingsTypes))]
-    public void SettingsTypes_Json_RoundTrip(Type settingsType)
+    [DynamicData(nameof(SettingsTypes))]
+    public void Settings_EveryPropertySet_SurvivesBothFormats(Type settingsType) =>
+        _ = typeof(SettingsRoundTripTests)
+            .GetMethod(nameof(RoundTrip), BindingFlags.NonPublic | BindingFlags.Static)!
+            .MakeGenericMethod(settingsType)
+            .Invoke(null, null);
+
+    private static void RoundTrip<T>()
+        where T : class, IObsSettings<T>, new()
     {
-        object instance = CreateDefault(settingsType);
-
-        string json = JsonSerializer.Serialize(instance, settingsType);
-        object? restored = JsonSerializer.Deserialize(json, settingsType);
-
-        Assert.IsNotNull(restored);
-        Assert.AreEqual(instance, restored);
-        Assert.IsNotEmpty(instance.ToString()!);
-        Assert.AreEqual(instance.GetHashCode(), restored.GetHashCode());
-    }
-
-    // The settings records carry no MessagePack attributes, so they go through the contractless tail.
-    private static readonly MessagePackSerializerOptions s_contractless = new(
-        MessagePackFormatterFactory.Default.WithContractless()
-    );
-
-    [TestMethod]
-    [DynamicData(nameof(AllSettingsTypes))]
-    public void SettingsTypes_MessagePack_RoundTrip(Type settingsType)
-    {
-        object instance = CreateDefault(settingsType);
-
-        byte[] packed = MessagePackSerializer.Serialize(settingsType, instance, s_contractless);
-        object? restored = MessagePackSerializer.Deserialize(settingsType, packed, s_contractless);
-
-        Assert.IsNotNull(restored);
-    }
-
-    /// <summary>
-    /// Builds an instance from the longest constructor, leaving every optional parameter at its
-    /// default. The settings records are positional and all optional, so this reaches them all.
-    /// </summary>
-    private static object CreateDefault(Type settingsType)
-    {
-        ConstructorInfo constructor = settingsType
-            .GetConstructors()
-            .OrderByDescending(candidate => candidate.GetParameters().Length)
-            .First();
-
-        object?[] arguments =
+        Assert.IsNotEmpty(T.Kind);
+        T settings = new();
+        PropertyInfo[] properties =
         [
-            .. constructor
-                .GetParameters()
-                .Select(parameter =>
-                    parameter.HasDefaultValue ? parameter.DefaultValue
-                    : parameter.ParameterType.IsValueType
-                        ? Activator.CreateInstance(parameter.ParameterType)
-                    : null
-                ),
+            .. typeof(T)
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(property => property.IsDefined(typeof(JsonPropertyNameAttribute))),
         ];
+        foreach (PropertyInfo property in properties)
+        {
+            property.SetValue(settings, SampleOf(property.PropertyType));
+        }
 
-        return constructor.Invoke(arguments);
+        JsonNode written = JsonSerializer.SerializeToNode(settings, T.TypeInfo)!;
+        CollectionAssert.AreEquivalent(
+            properties
+                .Select(property => property.GetCustomAttribute<JsonPropertyNameAttribute>()!.Name)
+                .ToList(),
+            written.AsObject().Select(member => member.Key).ToList()
+        );
+
+        AssertSame(written, JsonSerializer.Deserialize(written, T.TypeInfo)!, T.TypeInfo);
+
+        byte[] packed = MessagePackSerializer.Serialize(
+            new GetInputSettingsResponseData(
+                inputSettings: JsonSerializer.SerializeToElement(settings, T.TypeInfo),
+                inputKind: T.Kind
+            ),
+            MessagePackWireFormat.Options
+        );
+        T unpacked = new ObsPayload(MessagePackWireFormat.Instance, packed)
+            .Read<GetInputSettingsResponseData>()!
+            .GetInputSettings(T.TypeInfo)!;
+        AssertSame(written, unpacked, T.TypeInfo);
+    }
+
+    private static void AssertSame<T>(JsonNode expected, T actual, JsonTypeInfo<T> typeInfo) =>
+        Assert.IsTrue(
+            JsonNode.DeepEquals(expected, JsonSerializer.SerializeToNode(actual, typeInfo)),
+            typeof(T).Name
+        );
+
+    private static object SampleOf(Type type)
+    {
+        Type value = Nullable.GetUnderlyingType(type) ?? type;
+        return value switch
+        {
+            _ when value == typeof(bool) => true,
+            _ when value == typeof(int) => 7,
+            _ when value == typeof(long) => 5_000_000_000,
+            _ when value == typeof(double) => 0.5,
+            _ when value == typeof(string) => "text",
+            _ when value == typeof(ObsColor) => new ObsColor(1, 2, 3, 4),
+            _ when value == typeof(ObsFrameRate) => new ObsFrameRate(60_000, 1001),
+            _ when value == typeof(ObsFontSettings) => new ObsFontSettings
+            {
+                Face = "Arial",
+                Style = "Bold",
+                Size = 256,
+                Effects = ObsFontEffects.Bold | ObsFontEffects.Underline,
+            },
+            _ when value.IsEnum => Enum.GetValues(value)
+                .GetValue(Enum.GetValues(value).Length - 1)!,
+            _ when value.IsAssignableFrom(typeof(List<ObsListFile>)) => new List<ObsListFile>
+            {
+                "a.png",
+                new("b.png", "u", Selected: true, Hidden: false),
+            },
+            _ => value
+                .GetProperties(BindingFlags.Public | BindingFlags.Static)
+                .First(property => property.PropertyType == value)
+                .GetValue(null)!,
+        };
     }
 }

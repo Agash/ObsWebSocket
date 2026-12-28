@@ -26,6 +26,7 @@ internal static partial class Emitter
         builder.AppendLine("#nullable enable");
         builder.AppendLine();
         builder.AppendLine("using System;");
+        builder.AppendLine("using ObsWebSocket.Core.Handles;");
         builder.AppendLine($"using {GeneratedCommonNamespace};");
         builder.AppendLine();
         builder.AppendLine($"namespace {ExtensionsNamespace};");

@@ -15,17 +15,49 @@ reads is not parsed.
 | `CallAsyncValue<T>("Name", data, typeInfo)` | `CallAsync(ObsRequest.Create("Name", data, typeInfo))` |
 | `new BatchRequestItem("Name", data)` | `ObsRequest.Create("Name", data)` |
 | `RequestResponsePayload<object>`, `BatchResults.Raw` | `ObsRequestResult`; `BatchResults` is the list |
-| `result.RequestStatus`, `result.GetDataJson()` | `result.Status`, `result.Data.ToJson()` |
+| `result.RequestStatus` | `result.Status`; `result.Data.ToJson()` gives the data as JSON |
 | `builder.Build()` | the `ObsBatchBuilder` is the list of its requests |
 | `RequestTimeoutMs` and the other options in milliseconds | `RequestTimeout` and so on, as `TimeSpan`; in configuration `"00:00:05"` |
-| `EventSubscriptions` as `uint`, `ReidentifyAsync(uint)` | the enum `EventSubscription` |
+| `ReidentifyAsync(uint?, int?)` | `ReidentifyAsync` with the enum `EventSubscription` and a `TimeSpan` |
 | `IWebSocketConnectionFactory`, `IWebSocketConnection` | `IObsConnector`, which returns an open `WebSocket` |
 | `new ObsWebSocketClient(logger, serializerFactory, options)` | `new ObsWebSocketClient(options)`; serializers are internal |
 | `InvalidOperationException` without a connection | `ObsWebSocketNotConnectedException` |
 | `SwitchSceneAsync`, `SwitchSceneAndWaitAsync` | `SwitchProgramSceneAsync`, `SwitchProgramSceneAndWaitAsync` |
+| `SceneStub`, `InputStub`, `SceneItemStub` and the other `...Stub` types | `ObsScene`, `ObsInput`, `ObsSceneItem` and so on |
+| `IObsHandle`, handles in `ObsWebSocket.Core` | the base record `ObsHandle`, handles in `ObsWebSocket.Core.Handles` |
+| `Width`, `Height`, `SourceWidth` and `SourceHeight` of the transform patch | removed; OBS computes them and ignores them when sent |
+| `new BrowserSourceSettings(Url: "...")` and the other settings, in `Protocol.Common.InputSettings`, `.FilterSettings` and `.StreamServiceSettings` | `new BrowserSourceSettings { Url = "..." }`, all in `ObsWebSocket.Core.Settings` |
+| `TextGdiPlusInputSettings`, `TextFreetype2InputSettings` | `TextGdiPlusSettings`, `TextFreetype2Settings` |
+| Numbers and texts for choices and colors, such as `WebpageControlLevel: 5` | types with names, such as `PageAccess = BrowserPageAccess.Full` and `ObsColor` |
+| `CreateInputAsync(kind, name, settings, sceneName: scene)` | `CreateInputAsync(scene, name, settings)`; the type knows its kind |
+| `CreateSourceFilterAsync(source, name, kind, settings)`, `SetStreamServiceSettingsAsync(type, settings)` | the same without the kind |
+| Helpers with your own type and no `JsonTypeInfo` | implement `IObsInputSettings<T>` and so on, or pass the `JsonTypeInfo<T>` |
+| Helpers with `sceneName`, `sceneUuid`, `inputName` and so on | one parameter of type `SceneHandle`, `InputHandle` or `SourceHandle`; a name converts by itself |
+| Settings helpers and `GetSourceScreenshotBytesAsync` returning `null` when OBS refused | they throw `ObsWebSocketRequestException` |
+| `SetSceneItemEnabledAsync(scene, source, null)` | `ToggleSceneItemEnabledAsync(scene, source)` |
+| `SceneItemNotFoundException` | `ObsWebSocketResourceNotFoundException` |
+| `transitionDurationMs` | `transitionDuration`, a `TimeSpan` |
+| `Set...ActiveAndWaitAsync` returning `null` without an answer | `ObsWebSocketTimeoutException` |
+| `GetSourceScreenshotOnCanvasBytesAsync` | `GetSourceScreenshotBytesAsync` |
 | `services.WithAutoConnect()` | `AddObsWebSocketClient().WithAutoConnect()` |
 
+### Added
+
+- Types for the settings of all inputs, filters and transitions that come with OBS on Windows, macOS and Linux, and
+  of the file, replay buffer and Spout outputs and the WHIP service: 80 in all. They hold every setting OBS reads,
+  document its default and range, and keep settings they do not know.
+- `IObsInputSettings<T>` and its siblings, with which settings of a plug-in work like those of the library.
+- `SendAndWaitForEventAsync` sends something and waits for the event that confirms it.
+
 ### Fixed
+
+- Several settings had a name OBS does not know, so setting them did nothing: the stretch option of the image mask,
+  the size of crop and scroll, the time of the delay filters, the detector of the expander and most of the options of
+  the text source on Windows.
+- `SetRecordActiveAndWaitAsync` and its siblings returned while the output was still starting, and asked OBS to start
+  what was running, which it refuses. When the request failed, they kept waiting.
+- `SourceExistsAsync` answered no when OBS refused to say, and did not know groups.
+- `SwitchProgramSceneAsync` ignored a duration given without a transition.
 
 - `ConnectAsync` had a hidden time limit over all attempts and gave up before `MaxReconnectAttempts` was reached.
 - `WithAutoConnect` held up the start of the host until OBS answered.
@@ -35,4 +67,5 @@ reads is not parsed.
 - Canceling a request while it was sent could end the connection.
 - After a change to invalid options every request failed. The last valid ones stay in use.
 - The metric `obsws.events.dropped` was not recorded on the meter factory of the application.
+- `ToPatch()` of a scene item without bounds gave a patch that OBS refused.
 - A request that OBS refuses is no longer also logged as an error; the exception says it.

@@ -1,76 +1,65 @@
-using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Microsoft.Extensions.Logging;
-using ObsWebSocket.Core.Events;
-using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Settings;
 
 namespace ObsWebSocket.Core;
 
-/// <summary>
-/// Conveniences for the <c>Config</c> category, alongside its generated requests.
-/// </summary>
+/// <summary>Conveniences for the <c>Config</c> category, alongside its generated requests.</summary>
 public readonly partial struct ConfigGroup
 {
-    /// <summary>
-    /// Gets the current stream service settings as a strongly-typed object. The service type string is discarded.
-    /// </summary>
-    /// <typeparam name="T">The C# type to deserialize stream service settings into.</typeparam>
-    /// <param name="typeInfo">The <see cref="JsonTypeInfo{T}"/> for <typeparamref name="T"/>.</param>
+    /// <summary>Gets the settings of the stream service.</summary>
+    /// <typeparam name="T">The settings type of the service's kind.</typeparam>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The deserialized stream service settings, or <see langword="null"/> if no settings are present.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<T?> GetStreamServiceSettingsAsync<T>(
+    /// <returns>The settings.</returns>
+    /// <exception cref="ObsWebSocketSerializationException">The settings do not have that shape.</exception>
+    public Task<T> GetStreamServiceSettingsAsync<T>(CancellationToken cancellationToken = default)
+        where T : class, IObsStreamServiceSettings<T> =>
+        GetStreamServiceSettingsAsync(T.TypeInfo, cancellationToken);
+
+    /// <summary>Gets the settings of the stream service.</summary>
+    /// <typeparam name="T">The type to read the settings as.</typeparam>
+    /// <param name="typeInfo">What reads <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The settings.</returns>
+    /// <exception cref="ObsWebSocketSerializationException">The settings do not have that shape.</exception>
+    public async Task<T> GetStreamServiceSettingsAsync<T>(
         JsonTypeInfo<T> typeInfo,
         CancellationToken cancellationToken = default
     )
         where T : class
     {
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
-        GetStreamServiceSettingsResponseData? response = await client
-            .Config.GetStreamServiceSettingsAsync(cancellationToken: cancellationToken)
+        GetStreamServiceSettingsResponseData response = await client
+            .Config.GetStreamServiceSettingsAsync(cancellationToken)
             .ConfigureAwait(false);
-
-        return response?.StreamServiceSettings is not { } element
-            ? null
-            : JsonSerializer.Deserialize(element, typeInfo);
+        return ObsFreeForm.Required(
+            response.GetStreamServiceSettings(typeInfo),
+            "streamServiceSettings"
+        );
     }
 
-    /// <summary>
-    /// Gets the current stream service settings as a strongly-typed object. The type must be registered in <c>ObsWebSocketJsonContext</c>.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the stream service settings. Must be a library-registered settings type.</typeparam>
+    /// <summary>Sets the stream service and its settings.</summary>
+    /// <typeparam name="T">The settings type of the service's kind, which also says the kind.</typeparam>
+    /// <param name="settings">The settings.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The deserialized stream service settings, or <see langword="null"/> if no settings are present.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public Task<T?> GetStreamServiceSettingsAsync<T>(CancellationToken cancellationToken = default)
-        where T : class
-    {
-        JsonTypeInfo<T> typeInfo = ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>();
-        return client.Config.GetStreamServiceSettingsAsync(typeInfo, cancellationToken);
-    }
+    /// <returns>A task that completes when OBS has taken the settings.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because it is streaming.</exception>
+    public Task SetStreamServiceSettingsAsync<T>(
+        T settings,
+        CancellationToken cancellationToken = default
+    )
+        where T : class, IObsStreamServiceSettings<T> =>
+        SetStreamServiceSettingsAsync(T.Kind, settings, T.TypeInfo, cancellationToken);
 
-    /// <summary>
-    /// Sets the current stream service settings from a strongly-typed object.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the stream service settings.</typeparam>
-    /// <param name="streamServiceType">The stream service type identifier (e.g., "rtmp_custom", "rtmp_common").</param>
-    /// <param name="settings">The settings to apply.</param>
-    /// <param name="typeInfo">The <see cref="JsonTypeInfo{T}"/> for <typeparamref name="T"/>.</param>
+    /// <summary>Sets the stream service and its settings.</summary>
+    /// <typeparam name="T">The type of the settings.</typeparam>
+    /// <param name="streamServiceType">The kind of the service.</param>
+    /// <param name="settings">The settings.</param>
+    /// <param name="typeInfo">What writes <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task SetStreamServiceSettingsAsync<T>(
+    /// <returns>A task that completes when OBS has taken the settings.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because it is streaming.</exception>
+    public Task SetStreamServiceSettingsAsync<T>(
         string streamServiceType,
         T settings,
         JsonTypeInfo<T> typeInfo,
@@ -79,177 +68,92 @@ public readonly partial struct ConfigGroup
         where T : class
     {
         ArgumentException.ThrowIfNullOrEmpty(streamServiceType);
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
-        JsonElement settingsElement = ObsWebSocketClientOperations.SerializeFreeForm(
-            settings,
-            typeInfo,
-            "streamServiceSettings"
-        );
-
-        await client
-            .Config.SetStreamServiceSettingsAsync(
-                new SetStreamServiceSettingsRequestData(
-                    streamServiceType: streamServiceType,
-                    streamServiceSettings: settingsElement
-                ),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Sets the current stream service settings from a strongly-typed object. The type must be registered in <c>ObsWebSocketJsonContext</c>.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the stream service settings. Must be a library-registered settings type.</typeparam>
-    /// <param name="streamServiceType">The stream service type identifier (e.g., "rtmp_custom", "rtmp_common").</param>
-    /// <param name="settings">The settings to apply.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public Task SetStreamServiceSettingsAsync<T>(
-        string streamServiceType,
-        T settings,
-        CancellationToken cancellationToken = default
-    )
-        where T : class
-    {
-        JsonTypeInfo<T> typeInfo = ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>();
+        ArgumentNullException.ThrowIfNull(settings);
         return client.Config.SetStreamServiceSettingsAsync(
-            streamServiceType,
-            settings,
-            typeInfo,
+            new SetStreamServiceSettingsRequestData(
+                streamServiceType: streamServiceType,
+                streamServiceSettings: ObsFreeForm.Write(
+                    settings,
+                    typeInfo,
+                    "streamServiceSettings"
+                )
+            ),
             cancellationToken
         );
     }
 
-    /// <summary>
-    /// Ensures the specified Scene Collection is currently active. If not, attempts to switch to it.
-    /// </summary>
-    /// <param name="targetSceneCollectionName">The name of the desired scene collection.</param>
+    /// <summary>Switches to a scene collection, unless it is the current one.</summary>
+    /// <param name="sceneCollectionName">The name of the scene collection.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>True if the target scene collection is active after the call; false if the switch failed (e.g., not found).</returns>
-    /// <exception cref="ObsWebSocketException">Thrown for unexpected OBS errors during the process.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
+    /// <returns><see langword="false"/> when OBS has no scene collection of that name.</returns>
     public async Task<bool> EnsureSceneCollectionActiveAsync(
-        string targetSceneCollectionName,
+        string sceneCollectionName,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(targetSceneCollectionName);
-        client.EnsureConnected();
-
-        GetSceneCollectionListResponseData? currentResponse = await client
-            .Config.GetSceneCollectionListAsync(cancellationToken: cancellationToken)
+        ArgumentException.ThrowIfNullOrEmpty(sceneCollectionName);
+        GetSceneCollectionListResponseData collections = await client
+            .Config.GetSceneCollectionListAsync(cancellationToken)
             .ConfigureAwait(false);
-
-        if (
-            string.Equals(
-                currentResponse?.CurrentSceneCollectionName,
-                targetSceneCollectionName,
-                StringComparison.Ordinal
-            )
-        )
+        if (!collections.SceneCollections.Contains(sceneCollectionName))
         {
-            return true; // Already active
+            return false;
         }
 
-        // Need to switch
-        try
+        if (collections.CurrentSceneCollectionName != sceneCollectionName)
         {
             await client
                 .Config.SetCurrentSceneCollectionAsync(
                     new SetCurrentSceneCollectionRequestData(
-                        sceneCollectionName: targetSceneCollectionName
+                        sceneCollectionName: sceneCollectionName
                     ),
-                    cancellationToken: cancellationToken
+                    cancellationToken
                 )
                 .ConfigureAwait(false);
-            return true; // Switch command sent successfully
         }
-        // OBS answers a name it does not know with either status, depending on the request.
-        catch (ObsWebSocketRequestException ex)
-            when (ex.StatusCode
-                    is RequestStatusCode.ResourceNotFound
-                        or RequestStatusCode.InvalidRequestField
-            )
-        {
-            client._logger.LogSceneCollectionNotFound(targetSceneCollectionName);
-            return false; // Switch failed because target doesn't exist
-        }
-        // Let other exceptions propagate
+
+        return true;
     }
 
-    /// <summary>
-    /// Ensures the specified Profile is currently active. If not, attempts to switch to it.
-    /// </summary>
-    /// <param name="targetProfileName">The name of the desired profile.</param>
+    /// <summary>Switches to a profile, unless it is the current one.</summary>
+    /// <param name="profileName">The name of the profile.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>True if the target profile is active after the call; false if the switch failed (e.g., not found).</returns>
-    /// <exception cref="ObsWebSocketException">Thrown for unexpected OBS errors during the process.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
+    /// <returns><see langword="false"/> when OBS has no profile of that name.</returns>
     public async Task<bool> EnsureProfileActiveAsync(
-        string targetProfileName,
+        string profileName,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(targetProfileName);
-        client.EnsureConnected();
-
-        GetProfileListResponseData? currentResponse = await client
-            .Config.GetProfileListAsync(cancellationToken: cancellationToken)
+        ArgumentException.ThrowIfNullOrEmpty(profileName);
+        GetProfileListResponseData profiles = await client
+            .Config.GetProfileListAsync(cancellationToken)
             .ConfigureAwait(false);
-
-        if (
-            string.Equals(
-                currentResponse?.CurrentProfileName,
-                targetProfileName,
-                StringComparison.Ordinal
-            )
-        )
+        if (!profiles.Profiles.Contains(profileName))
         {
-            return true; // Already active
+            return false;
         }
 
-        // Need to switch
-        try
+        if (profiles.CurrentProfileName != profileName)
         {
             await client
                 .Config.SetCurrentProfileAsync(
-                    new SetCurrentProfileRequestData(profileName: targetProfileName),
-                    cancellationToken: cancellationToken
+                    new SetCurrentProfileRequestData(profileName: profileName),
+                    cancellationToken
                 )
                 .ConfigureAwait(false);
-            return true; // Switch command sent successfully
         }
-        // OBS answers a name it does not know with either status, depending on the request.
-        catch (ObsWebSocketRequestException ex)
-            when (ex.StatusCode
-                    is RequestStatusCode.ResourceNotFound
-                        or RequestStatusCode.InvalidRequestField
-            )
-        {
-            client._logger.LogProfileNotFound(targetProfileName);
-            return false; // Switch failed because target doesn't exist
-        }
-        // Let other exceptions propagate
+
+        return true;
     }
 
-    /// <summary>
-    /// Reads a persistent data slot as a caller-defined type.
-    /// </summary>
-    /// <typeparam name="T">The type the slot holds.</typeparam>
-    /// <param name="realm">
-    /// <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c>, or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c> for data
-    /// kept with the current profile.
-    /// </param>
-    /// <param name="slotName">The slot to read.</param>
-    /// <param name="typeInfo">Metadata for <typeparamref name="T"/>, typically from your own <c>JsonSerializerContext</c>.</param>
+    /// <summary>Reads a value from the persistent data of OBS.</summary>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="realm">Where the value is: for all of OBS or for the current profile.</param>
+    /// <param name="slotName">The name of the value.</param>
+    /// <param name="typeInfo">What reads <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The slot's value, or <see langword="default"/> when the slot is empty.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or the value does not have that shape.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
+    /// <returns>The value, or <see langword="null"/> when there is none.</returns>
+    /// <exception cref="ObsWebSocketSerializationException">The value does not have that shape.</exception>
     public async Task<T?> GetPersistentDataAsync<T>(
         string realm,
         string slotName,
@@ -259,38 +163,24 @@ public readonly partial struct ConfigGroup
     {
         ArgumentException.ThrowIfNullOrEmpty(realm);
         ArgumentException.ThrowIfNullOrEmpty(slotName);
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
         GetPersistentDataResponseData response = await client
             .Config.GetPersistentDataAsync(
                 new GetPersistentDataRequestData(realm: realm, slotName: slotName),
                 cancellationToken
             )
             .ConfigureAwait(false);
-
         return response.GetSlotValue(typeInfo);
     }
 
-    /// <summary>
-    /// Writes a caller-defined value to a persistent data slot.
-    /// </summary>
-    /// <remarks>
-    /// OBS treats a null value as a missing one and rejects the request, so a slot cannot be
-    /// cleared, only overwritten.
-    /// </remarks>
-    /// <typeparam name="T">The type to store.</typeparam>
-    /// <param name="realm">
-    /// <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c>, or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c> for data
-    /// kept with the current profile.
-    /// </param>
-    /// <param name="slotName">The slot to write.</param>
-    /// <param name="value">The value to store.</param>
-    /// <param name="typeInfo">Metadata for <typeparamref name="T"/>, typically from your own <c>JsonSerializerContext</c>.</param>
+    /// <summary>Writes a value into the persistent data of OBS.</summary>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="realm">Where the value goes: for all of OBS or for the current profile.</param>
+    /// <param name="slotName">The name of the value.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="typeInfo">What writes <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task SetPersistentDataAsync<T>(
+    /// <returns>A task that completes when OBS has stored the value.</returns>
+    public Task SetPersistentDataAsync<T>(
         string realm,
         string slotName,
         T value,
@@ -300,24 +190,13 @@ public readonly partial struct ConfigGroup
     {
         ArgumentException.ThrowIfNullOrEmpty(realm);
         ArgumentException.ThrowIfNullOrEmpty(slotName);
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
-        JsonElement slotValue = ObsWebSocketClientOperations.SerializeFreeForm(
-            value,
-            typeInfo,
-            "slotValue"
+        return client.Config.SetPersistentDataAsync(
+            new SetPersistentDataRequestData(
+                realm: realm,
+                slotName: slotName,
+                slotValue: ObsFreeForm.Write(value, typeInfo, "slotValue")
+            ),
+            cancellationToken
         );
-
-        await client
-            .Config.SetPersistentDataAsync(
-                new SetPersistentDataRequestData(
-                    realm: realm,
-                    slotName: slotName,
-                    slotValue: slotValue
-                ),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
     }
 }

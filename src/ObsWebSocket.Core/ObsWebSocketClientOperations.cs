@@ -1,83 +1,162 @@
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Core.Events;
+using ObsWebSocket.Core.Protocol;
+using ObsWebSocket.Core.Protocol.Generated;
 
 namespace ObsWebSocket.Core;
 
 /// <summary>
-/// Client level extensions that do not belong to one protocol category, alongside the generated
-/// <c>WaitForEventAsync</c>. Everything category scoped lives on the category group instead, so
-/// <c>client.Scenes</c>, <c>client.Inputs</c> and the rest are where those methods are found.
+/// The client level conveniences: waiting for an event, alone or together with the request that causes it. That
+/// belongs to no protocol category, so it is on the client.
 /// </summary>
-public static partial class ObsWebSocketClientOperations
+public static class ObsWebSocketClientOperations
 {
-    private static readonly JsonSerializerOptions s_helperJsonOptions = CreateHelperOptions();
-
-    private static JsonSerializerOptions CreateHelperOptions() =>
-        new(ObsWebSocketJsonContext.Default.Options)
-        {
-            TypeInfoResolver = JsonTypeInfoResolver.Combine(
-                ObsWebSocketJsonContext.Default,
-                ObsWebSocketSettingsJsonContext.Default
-            ),
-        };
-
-    /// <summary>
-    /// Resolves the source generated metadata for a settings type the library knows about.
-    /// </summary>
-    /// <typeparam name="T">The settings type to resolve.</typeparam>
-    /// <exception cref="ObsWebSocketException">
-    /// Thrown when the type is not registered in either generated context, since serializing it
-    /// would otherwise fall back to reflection and break under trimming.
-    /// </exception>
-    internal static JsonTypeInfo<T> GetRegisteredTypeInfo<T>()
-        where T : class
+    extension(ObsWebSocketClient client)
     {
-        JsonTypeInfo<T>? typeInfo;
-        try
-        {
-            typeInfo = s_helperJsonOptions.GetTypeInfo(typeof(T)) as JsonTypeInfo<T>;
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException)
-        {
-            throw new ObsWebSocketException(NotRegistered<T>(), ex);
-        }
-
-        return typeInfo ?? throw new ObsWebSocketException(NotRegistered<T>());
-    }
-
-    /// <summary>
-    /// Serializes a caller's value for a free-form request field, reporting a failure as this
-    /// library's serialization exception rather than letting the serializer's own escape.
-    /// </summary>
-    /// <typeparam name="T">The value's type.</typeparam>
-    /// <param name="value">The value to send.</param>
-    /// <param name="typeInfo">Metadata for <typeparamref name="T"/>.</param>
-    /// <param name="field">The protocol field the value is for, for the message.</param>
-    /// <exception cref="ObsWebSocketSerializationException">Thrown when the value cannot be serialized.</exception>
-    internal static JsonElement SerializeFreeForm<T>(
-        T value,
-        JsonTypeInfo<T> typeInfo,
-        string field
-    )
-    {
-        ArgumentNullException.ThrowIfNull(typeInfo);
-
-        try
-        {
-            return JsonSerializer.SerializeToElement(value, typeInfo);
-        }
-        catch (Exception ex)
-            when (ex is JsonException or NotSupportedException or InvalidOperationException)
-        {
-            throw new ObsWebSocketSerializationException(
-                $"Could not serialize {typeof(T).Name} for '{field}'.",
-                ex
+        /// <summary>
+        /// Waits for the next occurrence of a typed OBS event, with no timeout. The wait ends only
+        /// when the event arrives or <paramref name="cancellationToken"/> fires.
+        /// </summary>
+        /// <typeparam name="TEventArgs">The event args type to wait for.</typeparam>
+        /// <param name="cancellationToken">A token to cancel the wait.</param>
+        /// <returns>The event args.</returns>
+        public Task<TEventArgs> WaitForEventAsync<TEventArgs>(
+            CancellationToken cancellationToken = default
+        )
+            where TEventArgs : ObsEventArgs =>
+            client.WaitForEventAsync<TEventArgs>(
+                static _ => true,
+                Timeout.InfiniteTimeSpan,
+                cancellationToken
             );
+
+        /// <summary>
+        /// Waits for the next occurrence of a typed OBS event, giving up after <paramref name="timeout"/>.
+        /// </summary>
+        /// <typeparam name="TEventArgs">The event args type to wait for.</typeparam>
+        /// <param name="timeout">How long to wait before giving up.</param>
+        /// <param name="cancellationToken">A token to cancel the wait.</param>
+        /// <returns>The event args.</returns>
+        /// <exception cref="ObsWebSocketTimeoutException">Thrown if the timeout elapses first.</exception>
+        public Task<TEventArgs> WaitForEventAsync<TEventArgs>(
+            TimeSpan timeout,
+            CancellationToken cancellationToken = default
+        )
+            where TEventArgs : ObsEventArgs =>
+            client.WaitForEventAsync<TEventArgs>(static _ => true, timeout, cancellationToken);
+
+        /// <summary>
+        /// Waits for the next matching occurrence of a typed OBS event, with no timeout.
+        /// </summary>
+        /// <typeparam name="TEventArgs">The event args type to wait for.</typeparam>
+        /// <param name="predicate">Returns <see langword="true"/> for the event to stop on.</param>
+        /// <param name="cancellationToken">A token to cancel the wait.</param>
+        /// <returns>The matching event args.</returns>
+        public Task<TEventArgs> WaitForEventAsync<TEventArgs>(
+            Func<TEventArgs, bool> predicate,
+            CancellationToken cancellationToken = default
+        )
+            where TEventArgs : ObsEventArgs =>
+            client.WaitForEventAsync(predicate, Timeout.InfiniteTimeSpan, cancellationToken);
+
+        /// <summary>Sends a request and waits for the event that tells of its effect.</summary>
+        /// <typeparam name="TEventArgs">The event args type to wait for.</typeparam>
+        /// <param name="send">Sends the request.</param>
+        /// <param name="predicate">Tells the event from others of its type.</param>
+        /// <param name="timeout">How long to wait, the request included.</param>
+        /// <param name="cancellationToken">A token to cancel the request and the wait.</param>
+        /// <returns>The event args.</returns>
+        /// <remarks>The wait starts before the request is sent, so an event that comes right away is not missed.</remarks>
+        /// <exception cref="ObsWebSocketTimeoutException">The event did not come in time.</exception>
+        public async Task<TEventArgs> SendAndWaitForEventAsync<TEventArgs>(
+            Func<CancellationToken, Task> send,
+            Func<TEventArgs, bool> predicate,
+            TimeSpan timeout,
+            CancellationToken cancellationToken = default
+        )
+            where TEventArgs : ObsEventArgs
+        {
+            ArgumentNullException.ThrowIfNull(send);
+            using CancellationTokenSource waiting = CancellationTokenSource.CreateLinkedTokenSource(
+                cancellationToken
+            );
+            Task<TEventArgs> occurrence = client.WaitForEventAsync(
+                predicate,
+                timeout,
+                waiting.Token
+            );
+            try
+            {
+                await send(cancellationToken).ConfigureAwait(false);
+                return await occurrence.ConfigureAwait(false);
+            }
+            finally
+            {
+                // A request that failed leaves the wait behind.
+                await waiting.CancelAsync().ConfigureAwait(false);
+                await ((Task)occurrence).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            }
+        }
+
+        /// <summary>
+        /// Waits for the next matching occurrence of a typed OBS event, giving up after <paramref name="timeout"/>.
+        /// </summary>
+        /// <typeparam name="TEventArgs">The event args type to wait for.</typeparam>
+        /// <param name="predicate">Returns <see langword="true"/> for the event to stop on.</param>
+        /// <param name="timeout">How long to wait before giving up.</param>
+        /// <param name="cancellationToken">A token to cancel the wait.</param>
+        /// <returns>The matching event args.</returns>
+        /// <remarks>
+        /// The client listens from this call on, so an event that a request causes is not missed when the request is sent
+        /// before the task is awaited.
+        /// </remarks>
+        /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
+        /// <exception cref="ObsWebSocketTimeoutException">Thrown if the timeout elapses first.</exception>
+        public async Task<TEventArgs> WaitForEventAsync<TEventArgs>(
+            Func<TEventArgs, bool> predicate,
+            TimeSpan timeout,
+            CancellationToken cancellationToken = default
+        )
+            where TEventArgs : ObsEventArgs
+        {
+            ArgumentNullException.ThrowIfNull(predicate);
+            client.EnsureConnected();
+            TaskCompletionSource<TEventArgs> occurrence = new(
+                TaskCreationOptions.RunContinuationsAsynchronously
+            );
+            client.EventReceived += OnEvent;
+            try
+            {
+                return await occurrence
+                    .Task.WaitAsync(timeout, client._timeProvider, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (TimeoutException exception)
+            {
+                throw new ObsWebSocketTimeoutException(
+                    $"No matching {typeof(TEventArgs).Name} arrived within {timeout.TotalSeconds:0.#} s.",
+                    exception
+                );
+            }
+            finally
+            {
+                client.EventReceived -= OnEvent;
+            }
+
+            void OnEvent(object? sender, ObsEventReceivedEventArgs e)
+            {
+                try
+                {
+                    if (e.EventArgs is TEventArgs args && predicate(args))
+                    {
+                        _ = occurrence.TrySetResult(args);
+                    }
+                }
+                catch (Exception exception)
+                {
+                    // Deliberately not logged: whoever waits gets the failure of its predicate.
+                    _ = occurrence.TrySetException(exception);
+                }
+            }
         }
     }
-
-    private static string NotRegistered<T>() =>
-        $"Type '{typeof(T).Name}' is not registered in ObsWebSocketJsonContext. "
-        + "Pass an explicit JsonTypeInfo<T> or use a library-registered settings type.";
 }

@@ -524,17 +524,19 @@ internal static partial class Emitter
                     {
                         // Strings and arrays are always sent. A dictionary or a JsonElement is a
                         // settings bag that genuinely may not be there, so those stay nullable.
-                        // The array and stub mappers bake the "?" into the type they return, so
+                        // The array and object mappers bake the "?" into the type they return, so
                         // those have to have it stripped here rather than merely left off the
-                        // suffix. A stub is a concrete record for an object OBS always sends,
+                        // suffix. An object with a type of its own is one OBS always sends,
                         // unlike a JsonElement settings bag.
                         bool isList = csharpType.Contains("List<");
-                        bool isStub =
-                            csharpType.EndsWith("Stub?", StringComparison.Ordinal)
-                            || csharpType.EndsWith("Stub", StringComparison.Ordinal);
-                        isConsideredRequired = csharpType == "string" || isList || isStub;
+                        bool isObject = csharpType.StartsWith(
+                            $"{GeneratedCommonNamespace}.Obs",
+                            StringComparison.Ordinal
+                        );
+                        isConsideredRequired = csharpType == "string" || isList || isObject;
                         if (
-                            (isList || isStub) && csharpType.EndsWith("?", StringComparison.Ordinal)
+                            (isList || isObject)
+                            && csharpType.EndsWith("?", StringComparison.Ordinal)
                         )
                         {
                             csharpType = csharpType.Substring(0, csharpType.Length - 1);

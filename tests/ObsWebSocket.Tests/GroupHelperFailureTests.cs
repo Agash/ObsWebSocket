@@ -1,9 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
 using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
@@ -21,27 +20,7 @@ public sealed class GroupHelperFailureTests
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    public async Task GetSettingsAsync_UnknownToObs_ReturnsNull()
-    {
-        FakeObsServer server = new();
-        _ = server.Fails("GetInputSettings", (int)RequestStatusCode.ResourceNotFound);
-        _ = server.Fails("GetSourceFilter", (int)RequestStatusCode.ResourceNotFound);
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
-
-        Assert.IsNull(
-            await fake.Client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("Absent")
-        );
-        Assert.IsNull(
-            await fake.Client.Filters.GetSourceFilterSettingsAsync<ColorCorrectionFilterSettings>(
-                "Cam",
-                "Absent"
-            )
-        );
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
-    public async Task GetSettingsAsync_WrongShape_ReturnsNull()
+    public async Task GetSettingsAsync_WrongShape_Throws()
     {
         FakeObsServer server = new();
         _ = server.Returns(
@@ -54,9 +33,11 @@ public sealed class GroupHelperFailureTests
         );
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
-        Assert.IsNull(await fake.Client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("Web"));
-        Assert.IsNull(
-            await fake.Client.Filters.GetSourceFilterSettingsAsync<ColorCorrectionFilterSettings>(
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketSerializationException>(() =>
+            fake.Client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("Web")
+        );
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketSerializationException>(() =>
+            fake.Client.Filters.GetSourceFilterSettingsAsync<ColorCorrectionFilterSettings>(
                 "Cam",
                 "Grade"
             )
@@ -65,13 +46,32 @@ public sealed class GroupHelperFailureTests
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    public async Task GetInputSettingsAsync_OtherRefusal_Throws()
+    public async Task GetSettingsAsync_ObsRefuses_Throws()
     {
         FakeObsServer server = new();
-        _ = server.Fails("GetInputSettings", (int)RequestStatusCode.InvalidResourceState);
+        _ = server.Fails("GetInputSettings", (int)RequestStatusCode.ResourceNotFound);
+        _ = server.Fails("GetSourceFilter", (int)RequestStatusCode.ResourceNotFound);
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketRequestException>(() =>
+            fake.Client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("Web")
+        );
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketRequestException>(() =>
+            fake.Client.Filters.GetSourceFilterSettingsAsync<GainFilterSettings>("Mic", "Absent")
+        );
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeout)]
+    public async Task GetInputSettingsAsync_NoSettingsInTheReply_Throws()
+    {
+        FakeObsServer server = new FakeObsServer().Returns(
+            "GetInputSettings",
+            """{"inputSettings":null,"inputKind":"browser_source"}"""
+        );
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketSerializationException>(() =>
             fake.Client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("Web")
         );
     }
@@ -90,13 +90,7 @@ public sealed class GroupHelperFailureTests
             client.Inputs.SetInputSettingsAsync("Web", broken, typeInfo)
         );
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketSerializationException>(() =>
-            client.Inputs.CreateInputAsync(
-                "browser_source",
-                "Web",
-                broken,
-                typeInfo,
-                sceneName: "Live"
-            )
+            client.Inputs.CreateInputAsync("Live", "Web", "browser_source", broken, typeInfo)
         );
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketSerializationException>(() =>
             client.Filters.SetSourceFilterSettingsAsync("Cam", "Grade", broken, typeInfo)
@@ -125,22 +119,6 @@ public sealed class GroupHelperFailureTests
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    public async Task TransitionSettingsAsync_UnregisteredType_Throws()
-    {
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(new FakeObsServer());
-
-        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketException>(() =>
-            fake.Client.Transitions.GetCurrentSceneTransitionSettingsAsync<SwipeTransitionSettings>()
-        );
-        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketException>(() =>
-            fake.Client.Transitions.SetCurrentSceneTransitionSettingsAsync(
-                new SwipeTransitionSettings("left")
-            )
-        );
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
     public async Task GetCurrentSceneTransitionSettingsAsync_NoSettings_ReturnsNull()
     {
         FakeObsServer server = new();
@@ -151,9 +129,7 @@ public sealed class GroupHelperFailureTests
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
         Assert.IsNull(
-            await fake.Client.Transitions.GetCurrentSceneTransitionSettingsAsync(
-                HelperSettingsContext.Default.SwipeTransitionSettings
-            )
+            await fake.Client.Transitions.GetCurrentSceneTransitionSettingsAsync<SwipeTransitionSettings>()
         );
     }
 
@@ -163,13 +139,15 @@ public sealed class GroupHelperFailureTests
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    public async Task SourceExistsAsync_ObsRefuses_ReturnsFalse()
+    public async Task SourceExistsAsync_ObsRefuses_Throws()
     {
         FakeObsServer server = new();
         _ = server.Fails("GetInputList", (int)RequestStatusCode.InvalidResourceState);
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
-        Assert.IsFalse(await fake.Client.Sources.SourceExistsAsync("Mic"));
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketRequestException>(() =>
+            fake.Client.Sources.SourceExistsAsync("Mic")
+        );
     }
 
     [TestMethod]
@@ -192,29 +170,20 @@ public sealed class GroupHelperFailureTests
     [Timeout(TestTimeout)]
     [DataRow("""{"imageData":""}""")]
     [DataRow("""{"imageData":"data:image/png;base64,***not base64***"}""")]
-    public async Task GetSourceScreenshotBytesAsync_NoUsableImage_ReturnsNull(string response)
+    public async Task GetSourceScreenshotBytesAsync_NoUsableImage_Throws(string response)
     {
         FakeObsServer server = new();
         _ = server.Returns("GetSourceScreenshot", response);
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
 
-        Assert.IsNull(await fake.Client.Sources.GetSourceScreenshotBytesAsync("Cam"));
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketSerializationException>(() =>
+            fake.Client.Sources.GetSourceScreenshotBytesAsync("Cam")
+        );
     }
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    public async Task GetSourceScreenshotOnCanvasBytesAsync_NoImage_ReturnsEmpty()
-    {
-        FakeObsServer server = new();
-        _ = server.Returns("GetSourceScreenshot", """{"imageData":""}""");
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
-
-        Assert.IsEmpty(await fake.Client.Sources.GetSourceScreenshotOnCanvasBytesAsync("Cam"));
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
-    public async Task GetSourceScreenshotOnCanvasBytesAsync_NoDataUriPrefix_Decodes()
+    public async Task GetSourceScreenshotBytesAsync_NoDataUriPrefix_Decodes()
     {
         byte[] image = [9, 8, 7];
         FakeObsServer server = new();
@@ -226,7 +195,7 @@ public sealed class GroupHelperFailureTests
 
         CollectionAssert.AreEqual(
             image,
-            await fake.Client.Sources.GetSourceScreenshotOnCanvasBytesAsync("Cam")
+            await fake.Client.Sources.GetSourceScreenshotBytesAsync("Cam")
         );
     }
 

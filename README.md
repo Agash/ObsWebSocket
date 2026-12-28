@@ -193,11 +193,29 @@ so a resolved handle drops it.
 Each group carries helpers for things that otherwise take several calls or a lookup. They are
 hand-written, so they are on the group rather than on a handle.
 
-Typed settings helpers have two overloads: an implicit one for library-registered types, and an
-explicit one taking a `JsonTypeInfo<T>` for your own types. Use the explicit overload under
-Native AOT.
+A helper takes a scene, an input or a source as a handle. A name converts to one by itself, and
+`InputHandle.FromUuid` and the like make one from a uuid. When OBS refuses, a helper throws
+`ObsWebSocketRequestException` like the request it wraps.
 
 **Settings**
+
+`ObsWebSocket.Core.Settings` has a type for the settings of every input, filter and transition that comes with
+OBS on Windows, macOS and Linux, and of the common outputs and stream services: 80 types, checked
+against the source of OBS. Each knows its kind, so the kind is not repeated:
+
+```csharp
+await client.Inputs.CreateInputAsync(
+    "Intro",
+    "Overlay",
+    new BrowserSourceSettings { Url = "https://example.com", Width = 1920, Height = 1080 },
+    cancellationToken: ct
+);
+await client.Filters.CreateSourceFilterAsync("Mic", "Gain", new GainFilterSettings { Db = 3 }, ct);
+```
+
+Only the properties you set are sent. Choices such as `TransitionDirection.Left` are typed, and a value or a
+setting that a newer OBS or a plug-in adds is kept when settings are read and sent back (`ExtensionData`).
+OBS leaves out what nobody has changed when it reports settings; `GetInputDefaultSettingsAsync<T>` has the rest.
 
 | Helper | Notes |
 |---|---|
@@ -208,6 +226,20 @@ Native AOT.
 | `Transitions.GetCurrentSceneTransitionSettingsAsync<T>` / `SetCurrentSceneTransitionSettingsAsync<T>` | Transition settings |
 | `Outputs.GetOutputSettingsAsync<T>` / `SetOutputSettingsAsync<T>` | Output settings |
 | `Config.GetStreamServiceSettingsAsync<T>` / `SetStreamServiceSettingsAsync<T>` | Stream service settings |
+
+Every one of them also takes a `JsonTypeInfo<T>`, for a type of your own. For a plug-in's source or filter,
+implement `IObsInputSettings<T>` or `IObsFilterSettings<T>` and your type works like the ones above:
+
+```csharp
+internal sealed record ClockSettings : ObsSettings, IObsInputSettings<ClockSettings>
+{
+    public static string Kind => "clock_source";
+    public static JsonTypeInfo<ClockSettings> TypeInfo => ClockContext.Default.ClockSettings;
+
+    [JsonPropertyName("zone")]
+    public string? Zone { get; init; }
+}
+```
 
 **Your own data**
 
@@ -224,8 +256,8 @@ Most take optional parameters before the cancellation token, so pass it as `canc
 **Free-form fields in events and responses**
 
 Fields the protocol leaves free-form, such as an input's settings or a vendor's reply, are
-`JsonElement?` on the payload. Each has a pair of typed readers named after the field, one for a
-library-registered type and one taking your `JsonTypeInfo`:
+`JsonElement?` on the payload. Each has a typed reader named after the field that takes your
+`JsonTypeInfo`; for settings there is one more, for the settings types:
 
 ```csharp
 client.InputSettingsChanged += (_, e) =>
@@ -246,11 +278,11 @@ different shape.
 **Scenes and scene items**
 
 - `Scenes.SwitchProgramSceneAsync(scene, ct)` and `Scenes.SwitchPreviewSceneAsync(scene, ct)`.
-  Optional `transitionName` and `transitionDurationMs` apply to that switch only.
+  The program scene also takes a `transitionName` and a `transitionDuration`, which OBS keeps using afterwards.
 - `Scenes.SwitchProgramSceneAndWaitAsync` and `Scenes.SwitchPreviewSceneAndWaitAsync` also wait for
   the confirming event.
-- `SceneItems.SetSceneItemEnabledAsync(scene, sourceName, isEnabled, ct)` returns the resulting
-  state. Pass null for `isEnabled` to toggle. An overload takes the numeric item id.
+- `SceneItems.SetSceneItemEnabledAsync(scene, sourceName, isEnabled, ct)` shows or hides a source, and
+  `ToggleSceneItemEnabledAsync(scene, sourceName, ct)` returns whether it shows afterwards.
 - `SceneItems.FindSceneItemIdAsync(scene, sourceName, ct)` returns `long?`, null when the item is
   not in the scene.
 - `Sources.SourceExistsAsync(name, ct)` and `Scenes.SceneExistsAsync(name, ct)`.
@@ -262,8 +294,8 @@ different shape.
   each pick one unit. The underlying request accepts either and fails when given neither.
 - `Inputs.SetInputMutesAsync(inputMutes, ct)` sets many mute states in one batch and returns the
   per-input results.
-- `Inputs.CreateInputAsync<T>(kind, name, settings, ...)` creates an input with typed settings.
-- `Filters.CreateSourceFilterAsync<T>(source, filterName, kind, settings, ct)` adds a typed filter.
+- `Inputs.CreateInputAsync(scene, name, settings, ...)` creates an input with typed settings.
+- `Filters.CreateSourceFilterAsync(source, filterName, settings, ct)` adds a filter with typed settings.
 
 **Media**
 
@@ -273,15 +305,15 @@ different shape.
 **Screenshots**
 
 - `Sources.GetSourceScreenshotBytesAsync(source, ...)` returns decoded image bytes.
-- `Sources.GetSourceScreenshotOnCanvasBytesAsync(source, ...)` does the same at canvas dimensions.
 - `Sources.SaveSourceScreenshotToFileAsync(source, filePath, ...)` writes to disk.
 
 **Outputs**
 
 - `Record.SetRecordActiveAndWaitAsync(activate, timeout, ct)`,
   `Stream.SetStreamActiveAndWaitAsync(...)` and `Outputs.SetVirtualCamActiveAndWaitAsync(...)` start
-  or stop the output and wait for confirmation, returning the state the event reported, or null
-  when it does not arrive in time.
+  or stop the output and wait until it has started or stopped. They return the state it ended in, so
+  `OutputState.Stopped` after a start means that it failed. Without an answer in time they throw
+  `ObsWebSocketTimeoutException`.
 - `Record.IsRecordActiveAsync(ct)`, `Stream.IsStreamActiveAsync(ct)` and
   `Outputs.IsVirtualCamActiveAsync(ct)` read current state.
 
@@ -349,13 +381,11 @@ It throws `ObsWebSocketTimeoutException` when the wait elapses.
 ```csharp
 await client.Inputs.SetInputTextAsync("NewsTicker", "Breaking: Live now!", ct);
 
-var settings = new TextGdiPlusInputSettings(Text: "Breaking: Live now!", WordWrap: true);
+var settings = new TextGdiPlusSettings { Text = "Breaking: Live now!", ReadFromFile = false };
 await client.Inputs.SetInputSettingsAsync("NewsTicker", settings, cancellationToken: ct);
 ```
 
-`TextGdiPlusInputSettings`, `TextFreetype2InputSettings`, `BrowserSourceSettings` and the filter
-settings types are built in, under `ObsWebSocket.Core.Protocol.Common.InputSettings` and
-`.FilterSettings`.
+`TextGdiPlusSettings` is the text source on Windows, `TextFreetype2Settings` the one on macOS and Linux.
 
 ### Save the replay buffer
 
@@ -371,11 +401,11 @@ if (status.OutputActive)
 
 ```csharp
 var current = await client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("StreamOverlay", ct);
-Console.WriteLine($"Current URL: {current?.Url}");
+Console.WriteLine($"Current URL: {current.Url}");
 
 await client.Inputs.SetInputSettingsAsync(
     "StreamOverlay",
-    new BrowserSourceSettings(Url: "https://myoverlay.example.com", Width: 1920, Height: 1080),
+    new BrowserSourceSettings { Url = "https://myoverlay.example.com", Width = 1920, Height = 1080 },
     cancellationToken: ct
 );
 ```
@@ -405,7 +435,7 @@ existing settings. Pass `overlay: false` to replace them.
 ### Screenshots
 
 ```csharp
-byte[]? png = await client.Sources.GetSourceScreenshotBytesAsync("Intro", "png", cancellationToken: ct);
+byte[] png = await client.Sources.GetSourceScreenshotBytesAsync("Intro", "png", cancellationToken: ct);
 await client.Sources.SaveSourceScreenshotToFileAsync("Intro", "shot.png", cancellationToken: ct);
 ```
 

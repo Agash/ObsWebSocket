@@ -1,156 +1,174 @@
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-using Microsoft.Extensions.Logging;
-using ObsWebSocket.Core.Events;
-using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol;
+using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 
 namespace ObsWebSocket.Core;
 
-/// <summary>
-/// Conveniences for the <c>SceneItems</c> category, alongside its generated requests.
-/// </summary>
+/// <summary>Conveniences for the <c>SceneItems</c> category, alongside its generated requests.</summary>
 public readonly partial struct SceneItemsGroup
 {
-    /// <summary>
-    /// Sets or toggles the enabled (visibility) state of a scene item, identified by its numeric ID.
-    /// </summary>
-    /// <param name="sceneName">The name of the scene containing the item.</param>
-    /// <param name="sceneItemId">The numeric ID of the scene item.</param>
-    /// <param name="isEnabled">The desired state (true=enabled, false=disabled). If null, the state will be toggled.</param>
+    /// <summary>Shows or hides a source in a scene.</summary>
+    /// <param name="scene">The scene, by name or uuid.</param>
+    /// <param name="sourceName">The name of the source.</param>
+    /// <param name="isEnabled">Whether the scene shows it.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The final enabled state of the scene item after the operation.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS fails the operation (e.g., scene/item not found).</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<bool> SetSceneItemEnabledAsync(
-        string sceneName,
-        long sceneItemId,
-        bool? isEnabled = null, // If null, toggles; otherwise sets to the specified state
+    /// <returns>A task that completes when OBS has shown or hidden it.</returns>
+    /// <exception cref="ObsWebSocketResourceNotFoundException">The scene does not have the source.</exception>
+    public async Task SetSceneItemEnabledAsync(
+        SceneHandle scene,
+        string sourceName,
+        bool isEnabled,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(sceneName);
-        client.EnsureConnected();
-
-        bool targetState;
-        if (isEnabled.HasValue)
-        {
-            targetState = isEnabled.Value;
-        }
-        else
-        {
-            // Need to get current state to toggle
-            GetSceneItemEnabledResponseData currentStateResponse = await client
-                .SceneItems.GetSceneItemEnabledAsync(
-                    new GetSceneItemEnabledRequestData(
-                        sceneItemId: sceneItemId,
-                        sceneName: sceneName
-                    ),
-                    cancellationToken: cancellationToken
-                )
-                .ConfigureAwait(false)
-                ?? throw new ObsWebSocketException(
-                    $"Failed to get current enabled state for item ID {sceneItemId} in scene '{sceneName}'."
-                );
-            targetState = !currentStateResponse.SceneItemEnabled;
-        }
-
-        await client
-            .SceneItems.SetSceneItemEnabledAsync(
-                new SetSceneItemEnabledRequestData(
-                    sceneItemId: sceneItemId,
-                    sceneItemEnabled: targetState,
-                    sceneName: sceneName
-                ),
+        ArgumentNullException.ThrowIfNull(scene);
+        ArgumentException.ThrowIfNullOrEmpty(sourceName);
+        SceneItemHandle item = await ResolveAsync(
+                scene.Item(sourceName),
                 cancellationToken: cancellationToken
             )
             .ConfigureAwait(false);
-
-        return targetState;
+        await client
+            .SceneItem(item)
+            .SetEnabledAsync(isEnabled, cancellationToken)
+            .ConfigureAwait(false);
     }
 
-    /// <summary>
-    /// Sets or toggles the enabled (visibility) state of a scene item, identified by its source name within a scene.
-    /// </summary>
-    /// <param name="sceneName">The name of the scene containing the item.</param>
-    /// <param name="sourceName">The name of the source corresponding to the scene item.</param>
-    /// <param name="isEnabled">The desired state (true=enabled, false=disabled). If null, the state will be toggled.</param>
+    /// <summary>Shows a source in a scene when it is hidden, and hides it when it is shown.</summary>
+    /// <param name="scene">The scene, by name or uuid.</param>
+    /// <param name="sourceName">The name of the source.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The final enabled state of the scene item after the operation.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS fails the operation (e.g., scene/item not found).</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    /// <exception cref="SceneItemNotFoundException">Thrown if the source name is not found within the specified scene.</exception>
-    public async Task<bool> SetSceneItemEnabledAsync(
-        string sceneName,
+    /// <returns>Whether the scene shows it now.</returns>
+    /// <exception cref="ObsWebSocketResourceNotFoundException">The scene does not have the source.</exception>
+    public async Task<bool> ToggleSceneItemEnabledAsync(
+        SceneHandle scene,
         string sourceName,
-        bool? isEnabled = null, // If null, toggles; otherwise sets to the specified state
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(sceneName);
+        ArgumentNullException.ThrowIfNull(scene);
         ArgumentException.ThrowIfNullOrEmpty(sourceName);
-        client.EnsureConnected();
-
-        long? sceneItemId = await client
-            .SceneItems.FindSceneItemIdAsync(sceneName, sourceName, cancellationToken)
+        SceneItemHandle item = await ResolveAsync(
+                scene.Item(sourceName),
+                cancellationToken: cancellationToken
+            )
             .ConfigureAwait(false);
+        return await client
+            .SceneItem(item)
+            .ToggleEnabledAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
 
-        return sceneItemId.HasValue
-            ? await client
-                .SceneItems.SetSceneItemEnabledAsync(
-                    sceneName,
-                    sceneItemId.Value,
-                    isEnabled,
+    /// <summary>Looks for a source in a scene.</summary>
+    /// <param name="scene">The scene, by name or uuid.</param>
+    /// <param name="sourceName">The name of the source.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The id of its item, or <see langword="null"/> when there is no such scene or source.</returns>
+    public async Task<long?> FindSceneItemIdAsync(
+        SceneHandle scene,
+        string sourceName,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        ArgumentException.ThrowIfNullOrEmpty(sourceName);
+        try
+        {
+            GetSceneItemIdResponseData found = await client
+                .SceneItems.GetSceneItemIdAsync(
+                    new GetSceneItemIdRequestData(
+                        sourceName: sourceName,
+                        canvasUuid: scene.Canvas.Uuid,
+                        sceneName: scene.Name,
+                        sceneUuid: scene.Uuid
+                    ),
                     cancellationToken
                 )
-                .ConfigureAwait(false)
-            : throw new SceneItemNotFoundException(
-                $"Source '{sourceName}' not found in scene '{sceneName}'. Cannot set enabled state."
-            );
+                .ConfigureAwait(false);
+            return found.SceneItemId;
+        }
+        catch (ObsWebSocketRequestException exception)
+            when (exception.StatusCode is RequestStatusCode.ResourceNotFound)
+        {
+            // Deliberately not logged: not there is an answer to this question.
+            return null;
+        }
     }
 
     /// <summary>
-    /// Returns the scene item id for a source within a scene, or <see langword="null"/> when the
-    /// scene does not contain it.
+    /// Looks up the numeric id OBS gave a source inside a scene.
     /// </summary>
-    /// <param name="sceneName">The name of the scene to search.</param>
-    /// <param name="sourceName">The name of the source to locate.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The scene item id, or <see langword="null"/> if the source is not in the scene.</returns>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<long?> FindSceneItemIdAsync(
-        string sceneName,
-        string sourceName,
+    /// <remarks>
+    /// The one resolution that is not a convenience. OBS addresses scene items by a number nothing
+    /// else tells you, so <c>GetSceneItemId</c> is the only way in.
+    /// </remarks>
+    /// <param name="item">The scene and source name to look up.</param>
+    /// <param name="searchOffset">
+    /// Which match to take when a source appears more than once in the scene. 0 is the first from
+    /// the bottom; -1 is the topmost.
+    /// </param>
+    /// <param name="cancellationToken">A token to cancel the lookup.</param>
+    /// <exception cref="ObsWebSocketResourceNotFoundException">
+    /// Thrown when the scene holds no such source, listing the sources it does hold.
+    /// </exception>
+    public async ValueTask<SceneItemHandle> ResolveAsync(
+        UnresolvedSceneItem item,
+        int searchOffset = 0,
         CancellationToken cancellationToken = default
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(sceneName);
-        ArgumentException.ThrowIfNullOrEmpty(sourceName);
-        client.EnsureConnected();
+        ArgumentNullException.ThrowIfNull(item);
 
         try
         {
-            GetSceneItemIdResponseData? response = await client
-                .SceneItems.GetSceneItemIdAsync(
-                    new GetSceneItemIdRequestData(sourceName: sourceName, sceneName: sceneName),
-                    cancellationToken: cancellationToken
+            GetSceneItemIdResponseData found = await this.GetSceneItemIdAsync(
+                    new GetSceneItemIdRequestData(
+                        sourceName: item.SourceName,
+                        canvasUuid: item.Scene.Canvas.Uuid,
+                        sceneName: item.Scene.Name,
+                        sceneUuid: item.Scene.Uuid,
+                        searchOffset: searchOffset
+                    ),
+                    cancellationToken
                 )
                 .ConfigureAwait(false);
 
-            return response?.SceneItemId;
+            return SceneItemHandle.For(item.Scene, found.SceneItemId);
         }
         catch (ObsWebSocketRequestException ex)
-            when (ex.StatusCode is RequestStatusCode.ResourceNotFound)
+            when (ex.StatusCode == Protocol.Generated.RequestStatusCode.ResourceNotFound)
         {
-            // Item or scene not found, which is the expected 'failure' for a 'TryGet' pattern
-            return null;
+            // OBS says only that it did not find it. The scene's contents are one more request and
+            // turn that into something the caller can act on.
+            List<string> present = [];
+            try
+            {
+                GetSceneItemListResponseData items = await this.GetSceneItemListAsync(
+                        new GetSceneItemListRequestData(
+                            canvasUuid: item.Scene.Canvas.Uuid,
+                            sceneName: item.Scene.Name,
+                            sceneUuid: item.Scene.Uuid
+                        ),
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+                present = items.SceneItems.ConvertAll(i => i.SourceName);
+            }
+            catch (ObsWebSocketRequestException)
+            {
+                // Deliberately not logged: the scene may be gone too, and the original failure is
+                // the one worth reporting.
+            }
+
+            throw ObsWebSocketResourceNotFoundException.For(
+                $"source in {item.Scene}",
+                item.SourceName,
+                present,
+                item.Scene.Canvas,
+                ex
+            );
         }
-        // Let other ObsWebSocketExceptions or different exception types propagate
     }
 }

@@ -3,6 +3,7 @@
     <ObsCodegenTaskProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\tools\ObsWebSocket.Codegen.Tasks\ObsWebSocket.Codegen.Tasks.csproj'))</ObsCodegenTaskProject>
     <ObsCodegenTaskAssembly>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\tools\ObsWebSocket.Codegen.Tasks\bin\$(Configuration)\net11.0\ObsWebSocket.Codegen.Tasks.dll'))</ObsCodegenTaskAssembly>
     <ObsCodegenProtocolPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\protocol.json'))</ObsCodegenProtocolPath>
+    <ObsCodegenSettingsPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\obs-settings.json'))</ObsCodegenSettingsPath>
     <ObsCodegenOutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated'))</ObsCodegenOutputPath>
     <ObsCodegenKeyFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated\Serialization\ObsWebSocketJsonContext.g.cs'))</ObsCodegenKeyFile>
   </PropertyGroup>
@@ -42,6 +43,7 @@
     />
     <GenerateObsWebSocketSourcesTask
       ProtocolPath="$(ObsCodegenProtocolPath)"
+      SettingsPath="$(ObsCodegenSettingsPath)"
       OutputDirectory="$(ObsCodegenOutputPath)"
     />
   </Target>
@@ -57,6 +59,7 @@
     />
     <GenerateObsWebSocketSourcesTask
       ProtocolPath="$(ObsCodegenProtocolPath)"
+      SettingsPath="$(ObsCodegenSettingsPath)"
       OutputDirectory="$(ObsCodegenOutputPath)"
     />
   </Target>
@@ -70,6 +73,7 @@
     />
     <GenerateObsWebSocketSourcesTask
       ProtocolPath="$(ObsCodegenProtocolPath)"
+      SettingsPath="$(ObsCodegenSettingsPath)"
       OutputDirectory="$(ObsCodegenOutputPath)"
       RefreshCommit="$(ObsProtocolCommit)"
     />

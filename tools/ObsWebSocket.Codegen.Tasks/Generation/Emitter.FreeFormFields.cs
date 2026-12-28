@@ -29,6 +29,7 @@ internal static partial class Emitter
         builder.AppendLine("using System;");
         builder.AppendLine("using System.Text.Json;");
         builder.AppendLine("using System.Text.Json.Serialization.Metadata;");
+        builder.AppendLine("using ObsWebSocket.Core.Settings;");
         builder.AppendLine();
         builder.AppendLine($"namespace {ExtensionsNamespace};");
         builder.AppendLine();
@@ -187,22 +188,27 @@ internal static partial class Emitter
                 $"        public T? {reader}<T>(JsonTypeInfo<T> typeInfo) => {string.Format(System.Globalization.CultureInfo.InvariantCulture, read, "typeInfo")};"
             );
             builder.AppendLine();
+            if (!wire.EndsWith("Settings", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             builder.AppendLine(
-                $"        /// <summary>Reads <c>{wire}</c> as a settings type this library registers.</summary>"
+                $"        /// <summary>Reads <c>{wire}</c> as a settings type.</summary>"
             );
             builder.AppendLine(
-                "        /// <typeparam name=\"T\">A library-registered settings type.</typeparam>"
+                "        /// <typeparam name=\"T\">A settings type, of the library or your own.</typeparam>"
             );
             builder.AppendLine(
                 "        /// <returns>The value, or <see langword=\"null\"/> when OBS sent none.</returns>"
             );
             builder.AppendLine(
-                "        /// <exception cref=\"ObsWebSocketException\">Thrown when <typeparamref name=\"T\"/> is not registered, or the field does not have that shape.</exception>"
+                "        /// <exception cref=\"ObsWebSocketSerializationException\">Thrown when the field does not have that shape.</exception>"
             );
             builder.AppendLine($"        public T? {reader}<T>()");
-            builder.AppendLine("            where T : class =>");
+            builder.AppendLine("            where T : class, IObsSettings<T> =>");
             builder.AppendLine(
-                $"            {string.Format(System.Globalization.CultureInfo.InvariantCulture, read, "ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>()")};"
+                $"            {string.Format(System.Globalization.CultureInfo.InvariantCulture, read, "T.TypeInfo")};"
             );
             builder.AppendLine();
         }

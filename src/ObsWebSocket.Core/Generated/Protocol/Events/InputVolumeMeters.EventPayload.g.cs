@@ -31,7 +31,7 @@ public sealed partial record InputVolumeMetersPayload
     /// </summary>
     [JsonPropertyName("inputs")]
     [Key("inputs")]
-    public required System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.InputVolumeMeterStub> Inputs { get; init; }
+    public required System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsInputVolumeMeter> Inputs { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -42,7 +42,7 @@ public sealed partial record InputVolumeMetersPayload
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public InputVolumeMetersPayload(System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.InputVolumeMeterStub> inputs)
+    public InputVolumeMetersPayload(System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsInputVolumeMeter> inputs)
     {
         this.Inputs = inputs;
     }

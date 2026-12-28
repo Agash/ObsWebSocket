@@ -1,6 +1,6 @@
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Protocol.Common.StreamServiceSettings;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Settings;
 
 namespace ObsWebSocket.Tests.Integration;
 
@@ -85,10 +85,10 @@ public sealed class GroupFacadeTests
         );
 
         // Typed read of the stream service settings, written back unchanged.
-        RtmpCommonStreamServiceSettings? settings = await live
+        RtmpCommonStreamServiceSettings settings = await live
             .Client.Config.GetStreamServiceSettingsAsync<RtmpCommonStreamServiceSettings>(token)
             .ConfigureAwait(false);
-        TestContext.WriteLine($"stream service settings: {settings is not null}");
+        TestContext.WriteLine($"stream service has a server: {settings.Server is not null}");
     }
 
     [TestMethod]

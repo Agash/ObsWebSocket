@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.CodeAnalysis;
+using ObsWebSocket.Codegen.Tasks.Generation.Settings;
 
 namespace ObsWebSocket.Codegen.Tasks.Generation;
 
@@ -15,7 +16,7 @@ internal static class ProtocolCodeGenerator
     public static (
         IReadOnlyDictionary<string, string> Sources,
         IReadOnlyList<Diagnostic> Diagnostics
-    ) Generate(string protocolJson)
+    ) Generate(string protocolJson, string settingsJson)
     {
         ArgumentException.ThrowIfNullOrEmpty(protocolJson);
 
@@ -54,6 +55,8 @@ internal static class ProtocolCodeGenerator
         Emitter.GenerateEventStreams(context, protocol);
         Emitter.GenerateBatchBuilder(context, protocol);
         Emitter.GenerateJsonSerializerContext(context, protocol);
+
+        new SettingsEmitter(context, SettingsSchema.Parse(settingsJson)).Emit();
 
         return (context.Sources, context.Diagnostics);
     }

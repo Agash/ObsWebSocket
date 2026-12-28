@@ -1,8 +1,9 @@
+using System.Text.Json.Serialization;
 using ObsWebSocket.Core;
+using ObsWebSocket.Core.Events.Generated;
 using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Settings;
 
 namespace ObsWebSocket.Tests.Integration;
 
@@ -36,7 +37,7 @@ public sealed class TypedSettingsHelperTests
         // Chosen by kind rather than taken from whichever is active: the built-in Cut and Fade
         // have no properties, and the record below models a swipe. obs-websocket cannot create a
         // transition, so one has to come from the scene collection, as the CI collection's does.
-        TransitionStub? swipe = transitions.Transitions.Find(t =>
+        ObsTransition? swipe = transitions.Transitions.Find(t =>
             t.TransitionKind == "swipe_transition"
         );
         if (swipe is null)
@@ -48,34 +49,31 @@ public sealed class TypedSettingsHelperTests
         }
 
         string? original = transitions.CurrentSceneTransitionName;
-        await live
-            .Client.Transitions.SetCurrentSceneTransitionAsync(new(swipe.TransitionName), token)
-            .ConfigureAwait(false);
+        if (original != swipe.TransitionName)
+        {
+            await SetTransitionAsync(live.Client, swipe.TransitionName, token)
+                .ConfigureAwait(false);
+        }
 
-        // The library models no transition settings type, so this goes through the overload a
-        // consumer would use: their own record plus its metadata.
-        SwipeSettings before = await live
-            .Client.Transitions.GetCurrentSceneTransitionSettingsAsync(
-                TransitionSettingsContext.Default.SwipeSettings,
+        SwipeTransitionSettings before = await live
+            .Client.Transitions.GetCurrentSceneTransitionSettingsAsync<SwipeTransitionSettings>(
                 token
             )
             .ConfigureAwait(false)
-            ?? new SwipeSettings();
+            ?? new SwipeTransitionSettings();
 
         try
         {
-            SwipeSettings changed = before with { SwipeIn = !(before.SwipeIn ?? false) };
+            SwipeTransitionSettings changed = before with { SwipeIn = !(before.SwipeIn ?? false) };
             await live
                 .Client.Transitions.SetCurrentSceneTransitionSettingsAsync(
                     changed,
-                    TransitionSettingsContext.Default.SwipeSettings,
                     cancellationToken: token
                 )
                 .ConfigureAwait(false);
 
-            SwipeSettings? after = await live
-                .Client.Transitions.GetCurrentSceneTransitionSettingsAsync(
-                    TransitionSettingsContext.Default.SwipeSettings,
+            SwipeTransitionSettings? after = await live
+                .Client.Transitions.GetCurrentSceneTransitionSettingsAsync<SwipeTransitionSettings>(
                     token
                 )
                 .ConfigureAwait(false);
@@ -87,7 +85,6 @@ public sealed class TypedSettingsHelperTests
             await live
                 .Client.Transitions.SetCurrentSceneTransitionSettingsAsync(
                     before,
-                    TransitionSettingsContext.Default.SwipeSettings,
                     cancellationToken: CancellationToken.None
                 )
                 .ConfigureAwait(false);
@@ -99,6 +96,38 @@ public sealed class TypedSettingsHelperTests
                         CancellationToken.None
                     )
                     .ConfigureAwait(false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets the transition and waits until OBS has it. OBS answers before that, and drops the request without a
+    /// word while a transition from an earlier test still runs.
+    /// </summary>
+    private static async Task SetTransitionAsync(
+        ObsWebSocketClient client,
+        string name,
+        CancellationToken token
+    )
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                _ = await client
+                    .SendAndWaitForEventAsync<CurrentSceneTransitionChangedEventArgs>(
+                        cancel =>
+                            client.Transitions.SetCurrentSceneTransitionAsync(new(name), cancel),
+                        changed => changed.EventData.TransitionName == name,
+                        TimeSpan.FromSeconds(1),
+                        token
+                    )
+                    .ConfigureAwait(false);
+                return;
+            }
+            catch (ObsWebSocketTimeoutException) when (attempt < 5)
+            {
+                // The running transition is over by the next attempt.
             }
         }
     }
@@ -115,11 +144,11 @@ public sealed class TypedSettingsHelperTests
         string outputName = live.Outputs.Outputs[0].OutputName;
 
         // Read only. Writing settings back to a real output wedges the output subsystem.
-        ColorSourceSettings? settings = await live
-            .Client.Outputs.GetOutputSettingsAsync<ColorSourceSettings>(outputName, token)
+        FileOutputSettings settings = await live
+            .Client.Outputs.GetOutputSettingsAsync<FileOutputSettings>(outputName, token)
             .ConfigureAwait(false);
 
-        TestContext.WriteLine($"{outputName} settings present: {settings is not null}");
+        TestContext.WriteLine($"{outputName} path: {settings.Path ?? "none"}");
     }
 
     [TestMethod]
@@ -149,10 +178,9 @@ public sealed class TypedSettingsHelperTests
 
         try
         {
-            ColorSourceSettings? raw = await live
+            ColorSourceSettings raw = await live
                 .Client.Inputs.GetInputSettingsAsync<ColorSourceSettings>(input, token)
                 .ConfigureAwait(false);
-            Assert.IsNotNull(raw);
 
             await live
                 .Client.Inputs.SetInputSettingsAsync(input, raw, cancellationToken: token)
@@ -171,7 +199,7 @@ public sealed class TypedSettingsHelperTests
                     )
                     .ConfigureAwait(false);
 
-                ColorCorrectionFilterSettings? filterRaw = await live
+                ColorCorrectionFilterSettings filterRaw = await live
                     .Client.Filters.GetSourceFilterSettingsAsync<ColorCorrectionFilterSettings>(
                         input,
                         "__obsws_typed_filter",
@@ -183,7 +211,7 @@ public sealed class TypedSettingsHelperTests
                     .Client.Filters.SetSourceFilterSettingsAsync(
                         input,
                         "__obsws_typed_filter",
-                        filterRaw ?? new ColorCorrectionFilterSettings(),
+                        filterRaw,
                         cancellationToken: token
                     )
                     .ConfigureAwait(false);
@@ -210,23 +238,23 @@ public sealed class TypedSettingsHelperTests
         // slot can never be cleared, and a fresh name per run would leave one behind every time.
         const string realm = "OBS_WEBSOCKET_DATA_REALM_GLOBAL";
         const string slot = "obsws_test_persistent_data";
-        SwipeSettings written = new($"run-{Guid.NewGuid():N}", SwipeIn: true);
+        SlotContent written = new($"run-{Guid.NewGuid():N}", Seen: true);
 
         await live
             .Client.Config.SetPersistentDataAsync(
                 realm,
                 slot,
                 written,
-                TransitionSettingsContext.Default.SwipeSettings,
+                SlotContentContext.Default.SlotContent,
                 token
             )
             .ConfigureAwait(false);
 
-        SwipeSettings? read = await live
+        SlotContent? read = await live
             .Client.Config.GetPersistentDataAsync(
                 realm,
                 slot,
-                TransitionSettingsContext.Default.SwipeSettings,
+                SlotContentContext.Default.SlotContent,
                 token
             )
             .ConfigureAwait(false);
@@ -235,13 +263,8 @@ public sealed class TypedSettingsHelperTests
     }
 }
 
-/// <summary>Settings for the swipe transition, as a consumer would model them.</summary>
-internal sealed record SwipeSettings(
-    [property: System.Text.Json.Serialization.JsonPropertyName("direction")]
-        string? Direction = null,
-    [property: System.Text.Json.Serialization.JsonPropertyName("swipe_in")] bool? SwipeIn = null
-);
+/// <summary>What a caller might keep in a persistent data slot.</summary>
+internal sealed record SlotContent(string? Label = null, bool? Seen = null);
 
-[System.Text.Json.Serialization.JsonSerializable(typeof(SwipeSettings))]
-internal sealed partial class TransitionSettingsContext
-    : System.Text.Json.Serialization.JsonSerializerContext { }
+[JsonSerializable(typeof(SlotContent))]
+internal sealed partial class SlotContentContext : JsonSerializerContext { }

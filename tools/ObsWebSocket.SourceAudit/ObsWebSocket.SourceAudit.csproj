@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile
+      Include="../ObsWebSocket.Codegen.Tasks/Generation/Settings/*.cs"
+      Exclude="../ObsWebSocket.Codegen.Tasks/Generation/Settings/Settings*Emitter.cs"
+      LinkBase="Settings"
+    />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/ObsWebSocket.Core/ObsWebSocket.Core.csproj" />
+  </ItemGroup>
+</Project>

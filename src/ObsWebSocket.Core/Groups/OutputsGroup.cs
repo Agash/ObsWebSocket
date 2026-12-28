@@ -1,34 +1,38 @@
-using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Microsoft.Extensions.Logging;
-using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.FilterSettings;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Settings;
 
 namespace ObsWebSocket.Core;
 
-/// <summary>
-/// Conveniences for the <c>Outputs</c> category, alongside its generated requests.
-/// </summary>
+/// <summary>Conveniences for the <c>Outputs</c> category, alongside its generated requests.</summary>
 public readonly partial struct OutputsGroup
 {
-    /// <summary>
-    /// Gets the settings for an output as a strongly-typed object.
-    /// </summary>
-    /// <typeparam name="T">The C# type to deserialize output settings into.</typeparam>
+    /// <summary>Gets the settings of an output.</summary>
+    /// <typeparam name="T">The settings type of the output's kind.</typeparam>
     /// <param name="outputName">The name of the output.</param>
-    /// <param name="typeInfo">The <see cref="JsonTypeInfo{T}"/> for <typeparamref name="T"/>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The deserialized output settings, or <see langword="null"/> if no settings are present.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<T?> GetOutputSettingsAsync<T>(
+    /// <returns>The settings somebody has set. The others are <see langword="null"/>.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because there is no such output.</exception>
+    /// <exception cref="ObsWebSocketSerializationException">The settings do not have that shape.</exception>
+    public Task<T> GetOutputSettingsAsync<T>(
+        string outputName,
+        CancellationToken cancellationToken = default
+    )
+        where T : class, IObsOutputSettings<T> =>
+        GetOutputSettingsAsync(outputName, T.TypeInfo, cancellationToken);
+
+    /// <summary>Gets the settings of an output.</summary>
+    /// <typeparam name="T">The type to read the settings as.</typeparam>
+    /// <param name="outputName">The name of the output.</param>
+    /// <param name="typeInfo">What reads <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The settings somebody has set. The others are <see langword="null"/>.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because there is no such output.</exception>
+    /// <exception cref="ObsWebSocketSerializationException">The settings do not have that shape.</exception>
+    public async Task<T> GetOutputSettingsAsync<T>(
         string outputName,
         JsonTypeInfo<T> typeInfo,
         CancellationToken cancellationToken = default
@@ -36,171 +40,96 @@ public readonly partial struct OutputsGroup
         where T : class
     {
         ArgumentException.ThrowIfNullOrEmpty(outputName);
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
-        GetOutputSettingsResponseData? response = await client
+        GetOutputSettingsResponseData response = await client
             .Outputs.GetOutputSettingsAsync(
                 new GetOutputSettingsRequestData(outputName: outputName),
-                cancellationToken: cancellationToken
+                cancellationToken
             )
             .ConfigureAwait(false);
-
-        return response?.OutputSettings is not { } element
-            ? null
-            : JsonSerializer.Deserialize(element, typeInfo);
+        return ObsFreeForm.Required(response.GetOutputSettings(typeInfo), "outputSettings");
     }
 
-    /// <summary>
-    /// Gets the settings for an output as a strongly-typed object. The type must be registered in <c>ObsWebSocketJsonContext</c>.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the output settings. Must be a library-registered settings type.</typeparam>
+    /// <summary>Changes the settings of an output.</summary>
+    /// <typeparam name="T">The settings type of the output's kind.</typeparam>
     /// <param name="outputName">The name of the output.</param>
+    /// <param name="settings">The settings. OBS keeps the ones that are not given.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The deserialized output settings, or <see langword="null"/> if no settings are present.</returns>
-    /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public Task<T?> GetOutputSettingsAsync<T>(
-        string outputName,
-        CancellationToken cancellationToken = default
-    )
-        where T : class
-    {
-        JsonTypeInfo<T> typeInfo = ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>();
-        return client.Outputs.GetOutputSettingsAsync(outputName, typeInfo, cancellationToken);
-    }
-
-    /// <summary>
-    /// Sets the settings for an output from a strongly-typed object.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the output settings.</typeparam>
-    /// <param name="outputName">The name of the output.</param>
-    /// <param name="settings">The settings to apply.</param>
-    /// <param name="typeInfo">The <see cref="JsonTypeInfo{T}"/> for <typeparamref name="T"/>.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task SetOutputSettingsAsync<T>(
-        string outputName,
-        T settings,
-        JsonTypeInfo<T> typeInfo,
-        CancellationToken cancellationToken = default
-    )
-        where T : class
-    {
-        ArgumentException.ThrowIfNullOrEmpty(outputName);
-        ArgumentNullException.ThrowIfNull(typeInfo);
-        client.EnsureConnected();
-
-        JsonElement settingsElement = ObsWebSocketClientOperations.SerializeFreeForm(
-            settings,
-            typeInfo,
-            "outputSettings"
-        );
-
-        await client
-            .Outputs.SetOutputSettingsAsync(
-                new SetOutputSettingsRequestData(
-                    outputName: outputName,
-                    outputSettings: settingsElement
-                ),
-                cancellationToken: cancellationToken
-            )
-            .ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Sets the settings for an output from a strongly-typed object. The type must be registered in <c>ObsWebSocketJsonContext</c>.
-    /// </summary>
-    /// <typeparam name="T">The C# type representing the output settings. Must be a library-registered settings type.</typeparam>
-    /// <param name="outputName">The name of the output.</param>
-    /// <param name="settings">The settings to apply.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
+    /// <returns>A task that completes when OBS has taken the settings.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because there is no such output.</exception>
     public Task SetOutputSettingsAsync<T>(
         string outputName,
         T settings,
         CancellationToken cancellationToken = default
     )
+        where T : class, IObsOutputSettings<T> =>
+        SetOutputSettingsAsync(outputName, settings, T.TypeInfo, cancellationToken);
+
+    /// <summary>Changes the settings of an output.</summary>
+    /// <typeparam name="T">The type of the settings.</typeparam>
+    /// <param name="outputName">The name of the output.</param>
+    /// <param name="settings">The settings. OBS keeps the ones that are not given.</param>
+    /// <param name="typeInfo">What writes <typeparamref name="T"/>, from your own <c>JsonSerializerContext</c>.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>A task that completes when OBS has taken the settings.</returns>
+    /// <exception cref="ObsWebSocketRequestException">OBS refuses, for example because there is no such output.</exception>
+    public Task SetOutputSettingsAsync<T>(
+        string outputName,
+        T settings,
+        JsonTypeInfo<T> typeInfo,
+        CancellationToken cancellationToken = default
+    )
         where T : class
     {
-        JsonTypeInfo<T> typeInfo = ObsWebSocketClientOperations.GetRegisteredTypeInfo<T>();
+        ArgumentException.ThrowIfNullOrEmpty(outputName);
+        ArgumentNullException.ThrowIfNull(settings);
         return client.Outputs.SetOutputSettingsAsync(
-            outputName,
-            settings,
-            typeInfo,
+            new SetOutputSettingsRequestData(
+                outputName: outputName,
+                outputSettings: ObsFreeForm.Write(settings, typeInfo, "outputSettings")
+            ),
             cancellationToken
         );
     }
 
-    /// <summary>
-    /// Returns <see langword="true"/> if the OBS virtual camera output is currently active.
-    /// </summary>
+    /// <summary>Tells whether the virtual camera is on.</summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
+    /// <returns>Whether it is on.</returns>
     public async Task<bool> IsVirtualCamActiveAsync(CancellationToken cancellationToken = default)
     {
-        client.EnsureConnected();
-        GetVirtualCamStatusResponseData? status = await client
+        GetVirtualCamStatusResponseData status = await client
             .Outputs.GetVirtualCamStatusAsync(cancellationToken)
             .ConfigureAwait(false);
-        return status?.OutputActive ?? false;
+        return status.OutputActive;
     }
 
-    /// <summary>
-    /// Starts or stops the virtual camera and waits until the
-    /// <see cref="VirtualcamStateChangedEventArgs"/> confirms the desired state,
-    /// or until <paramref name="timeout"/> elapses.
-    /// </summary>
-    /// <param name="activate"><see langword="true"/> to start the virtual camera; <see langword="false"/> to stop it.</param>
-    /// <param name="timeout">
-    /// Maximum time to wait for the state-change event.
-    /// Defaults to 10 seconds.
-    /// </param>
+    /// <summary>Turns the virtual camera on or off and waits until it is.</summary>
+    /// <param name="activate">Whether it is to be on.</param>
+    /// <param name="timeout">How long to wait, 10 seconds by default.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>
-    /// The final <c>OutputActive</c> state reported by the event,
-    /// or <see langword="null"/> if the timeout elapsed before the event arrived.
+    /// The state it ended in. After turning it on, <see cref="OutputState.Stopped"/> says that it failed to start.
     /// </returns>
-    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
-    public async Task<bool?> SetVirtualCamActiveAndWaitAsync(
+    /// <exception cref="ObsWebSocketTimeoutException">OBS did not confirm it in time.</exception>
+    public async Task<OutputState> SetVirtualCamActiveAndWaitAsync(
         bool activate,
         TimeSpan? timeout = null,
         CancellationToken cancellationToken = default
     )
     {
-        client.EnsureConnected();
-
-        TimeSpan effectiveTimeout = timeout ?? TimeSpan.FromSeconds(10);
-
-        // Set up the wait before issuing the command to avoid missing the event.
-        Task<VirtualcamStateChangedEventArgs> waitTask =
-            client.WaitForEventAsync<VirtualcamStateChangedEventArgs>(
-                predicate: _ => true,
-                timeout: effectiveTimeout,
-                cancellationToken: cancellationToken
-            );
-
-        if (activate)
-        {
-            await client.Outputs.StartVirtualCamAsync(cancellationToken).ConfigureAwait(false);
-        }
-        else
-        {
-            await client.Outputs.StopVirtualCamAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        try
-        {
-            VirtualcamStateChangedEventArgs ev = await waitTask.ConfigureAwait(false);
-            return ev.EventData.OutputActive;
-        }
-        catch (ObsWebSocketTimeoutException)
-        {
-            // Deliberately not logged: no confirming event within the timeout is this method's
-            // documented null result.
-            return null;
-        }
+        OutputsGroup outputs = this;
+        return await OutputSwitch
+            .SetAsync<VirtualcamStateChangedEventArgs>(
+                client,
+                activate,
+                await IsVirtualCamActiveAsync(cancellationToken).ConfigureAwait(false),
+                token =>
+                    activate
+                        ? outputs.StartVirtualCamAsync(token)
+                        : outputs.StopVirtualCamAsync(token),
+                static changed => changed.EventData.OutputState,
+                timeout,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
     }
 }

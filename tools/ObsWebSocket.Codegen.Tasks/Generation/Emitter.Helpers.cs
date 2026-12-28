@@ -283,13 +283,13 @@ internal static partial class Emitter
                     // Map specifically named 'Object' field to Dictionary
                     return ("System.Collections.Generic.Dictionary<string, bool>?", false);
                 case "sceneItemTransform":
-                    // Map specifically named 'Object' field to Stub record
+                    // An object the library has a type for
                     // Use the fully qualified name to avoid potential namespace conflicts
                     // SetSceneItemTransform applies only the fields present, so a request carries
                     // a patch. A response carries the whole transform OBS computed.
                     return parentDtoName.EndsWith("RequestData", StringComparison.Ordinal)
-                        ? ($"{GeneratedCommonNamespace}.SceneItemTransformPatchStub?", false)
-                        : ($"{GeneratedCommonNamespace}.SceneItemTransformStub?", false);
+                        ? ($"{GeneratedCommonNamespace}.ObsSceneItemTransformPatch?", false)
+                        : ($"{GeneratedCommonNamespace}.ObsSceneItemTransform?", false);
                 // Add other specific 'Object' mappings here if needed in the future
             }
             // If not handled above, it falls through to the general 'Object'/'Any' handling below
@@ -406,20 +406,20 @@ internal static partial class Emitter
                 {
                     // The reindex event asks OBS for the basic list, which is id and index only.
                     "sceneItems" when parentDtoName == "SceneItemListReindexedPayload" =>
-                        $"{GeneratedCommonNamespace}.SceneItemOrderStub",
-                    "sceneItems" => $"{GeneratedCommonNamespace}.SceneItemStub",
-                    "filters" => $"{GeneratedCommonNamespace}.FilterStub",
+                        $"{GeneratedCommonNamespace}.ObsSceneItemOrder",
+                    "sceneItems" => $"{GeneratedCommonNamespace}.ObsSceneItem",
+                    "filters" => $"{GeneratedCommonNamespace}.ObsFilter",
                     // The meter payload carries only name, uuid and levels, so it is not an
-                    // InputStub. parentDtoName arrives unqualified.
+                    // ObsInput. parentDtoName arrives unqualified.
                     "inputs" when parentDtoName == "InputVolumeMetersPayload" =>
-                        $"{GeneratedCommonNamespace}.InputVolumeMeterStub",
-                    "inputs" => $"{GeneratedCommonNamespace}.InputStub",
-                    "scenes" => $"{GeneratedCommonNamespace}.SceneStub",
-                    "canvases" => $"{GeneratedCommonNamespace}.CanvasStub",
-                    "outputs" => $"{GeneratedCommonNamespace}.OutputStub",
-                    "transitions" => $"{GeneratedCommonNamespace}.TransitionStub",
-                    "monitors" => $"{GeneratedCommonNamespace}.MonitorStub",
-                    "propertyItems" => $"{GeneratedCommonNamespace}.PropertyItemStub",
+                        $"{GeneratedCommonNamespace}.ObsInputVolumeMeter",
+                    "inputs" => $"{GeneratedCommonNamespace}.ObsInput",
+                    "scenes" => $"{GeneratedCommonNamespace}.ObsScene",
+                    "canvases" => $"{GeneratedCommonNamespace}.ObsCanvas",
+                    "outputs" => $"{GeneratedCommonNamespace}.ObsOutput",
+                    "transitions" => $"{GeneratedCommonNamespace}.ObsTransition",
+                    "monitors" => $"{GeneratedCommonNamespace}.ObsMonitor",
+                    "propertyItems" => $"{GeneratedCommonNamespace}.ObsPropertyItem",
                     _ => null,
                 };
 

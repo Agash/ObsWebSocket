@@ -2,12 +2,13 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events.Generated;
+using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Common.InputSettings;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Core.Settings;
 
 namespace ObsWebSocket.Tests;
 
@@ -35,7 +36,11 @@ internal static class ReadmeCompileCheck
     {
         await client.Inputs.SetInputTextAsync("NewsTicker", "Breaking: Live now!", ct);
 
-        var settings = new TextGdiPlusInputSettings(Text: "Breaking: Live now!", WordWrap: true);
+        var settings = new TextGdiPlusSettings
+        {
+            Text = "Breaking: Live now!",
+            ReadFromFile = false,
+        };
         await client.Inputs.SetInputSettingsAsync("NewsTicker", settings, cancellationToken: ct);
     }
 
@@ -58,11 +63,12 @@ internal static class ReadmeCompileCheck
 
         await client.Inputs.SetInputSettingsAsync(
             "StreamOverlay",
-            new BrowserSourceSettings(
-                Url: "https://myoverlay.example.com",
-                Width: 1920,
-                Height: 1080
-            ),
+            new BrowserSourceSettings
+            {
+                Url = "https://myoverlay.example.com",
+                Width = 1920,
+                Height = 1080,
+            },
             cancellationToken: ct
         );
 
@@ -136,14 +142,10 @@ internal static class ReadmeCompileCheck
     )
     {
         await client.Scenes.SwitchProgramSceneAsync("Scene", cancellationToken: ct);
-        _ = await client.SceneItems.SetSceneItemEnabledAsync("Scene", "Source", null, ct);
+        _ = await client.SceneItems.ToggleSceneItemEnabledAsync("Scene", "Source", ct);
         _ = await client.SceneItems.FindSceneItemIdAsync("Scene", "Source", ct);
         await client.Inputs.SetInputMutesAsync([("Mic", false), ("Desktop Audio", true)], ct);
         _ = await client.Sources.GetSourceScreenshotBytesAsync("Source", cancellationToken: ct);
-        _ = await client.Sources.GetSourceScreenshotOnCanvasBytesAsync(
-            "Source",
-            cancellationToken: ct
-        );
         await client.Sources.SaveSourceScreenshotToFileAsync(
             "Source",
             "shot.png",
@@ -154,9 +156,27 @@ internal static class ReadmeCompileCheck
         _ = await client.Outputs.IsVirtualCamActiveAsync(ct);
         _ = await client.Outputs.SetVirtualCamActiveAndWaitAsync(true, cancellationToken: ct);
         await client.General.TriggerHotkeyAsync("OBSBasic.StartRecording", ct);
+        await client.Inputs.CreateInputAsync(
+            "Intro",
+            "Overlay",
+            new BrowserSourceSettings
+            {
+                Url = "https://example.com",
+                Width = 1920,
+                Height = 1080,
+            },
+            cancellationToken: ct
+        );
+        await client.Filters.CreateSourceFilterAsync(
+            "Mic",
+            "Gain",
+            new GainFilterSettings { Db = 3 },
+            ct
+        );
         _ = await client.Inputs.CreateInputAsync(
-            "browser_source",
+            "Scene",
             "NewOverlay",
+            "browser_source",
             new OverlaySettings(),
             MyContext.Default.OverlaySettings,
             cancellationToken: ct
@@ -521,7 +541,7 @@ internal static class ReadmeCompileCheck
 
     internal static async Task ScreenshotsAsync(ObsWebSocketClient client, CancellationToken ct)
     {
-        byte[]? png = await client.Sources.GetSourceScreenshotBytesAsync(
+        byte[] png = await client.Sources.GetSourceScreenshotBytesAsync(
             "Intro",
             "png",
             cancellationToken: ct

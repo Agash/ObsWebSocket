@@ -62,6 +62,7 @@ internal static partial class Emitter
         builder.AppendLine("#nullable enable");
         builder.AppendLine();
         builder.AppendLine("using System;");
+        builder.AppendLine("using ObsWebSocket.Core.Handles;");
         builder.AppendLine("using System.Threading;");
         builder.AppendLine("using System.Threading.Tasks;");
         builder.AppendLine("using ObsWebSocket.Core.Protocol.Requests;");
