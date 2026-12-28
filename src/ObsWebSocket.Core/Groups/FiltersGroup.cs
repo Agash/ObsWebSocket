@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -30,7 +29,7 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized settings, or null if the source/filter is not found or deserialization fails.</returns>
     /// <exception cref="ObsWebSocketException">Thrown for OBS errors other than 'ResourceNotFound'.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<T?> GetSourceFilterSettingsAsync<T>(
         string sourceName,
         string filterName,
@@ -92,7 +91,7 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized settings, or null if the source/filter is not found or deserialization fails.</returns>
     /// <exception cref="ObsWebSocketException">Thrown for OBS errors other than 'ResourceNotFound'.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task<T?> GetSourceFilterSettingsAsync<T>(
         string sourceName,
         string filterName,
@@ -121,7 +120,7 @@ public readonly partial struct FiltersGroup
     /// <param name="overlay">True (default) to merge settings; false to reset to defaults and then apply.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SetSourceFilterSettingsAsync<T>(
         string sourceName,
         string filterName,
@@ -167,7 +166,7 @@ public readonly partial struct FiltersGroup
     /// <param name="overlay">True (default) to merge settings; false to reset to defaults and then apply.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task SetSourceFilterSettingsAsync<T>(
         string sourceName,
         string filterName,
@@ -200,7 +199,7 @@ public readonly partial struct FiltersGroup
     /// <param name="typeInfo">The JSON type metadata for <typeparamref name="T"/>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task CreateSourceFilterAsync<T>(
         string sourceName,
         string filterName,
@@ -247,7 +246,7 @@ public readonly partial struct FiltersGroup
     /// <param name="settings">The initial settings for the filter.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task CreateSourceFilterAsync<T>(
         string sourceName,
         string filterName,
@@ -277,7 +276,7 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized default settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<T?> GetSourceFilterDefaultSettingsAsync<T>(
         string filterKind,
         JsonTypeInfo<T> typeInfo,
@@ -309,7 +308,7 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized default settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task<T?> GetSourceFilterDefaultSettingsAsync<T>(
         string filterKind,
         CancellationToken cancellationToken = default

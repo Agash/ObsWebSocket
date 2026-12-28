@@ -59,73 +59,65 @@ public static partial class ObsWebSocketClientOperations
             client.WaitForEventAsync(predicate, Timeout.InfiniteTimeSpan, cancellationToken);
 
         /// <summary>
-        /// Sends a batch built with <see cref="ObsBatchBuilder"/>, returning results addressable
-        /// by the references the builder handed out.
+        /// Waits for the next matching occurrence of a typed OBS event, giving up after <paramref name="timeout"/>.
         /// </summary>
-        /// <param name="batch">The batch to send.</param>
-        /// <param name="executionType">How OBS should schedule the requests.</param>
-        /// <param name="haltOnFailure">Whether OBS should stop at the first failing request.</param>
-        /// <param name="timeoutMs">Optional override for the request timeout.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        /// <returns>The results, addressable by reference or by position.</returns>
-        /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
-        public async Task<BatchResults> CallBatchAsync(
-            ObsBatchBuilder batch,
-            RequestBatchExecutionType? executionType = null,
-            bool? haltOnFailure = null,
-            int? timeoutMs = null,
+        /// <typeparam name="TEventArgs">The event args type to wait for.</typeparam>
+        /// <param name="predicate">Returns <see langword="true"/> for the event to stop on.</param>
+        /// <param name="timeout">How long to wait before giving up.</param>
+        /// <param name="cancellationToken">A token to cancel the wait.</param>
+        /// <returns>The matching event args.</returns>
+        /// <remarks>
+        /// The client listens from this call on, so an event that a request causes is not missed when the request is sent
+        /// before the task is awaited.
+        /// </remarks>
+        /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
+        /// <exception cref="ObsWebSocketTimeoutException">Thrown if the timeout elapses first.</exception>
+        public async Task<TEventArgs> WaitForEventAsync<TEventArgs>(
+            Func<TEventArgs, bool> predicate,
+            TimeSpan timeout,
             CancellationToken cancellationToken = default
         )
+            where TEventArgs : ObsEventArgs
         {
-            ArgumentNullException.ThrowIfNull(batch);
-
-            List<RequestResponsePayload<object>> results = await client
-                .CallBatchAsync(
-                    batch.Build(),
-                    executionType,
-                    haltOnFailure,
-                    timeoutMs,
-                    cancellationToken
-                )
-                .ConfigureAwait(false);
-
-            // OBS mis-pairs result payloads under parallel execution.
-            return new BatchResults(
-                results,
-                payloadsTrustworthy: executionType != RequestBatchExecutionType.Parallel
+            ArgumentNullException.ThrowIfNull(predicate);
+            client.EnsureConnected();
+            TaskCompletionSource<TEventArgs> occurrence = new(
+                TaskCreationOptions.RunContinuationsAsynchronously
             );
-        }
+            client.EventReceived += OnEvent;
+            try
+            {
+                return await occurrence
+                    .Task.WaitAsync(timeout, client._timeProvider, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (TimeoutException exception)
+            {
+                throw new ObsWebSocketTimeoutException(
+                    $"No matching {typeof(TEventArgs).Name} arrived within {timeout.TotalSeconds:0.#} s.",
+                    exception
+                );
+            }
+            finally
+            {
+                client.EventReceived -= OnEvent;
+            }
 
-        /// <summary>
-        /// Builds and sends a batch in one call, for the common case where the references are
-        /// captured in the same scope they are read in.
-        /// </summary>
-        /// <param name="build">Adds the requests to send.</param>
-        /// <param name="executionType">How OBS should schedule the requests.</param>
-        /// <param name="haltOnFailure">Whether OBS should stop at the first failing request.</param>
-        /// <param name="timeoutMs">Optional override for the request timeout.</param>
-        /// <param name="cancellationToken">A token to cancel the operation.</param>
-        /// <returns>The results, addressable by reference or by position.</returns>
-        /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
-        public Task<BatchResults> CallBatchAsync(
-            Action<ObsBatchBuilder> build,
-            RequestBatchExecutionType? executionType = null,
-            bool? haltOnFailure = null,
-            int? timeoutMs = null,
-            CancellationToken cancellationToken = default
-        )
-        {
-            ArgumentNullException.ThrowIfNull(build);
-
-            ObsBatchBuilder builder = new();
-            build(builder);
-            return client.CallBatchAsync(
-                builder,
-                executionType,
-                haltOnFailure,
-                timeoutMs,
-                cancellationToken
-            );
+            void OnEvent(object? sender, ObsEventReceivedEventArgs e)
+            {
+                try
+                {
+                    if (e.EventArgs is TEventArgs args && predicate(args))
+                    {
+                        _ = occurrence.TrySetResult(args);
+                    }
+                }
+                catch (Exception exception)
+                {
+                    // Deliberately not logged: whoever waits gets the failure of its predicate.
+                    _ = occurrence.TrySetException(exception);
+                }
+            }
         }
     }
 }

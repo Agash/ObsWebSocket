@@ -101,7 +101,7 @@ public sealed class HostingTests
             {
                 o.ServerUri = new Uri("ws://127.0.0.1:59999");
                 o.AutoReconnectEnabled = false;
-                o.HandshakeTimeoutMs = 200;
+                o.HandshakeTimeout = TimeSpan.FromMilliseconds(200);
             })
             .WithAutoConnect();
 

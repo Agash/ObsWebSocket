@@ -19,7 +19,7 @@ public readonly struct CanvasesBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets an array of canvases in OBS.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCanvasListResponseData> GetCanvasList() => new(builder.AddRequest("GetCanvasList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCanvasListResponseData> GetCanvasList() => new(builder.Add("GetCanvasList").Index);
 
 }
 
@@ -38,7 +38,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetPersistentDataResponseData> GetPersistentData(ObsWebSocket.Core.Protocol.Requests.GetPersistentDataRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetPersistentData", requestData));
+        return new(builder.Add(ObsRequest.Create("GetPersistentData", requestData)).Index);
     }
 
     /// <summary>
@@ -50,7 +50,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetPersistentData(ObsWebSocket.Core.Protocol.Requests.SetPersistentDataRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetPersistentData", requestData));
+        return new(builder.Add(ObsRequest.Create("SetPersistentData", requestData)).Index);
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets an array of all scene collections</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneCollectionListResponseData> GetSceneCollectionList() => new(builder.AddRequest("GetSceneCollectionList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneCollectionListResponseData> GetSceneCollectionList() => new(builder.Add("GetSceneCollectionList").Index);
 
     /// <summary>
     /// Adds a <c>SetCurrentSceneCollection</c> request to the batch.
@@ -69,7 +69,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetCurrentSceneCollection(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneCollectionRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetCurrentSceneCollection", requestData));
+        return new(builder.Add(ObsRequest.Create("SetCurrentSceneCollection", requestData)).Index);
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef CreateSceneCollection(ObsWebSocket.Core.Protocol.Requests.CreateSceneCollectionRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("CreateSceneCollection", requestData));
+        return new(builder.Add(ObsRequest.Create("CreateSceneCollection", requestData)).Index);
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets an array of all profiles</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetProfileListResponseData> GetProfileList() => new(builder.AddRequest("GetProfileList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetProfileListResponseData> GetProfileList() => new(builder.Add("GetProfileList").Index);
 
     /// <summary>
     /// Adds a <c>SetCurrentProfile</c> request to the batch.
@@ -100,7 +100,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetCurrentProfile(ObsWebSocket.Core.Protocol.Requests.SetCurrentProfileRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetCurrentProfile", requestData));
+        return new(builder.Add(ObsRequest.Create("SetCurrentProfile", requestData)).Index);
     }
 
     /// <summary>
@@ -112,7 +112,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef CreateProfile(ObsWebSocket.Core.Protocol.Requests.CreateProfileRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("CreateProfile", requestData));
+        return new(builder.Add(ObsRequest.Create("CreateProfile", requestData)).Index);
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef RemoveProfile(ObsWebSocket.Core.Protocol.Requests.RemoveProfileRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("RemoveProfile", requestData));
+        return new(builder.Add(ObsRequest.Create("RemoveProfile", requestData)).Index);
     }
 
     /// <summary>
@@ -136,7 +136,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetProfileParameterResponseData> GetProfileParameter(ObsWebSocket.Core.Protocol.Requests.GetProfileParameterRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetProfileParameter", requestData));
+        return new(builder.Add(ObsRequest.Create("GetProfileParameter", requestData)).Index);
     }
 
     /// <summary>
@@ -148,7 +148,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetProfileParameter(ObsWebSocket.Core.Protocol.Requests.SetProfileParameterRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetProfileParameter", requestData));
+        return new(builder.Add(ObsRequest.Create("SetProfileParameter", requestData)).Index);
     }
 
     /// <summary>
@@ -156,7 +156,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets the current video settings. Note: To get the true FPS value, divide the FPS numerator by the FPS denominator. Example: `60000/1001`</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetVideoSettingsResponseData> GetVideoSettings() => new(builder.AddRequest("GetVideoSettings", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetVideoSettingsResponseData> GetVideoSettings() => new(builder.Add("GetVideoSettings").Index);
 
     /// <summary>
     /// Adds a <c>SetVideoSettings</c> request to the batch.
@@ -167,7 +167,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetVideoSettings(ObsWebSocket.Core.Protocol.Requests.SetVideoSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetVideoSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("SetVideoSettings", requestData)).Index);
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets the current stream service settings (stream destination).</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetStreamServiceSettingsResponseData> GetStreamServiceSettings() => new(builder.AddRequest("GetStreamServiceSettings", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetStreamServiceSettingsResponseData> GetStreamServiceSettings() => new(builder.Add("GetStreamServiceSettings").Index);
 
     /// <summary>
     /// Adds a <c>SetStreamServiceSettings</c> request to the batch.
@@ -186,7 +186,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetStreamServiceSettings(ObsWebSocket.Core.Protocol.Requests.SetStreamServiceSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetStreamServiceSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("SetStreamServiceSettings", requestData)).Index);
     }
 
     /// <summary>
@@ -194,7 +194,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets the current directory that the record output is set to.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetRecordDirectoryResponseData> GetRecordDirectory() => new(builder.AddRequest("GetRecordDirectory", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetRecordDirectoryResponseData> GetRecordDirectory() => new(builder.Add("GetRecordDirectory").Index);
 
     /// <summary>
     /// Adds a <c>SetRecordDirectory</c> request to the batch.
@@ -205,7 +205,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetRecordDirectory(ObsWebSocket.Core.Protocol.Requests.SetRecordDirectoryRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetRecordDirectory", requestData));
+        return new(builder.Add(ObsRequest.Create("SetRecordDirectory", requestData)).Index);
     }
 
 }
@@ -221,7 +221,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets an array of all available source filter kinds. Similar to `GetInputKindList`</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterKindListResponseData> GetSourceFilterKindList() => new(builder.AddRequest("GetSourceFilterKindList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterKindListResponseData> GetSourceFilterKindList() => new(builder.Add("GetSourceFilterKindList").Index);
 
     /// <summary>
     /// Adds a <c>GetSourceFilterList</c> request to the batch.
@@ -232,7 +232,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterListResponseData> GetSourceFilterList(ObsWebSocket.Core.Protocol.Requests.GetSourceFilterListRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSourceFilterList", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSourceFilterList", requestData)).Index);
     }
 
     /// <summary>
@@ -244,7 +244,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterDefaultSettingsResponseData> GetSourceFilterDefaultSettings(ObsWebSocket.Core.Protocol.Requests.GetSourceFilterDefaultSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSourceFilterDefaultSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSourceFilterDefaultSettings", requestData)).Index);
     }
 
     /// <summary>
@@ -256,7 +256,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     public BatchRef CreateSourceFilter(ObsWebSocket.Core.Protocol.Requests.CreateSourceFilterRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("CreateSourceFilter", requestData));
+        return new(builder.Add(ObsRequest.Create("CreateSourceFilter", requestData)).Index);
     }
 
     /// <summary>
@@ -268,7 +268,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     public BatchRef RemoveSourceFilter(ObsWebSocket.Core.Protocol.Requests.RemoveSourceFilterRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("RemoveSourceFilter", requestData));
+        return new(builder.Add(ObsRequest.Create("RemoveSourceFilter", requestData)).Index);
     }
 
     /// <summary>
@@ -280,7 +280,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSourceFilterName(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterNameRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSourceFilterName", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSourceFilterName", requestData)).Index);
     }
 
     /// <summary>
@@ -292,7 +292,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterResponseData> GetSourceFilter(ObsWebSocket.Core.Protocol.Requests.GetSourceFilterRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSourceFilter", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSourceFilter", requestData)).Index);
     }
 
     /// <summary>
@@ -304,7 +304,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSourceFilterIndex(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterIndexRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSourceFilterIndex", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSourceFilterIndex", requestData)).Index);
     }
 
     /// <summary>
@@ -316,7 +316,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSourceFilterSettings(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSourceFilterSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSourceFilterSettings", requestData)).Index);
     }
 
     /// <summary>
@@ -328,7 +328,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSourceFilterEnabled(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterEnabledRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSourceFilterEnabled", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSourceFilterEnabled", requestData)).Index);
     }
 
 }
@@ -344,14 +344,14 @@ public readonly struct GeneralBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets data about the current plugin and RPC version.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetVersionResponseData> GetVersion() => new(builder.AddRequest("GetVersion", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetVersionResponseData> GetVersion() => new(builder.Add("GetVersion").Index);
 
     /// <summary>
     /// Adds a <c>GetStats</c> request to the batch.
     /// <para>Gets statistics about OBS, obs-websocket, and the current session.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetStatsResponseData> GetStats() => new(builder.AddRequest("GetStats", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetStatsResponseData> GetStats() => new(builder.Add("GetStats").Index);
 
     /// <summary>
     /// Adds a <c>BroadcastCustomEvent</c> request to the batch.
@@ -362,7 +362,7 @@ public readonly struct GeneralBatchGroup(ObsBatchBuilder builder)
     public BatchRef BroadcastCustomEvent(ObsWebSocket.Core.Protocol.Requests.BroadcastCustomEventRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("BroadcastCustomEvent", requestData));
+        return new(builder.Add(ObsRequest.Create("BroadcastCustomEvent", requestData)).Index);
     }
 
     /// <summary>
@@ -374,7 +374,7 @@ public readonly struct GeneralBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.CallVendorRequestResponseData> CallVendorRequest(ObsWebSocket.Core.Protocol.Requests.CallVendorRequestRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("CallVendorRequest", requestData));
+        return new(builder.Add(ObsRequest.Create("CallVendorRequest", requestData)).Index);
     }
 
     /// <summary>
@@ -382,7 +382,7 @@ public readonly struct GeneralBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets an array of all hotkey names in OBS. Note: Hotkey functionality in obs-websocket comes as-is, and we do not guarantee support if things are broken. In 9/10 usages of hotkey requests, there exists a better, more reliable method via other requests.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetHotkeyListResponseData> GetHotkeyList() => new(builder.AddRequest("GetHotkeyList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetHotkeyListResponseData> GetHotkeyList() => new(builder.Add("GetHotkeyList").Index);
 
     /// <summary>
     /// Adds a <c>TriggerHotkeyByName</c> request to the batch.
@@ -393,7 +393,7 @@ public readonly struct GeneralBatchGroup(ObsBatchBuilder builder)
     public BatchRef TriggerHotkeyByName(ObsWebSocket.Core.Protocol.Requests.TriggerHotkeyByNameRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("TriggerHotkeyByName", requestData));
+        return new(builder.Add(ObsRequest.Create("TriggerHotkeyByName", requestData)).Index);
     }
 
     /// <summary>
@@ -405,7 +405,7 @@ public readonly struct GeneralBatchGroup(ObsBatchBuilder builder)
     public BatchRef TriggerHotkeyByKeySequence(ObsWebSocket.Core.Protocol.Requests.TriggerHotkeyByKeySequenceRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("TriggerHotkeyByKeySequence", requestData));
+        return new(builder.Add(ObsRequest.Create("TriggerHotkeyByKeySequence", requestData)).Index);
     }
 
     /// <summary>
@@ -417,7 +417,7 @@ public readonly struct GeneralBatchGroup(ObsBatchBuilder builder)
     public BatchRef Sleep(ObsWebSocket.Core.Protocol.Requests.SleepRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("Sleep", requestData));
+        return new(builder.Add(ObsRequest.Create("Sleep", requestData)).Index);
     }
 
 }
@@ -437,7 +437,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputListResponseData> GetInputList(ObsWebSocket.Core.Protocol.Requests.GetInputListRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputList", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputList", requestData)).Index);
     }
 
     /// <summary>
@@ -449,7 +449,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputKindListResponseData> GetInputKindList(ObsWebSocket.Core.Protocol.Requests.GetInputKindListRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputKindList", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputKindList", requestData)).Index);
     }
 
     /// <summary>
@@ -457,7 +457,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets the names of all special inputs.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSpecialInputsResponseData> GetSpecialInputs() => new(builder.AddRequest("GetSpecialInputs", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSpecialInputsResponseData> GetSpecialInputs() => new(builder.Add("GetSpecialInputs").Index);
 
     /// <summary>
     /// Adds a <c>CreateInput</c> request to the batch.
@@ -468,7 +468,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.CreateInputResponseData> CreateInput(ObsWebSocket.Core.Protocol.Requests.CreateInputRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("CreateInput", requestData));
+        return new(builder.Add(ObsRequest.Create("CreateInput", requestData)).Index);
     }
 
     /// <summary>
@@ -480,7 +480,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef RemoveInput(ObsWebSocket.Core.Protocol.Requests.RemoveInputRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("RemoveInput", requestData));
+        return new(builder.Add(ObsRequest.Create("RemoveInput", requestData)).Index);
     }
 
     /// <summary>
@@ -492,7 +492,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputName(ObsWebSocket.Core.Protocol.Requests.SetInputNameRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputName", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputName", requestData)).Index);
     }
 
     /// <summary>
@@ -504,7 +504,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputDefaultSettingsResponseData> GetInputDefaultSettings(ObsWebSocket.Core.Protocol.Requests.GetInputDefaultSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputDefaultSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputDefaultSettings", requestData)).Index);
     }
 
     /// <summary>
@@ -516,7 +516,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputSettingsResponseData> GetInputSettings(ObsWebSocket.Core.Protocol.Requests.GetInputSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputSettings", requestData)).Index);
     }
 
     /// <summary>
@@ -528,7 +528,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputSettings(ObsWebSocket.Core.Protocol.Requests.SetInputSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputSettings", requestData)).Index);
     }
 
     /// <summary>
@@ -540,7 +540,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputMuteResponseData> GetInputMute(ObsWebSocket.Core.Protocol.Requests.GetInputMuteRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputMute", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputMute", requestData)).Index);
     }
 
     /// <summary>
@@ -552,7 +552,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputMute(ObsWebSocket.Core.Protocol.Requests.SetInputMuteRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputMute", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputMute", requestData)).Index);
     }
 
     /// <summary>
@@ -564,7 +564,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleInputMuteResponseData> ToggleInputMute(ObsWebSocket.Core.Protocol.Requests.ToggleInputMuteRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("ToggleInputMute", requestData));
+        return new(builder.Add(ObsRequest.Create("ToggleInputMute", requestData)).Index);
     }
 
     /// <summary>
@@ -576,7 +576,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputVolumeResponseData> GetInputVolume(ObsWebSocket.Core.Protocol.Requests.GetInputVolumeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputVolume", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputVolume", requestData)).Index);
     }
 
     /// <summary>
@@ -588,7 +588,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputVolume(ObsWebSocket.Core.Protocol.Requests.SetInputVolumeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputVolume", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputVolume", requestData)).Index);
     }
 
     /// <summary>
@@ -600,7 +600,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputAudioBalanceResponseData> GetInputAudioBalance(ObsWebSocket.Core.Protocol.Requests.GetInputAudioBalanceRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputAudioBalance", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputAudioBalance", requestData)).Index);
     }
 
     /// <summary>
@@ -612,7 +612,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputAudioBalance(ObsWebSocket.Core.Protocol.Requests.SetInputAudioBalanceRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputAudioBalance", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputAudioBalance", requestData)).Index);
     }
 
     /// <summary>
@@ -624,7 +624,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputAudioSyncOffsetResponseData> GetInputAudioSyncOffset(ObsWebSocket.Core.Protocol.Requests.GetInputAudioSyncOffsetRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputAudioSyncOffset", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputAudioSyncOffset", requestData)).Index);
     }
 
     /// <summary>
@@ -636,7 +636,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputAudioSyncOffset(ObsWebSocket.Core.Protocol.Requests.SetInputAudioSyncOffsetRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputAudioSyncOffset", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputAudioSyncOffset", requestData)).Index);
     }
 
     /// <summary>
@@ -649,7 +649,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData> GetInputAudioMonitorType(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorTypeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputAudioMonitorType", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputAudioMonitorType", requestData)).Index);
     }
 
     /// <summary>
@@ -662,7 +662,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputAudioMonitorType(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorTypeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputAudioMonitorType", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputAudioMonitorType", requestData)).Index);
     }
 
     /// <summary>
@@ -674,7 +674,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData> GetInputAudioMonitorEnabled(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorEnabledRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputAudioMonitorEnabled", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputAudioMonitorEnabled", requestData)).Index);
     }
 
     /// <summary>
@@ -686,7 +686,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputAudioMonitorEnabled(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorEnabledRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputAudioMonitorEnabled", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputAudioMonitorEnabled", requestData)).Index);
     }
 
     /// <summary>
@@ -698,7 +698,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputAudioTracksResponseData> GetInputAudioTracks(ObsWebSocket.Core.Protocol.Requests.GetInputAudioTracksRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputAudioTracks", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputAudioTracks", requestData)).Index);
     }
 
     /// <summary>
@@ -710,7 +710,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputAudioTracks(ObsWebSocket.Core.Protocol.Requests.SetInputAudioTracksRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputAudioTracks", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputAudioTracks", requestData)).Index);
     }
 
     /// <summary>
@@ -722,7 +722,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceModeResponseData> GetInputDeinterlaceMode(ObsWebSocket.Core.Protocol.Requests.GetInputDeinterlaceModeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputDeinterlaceMode", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputDeinterlaceMode", requestData)).Index);
     }
 
     /// <summary>
@@ -734,7 +734,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputDeinterlaceMode(ObsWebSocket.Core.Protocol.Requests.SetInputDeinterlaceModeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputDeinterlaceMode", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputDeinterlaceMode", requestData)).Index);
     }
 
     /// <summary>
@@ -746,7 +746,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceFieldOrderResponseData> GetInputDeinterlaceFieldOrder(ObsWebSocket.Core.Protocol.Requests.GetInputDeinterlaceFieldOrderRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputDeinterlaceFieldOrder", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputDeinterlaceFieldOrder", requestData)).Index);
     }
 
     /// <summary>
@@ -758,7 +758,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetInputDeinterlaceFieldOrder(ObsWebSocket.Core.Protocol.Requests.SetInputDeinterlaceFieldOrderRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetInputDeinterlaceFieldOrder", requestData));
+        return new(builder.Add(ObsRequest.Create("SetInputDeinterlaceFieldOrder", requestData)).Index);
     }
 
     /// <summary>
@@ -770,7 +770,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetInputPropertiesListPropertyItemsResponseData> GetInputPropertiesListPropertyItems(ObsWebSocket.Core.Protocol.Requests.GetInputPropertiesListPropertyItemsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetInputPropertiesListPropertyItems", requestData));
+        return new(builder.Add(ObsRequest.Create("GetInputPropertiesListPropertyItems", requestData)).Index);
     }
 
     /// <summary>
@@ -782,7 +782,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef PressInputPropertiesButton(ObsWebSocket.Core.Protocol.Requests.PressInputPropertiesButtonRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("PressInputPropertiesButton", requestData));
+        return new(builder.Add(ObsRequest.Create("PressInputPropertiesButton", requestData)).Index);
     }
 
 }
@@ -802,7 +802,7 @@ public readonly struct MediaInputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetMediaInputStatusResponseData> GetMediaInputStatus(ObsWebSocket.Core.Protocol.Requests.GetMediaInputStatusRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetMediaInputStatus", requestData));
+        return new(builder.Add(ObsRequest.Create("GetMediaInputStatus", requestData)).Index);
     }
 
     /// <summary>
@@ -814,7 +814,7 @@ public readonly struct MediaInputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetMediaInputCursor(ObsWebSocket.Core.Protocol.Requests.SetMediaInputCursorRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetMediaInputCursor", requestData));
+        return new(builder.Add(ObsRequest.Create("SetMediaInputCursor", requestData)).Index);
     }
 
     /// <summary>
@@ -826,7 +826,7 @@ public readonly struct MediaInputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef OffsetMediaInputCursor(ObsWebSocket.Core.Protocol.Requests.OffsetMediaInputCursorRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("OffsetMediaInputCursor", requestData));
+        return new(builder.Add(ObsRequest.Create("OffsetMediaInputCursor", requestData)).Index);
     }
 
     /// <summary>
@@ -838,7 +838,7 @@ public readonly struct MediaInputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef TriggerMediaInputAction(ObsWebSocket.Core.Protocol.Requests.TriggerMediaInputActionRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("TriggerMediaInputAction", requestData));
+        return new(builder.Add(ObsRequest.Create("TriggerMediaInputAction", requestData)).Index);
     }
 
 }
@@ -854,77 +854,77 @@ public readonly struct OutputsBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets the status of the virtualcam output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetVirtualCamStatusResponseData> GetVirtualCamStatus() => new(builder.AddRequest("GetVirtualCamStatus", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetVirtualCamStatusResponseData> GetVirtualCamStatus() => new(builder.Add("GetVirtualCamStatus").Index);
 
     /// <summary>
     /// Adds a <c>ToggleVirtualCam</c> request to the batch.
     /// <para>Toggles the state of the virtualcam output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleVirtualCamResponseData> ToggleVirtualCam() => new(builder.AddRequest("ToggleVirtualCam", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleVirtualCamResponseData> ToggleVirtualCam() => new(builder.Add("ToggleVirtualCam").Index);
 
     /// <summary>
     /// Adds a <c>StartVirtualCam</c> request to the batch.
     /// <para>Starts the virtualcam output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef StartVirtualCam() => new(builder.AddRequest("StartVirtualCam", null));
+    public BatchRef StartVirtualCam() => new(builder.Add("StartVirtualCam").Index);
 
     /// <summary>
     /// Adds a <c>StopVirtualCam</c> request to the batch.
     /// <para>Stops the virtualcam output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef StopVirtualCam() => new(builder.AddRequest("StopVirtualCam", null));
+    public BatchRef StopVirtualCam() => new(builder.Add("StopVirtualCam").Index);
 
     /// <summary>
     /// Adds a <c>GetReplayBufferStatus</c> request to the batch.
     /// <para>Gets the status of the replay buffer output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetReplayBufferStatusResponseData> GetReplayBufferStatus() => new(builder.AddRequest("GetReplayBufferStatus", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetReplayBufferStatusResponseData> GetReplayBufferStatus() => new(builder.Add("GetReplayBufferStatus").Index);
 
     /// <summary>
     /// Adds a <c>ToggleReplayBuffer</c> request to the batch.
     /// <para>Toggles the state of the replay buffer output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleReplayBufferResponseData> ToggleReplayBuffer() => new(builder.AddRequest("ToggleReplayBuffer", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleReplayBufferResponseData> ToggleReplayBuffer() => new(builder.Add("ToggleReplayBuffer").Index);
 
     /// <summary>
     /// Adds a <c>StartReplayBuffer</c> request to the batch.
     /// <para>Starts the replay buffer output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef StartReplayBuffer() => new(builder.AddRequest("StartReplayBuffer", null));
+    public BatchRef StartReplayBuffer() => new(builder.Add("StartReplayBuffer").Index);
 
     /// <summary>
     /// Adds a <c>StopReplayBuffer</c> request to the batch.
     /// <para>Stops the replay buffer output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef StopReplayBuffer() => new(builder.AddRequest("StopReplayBuffer", null));
+    public BatchRef StopReplayBuffer() => new(builder.Add("StopReplayBuffer").Index);
 
     /// <summary>
     /// Adds a <c>SaveReplayBuffer</c> request to the batch.
     /// <para>Saves the contents of the replay buffer output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef SaveReplayBuffer() => new(builder.AddRequest("SaveReplayBuffer", null));
+    public BatchRef SaveReplayBuffer() => new(builder.Add("SaveReplayBuffer").Index);
 
     /// <summary>
     /// Adds a <c>GetLastReplayBufferReplay</c> request to the batch.
     /// <para>Gets the filename of the last replay buffer save file.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetLastReplayBufferReplayResponseData> GetLastReplayBufferReplay() => new(builder.AddRequest("GetLastReplayBufferReplay", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetLastReplayBufferReplayResponseData> GetLastReplayBufferReplay() => new(builder.Add("GetLastReplayBufferReplay").Index);
 
     /// <summary>
     /// Adds a <c>GetOutputList</c> request to the batch.
     /// <para>Gets the list of available outputs.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetOutputListResponseData> GetOutputList() => new(builder.AddRequest("GetOutputList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetOutputListResponseData> GetOutputList() => new(builder.Add("GetOutputList").Index);
 
     /// <summary>
     /// Adds a <c>GetOutputStatus</c> request to the batch.
@@ -935,7 +935,7 @@ public readonly struct OutputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetOutputStatusResponseData> GetOutputStatus(ObsWebSocket.Core.Protocol.Requests.GetOutputStatusRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetOutputStatus", requestData));
+        return new(builder.Add(ObsRequest.Create("GetOutputStatus", requestData)).Index);
     }
 
     /// <summary>
@@ -947,7 +947,7 @@ public readonly struct OutputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleOutputResponseData> ToggleOutput(ObsWebSocket.Core.Protocol.Requests.ToggleOutputRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("ToggleOutput", requestData));
+        return new(builder.Add(ObsRequest.Create("ToggleOutput", requestData)).Index);
     }
 
     /// <summary>
@@ -959,7 +959,7 @@ public readonly struct OutputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef StartOutput(ObsWebSocket.Core.Protocol.Requests.StartOutputRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("StartOutput", requestData));
+        return new(builder.Add(ObsRequest.Create("StartOutput", requestData)).Index);
     }
 
     /// <summary>
@@ -971,7 +971,7 @@ public readonly struct OutputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef StopOutput(ObsWebSocket.Core.Protocol.Requests.StopOutputRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("StopOutput", requestData));
+        return new(builder.Add(ObsRequest.Create("StopOutput", requestData)).Index);
     }
 
     /// <summary>
@@ -983,7 +983,7 @@ public readonly struct OutputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetOutputSettingsResponseData> GetOutputSettings(ObsWebSocket.Core.Protocol.Requests.GetOutputSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetOutputSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("GetOutputSettings", requestData)).Index);
     }
 
     /// <summary>
@@ -995,7 +995,7 @@ public readonly struct OutputsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetOutputSettings(ObsWebSocket.Core.Protocol.Requests.SetOutputSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetOutputSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("SetOutputSettings", requestData)).Index);
     }
 
 }
@@ -1011,56 +1011,56 @@ public readonly struct RecordBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets the status of the record output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetRecordStatusResponseData> GetRecordStatus() => new(builder.AddRequest("GetRecordStatus", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetRecordStatusResponseData> GetRecordStatus() => new(builder.Add("GetRecordStatus").Index);
 
     /// <summary>
     /// Adds a <c>ToggleRecord</c> request to the batch.
     /// <para>Toggles the status of the record output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleRecordResponseData> ToggleRecord() => new(builder.AddRequest("ToggleRecord", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleRecordResponseData> ToggleRecord() => new(builder.Add("ToggleRecord").Index);
 
     /// <summary>
     /// Adds a <c>StartRecord</c> request to the batch.
     /// <para>Starts the record output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef StartRecord() => new(builder.AddRequest("StartRecord", null));
+    public BatchRef StartRecord() => new(builder.Add("StartRecord").Index);
 
     /// <summary>
     /// Adds a <c>StopRecord</c> request to the batch.
     /// <para>Stops the record output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.StopRecordResponseData> StopRecord() => new(builder.AddRequest("StopRecord", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.StopRecordResponseData> StopRecord() => new(builder.Add("StopRecord").Index);
 
     /// <summary>
     /// Adds a <c>ToggleRecordPause</c> request to the batch.
     /// <para>Toggles pause on the record output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData> ToggleRecordPause() => new(builder.AddRequest("ToggleRecordPause", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData> ToggleRecordPause() => new(builder.Add("ToggleRecordPause").Index);
 
     /// <summary>
     /// Adds a <c>PauseRecord</c> request to the batch.
     /// <para>Pauses the record output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef PauseRecord() => new(builder.AddRequest("PauseRecord", null));
+    public BatchRef PauseRecord() => new(builder.Add("PauseRecord").Index);
 
     /// <summary>
     /// Adds a <c>ResumeRecord</c> request to the batch.
     /// <para>Resumes the record output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef ResumeRecord() => new(builder.AddRequest("ResumeRecord", null));
+    public BatchRef ResumeRecord() => new(builder.Add("ResumeRecord").Index);
 
     /// <summary>
     /// Adds a <c>SplitRecordFile</c> request to the batch.
     /// <para>Splits the current file being recorded into a new file.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef SplitRecordFile() => new(builder.AddRequest("SplitRecordFile", null));
+    public BatchRef SplitRecordFile() => new(builder.Add("SplitRecordFile").Index);
 
     /// <summary>
     /// Adds a <c>CreateRecordChapter</c> request to the batch.
@@ -1071,7 +1071,7 @@ public readonly struct RecordBatchGroup(ObsBatchBuilder builder)
     public BatchRef CreateRecordChapter(ObsWebSocket.Core.Protocol.Requests.CreateRecordChapterRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("CreateRecordChapter", requestData));
+        return new(builder.Add(ObsRequest.Create("CreateRecordChapter", requestData)).Index);
     }
 
 }
@@ -1091,7 +1091,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemListResponseData> GetSceneItemList(ObsWebSocket.Core.Protocol.Requests.GetSceneItemListRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneItemList", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneItemList", requestData)).Index);
     }
 
     /// <summary>
@@ -1103,7 +1103,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetGroupSceneItemListResponseData> GetGroupSceneItemList(ObsWebSocket.Core.Protocol.Requests.GetGroupSceneItemListRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetGroupSceneItemList", requestData));
+        return new(builder.Add(ObsRequest.Create("GetGroupSceneItemList", requestData)).Index);
     }
 
     /// <summary>
@@ -1115,7 +1115,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIdResponseData> GetSceneItemId(ObsWebSocket.Core.Protocol.Requests.GetSceneItemIdRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneItemId", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneItemId", requestData)).Index);
     }
 
     /// <summary>
@@ -1127,7 +1127,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemSourceResponseData> GetSceneItemSource(ObsWebSocket.Core.Protocol.Requests.GetSceneItemSourceRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneItemSource", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneItemSource", requestData)).Index);
     }
 
     /// <summary>
@@ -1139,7 +1139,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.CreateSceneItemResponseData> CreateSceneItem(ObsWebSocket.Core.Protocol.Requests.CreateSceneItemRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("CreateSceneItem", requestData));
+        return new(builder.Add(ObsRequest.Create("CreateSceneItem", requestData)).Index);
     }
 
     /// <summary>
@@ -1151,7 +1151,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef RemoveSceneItem(ObsWebSocket.Core.Protocol.Requests.RemoveSceneItemRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("RemoveSceneItem", requestData));
+        return new(builder.Add(ObsRequest.Create("RemoveSceneItem", requestData)).Index);
     }
 
     /// <summary>
@@ -1163,7 +1163,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.DuplicateSceneItemResponseData> DuplicateSceneItem(ObsWebSocket.Core.Protocol.Requests.DuplicateSceneItemRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("DuplicateSceneItem", requestData));
+        return new(builder.Add(ObsRequest.Create("DuplicateSceneItem", requestData)).Index);
     }
 
     /// <summary>
@@ -1175,7 +1175,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemTransformResponseData> GetSceneItemTransform(ObsWebSocket.Core.Protocol.Requests.GetSceneItemTransformRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneItemTransform", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneItemTransform", requestData)).Index);
     }
 
     /// <summary>
@@ -1187,7 +1187,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSceneItemTransform(ObsWebSocket.Core.Protocol.Requests.SetSceneItemTransformRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSceneItemTransform", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSceneItemTransform", requestData)).Index);
     }
 
     /// <summary>
@@ -1199,7 +1199,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemEnabledResponseData> GetSceneItemEnabled(ObsWebSocket.Core.Protocol.Requests.GetSceneItemEnabledRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneItemEnabled", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneItemEnabled", requestData)).Index);
     }
 
     /// <summary>
@@ -1211,7 +1211,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSceneItemEnabled(ObsWebSocket.Core.Protocol.Requests.SetSceneItemEnabledRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSceneItemEnabled", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSceneItemEnabled", requestData)).Index);
     }
 
     /// <summary>
@@ -1223,7 +1223,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemLockedResponseData> GetSceneItemLocked(ObsWebSocket.Core.Protocol.Requests.GetSceneItemLockedRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneItemLocked", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneItemLocked", requestData)).Index);
     }
 
     /// <summary>
@@ -1235,7 +1235,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSceneItemLocked(ObsWebSocket.Core.Protocol.Requests.SetSceneItemLockedRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSceneItemLocked", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSceneItemLocked", requestData)).Index);
     }
 
     /// <summary>
@@ -1247,7 +1247,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIndexResponseData> GetSceneItemIndex(ObsWebSocket.Core.Protocol.Requests.GetSceneItemIndexRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneItemIndex", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneItemIndex", requestData)).Index);
     }
 
     /// <summary>
@@ -1259,7 +1259,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSceneItemIndex(ObsWebSocket.Core.Protocol.Requests.SetSceneItemIndexRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSceneItemIndex", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSceneItemIndex", requestData)).Index);
     }
 
     /// <summary>
@@ -1271,7 +1271,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendModeResponseData> GetSceneItemBlendMode(ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendModeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneItemBlendMode", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneItemBlendMode", requestData)).Index);
     }
 
     /// <summary>
@@ -1283,7 +1283,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSceneItemBlendMode(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendModeRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSceneItemBlendMode", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSceneItemBlendMode", requestData)).Index);
     }
 
     /// <summary>
@@ -1295,7 +1295,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData> GetSceneItemBlendMethod(ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendMethodRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneItemBlendMethod", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneItemBlendMethod", requestData)).Index);
     }
 
     /// <summary>
@@ -1307,7 +1307,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSceneItemBlendMethod(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendMethodRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSceneItemBlendMethod", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSceneItemBlendMethod", requestData)).Index);
     }
 
 }
@@ -1327,7 +1327,7 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneListResponseData> GetSceneList(ObsWebSocket.Core.Protocol.Requests.GetSceneListRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneList", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneList", requestData)).Index);
     }
 
     /// <summary>
@@ -1335,14 +1335,14 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets an array of all groups in OBS. Groups in OBS are actually scenes, but renamed and modified. In obs-websocket, we treat them as scenes where we can.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetGroupListResponseData> GetGroupList() => new(builder.AddRequest("GetGroupList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetGroupListResponseData> GetGroupList() => new(builder.Add("GetGroupList").Index);
 
     /// <summary>
     /// Adds a <c>GetCurrentProgramScene</c> request to the batch.
     /// <para>Gets the current program scene. Note 1: This request is slated to have the `currentProgram`-prefixed fields removed from in an upcoming RPC version. Note 2: Canvases do not have any concept of a program or preview scene, so this request does not support canvases.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCurrentProgramSceneResponseData> GetCurrentProgramScene() => new(builder.AddRequest("GetCurrentProgramScene", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCurrentProgramSceneResponseData> GetCurrentProgramScene() => new(builder.Add("GetCurrentProgramScene").Index);
 
     /// <summary>
     /// Adds a <c>SetCurrentProgramScene</c> request to the batch.
@@ -1353,7 +1353,7 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetCurrentProgramScene(ObsWebSocket.Core.Protocol.Requests.SetCurrentProgramSceneRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetCurrentProgramScene", requestData));
+        return new(builder.Add(ObsRequest.Create("SetCurrentProgramScene", requestData)).Index);
     }
 
     /// <summary>
@@ -1361,7 +1361,7 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets the current preview scene. Only available when studio mode is enabled. Note: This request is slated to have the `currentPreview`-prefixed fields removed from in an upcoming RPC version.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCurrentPreviewSceneResponseData> GetCurrentPreviewScene() => new(builder.AddRequest("GetCurrentPreviewScene", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCurrentPreviewSceneResponseData> GetCurrentPreviewScene() => new(builder.Add("GetCurrentPreviewScene").Index);
 
     /// <summary>
     /// Adds a <c>SetCurrentPreviewScene</c> request to the batch.
@@ -1372,7 +1372,7 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetCurrentPreviewScene(ObsWebSocket.Core.Protocol.Requests.SetCurrentPreviewSceneRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetCurrentPreviewScene", requestData));
+        return new(builder.Add(ObsRequest.Create("SetCurrentPreviewScene", requestData)).Index);
     }
 
     /// <summary>
@@ -1384,7 +1384,7 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.CreateSceneResponseData> CreateScene(ObsWebSocket.Core.Protocol.Requests.CreateSceneRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("CreateScene", requestData));
+        return new(builder.Add(ObsRequest.Create("CreateScene", requestData)).Index);
     }
 
     /// <summary>
@@ -1396,7 +1396,7 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     public BatchRef RemoveScene(ObsWebSocket.Core.Protocol.Requests.RemoveSceneRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("RemoveScene", requestData));
+        return new(builder.Add(ObsRequest.Create("RemoveScene", requestData)).Index);
     }
 
     /// <summary>
@@ -1408,7 +1408,7 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSceneName(ObsWebSocket.Core.Protocol.Requests.SetSceneNameRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSceneName", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSceneName", requestData)).Index);
     }
 
     /// <summary>
@@ -1420,7 +1420,7 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneSceneTransitionOverrideResponseData> GetSceneSceneTransitionOverride(ObsWebSocket.Core.Protocol.Requests.GetSceneSceneTransitionOverrideRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSceneSceneTransitionOverride", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSceneSceneTransitionOverride", requestData)).Index);
     }
 
     /// <summary>
@@ -1432,7 +1432,7 @@ public readonly struct ScenesBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetSceneSceneTransitionOverride(ObsWebSocket.Core.Protocol.Requests.SetSceneSceneTransitionOverrideRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetSceneSceneTransitionOverride", requestData));
+        return new(builder.Add(ObsRequest.Create("SetSceneSceneTransitionOverride", requestData)).Index);
     }
 
 }
@@ -1452,7 +1452,7 @@ public readonly struct SourcesBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSourceActiveResponseData> GetSourceActive(ObsWebSocket.Core.Protocol.Requests.GetSourceActiveRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSourceActive", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSourceActive", requestData)).Index);
     }
 
     /// <summary>
@@ -1464,7 +1464,7 @@ public readonly struct SourcesBatchGroup(ObsBatchBuilder builder)
     public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSourceScreenshotResponseData> GetSourceScreenshot(ObsWebSocket.Core.Protocol.Requests.GetSourceScreenshotRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("GetSourceScreenshot", requestData));
+        return new(builder.Add(ObsRequest.Create("GetSourceScreenshot", requestData)).Index);
     }
 
     /// <summary>
@@ -1476,7 +1476,7 @@ public readonly struct SourcesBatchGroup(ObsBatchBuilder builder)
     public BatchRef SaveSourceScreenshot(ObsWebSocket.Core.Protocol.Requests.SaveSourceScreenshotRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SaveSourceScreenshot", requestData));
+        return new(builder.Add(ObsRequest.Create("SaveSourceScreenshot", requestData)).Index);
     }
 
 }
@@ -1492,28 +1492,28 @@ public readonly struct StreamBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets the status of the stream output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetStreamStatusResponseData> GetStreamStatus() => new(builder.AddRequest("GetStreamStatus", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetStreamStatusResponseData> GetStreamStatus() => new(builder.Add("GetStreamStatus").Index);
 
     /// <summary>
     /// Adds a <c>ToggleStream</c> request to the batch.
     /// <para>Toggles the status of the stream output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleStreamResponseData> ToggleStream() => new(builder.AddRequest("ToggleStream", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.ToggleStreamResponseData> ToggleStream() => new(builder.Add("ToggleStream").Index);
 
     /// <summary>
     /// Adds a <c>StartStream</c> request to the batch.
     /// <para>Starts the stream output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef StartStream() => new(builder.AddRequest("StartStream", null));
+    public BatchRef StartStream() => new(builder.Add("StartStream").Index);
 
     /// <summary>
     /// Adds a <c>StopStream</c> request to the batch.
     /// <para>Stops the stream output.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef StopStream() => new(builder.AddRequest("StopStream", null));
+    public BatchRef StopStream() => new(builder.Add("StopStream").Index);
 
     /// <summary>
     /// Adds a <c>SendStreamCaption</c> request to the batch.
@@ -1524,7 +1524,7 @@ public readonly struct StreamBatchGroup(ObsBatchBuilder builder)
     public BatchRef SendStreamCaption(ObsWebSocket.Core.Protocol.Requests.SendStreamCaptionRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SendStreamCaption", requestData));
+        return new(builder.Add(ObsRequest.Create("SendStreamCaption", requestData)).Index);
     }
 
 }
@@ -1540,21 +1540,21 @@ public readonly struct TransitionsBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets an array of all available transition kinds. Similar to `GetInputKindList`</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetTransitionKindListResponseData> GetTransitionKindList() => new(builder.AddRequest("GetTransitionKindList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetTransitionKindListResponseData> GetTransitionKindList() => new(builder.Add("GetTransitionKindList").Index);
 
     /// <summary>
     /// Adds a <c>GetSceneTransitionList</c> request to the batch.
     /// <para>Gets an array of all scene transitions in OBS.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneTransitionListResponseData> GetSceneTransitionList() => new(builder.AddRequest("GetSceneTransitionList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetSceneTransitionListResponseData> GetSceneTransitionList() => new(builder.Add("GetSceneTransitionList").Index);
 
     /// <summary>
     /// Adds a <c>GetCurrentSceneTransition</c> request to the batch.
     /// <para>Gets information about the current scene transition.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionResponseData> GetCurrentSceneTransition() => new(builder.AddRequest("GetCurrentSceneTransition", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionResponseData> GetCurrentSceneTransition() => new(builder.Add("GetCurrentSceneTransition").Index);
 
     /// <summary>
     /// Adds a <c>SetCurrentSceneTransition</c> request to the batch.
@@ -1565,7 +1565,7 @@ public readonly struct TransitionsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetCurrentSceneTransition(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetCurrentSceneTransition", requestData));
+        return new(builder.Add(ObsRequest.Create("SetCurrentSceneTransition", requestData)).Index);
     }
 
     /// <summary>
@@ -1577,7 +1577,7 @@ public readonly struct TransitionsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetCurrentSceneTransitionDuration(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionDurationRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetCurrentSceneTransitionDuration", requestData));
+        return new(builder.Add(ObsRequest.Create("SetCurrentSceneTransitionDuration", requestData)).Index);
     }
 
     /// <summary>
@@ -1589,7 +1589,7 @@ public readonly struct TransitionsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetCurrentSceneTransitionSettings(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionSettingsRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetCurrentSceneTransitionSettings", requestData));
+        return new(builder.Add(ObsRequest.Create("SetCurrentSceneTransitionSettings", requestData)).Index);
     }
 
     /// <summary>
@@ -1597,14 +1597,14 @@ public readonly struct TransitionsBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets the cursor position of the current scene transition. Note: `transitionCursor` will return 1.0 when the transition is inactive.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionCursorResponseData> GetCurrentSceneTransitionCursor() => new(builder.AddRequest("GetCurrentSceneTransitionCursor", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionCursorResponseData> GetCurrentSceneTransitionCursor() => new(builder.Add("GetCurrentSceneTransitionCursor").Index);
 
     /// <summary>
     /// Adds a <c>TriggerStudioModeTransition</c> request to the batch.
     /// <para>Triggers the current scene transition. Same functionality as the `Transition` button in studio mode.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef TriggerStudioModeTransition() => new(builder.AddRequest("TriggerStudioModeTransition", null));
+    public BatchRef TriggerStudioModeTransition() => new(builder.Add("TriggerStudioModeTransition").Index);
 
     /// <summary>
     /// Adds a <c>SetTBarPosition</c> request to the batch.
@@ -1615,7 +1615,7 @@ public readonly struct TransitionsBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetTBarPosition(ObsWebSocket.Core.Protocol.Requests.SetTBarPositionRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetTBarPosition", requestData));
+        return new(builder.Add(ObsRequest.Create("SetTBarPosition", requestData)).Index);
     }
 
 }
@@ -1631,7 +1631,7 @@ public readonly struct UiBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets whether studio is enabled.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetStudioModeEnabledResponseData> GetStudioModeEnabled() => new(builder.AddRequest("GetStudioModeEnabled", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetStudioModeEnabledResponseData> GetStudioModeEnabled() => new(builder.Add("GetStudioModeEnabled").Index);
 
     /// <summary>
     /// Adds a <c>SetStudioModeEnabled</c> request to the batch.
@@ -1642,7 +1642,7 @@ public readonly struct UiBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetStudioModeEnabled(ObsWebSocket.Core.Protocol.Requests.SetStudioModeEnabledRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("SetStudioModeEnabled", requestData));
+        return new(builder.Add(ObsRequest.Create("SetStudioModeEnabled", requestData)).Index);
     }
 
     /// <summary>
@@ -1654,7 +1654,7 @@ public readonly struct UiBatchGroup(ObsBatchBuilder builder)
     public BatchRef OpenInputPropertiesDialog(ObsWebSocket.Core.Protocol.Requests.OpenInputPropertiesDialogRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("OpenInputPropertiesDialog", requestData));
+        return new(builder.Add(ObsRequest.Create("OpenInputPropertiesDialog", requestData)).Index);
     }
 
     /// <summary>
@@ -1666,7 +1666,7 @@ public readonly struct UiBatchGroup(ObsBatchBuilder builder)
     public BatchRef OpenInputFiltersDialog(ObsWebSocket.Core.Protocol.Requests.OpenInputFiltersDialogRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("OpenInputFiltersDialog", requestData));
+        return new(builder.Add(ObsRequest.Create("OpenInputFiltersDialog", requestData)).Index);
     }
 
     /// <summary>
@@ -1678,7 +1678,7 @@ public readonly struct UiBatchGroup(ObsBatchBuilder builder)
     public BatchRef OpenInputInteractDialog(ObsWebSocket.Core.Protocol.Requests.OpenInputInteractDialogRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("OpenInputInteractDialog", requestData));
+        return new(builder.Add(ObsRequest.Create("OpenInputInteractDialog", requestData)).Index);
     }
 
     /// <summary>
@@ -1686,7 +1686,7 @@ public readonly struct UiBatchGroup(ObsBatchBuilder builder)
     /// <para>Gets a list of connected monitors and information about them.</para>
     /// </summary>
     /// <returns>A reference used to read this request's result.</returns>
-    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetMonitorListResponseData> GetMonitorList() => new(builder.AddRequest("GetMonitorList", null));
+    public BatchRef<ObsWebSocket.Core.Protocol.Responses.GetMonitorListResponseData> GetMonitorList() => new(builder.Add("GetMonitorList").Index);
 
     /// <summary>
     /// Adds a <c>OpenVideoMixProjector</c> request to the batch.
@@ -1697,7 +1697,7 @@ public readonly struct UiBatchGroup(ObsBatchBuilder builder)
     public BatchRef OpenVideoMixProjector(ObsWebSocket.Core.Protocol.Requests.OpenVideoMixProjectorRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("OpenVideoMixProjector", requestData));
+        return new(builder.Add(ObsRequest.Create("OpenVideoMixProjector", requestData)).Index);
     }
 
     /// <summary>
@@ -1709,7 +1709,7 @@ public readonly struct UiBatchGroup(ObsBatchBuilder builder)
     public BatchRef OpenSourceProjector(ObsWebSocket.Core.Protocol.Requests.OpenSourceProjectorRequestData requestData)
     {
         ArgumentNullException.ThrowIfNull(requestData);
-        return new(builder.AddRequest("OpenSourceProjector", requestData));
+        return new(builder.Add(ObsRequest.Create("OpenSourceProjector", requestData)).Index);
     }
 
 }

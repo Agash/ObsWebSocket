@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -27,7 +26,7 @@ public readonly partial struct MediaInputsGroup
     /// <param name="action">The transport action to perform.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS rejects the request.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task TriggerMediaActionAsync(
         string inputName,
         MediaInputAction action,

@@ -1,11 +1,6 @@
-using System.Net.WebSockets;
 using System.Text.Json;
-using Microsoft.Extensions.Logging;
-using Moq;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Networking;
-using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
 
@@ -132,59 +127,18 @@ public sealed class HandleOperationTests
     }
 
     /// <summary>
-    /// Captures the <c>requestData</c> of the request the action sends.
+    /// Captures the <c>requestData</c> of the request the action sends. OBS refuses it, because the answer is not what
+    /// these tests are about.
     /// </summary>
-    /// <remarks>
-    /// The call is cancelled the moment the bytes are on the wire, which is everything this test
-    /// class is about. Letting it run to completion would mean canning a response per request
-    /// shape, and the response is not what is under test.
-    /// </remarks>
     private static async Task<JsonElement> CaptureAsync(
         Func<ObsWebSocketClient, CancellationToken, Task> act
     )
     {
-        (ObsWebSocketClient? client, _, Mock<IWebSocketConnection>? socket) =
-            TestUtils.SetupConnectedClientForceState();
-
-        JsonElement? captured = null;
-        using CancellationTokenSource stopOnceSent = new();
-
-        _ = socket
-            .Setup(ws =>
-                ws.SendAsync(
-                    It.IsAny<ReadOnlyMemory<byte>>(),
-                    It.IsAny<WebSocketMessageType>(),
-                    true,
-                    It.IsAny<CancellationToken>()
-                )
-            )
-            .Callback(
-                (
-                    ReadOnlyMemory<byte> buffer,
-                    WebSocketMessageType type,
-                    bool end,
-                    CancellationToken token
-                ) =>
-                {
-                    OutgoingMessage<RequestPayload>? message = JsonSerializer.Deserialize<
-                        OutgoingMessage<RequestPayload>
-                    >(buffer.Span, TestUtils.s_jsonSerializerOptions);
-                    captured = message?.D?.RequestData;
-                    stopOnceSent.Cancel();
-                }
-            )
-            .Returns(ValueTask.CompletedTask);
-
-        try
-        {
-            await act(client, stopOnceSent.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            // Expected: the request was cancelled as soon as it had been sent.
-        }
-
-        Assert.IsNotNull(captured, "no request was sent");
-        return captured.Value;
+        FakeObsServer server = new() { RefuseRequests = true };
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        _ = await Assert.ThrowsAsync<ObsWebSocketException>(() =>
+            act(fake.Client, CancellationToken.None)
+        );
+        return server.Messages[^1].Data.GetProperty("requestData");
     }
 }

@@ -32,9 +32,9 @@ public readonly record struct BatchRef<TResponse>(int Index)
 /// and to that request's response type, so neither the position nor the type has to be restated
 /// at the call site.
 /// </remarks>
-public sealed class BatchResults : IReadOnlyList<RequestResponsePayload<object>>
+public sealed class BatchResults : IReadOnlyList<ObsRequestResult>
 {
-    private readonly IReadOnlyList<RequestResponsePayload<object>> _results;
+    private readonly IReadOnlyList<ObsRequestResult> _results;
 
     private readonly bool _payloadsTrustworthy;
 
@@ -44,10 +44,7 @@ public sealed class BatchResults : IReadOnlyList<RequestResponsePayload<object>>
     /// Whether each result's data belongs to the request it is attached to. False for parallel
     /// execution, where OBS pairs every result with another request's response.
     /// </param>
-    public BatchResults(
-        IReadOnlyList<RequestResponsePayload<object>> results,
-        bool payloadsTrustworthy = true
-    )
+    public BatchResults(IReadOnlyList<ObsRequestResult> results, bool payloadsTrustworthy = true)
     {
         ArgumentNullException.ThrowIfNull(results);
         _results = results;
@@ -60,17 +57,14 @@ public sealed class BatchResults : IReadOnlyList<RequestResponsePayload<object>>
     /// </remarks>
     public int Count => _results.Count;
 
-    /// <summary>The raw results, in submission order.</summary>
-    public IReadOnlyList<RequestResponsePayload<object>> Raw => _results;
-
     /// <summary>Gets the result for a request by position.</summary>
     /// <param name="index">Position of the request in the batch.</param>
-    public RequestResponsePayload<object> this[int index] => _results[index];
+    public ObsRequestResult this[int index] => _results[index];
 
     /// <summary>Gets the result for a request that returns no data.</summary>
     /// <param name="reference">The reference the builder returned.</param>
     /// <exception cref="ObsWebSocketException">Thrown if the batch stopped before this request ran.</exception>
-    public RequestResponsePayload<object> this[BatchRef reference] => Require(reference.Index);
+    public ObsRequestResult this[BatchRef reference] => Require(reference.Index);
 
     /// <summary>Gets the typed response for a request.</summary>
     /// <typeparam name="TResponse">The response record for that request, inferred from the reference.</typeparam>
@@ -99,31 +93,30 @@ public sealed class BatchResults : IReadOnlyList<RequestResponsePayload<object>>
     }
 
     /// <inheritdoc/>
-    public IEnumerator<RequestResponsePayload<object>> GetEnumerator() => _results.GetEnumerator();
+    public IEnumerator<ObsRequestResult> GetEnumerator() => _results.GetEnumerator();
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
         GetEnumerator();
 
     /// <summary>Returns whether every request in the batch succeeded.</summary>
-    public bool AllSucceeded() => _results.All(r => r.RequestStatus.Result);
+    public bool AllSucceeded() => _results.All(r => r.Status.Result);
 
     /// <summary>Returns the results OBS reported as failed.</summary>
-    public IEnumerable<RequestResponsePayload<object>> GetFailures() =>
-        _results.Where(r => !r.RequestStatus.Result);
+    public IEnumerable<ObsRequestResult> GetFailures() => _results.Where(r => !r.Status.Result);
 
-    private RequestResponsePayload<object> Require(int index)
+    private ObsRequestResult Require(int index)
     {
         if (!_payloadsTrustworthy)
         {
             throw new ObsWebSocketException(
-                "OBS pairs each result with another request's response data when a batch runs with RequestBatchExecutionType.Parallel, so reading one by reference would return the wrong request's data. Its own response is already mis-paired, so this cannot be corrected here. Use a serial execution type, or read Raw and accept that the payloads are unreliable."
+                "OBS pairs each result with another request's response data when a batch runs with RequestBatchExecutionType.Parallel, so reading one by reference would return the wrong request's data. Its own response is already mis-paired, so this cannot be corrected here. Use a serial execution type, or read the results themselves and accept that their data is unreliable."
             );
         }
 
         return RequireCore(index);
     }
 
-    private RequestResponsePayload<object> RequireCore(int index) =>
+    private ObsRequestResult RequireCore(int index) =>
         index < _results.Count
             ? _results[index]
             : throw new ObsWebSocketException(

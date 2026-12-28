@@ -2,8 +2,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Networking;
+using ObsWebSocket.Core.Connection;
+using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
@@ -13,7 +15,7 @@ namespace ObsWebSocket.Tests;
 /// to reconnect, anything else must not, and shutdown has to leave nothing running.
 /// </summary>
 [TestClass]
-public sealed class HostedReconfigurationTests
+public sealed class HostedReconfigurationTests(TestContext testContext)
 {
     private const int TestTimeout = 30_000;
 
@@ -34,7 +36,11 @@ public sealed class HostedReconfigurationTests
         public async ValueTask DisposeAsync() => await Provider.DisposeAsync();
     }
 
-    private static Harness Build(FakeObsServer server, string? name = null)
+    private static Harness Build(
+        FakeObsServer server,
+        string? name = null,
+        RecordingLogs? logs = null
+    )
     {
         IConfigurationRoot configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(
@@ -42,22 +48,28 @@ public sealed class HostedReconfigurationTests
                 {
                     ["Obs:ServerUri"] = "ws://first:4455",
                     ["Obs:AutoReconnectEnabled"] = "false",
-                    ["Obs:RequestTimeoutMs"] = "5000",
+                    ["Obs:RequestTimeout"] = "00:00:05",
                 }
             )
             .Build();
 
         ServiceCollection services = new();
-        _ = services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.None));
+        _ = services.AddLogging(builder =>
+        {
+            if (logs is not null)
+            {
+                _ = builder.AddProvider(logs);
+            }
+        });
         IObsWebSocketClientBuilder client = name is null
             ? services.AddObsWebSocketClient()
             : services.AddObsWebSocketClient(name);
         _ = services.Configure<ObsWebSocketClientOptions>(
-            name ?? Microsoft.Extensions.Options.Options.DefaultName,
+            name ?? Options.DefaultName,
             configuration.GetSection("Obs")
         );
         _ = client.WithAutoConnect();
-        _ = services.AddSingleton<IWebSocketConnectionFactory>(server);
+        _ = services.AddSingleton<IObsConnector>(server);
 
         ServiceProvider provider = services.BuildServiceProvider();
         return new Harness
@@ -72,55 +84,53 @@ public sealed class HostedReconfigurationTests
         };
     }
 
-    private static async Task WaitUntilAsync(Func<bool> condition)
-    {
-        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(10));
-        while (!condition())
-        {
-            await Task.Delay(10, timeout.Token);
-        }
-    }
+    private CancellationToken Cancellation => testContext.CancellationToken;
 
     [TestMethod]
     [Timeout(TestTimeout)]
     public async Task Service_StartThenStop_ConnectsThenDisconnects()
     {
         await using Harness harness = Build(new FakeObsServer());
+        ConnectionEvents events = new(harness.Client);
 
-        await harness.Service.StartAsync(CancellationToken.None);
-        Assert.IsTrue(harness.Client.IsConnected);
+        await harness.Service.StartAsync(Cancellation);
+        await events.WaitForAsync("connected", Cancellation);
 
-        await harness.Service.StopAsync(CancellationToken.None);
+        await harness.Service.StopAsync(Cancellation);
         Assert.IsFalse(harness.Client.IsConnected);
+        Assert.AreEqual("connecting 1, connected, disconnected", events.All);
     }
 
     [TestMethod]
     [Timeout(TestTimeout)]
-    public async Task StartAsync_ObsUnreachable_DoesNotThrow()
+    public async Task StartAsync_ObsDoesNotAnswer_HostStartsAnyway()
     {
-        await using Harness harness = Build(new FakeObsServer { RefuseConnections = true });
+        await using Harness harness = Build(new FakeObsServer { StaySilent = true });
+        ConnectionEvents events = new(harness.Client);
 
-        await harness.Service.StartAsync(CancellationToken.None);
+        await harness.Service.StartAsync(Cancellation);
+        await events.WaitForAsync("connecting 1", Cancellation);
 
-        Assert.IsFalse(harness.Client.IsConnected);
-        await harness.Service.StopAsync(CancellationToken.None);
+        await harness.Service.StopAsync(Cancellation);
+        Assert.AreEqual("connecting 1, disconnected", events.All);
     }
 
     [TestMethod]
+    [DataRow(null)]
+    [DataRow("studio")]
     [Timeout(TestTimeout)]
-    public async Task OptionsChange_NewEndpoint_Reconnects()
+    public async Task OptionsChange_NewEndpoint_Reconnects(string? name)
     {
-        await using Harness harness = Build(new FakeObsServer());
-        await harness.Service.StartAsync(CancellationToken.None);
+        await using Harness harness = Build(new FakeObsServer(), name);
+        ConnectionEvents events = new(harness.Client);
+        await harness.Service.StartAsync(Cancellation);
+        await events.WaitForAsync("connected", Cancellation);
 
         harness.Change("ServerUri", "ws://second:4455");
+        await events.WaitForAsync("connected", Cancellation);
 
-        await WaitUntilAsync(() =>
-            harness.Server.ConnectedTo.Count == 2 && harness.Client.IsConnected
-        );
         Assert.AreEqual(new Uri("ws://second:4455"), harness.Server.ConnectedTo[^1]);
-
-        await harness.Service.StopAsync(CancellationToken.None);
+        await harness.Service.StopAsync(Cancellation);
     }
 
     [TestMethod]
@@ -128,33 +138,17 @@ public sealed class HostedReconfigurationTests
     public async Task OptionsChange_PerCallValue_KeepsConnection()
     {
         await using Harness harness = Build(new FakeObsServer());
-        await harness.Service.StartAsync(CancellationToken.None);
+        ConnectionEvents events = new(harness.Client);
+        await harness.Service.StartAsync(Cancellation);
+        await events.WaitForAsync("connected", Cancellation);
 
-        harness.Change("RequestTimeoutMs", "9000");
-
-        // Nothing to wait on for an absence, so give a reconnect time it would have needed.
-        await Task.Delay(200);
-        Assert.HasCount(1, harness.Server.ConnectedTo);
-        Assert.IsTrue(harness.Client.IsConnected);
-
-        await harness.Service.StopAsync(CancellationToken.None);
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
-    public async Task OptionsChange_NamedClient_Reconnects()
-    {
-        await using Harness harness = Build(new FakeObsServer(), name: "studio");
-        await harness.Service.StartAsync(CancellationToken.None);
-
+        // The second change is there to wait for: changes are handled in order.
+        harness.Change("RequestTimeout", "00:00:09");
         harness.Change("ServerUri", "ws://second:4455");
+        await events.WaitForAsync("connected", Cancellation);
 
-        await WaitUntilAsync(() =>
-            harness.Server.ConnectedTo.Count == 2 && harness.Client.IsConnected
-        );
-        Assert.AreEqual(new Uri("ws://second:4455"), harness.Server.ConnectedTo[^1]);
-
-        await harness.Service.StopAsync(CancellationToken.None);
+        Assert.HasCount(2, harness.Server.ConnectedTo);
+        await harness.Service.StopAsync(Cancellation);
     }
 
     [TestMethod]
@@ -163,24 +157,124 @@ public sealed class HostedReconfigurationTests
     {
         FakeObsServer server = new();
         await using Harness harness = Build(server);
-        await harness.Service.StartAsync(CancellationToken.None);
+        ConnectionEvents events = new(harness.Client);
+        await harness.Service.StartAsync(Cancellation);
+        await events.WaitForAsync("connected", Cancellation);
 
         server.RefuseConnections = true;
         harness.Change("ServerUri", "ws://second:4455");
+        await events.WaitForAsync("failed 1", Cancellation);
 
-        // The attempt at the second address has to have been refused before OBS comes back; until
-        // then it is in flight, and would connect.
-        await WaitUntilAsync(() =>
-            !harness.Client.IsConnected && server.RefusedTo.Contains(new Uri("ws://second:4455"))
-        );
-
-        // A later change still gets through once OBS is back.
         server.RefuseConnections = false;
         harness.Change("ServerUri", "ws://third:4455");
-        await WaitUntilAsync(() => harness.Client.IsConnected);
-        Assert.AreEqual(new Uri("ws://third:4455"), server.ConnectedTo[^1]);
+        await events.WaitForAsync("connected", Cancellation);
 
-        await harness.Service.StopAsync(CancellationToken.None);
+        Assert.AreEqual(new Uri("ws://third:4455"), server.ConnectedTo[^1]);
+        await harness.Service.StopAsync(Cancellation);
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeout)]
+    public async Task OptionsChange_Invalid_KeepsConnectionAndRequestsWorking()
+    {
+        using RecordingLogs logs = new();
+        await using Harness harness = Build(new FakeObsServer(), logs: logs);
+        ConnectionEvents events = new(harness.Client);
+        await harness.Service.StartAsync(Cancellation);
+        await events.WaitForAsync("connected", Cancellation);
+
+        // The options monitor validates while the configuration reloads.
+        AggregateException refused = Assert.ThrowsExactly<AggregateException>(() =>
+            harness.Change("ServerUri", "http://not-a-websocket")
+        );
+        Assert.IsInstanceOfType<OptionsValidationException>(refused.InnerException);
+
+        Assert.IsTrue(harness.Client.IsConnected);
+        _ = await harness.Client.CallAsync(
+            new ObsRequest("StartRecord"),
+            cancellationToken: Cancellation
+        );
+        _ = await harness.Client.CallAsync(
+            new ObsRequest("StopRecord"),
+            cancellationToken: Cancellation
+        );
+        Assert.AreEqual(
+            1,
+            logs.Entries.Count(static entry =>
+                entry.Message.Contains(
+                    "The changed options are not valid",
+                    StringComparison.Ordinal
+                )
+            )
+        );
+
+        harness.Change("ServerUri", "ws://second:4455");
+        await events.WaitForAsync("connected", Cancellation);
+
+        Assert.HasCount(2, harness.Server.ConnectedTo);
+        await harness.Service.StopAsync(Cancellation);
+    }
+
+    [TestMethod]
+    public void RequiresNewConnection_EachSocketValue_True()
+    {
+        ObsConnectionSettings current = Capture(_ => { });
+
+        Assert.IsFalse(current.RequiresNewConnection(Capture(_ => { })));
+        Assert.IsTrue(current.RequiresNewConnection(Capture(o => o.Password = "changed")));
+        Assert.IsTrue(
+            current.RequiresNewConnection(Capture(o => o.Format = SerializationFormat.MsgPack))
+        );
+        Assert.IsTrue(
+            current.RequiresNewConnection(
+                Capture(o => o.EventSubscriptions = EventSubscription.None)
+            )
+        );
+
+        static ObsConnectionSettings Capture(Action<ObsWebSocketClientOptions> change)
+        {
+            ObsWebSocketClientOptions options = new() { ServerUri = new Uri("ws://obs:4455") };
+            change(options);
+            return ObsConnectionSettings.Capture(options);
+        }
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeout)]
+    public async Task NamedClients_OwnOptions_EachConnectsWithItsOwn()
+    {
+        FakeObsServer server = new();
+        ServiceCollection services = new();
+        _ = services.AddLogging();
+        _ = services.AddSingleton<IObsConnector>(server);
+        _ = services.AddObsWebSocketClient("json", o =>
+        {
+            o.ServerUri = new Uri("ws://json:4455");
+            o.EventSubscriptions = EventSubscription.None;
+        });
+        _ = services.AddObsWebSocketClient("pack", o =>
+        {
+            o.ServerUri = new Uri("ws://pack:4455");
+            o.Format = SerializationFormat.MsgPack;
+        });
+        await using ServiceProvider provider = services.BuildServiceProvider();
+
+        await provider
+            .GetRequiredKeyedService<ObsWebSocketClient>("json")
+            .ConnectAsync(Cancellation);
+        Assert.AreEqual("obswebsocket.json", server.Socket.SubProtocol);
+
+        // Zero is a choice; leaving the field out would subscribe to everything.
+        Assert.AreEqual(0, server.Messages[^1].Data.GetProperty("eventSubscriptions").GetInt32());
+
+        await provider
+            .GetRequiredKeyedService<ObsWebSocketClient>("pack")
+            .ConnectAsync(Cancellation);
+        Assert.AreEqual("obswebsocket.msgpack", server.Socket.SubProtocol);
+        CollectionAssert.AreEqual(
+            new[] { new Uri("ws://json:4455"), new Uri("ws://pack:4455") },
+            server.ConnectedTo.ToArray()
+        );
     }
 
     [TestMethod]
@@ -189,23 +283,8 @@ public sealed class HostedReconfigurationTests
     {
         await using Harness harness = Build(new FakeObsServer());
 
-        await harness.Service.StopAsync(CancellationToken.None);
+        await harness.Service.StopAsync(Cancellation);
 
         Assert.IsFalse(harness.Client.IsConnected);
-    }
-
-    [TestMethod]
-    public async Task WithAutoConnect_ObsoleteForwarder_RegistersService()
-    {
-        ServiceCollection services = new();
-        _ = services.AddLogging();
-        _ = services.AddObsWebSocketClient(o => o.ServerUri = new Uri("ws://localhost:4455"));
-
-#pragma warning disable CS0618 // The forwarder under test is the obsolete one.
-        _ = services.WithAutoConnect();
-#pragma warning restore CS0618
-
-        await using ServiceProvider provider = services.BuildServiceProvider();
-        Assert.ContainsSingle(provider.GetServices<IHostedService>());
     }
 }

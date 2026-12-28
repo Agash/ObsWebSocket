@@ -35,7 +35,7 @@ namespace ObsWebSocket.Core.Protocol.Requests;
 /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.6.0</para>
 /// Generated from obs-websocket protocol definition.</remarks>
 #pragma warning disable CS8618
-[MessagePackObject]
+[MessagePackObject(OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 [global::System.CodeDom.Compiler.GeneratedCode("ObsWebSocket.Codegen", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public sealed partial record GetInputDeinterlaceModeRequestData

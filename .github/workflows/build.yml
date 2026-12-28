@@ -178,7 +178,7 @@ jobs:
 
     - name: Restore for the AOT RID graph
       run: >
-        dotnet restore samples/ObsWebSocket.Example/ObsWebSocket.Example.csproj
+        dotnet restore samples/ObsWebSocket.Sample/ObsWebSocket.Sample.csproj
         -p:TargetFramework=net11.0
         --runtime ${{ matrix.rid }}
         -p:SelfContained=true
@@ -188,7 +188,7 @@ jobs:
       # TrimmerSingleWarn=false itemises warnings instead of collapsing them into the IL2104 and
       # IL3053 aggregates, so each can be attributed to the assembly that raised it.
       run: >
-        dotnet publish samples/ObsWebSocket.Example/ObsWebSocket.Example.csproj
+        dotnet publish samples/ObsWebSocket.Sample/ObsWebSocket.Sample.csproj
         --configuration Release
         --framework net11.0
         --runtime ${{ matrix.rid }}

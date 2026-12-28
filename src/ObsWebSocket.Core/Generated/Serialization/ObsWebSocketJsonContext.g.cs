@@ -15,18 +15,10 @@ namespace ObsWebSocket.Core.Serialization;
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    AllowDuplicateProperties = false)]
 #pragma warning disable CS0618 // Deprecated messages still serialize.
-[JsonSerializable(typeof(OutgoingMessage<RequestPayload>))]
-[JsonSerializable(typeof(OutgoingMessage<IdentifyPayload>))]
-[JsonSerializable(typeof(OutgoingMessage<ReidentifyPayload>))]
-[JsonSerializable(typeof(OutgoingMessage<RequestBatchPayload>))]
-[JsonSerializable(typeof(IncomingMessage<JsonElement>))]
-[JsonSerializable(typeof(RequestResponsePayload<JsonElement>))]
-[JsonSerializable(typeof(RequestBatchResponsePayload<JsonElement>))]
-[JsonSerializable(typeof(EventPayloadBase<JsonElement>))]
 [JsonSerializable(typeof(HelloPayload))]
-[JsonSerializable(typeof(IdentifiedPayload))]
 [JsonSerializable(typeof(RequestStatus))]
 [JsonSerializable(typeof(SceneStub))]
 [JsonSerializable(typeof(SceneItemStub))]
@@ -46,7 +38,6 @@ namespace ObsWebSocket.Core.Serialization;
 [JsonSerializable(typeof(List<JsonElement>))]
 [JsonSerializable(typeof(Dictionary<string, bool>))]
 [JsonSerializable(typeof(Dictionary<string, JsonElement>))]
-[JsonSerializable(typeof(List<RequestResponsePayload<JsonElement>>))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.GetCanvasListResponseData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Requests.GetPersistentDataRequestData))]
 [JsonSerializable(typeof(ObsWebSocket.Core.Protocol.Responses.GetPersistentDataResponseData))]

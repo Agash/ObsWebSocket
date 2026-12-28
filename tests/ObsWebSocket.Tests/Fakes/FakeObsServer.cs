@@ -1,14 +1,14 @@
 using System.Net.WebSockets;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Threading.Channels;
-using ObsWebSocket.Core.Networking;
+using ObsWebSocket.Core.Connection;
 
 namespace ObsWebSocket.Tests.Fakes;
 
 /// <summary>
-/// An OBS that answers on the wire, in memory. It speaks the JSON sub-protocol the client
-/// negotiates, so a test drives the real handshake, receive loop and request correlation without
+/// An OBS that answers on the wire, in memory. It speaks the format the client
+/// asks for, so a test drives the real handshake, receive loop and request correlation without
 /// a running OBS.
 /// </summary>
 /// <remarks>
@@ -16,9 +16,8 @@ namespace ObsWebSocket.Tests.Fakes;
 /// an empty success. A handler is free to raise events before it returns, which is how the helpers
 /// that send a request and then wait for an event are exercised.
 /// </remarks>
-internal sealed class FakeObsServer : IWebSocketConnection, IWebSocketConnectionFactory
+internal sealed class FakeObsServer : IObsConnector
 {
-    private Channel<byte[]> _outbound = Channel.CreateUnbounded<byte[]>();
     private readonly Dictionary<string, Func<JsonElement?, RequestOutcome>> _handlers = new(
         StringComparer.Ordinal
     );
@@ -26,8 +25,7 @@ internal sealed class FakeObsServer : IWebSocketConnection, IWebSocketConnection
     private readonly List<Uri> _connectedTo = [];
     private readonly List<Uri> _refusedTo = [];
     private readonly Lock _gate = new();
-    private readonly ClientWebSocket _optionsCarrier = new();
-    private ReadOnlyMemory<byte> _pending;
+    private readonly List<(int OpCode, JsonElement Data)> _messages = [];
 
     /// <summary>Password the identify payload has to authenticate against, if any.</summary>
     public string? Password { get; init; }
@@ -37,6 +35,15 @@ internal sealed class FakeObsServer : IWebSocketConnection, IWebSocketConnection
 
     /// <summary>Leaves a re-identify unanswered, as a stalled OBS would.</summary>
     public bool IgnoreReidentify { get; set; }
+
+    /// <summary>Refuses every request without a handler.</summary>
+    public bool RefuseRequests { get; set; }
+
+    /// <summary>Leaves batches unanswered.</summary>
+    public bool IgnoreBatches { get; set; }
+
+    /// <summary>Returns the results of a batch out of order, as OBS does under parallel execution.</summary>
+    public bool ShuffleBatches { get; set; }
 
     /// <summary>Refuses every connection, as when OBS is not running.</summary>
     public bool RefuseConnections { get; set; }
@@ -77,20 +84,31 @@ internal sealed class FakeObsServer : IWebSocketConnection, IWebSocketConnection
         }
     }
 
-    /// <inheritdoc/>
-    public WebSocketState State { get; private set; } = WebSocketState.None;
+    /// <summary>What arrived, in order: the kind of message and its content.</summary>
+    public IReadOnlyList<(int OpCode, JsonElement Data)> Messages
+    {
+        get
+        {
+            using (_gate.EnterScope())
+            {
+                return [.. _messages];
+            }
+        }
+    }
 
-    /// <inheritdoc/>
-    public WebSocketCloseStatus? CloseStatus { get; private set; }
+    /// <summary>The data of the last request of a type.</summary>
+    public JsonElement DataOf(string requestType) =>
+        Messages
+            .Last(m =>
+                m.OpCode == 6 && m.Data.GetProperty("requestType").GetString() == requestType
+            )
+            .Data.GetProperty("requestData");
 
-    /// <inheritdoc/>
-    public string? CloseStatusDescription { get; private set; }
+    /// <summary>The connection of now, or the last one.</summary>
+    public FakeObsSocket Socket { get; private set; } = new("obswebsocket.json", _ => { });
 
-    /// <inheritdoc/>
-    public string? SubProtocol => "obswebsocket.json";
-
-    /// <inheritdoc/>
-    public ClientWebSocketOptions Options => _optionsCarrier.Options;
+    /// <summary>Accepts a connection and then says nothing, as something else than OBS would.</summary>
+    public bool StaySilent { get; set; }
 
     /// <summary>Answers <paramref name="requestType"/> with <paramref name="handler"/>.</summary>
     /// <param name="requestType">The OBS request type to answer.</param>
@@ -136,89 +154,73 @@ internal sealed class FakeObsServer : IWebSocketConnection, IWebSocketConnection
     /// <summary>Closes the connection from the server side.</summary>
     /// <param name="code">The close code to report.</param>
     /// <param name="description">The close reason to report.</param>
-    public void CloseFromServer(int code, string description = "closed by the server")
-    {
-        CloseStatus = (WebSocketCloseStatus)code;
-        CloseStatusDescription = description;
-        State = WebSocketState.CloseReceived;
-        _outbound.Writer.TryWrite([]);
-    }
+    public void CloseFromServer(int code, string description = "closed by the server") =>
+        Socket.CloseFromServer((WebSocketCloseStatus)code, description);
 
     /// <inheritdoc/>
-    public IWebSocketConnection CreateConnection() => this;
-
-    /// <inheritdoc/>
-    public Task ConnectAsync(Uri uri, CancellationToken cancellationToken)
-    {
-        if (RefuseConnections)
-        {
-            using (_gate.EnterScope())
-            {
-                _refusedTo.Add(uri);
-            }
-
-            throw new WebSocketException(WebSocketError.Faulted, "Connection refused.");
-        }
-
-        using (_gate.EnterScope())
-        {
-            _connectedTo.Add(uri);
-        }
-
-        // A reconnect gets a fresh queue: the previous one was completed when that socket went.
-        if (_outbound.Reader.Completion.IsCompleted)
-        {
-            _outbound = Channel.CreateUnbounded<byte[]>();
-        }
-
-        _pending = default;
-        CloseStatus = null;
-        CloseStatusDescription = null;
-        State = WebSocketState.Open;
-
-        string authentication = Password is null
-            ? "null"
-            : """{"challenge":"challenge","salt":"salt"}""";
-        Push(
-            "{\"op\":0,\"d\":{\"obsWebSocketVersion\":\"5.7.0\",\"rpcVersion\":1,\"authentication\":"
-                + authentication
-                + "}}"
-        );
-
-        return Task.CompletedTask;
-    }
-
-    /// <inheritdoc/>
-    public ValueTask SendAsync(
-        ReadOnlyMemory<byte> buffer,
-        WebSocketMessageType messageType,
-        bool endOfMessage,
+    public Task<WebSocket> ConnectAsync(
+        Uri serverUri,
+        string subProtocol,
         CancellationToken cancellationToken
     )
     {
-        using JsonDocument document = JsonDocument.Parse(buffer);
-        JsonElement root = document.RootElement;
+        using (_gate.EnterScope())
+        {
+            (RefuseConnections ? _refusedTo : _connectedTo).Add(serverUri);
+        }
+
+        if (RefuseConnections)
+        {
+            throw new WebSocketException(WebSocketError.Faulted, "Connection refused.");
+        }
+
+        Socket = new FakeObsSocket(subProtocol, Receive);
+        if (!StaySilent)
+        {
+            string authentication = Password is null
+                ? string.Empty
+                : ""","authentication":{"challenge":"challenge","salt":"salt"}""";
+            Push(
+                $$$"""{"op":0,"d":{"obsWebSocketVersion":"5.7.0","rpcVersion":1{{{authentication}}}}}"""
+            );
+        }
+
+        return Task.FromResult<WebSocket>(Socket);
+    }
+
+    private void Receive(string message)
+    {
+        JsonElement root = JsonElement.Parse(message);
         int op = root.GetProperty("op").GetInt32();
         JsonElement data = root.GetProperty("d");
+        using (_gate.EnterScope())
+        {
+            _messages.Add((op, data));
+        }
 
         switch (op)
         {
+            case 1 when RejectIdentifyWith is { } rejection:
+                CloseFromServer(rejection, "Authentication failed.");
+                break;
+
+            case 1 when Password is not null && !IsAuthentic(data):
+                CloseFromServer(4009, "Authentication failed.");
+                break;
+
             case 3 when IgnoreReidentify:
                 break;
 
             case 1
             or 3: // Identify and Reidentify
-                if (RejectIdentifyWith is { } rejection)
-                {
-                    CloseFromServer(rejection, "Authentication failed.");
-                    break;
-                }
-
                 Push("""{"op":2,"d":{"negotiatedRpcVersion":1}}""");
                 break;
 
             case 6:
                 Respond(data);
+                break;
+
+            case 8 when IgnoreBatches:
                 break;
 
             case 8:
@@ -228,66 +230,14 @@ internal sealed class FakeObsServer : IWebSocketConnection, IWebSocketConnection
             default:
                 break;
         }
-
-        return ValueTask.CompletedTask;
     }
 
-    /// <inheritdoc/>
-    public async ValueTask<ValueWebSocketReceiveResult> ReceiveAsync(
-        Memory<byte> buffer,
-        CancellationToken cancellationToken
-    )
-    {
-        if (_pending.IsEmpty)
-        {
-            _pending = await _outbound.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
-        }
+    private bool IsAuthentic(JsonElement identify) =>
+        identify.TryGetProperty("authentication", out JsonElement answer)
+        && answer.GetString() == Hash(Hash(Password + "salt") + "challenge");
 
-        if (_pending.IsEmpty)
-        {
-            State = WebSocketState.CloseReceived;
-            return new ValueWebSocketReceiveResult(0, WebSocketMessageType.Close, true);
-        }
-
-        int count = Math.Min(buffer.Length, _pending.Length);
-        _pending[..count].CopyTo(buffer);
-        _pending = _pending[count..];
-
-        return new ValueWebSocketReceiveResult(count, WebSocketMessageType.Text, _pending.IsEmpty);
-    }
-
-    /// <inheritdoc/>
-    public Task CloseAsync(
-        WebSocketCloseStatus closeStatus,
-        string? statusDescription,
-        CancellationToken cancellationToken
-    )
-    {
-        State = WebSocketState.Closed;
-        _ = _outbound.Writer.TryComplete();
-        return Task.CompletedTask;
-    }
-
-    /// <inheritdoc/>
-    public Task CloseOutputAsync(
-        WebSocketCloseStatus closeStatus,
-        string? statusDescription,
-        CancellationToken cancellationToken
-    ) => CloseAsync(closeStatus, statusDescription, cancellationToken);
-
-    /// <inheritdoc/>
-    public void Abort()
-    {
-        State = WebSocketState.Aborted;
-        _ = _outbound.Writer.TryComplete();
-    }
-
-    /// <inheritdoc/>
-    public void Dispose()
-    {
-        _ = _outbound.Writer.TryComplete();
-        _optionsCarrier.Dispose();
-    }
+    private static string Hash(string text) =>
+        Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
     private void Respond(JsonElement data)
     {
@@ -305,7 +255,8 @@ internal sealed class FakeObsServer : IWebSocketConnection, IWebSocketConnection
             _ = _handlers.TryGetValue(requestType, out handler);
         }
 
-        RequestOutcome outcome = handler?.Invoke(requestData) ?? RequestOutcome.Success("{}");
+        RequestOutcome outcome = handler?.Invoke(requestData)
+            ?? (RefuseRequests ? RequestOutcome.Failure(600) : RequestOutcome.Success("{}"));
         if (outcome == RequestOutcome.NoReply)
         {
             return;
@@ -336,8 +287,22 @@ internal sealed class FakeObsServer : IWebSocketConnection, IWebSocketConnection
                 _ = _handlers.TryGetValue(requestType, out handler);
             }
 
-            RequestOutcome outcome = handler?.Invoke(requestData) ?? RequestOutcome.Success("{}");
+            RequestOutcome outcome = handler?.Invoke(requestData)
+                ?? (RefuseRequests ? RequestOutcome.Failure(600) : RequestOutcome.Success("{}"));
             results.Add(Result(requestType, requestId, outcome));
+            if (
+                outcome.Code != 100
+                && data.TryGetProperty("haltOnFailure", out JsonElement halt)
+                && halt.GetBoolean()
+            )
+            {
+                break;
+            }
+        }
+
+        if (ShuffleBatches)
+        {
+            results.Reverse();
         }
 
         Push(
@@ -360,8 +325,7 @@ internal sealed class FakeObsServer : IWebSocketConnection, IWebSocketConnection
         return $$"""{"requestType":"{{requestType}}","requestId":"{{requestId}}","requestStatus":{{status}}{{responseData}}}""";
     }
 
-    private void Push(string message) =>
-        _ = _outbound.Writer.TryWrite(Encoding.UTF8.GetBytes(message));
+    private void Push(string message) => Socket.Push(message);
 
     /// <summary>What the server answers one request with.</summary>
     /// <param name="Code">The OBS request status code.</param>

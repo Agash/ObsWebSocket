@@ -1,10 +1,10 @@
 using System.Text.Json;
 using MessagePack;
-using Microsoft.Extensions.Logging.Abstractions;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Core.Wire;
 
 namespace ObsWebSocket.Tests;
 
@@ -59,43 +59,17 @@ public sealed class FalsyRequestFieldTests
     }
 
     [TestMethod]
-    public async Task SerializeMsgPack_RequiredFalseBool_KeepsField()
+    public void SerializeMsgPack_RequiredFalseBool_KeepsField()
     {
-        // The MessagePack transport funnels request data through the JSON context first
-        // (RequestPayload.RequestData is a JsonElement), so it shares the same failure mode.
-        JsonElement element = JsonSerializer.SerializeToElement(
+        byte[] bytes = MessagePackSerializer.Serialize(
             new SetStudioModeEnabledRequestData(false),
-            ObsWebSocketJsonContext.Default.Options.GetTypeInfo(
-                typeof(SetStudioModeEnabledRequestData)
-            )
-        );
-        MsgPackMessageSerializer serializer = new(NullLogger<MsgPackMessageSerializer>.Instance);
-        byte[] bytes = await serializer.SerializeAsync(
-            new OutgoingMessage<RequestPayload>(
-                WebSocketOpCode.Request,
-                new RequestPayload("SetStudioModeEnabled", "req-1", element)
-            )
+            MessagePackWireFormat.Options
         );
 
-        string json = MessagePackSerializer.ConvertToJson(bytes);
-        StringAssert.Contains(json, "\"studioModeEnabled\":false");
-    }
-
-    [TestMethod]
-    public void Serialize_IdentifyWithNoSubscriptions_KeepsZeroField()
-    {
-        // EventSubscription.None is 0. Dropping the field makes OBS fall back to its own
-        // default subscription set, silently subscribing to everything.
-        string json = JsonSerializer.Serialize(
-            new OutgoingMessage<IdentifyPayload>(
-                WebSocketOpCode.Identify,
-                new IdentifyPayload(1, null, (uint)EventSubscription.None)
-            ),
-            ObsWebSocketJsonContext.Default.Options.GetTypeInfo(
-                typeof(OutgoingMessage<IdentifyPayload>)
-            )
+        Assert.AreEqual(
+            """{"studioModeEnabled":false}""",
+            MessagePackSerializer.ConvertToJson(bytes)
         );
-        StringAssert.Contains(json, "\"eventSubscriptions\":0");
     }
 
     [TestMethod]

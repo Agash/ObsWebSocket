@@ -1,3 +1,4 @@
+using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
 using ObsWebSocket.Core.Protocol.Events;
@@ -48,9 +49,11 @@ public sealed class EventStreamTests
         CancellationToken cancellationToken
     ) =>
         EventStream.Create<CurrentProgramSceneChangedEventArgs>(
+            "CurrentProgramSceneChanged",
             source.Subscribe,
             source.Unsubscribe,
             capacity,
+            ObsWebSocketMetrics.Shared,
             cancellationToken
         );
 
@@ -172,6 +175,6 @@ public sealed class EventStreamTests
     [TestMethod]
     public void Create_WithInvalidCapacity_Throws() =>
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-            EventStream.Create<CurrentProgramSceneChangedEventArgs>(_ => { }, _ => { }, capacity: 0)
+            StreamOf(new Source(), capacity: 0, CancellationToken.None)
         );
 }

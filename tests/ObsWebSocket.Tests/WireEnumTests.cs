@@ -5,6 +5,7 @@ using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Core.Wire;
 
 namespace ObsWebSocket.Tests;
 
@@ -41,10 +42,7 @@ public sealed class WireEnumTests
             inputName: "Stinger"
         );
 
-        byte[] bytes = MessagePackSerializer.Serialize(
-            request,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        byte[] bytes = MessagePackSerializer.Serialize(request, MessagePackWireFormat.Options);
 
         // Converting to JSON shows what actually landed in the buffer.
         string asJson = MessagePackSerializer.ConvertToJson(bytes);
@@ -60,10 +58,7 @@ public sealed class WireEnumTests
             outputState: OutputState.Reconnecting
         );
 
-        byte[] bytes = MessagePackSerializer.Serialize(
-            payload,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        byte[] bytes = MessagePackSerializer.Serialize(payload, MessagePackWireFormat.Options);
         StringAssert.Contains(
             MessagePackSerializer.ConvertToJson(bytes),
             "OBS_WEBSOCKET_OUTPUT_RECONNECTING"
@@ -72,7 +67,7 @@ public sealed class WireEnumTests
         StreamStateChangedPayload read =
             MessagePackSerializer.Deserialize<StreamStateChangedPayload>(
                 bytes,
-                MsgPackMessageSerializer.s_msgPackOptions
+                MessagePackWireFormat.Options
             );
 
         Assert.AreEqual(OutputState.Reconnecting, read.OutputState);
@@ -121,10 +116,7 @@ public sealed class WireEnumTests
             monitorType: MonitorType.MonitorAndOutput
         );
 
-        byte[] bytes = MessagePackSerializer.Serialize(
-            payload,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        byte[] bytes = MessagePackSerializer.Serialize(payload, MessagePackWireFormat.Options);
         StringAssert.Contains(
             MessagePackSerializer.ConvertToJson(bytes),
             "OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT"
@@ -133,7 +125,7 @@ public sealed class WireEnumTests
         InputAudioMonitorTypeChangedPayload read =
             MessagePackSerializer.Deserialize<InputAudioMonitorTypeChangedPayload>(
                 bytes,
-                MsgPackMessageSerializer.s_msgPackOptions
+                MessagePackWireFormat.Options
             );
 
         Assert.AreEqual(MonitorType.MonitorAndOutput, read.MonitorType);

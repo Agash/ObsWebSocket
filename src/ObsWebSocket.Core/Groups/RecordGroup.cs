@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -30,7 +29,7 @@ public readonly partial struct RecordGroup
     /// <returns>
     /// The state reported by the event, or <see langword="null"/> if the timeout elapsed first.
     /// </returns>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<OutputState?> SetRecordActiveAndWaitAsync(
         bool activate,
         TimeSpan? timeout = null,
@@ -73,7 +72,7 @@ public readonly partial struct RecordGroup
     /// Returns whether recording is currently active.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<bool> IsRecordActiveAsync(CancellationToken cancellationToken = default)
     {
         client.EnsureConnected();

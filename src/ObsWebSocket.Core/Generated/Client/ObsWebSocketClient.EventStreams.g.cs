@@ -42,9 +42,11 @@ public readonly partial struct CanvasesGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CanvasCreatedEventArgs>(
+            "CanvasCreated",
             handler => source.CanvasCreated += handler,
             handler => source.CanvasCreated -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -72,9 +74,11 @@ public readonly partial struct CanvasesGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CanvasRemovedEventArgs>(
+            "CanvasRemoved",
             handler => source.CanvasRemoved += handler,
             handler => source.CanvasRemoved -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -102,9 +106,11 @@ public readonly partial struct CanvasesGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CanvasNameChangedEventArgs>(
+            "CanvasNameChanged",
             handler => source.CanvasNameChanged += handler,
             handler => source.CanvasNameChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -141,9 +147,11 @@ public readonly partial struct ConfigGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangingEventArgs>(
+            "CurrentSceneCollectionChanging",
             handler => source.CurrentSceneCollectionChanging += handler,
             handler => source.CurrentSceneCollectionChanging -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -171,9 +179,11 @@ public readonly partial struct ConfigGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangedEventArgs>(
+            "CurrentSceneCollectionChanged",
             handler => source.CurrentSceneCollectionChanged += handler,
             handler => source.CurrentSceneCollectionChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -201,9 +211,11 @@ public readonly partial struct ConfigGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneCollectionListChangedEventArgs>(
+            "SceneCollectionListChanged",
             handler => source.SceneCollectionListChanged += handler,
             handler => source.SceneCollectionListChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -231,9 +243,11 @@ public readonly partial struct ConfigGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentProfileChangingEventArgs>(
+            "CurrentProfileChanging",
             handler => source.CurrentProfileChanging += handler,
             handler => source.CurrentProfileChanging -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -261,9 +275,11 @@ public readonly partial struct ConfigGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentProfileChangedEventArgs>(
+            "CurrentProfileChanged",
             handler => source.CurrentProfileChanged += handler,
             handler => source.CurrentProfileChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -291,9 +307,11 @@ public readonly partial struct ConfigGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.ProfileListChangedEventArgs>(
+            "ProfileListChanged",
             handler => source.ProfileListChanged += handler,
             handler => source.ProfileListChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -330,9 +348,11 @@ public readonly partial struct FiltersGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterListReindexedEventArgs>(
+            "SourceFilterListReindexed",
             handler => source.SourceFilterListReindexed += handler,
             handler => source.SourceFilterListReindexed -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -360,9 +380,11 @@ public readonly partial struct FiltersGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterCreatedEventArgs>(
+            "SourceFilterCreated",
             handler => source.SourceFilterCreated += handler,
             handler => source.SourceFilterCreated -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -390,9 +412,11 @@ public readonly partial struct FiltersGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterRemovedEventArgs>(
+            "SourceFilterRemoved",
             handler => source.SourceFilterRemoved += handler,
             handler => source.SourceFilterRemoved -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -420,9 +444,11 @@ public readonly partial struct FiltersGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterNameChangedEventArgs>(
+            "SourceFilterNameChanged",
             handler => source.SourceFilterNameChanged += handler,
             handler => source.SourceFilterNameChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -450,9 +476,11 @@ public readonly partial struct FiltersGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterSettingsChangedEventArgs>(
+            "SourceFilterSettingsChanged",
             handler => source.SourceFilterSettingsChanged += handler,
             handler => source.SourceFilterSettingsChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -480,9 +508,11 @@ public readonly partial struct FiltersGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterEnableStateChangedEventArgs>(
+            "SourceFilterEnableStateChanged",
             handler => source.SourceFilterEnableStateChanged += handler,
             handler => source.SourceFilterEnableStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -519,9 +549,11 @@ public readonly partial struct GeneralGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.ExitStartedEventArgs>(
+            "ExitStarted",
             handler => source.ExitStarted += handler,
             handler => source.ExitStarted -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -549,9 +581,11 @@ public readonly partial struct GeneralGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.VendorEventEventArgs>(
+            "VendorEvent",
             handler => source.VendorEvent += handler,
             handler => source.VendorEvent -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -579,9 +613,11 @@ public readonly partial struct GeneralGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CustomEventEventArgs>(
+            "CustomEvent",
             handler => source.CustomEvent += handler,
             handler => source.CustomEvent -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -618,9 +654,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputCreatedEventArgs>(
+            "InputCreated",
             handler => source.InputCreated += handler,
             handler => source.InputCreated -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -648,9 +686,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputRemovedEventArgs>(
+            "InputRemoved",
             handler => source.InputRemoved += handler,
             handler => source.InputRemoved -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -678,9 +718,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputNameChangedEventArgs>(
+            "InputNameChanged",
             handler => source.InputNameChanged += handler,
             handler => source.InputNameChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -708,9 +750,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputSettingsChangedEventArgs>(
+            "InputSettingsChanged",
             handler => source.InputSettingsChanged += handler,
             handler => source.InputSettingsChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -738,9 +782,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputActiveStateChangedEventArgs>(
+            "InputActiveStateChanged",
             handler => source.InputActiveStateChanged += handler,
             handler => source.InputActiveStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -768,9 +814,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputShowStateChangedEventArgs>(
+            "InputShowStateChanged",
             handler => source.InputShowStateChanged += handler,
             handler => source.InputShowStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -798,9 +846,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputMuteStateChangedEventArgs>(
+            "InputMuteStateChanged",
             handler => source.InputMuteStateChanged += handler,
             handler => source.InputMuteStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -828,9 +878,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputVolumeChangedEventArgs>(
+            "InputVolumeChanged",
             handler => source.InputVolumeChanged += handler,
             handler => source.InputVolumeChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -858,9 +910,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputAudioBalanceChangedEventArgs>(
+            "InputAudioBalanceChanged",
             handler => source.InputAudioBalanceChanged += handler,
             handler => source.InputAudioBalanceChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -888,9 +942,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputAudioSyncOffsetChangedEventArgs>(
+            "InputAudioSyncOffsetChanged",
             handler => source.InputAudioSyncOffsetChanged += handler,
             handler => source.InputAudioSyncOffsetChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -918,9 +974,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputAudioTracksChangedEventArgs>(
+            "InputAudioTracksChanged",
             handler => source.InputAudioTracksChanged += handler,
             handler => source.InputAudioTracksChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -948,9 +1006,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputAudioMonitorTypeChangedEventArgs>(
+            "InputAudioMonitorTypeChanged",
             handler => source.InputAudioMonitorTypeChanged += handler,
             handler => source.InputAudioMonitorTypeChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -978,9 +1038,11 @@ public readonly partial struct InputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputVolumeMetersEventArgs>(
+            "InputVolumeMeters",
             handler => source.InputVolumeMeters += handler,
             handler => source.InputVolumeMeters -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1017,9 +1079,11 @@ public readonly partial struct MediaInputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.MediaInputPlaybackStartedEventArgs>(
+            "MediaInputPlaybackStarted",
             handler => source.MediaInputPlaybackStarted += handler,
             handler => source.MediaInputPlaybackStarted -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1047,9 +1111,11 @@ public readonly partial struct MediaInputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.MediaInputPlaybackEndedEventArgs>(
+            "MediaInputPlaybackEnded",
             handler => source.MediaInputPlaybackEnded += handler,
             handler => source.MediaInputPlaybackEnded -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1077,9 +1143,11 @@ public readonly partial struct MediaInputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.MediaInputActionTriggeredEventArgs>(
+            "MediaInputActionTriggered",
             handler => source.MediaInputActionTriggered += handler,
             handler => source.MediaInputActionTriggered -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1116,9 +1184,11 @@ public readonly partial struct OutputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.StreamStateChangedEventArgs>(
+            "StreamStateChanged",
             handler => source.StreamStateChanged += handler,
             handler => source.StreamStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1146,9 +1216,11 @@ public readonly partial struct OutputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.RecordStateChangedEventArgs>(
+            "RecordStateChanged",
             handler => source.RecordStateChanged += handler,
             handler => source.RecordStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1176,9 +1248,11 @@ public readonly partial struct OutputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.RecordFileChangedEventArgs>(
+            "RecordFileChanged",
             handler => source.RecordFileChanged += handler,
             handler => source.RecordFileChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1206,9 +1280,11 @@ public readonly partial struct OutputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.ReplayBufferStateChangedEventArgs>(
+            "ReplayBufferStateChanged",
             handler => source.ReplayBufferStateChanged += handler,
             handler => source.ReplayBufferStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1236,9 +1312,11 @@ public readonly partial struct OutputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.VirtualcamStateChangedEventArgs>(
+            "VirtualcamStateChanged",
             handler => source.VirtualcamStateChanged += handler,
             handler => source.VirtualcamStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1266,9 +1344,11 @@ public readonly partial struct OutputsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.ReplayBufferSavedEventArgs>(
+            "ReplayBufferSaved",
             handler => source.ReplayBufferSaved += handler,
             handler => source.ReplayBufferSaved -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1305,9 +1385,11 @@ public readonly partial struct SceneItemsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemCreatedEventArgs>(
+            "SceneItemCreated",
             handler => source.SceneItemCreated += handler,
             handler => source.SceneItemCreated -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1335,9 +1417,11 @@ public readonly partial struct SceneItemsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemRemovedEventArgs>(
+            "SceneItemRemoved",
             handler => source.SceneItemRemoved += handler,
             handler => source.SceneItemRemoved -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1365,9 +1449,11 @@ public readonly partial struct SceneItemsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemListReindexedEventArgs>(
+            "SceneItemListReindexed",
             handler => source.SceneItemListReindexed += handler,
             handler => source.SceneItemListReindexed -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1395,9 +1481,11 @@ public readonly partial struct SceneItemsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemEnableStateChangedEventArgs>(
+            "SceneItemEnableStateChanged",
             handler => source.SceneItemEnableStateChanged += handler,
             handler => source.SceneItemEnableStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1425,9 +1513,11 @@ public readonly partial struct SceneItemsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemLockStateChangedEventArgs>(
+            "SceneItemLockStateChanged",
             handler => source.SceneItemLockStateChanged += handler,
             handler => source.SceneItemLockStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1455,9 +1545,11 @@ public readonly partial struct SceneItemsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemSelectedEventArgs>(
+            "SceneItemSelected",
             handler => source.SceneItemSelected += handler,
             handler => source.SceneItemSelected -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1485,9 +1577,11 @@ public readonly partial struct SceneItemsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemTransformChangedEventArgs>(
+            "SceneItemTransformChanged",
             handler => source.SceneItemTransformChanged += handler,
             handler => source.SceneItemTransformChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1524,9 +1618,11 @@ public readonly partial struct ScenesGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneCreatedEventArgs>(
+            "SceneCreated",
             handler => source.SceneCreated += handler,
             handler => source.SceneCreated -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1554,9 +1650,11 @@ public readonly partial struct ScenesGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneRemovedEventArgs>(
+            "SceneRemoved",
             handler => source.SceneRemoved += handler,
             handler => source.SceneRemoved -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1584,9 +1682,11 @@ public readonly partial struct ScenesGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneNameChangedEventArgs>(
+            "SceneNameChanged",
             handler => source.SceneNameChanged += handler,
             handler => source.SceneNameChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1614,9 +1714,11 @@ public readonly partial struct ScenesGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentProgramSceneChangedEventArgs>(
+            "CurrentProgramSceneChanged",
             handler => source.CurrentProgramSceneChanged += handler,
             handler => source.CurrentProgramSceneChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1644,9 +1746,11 @@ public readonly partial struct ScenesGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentPreviewSceneChangedEventArgs>(
+            "CurrentPreviewSceneChanged",
             handler => source.CurrentPreviewSceneChanged += handler,
             handler => source.CurrentPreviewSceneChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1674,9 +1778,11 @@ public readonly partial struct ScenesGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneListChangedEventArgs>(
+            "SceneListChanged",
             handler => source.SceneListChanged += handler,
             handler => source.SceneListChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1713,9 +1819,11 @@ public readonly partial struct TransitionsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionChangedEventArgs>(
+            "CurrentSceneTransitionChanged",
             handler => source.CurrentSceneTransitionChanged += handler,
             handler => source.CurrentSceneTransitionChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1743,9 +1851,11 @@ public readonly partial struct TransitionsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionDurationChangedEventArgs>(
+            "CurrentSceneTransitionDurationChanged",
             handler => source.CurrentSceneTransitionDurationChanged += handler,
             handler => source.CurrentSceneTransitionDurationChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1773,9 +1883,11 @@ public readonly partial struct TransitionsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneTransitionStartedEventArgs>(
+            "SceneTransitionStarted",
             handler => source.SceneTransitionStarted += handler,
             handler => source.SceneTransitionStarted -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1803,9 +1915,11 @@ public readonly partial struct TransitionsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneTransitionEndedEventArgs>(
+            "SceneTransitionEnded",
             handler => source.SceneTransitionEnded += handler,
             handler => source.SceneTransitionEnded -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1833,9 +1947,11 @@ public readonly partial struct TransitionsGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneTransitionVideoEndedEventArgs>(
+            "SceneTransitionVideoEnded",
             handler => source.SceneTransitionVideoEnded += handler,
             handler => source.SceneTransitionVideoEnded -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1872,9 +1988,11 @@ public readonly partial struct UiGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.StudioModeStateChangedEventArgs>(
+            "StudioModeStateChanged",
             handler => source.StudioModeStateChanged += handler,
             handler => source.StudioModeStateChanged -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 
@@ -1902,9 +2020,11 @@ public readonly partial struct UiGroup
     {
         ObsWebSocketClient source = client;
         return EventStream.Create<ObsWebSocket.Core.Events.Generated.ScreenshotSavedEventArgs>(
+            "ScreenshotSaved",
             handler => source.ScreenshotSaved += handler,
             handler => source.ScreenshotSaved -= handler,
             capacity,
+            source.Metrics,
             cancellationToken);
     }
 

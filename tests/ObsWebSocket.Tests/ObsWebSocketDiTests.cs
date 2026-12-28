@@ -3,9 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol.Generated;
-using ObsWebSocket.Core.Serialization;
 
 namespace ObsWebSocket.Tests;
 
@@ -45,127 +43,13 @@ public class ObsWebSocketDiTests
         // Assert
         // Verify core services are registered and resolvable
         Assert.IsNotNull(provider.GetService<ObsWebSocketClient>());
-        Assert.IsNotNull(provider.GetService<IWebSocketMessageSerializer>());
-        Assert.IsNotNull(provider.GetService<IWebSocketConnectionFactory>());
         Assert.IsNotNull(provider.GetService<IOptions<ObsWebSocketClientOptions>>());
         Assert.IsNotNull(provider.GetService<ILogger<ObsWebSocketClient>>()); // Verify logger is available
-
-        // Verify concrete implementations are registered (as singletons)
-        Assert.IsNotNull(provider.GetService<JsonMessageSerializer>());
-        Assert.IsNotNull(provider.GetService<MsgPackMessageSerializer>());
-        _ = Assert.IsInstanceOfType<WebSocketConnectionFactory>(
-            provider.GetRequiredService<IWebSocketConnectionFactory>()
-        );
 
         // Verify singleton lifetimes by resolving multiple times
         ObsWebSocketClient? client1 = provider.GetService<ObsWebSocketClient>();
         ObsWebSocketClient? client2 = provider.GetService<ObsWebSocketClient>();
         Assert.AreSame(client1, client2, "ObsWebSocketClient should be a singleton.");
-
-        JsonMessageSerializer? jsonSer1 = provider.GetService<JsonMessageSerializer>();
-        JsonMessageSerializer? jsonSer2 = provider.GetService<JsonMessageSerializer>();
-        Assert.AreSame(jsonSer1, jsonSer2, "JsonMessageSerializer should be a singleton.");
-
-        MsgPackMessageSerializer? msgPackSer1 = provider.GetService<MsgPackMessageSerializer>();
-        MsgPackMessageSerializer? msgPackSer2 = provider.GetService<MsgPackMessageSerializer>();
-        Assert.AreSame(msgPackSer1, msgPackSer2, "MsgPackMessageSerializer should be a singleton.");
-    }
-
-    /// <summary>
-    /// Verifies that when no format is specified, the JsonMessageSerializer is resolved
-    /// as the default IWebSocketMessageSerializer.
-    /// </summary>
-    [TestMethod]
-    public void AddObsWebSocketClient_DefaultFormat_ResolvesJsonSerializer()
-    {
-        // Arrange
-        ServiceCollection services = CreateServiceCollectionWithLogging();
-        _ = services.AddObsWebSocketClient(o => o.ServerUri = new Uri("ws://localhost:4455")); // Use default options
-        ServiceProvider provider = services.BuildServiceProvider();
-
-        // Act
-        // Resolve the interface and the client itself
-        IWebSocketMessageSerializer? resolvedSerializer =
-            provider.GetService<IWebSocketMessageSerializer>();
-        ObsWebSocketClient? resolvedClient = provider.GetService<ObsWebSocketClient>();
-
-        // Assert
-        // Check the resolved interface type
-        Assert.IsNotNull(resolvedSerializer);
-        _ = Assert.IsInstanceOfType<JsonMessageSerializer>(resolvedSerializer);
-
-        // Check the serializer injected into the client instance
-        Assert.IsNotNull(resolvedClient);
-        IWebSocketMessageSerializer? injectedSerializer = TestUtils
-            .GetPrivateField<ObsSerializerFactory>(resolvedClient, "_serializerFactory")
-            ?.Invoke(SerializationFormat.Json);
-        Assert.IsNotNull(injectedSerializer);
-        _ = Assert.IsInstanceOfType<JsonMessageSerializer>(injectedSerializer);
-        Assert.AreEqual("obswebsocket.json", injectedSerializer.ProtocolSubProtocol);
-    }
-
-    /// <summary>
-    /// Verifies that explicitly configuring the Json format resolves the JsonMessageSerializer.
-    /// </summary>
-    [TestMethod]
-    public void AddObsWebSocketClient_JsonFormatConfigured_ResolvesJsonSerializer()
-    {
-        // Arrange
-        ServiceCollection services = CreateServiceCollectionWithLogging();
-        _ = services.AddObsWebSocketClient(options =>
-        {
-            options.ServerUri = new Uri("ws://localhost:4455");
-            options.Format = SerializationFormat.Json;
-        }); // Explicitly configure JSON
-        ServiceProvider provider = services.BuildServiceProvider();
-
-        // Act
-        IWebSocketMessageSerializer? resolvedSerializer =
-            provider.GetService<IWebSocketMessageSerializer>();
-        ObsWebSocketClient? resolvedClient = provider.GetService<ObsWebSocketClient>();
-
-        // Assert
-        Assert.IsNotNull(resolvedSerializer);
-        _ = Assert.IsInstanceOfType<JsonMessageSerializer>(resolvedSerializer);
-        Assert.IsNotNull(resolvedClient);
-        IWebSocketMessageSerializer? injectedSerializer = TestUtils
-            .GetPrivateField<ObsSerializerFactory>(resolvedClient, "_serializerFactory")
-            ?.Invoke(SerializationFormat.Json);
-        Assert.IsNotNull(injectedSerializer);
-        _ = Assert.IsInstanceOfType<JsonMessageSerializer>(injectedSerializer);
-        Assert.AreEqual("obswebsocket.json", injectedSerializer.ProtocolSubProtocol);
-    }
-
-    /// <summary>
-    /// Verifies that configuring the MsgPack format resolves the MsgPackMessageSerializer.
-    /// </summary>
-    [TestMethod]
-    public void AddObsWebSocketClient_MsgPackFormatConfigured_ResolvesMsgPackSerializer()
-    {
-        // Arrange
-        ServiceCollection services = CreateServiceCollectionWithLogging();
-        _ = services.AddObsWebSocketClient(options =>
-        {
-            options.ServerUri = new Uri("ws://localhost:4455");
-            options.Format = SerializationFormat.MsgPack;
-        }); // Configure MsgPack
-        ServiceProvider provider = services.BuildServiceProvider();
-
-        // Act
-        IWebSocketMessageSerializer? resolvedSerializer =
-            provider.GetService<IWebSocketMessageSerializer>();
-        ObsWebSocketClient? resolvedClient = provider.GetService<ObsWebSocketClient>();
-
-        // Assert
-        Assert.IsNotNull(resolvedSerializer);
-        _ = Assert.IsInstanceOfType<MsgPackMessageSerializer>(resolvedSerializer);
-        Assert.IsNotNull(resolvedClient);
-        IWebSocketMessageSerializer? injectedSerializer = TestUtils
-            .GetPrivateField<ObsSerializerFactory>(resolvedClient, "_serializerFactory")
-            ?.Invoke(SerializationFormat.MsgPack);
-        Assert.IsNotNull(injectedSerializer);
-        _ = Assert.IsInstanceOfType<MsgPackMessageSerializer>(injectedSerializer);
-        Assert.AreEqual("obswebsocket.msgpack", injectedSerializer.ProtocolSubProtocol);
     }
 
     /// <summary>
@@ -180,13 +64,13 @@ public class ObsWebSocketDiTests
         Uri testUri = new("ws://test-server:1234");
         string testPassword = "test-password";
         EventSubscription testSubs = EventSubscription.General | EventSubscription.Transitions; // Example: General | Transitions
-        int testHandshakeTimeout = 9999;
-        int testRequestTimeout = 8888;
+        TimeSpan testHandshakeTimeout = TimeSpan.FromSeconds(9);
+        TimeSpan testRequestTimeout = TimeSpan.FromSeconds(8);
         bool testAutoReconnect = false;
-        int testReconnectDelay = 123;
+        TimeSpan testReconnectDelay = TimeSpan.FromSeconds(1);
         int testMaxAttempts = 99;
         double testBackoff = 1.5;
-        int testMaxDelay = 9876;
+        TimeSpan testMaxDelay = TimeSpan.FromSeconds(7);
 
         // Act
         // Configure all options via the action
@@ -195,14 +79,14 @@ public class ObsWebSocketDiTests
             options.ServerUri = testUri;
             options.Password = testPassword;
             options.EventSubscriptions = testSubs;
-            options.HandshakeTimeoutMs = testHandshakeTimeout;
-            options.RequestTimeoutMs = testRequestTimeout;
+            options.HandshakeTimeout = testHandshakeTimeout;
+            options.RequestTimeout = testRequestTimeout;
             options.Format = SerializationFormat.MsgPack; // Test non-default format
             options.AutoReconnectEnabled = testAutoReconnect;
-            options.InitialReconnectDelayMs = testReconnectDelay;
+            options.InitialReconnectDelay = testReconnectDelay;
             options.MaxReconnectAttempts = testMaxAttempts;
             options.ReconnectBackoffMultiplier = testBackoff;
-            options.MaxReconnectDelayMs = testMaxDelay;
+            options.MaxReconnectDelay = testMaxDelay;
         });
         ServiceProvider provider = services.BuildServiceProvider();
         IOptions<ObsWebSocketClientOptions>? resolvedOptions = provider.GetService<
@@ -215,14 +99,14 @@ public class ObsWebSocketDiTests
         Assert.AreEqual(testUri, optionsValue.ServerUri);
         Assert.AreEqual(testPassword, optionsValue.Password);
         Assert.AreEqual(testSubs, optionsValue.EventSubscriptions);
-        Assert.AreEqual(testHandshakeTimeout, optionsValue.HandshakeTimeoutMs);
-        Assert.AreEqual(testRequestTimeout, optionsValue.RequestTimeoutMs);
+        Assert.AreEqual(testHandshakeTimeout, optionsValue.HandshakeTimeout);
+        Assert.AreEqual(testRequestTimeout, optionsValue.RequestTimeout);
         Assert.AreEqual(SerializationFormat.MsgPack, optionsValue.Format);
         Assert.AreEqual(testAutoReconnect, optionsValue.AutoReconnectEnabled);
-        Assert.AreEqual(testReconnectDelay, optionsValue.InitialReconnectDelayMs);
+        Assert.AreEqual(testReconnectDelay, optionsValue.InitialReconnectDelay);
         Assert.AreEqual(testMaxAttempts, optionsValue.MaxReconnectAttempts);
         Assert.AreEqual(testBackoff, optionsValue.ReconnectBackoffMultiplier);
-        Assert.AreEqual(testMaxDelay, optionsValue.MaxReconnectDelayMs);
+        Assert.AreEqual(testMaxDelay, optionsValue.MaxReconnectDelay);
     }
 
     /// <summary>
@@ -251,17 +135,14 @@ public class ObsWebSocketDiTests
             optionsValue.EventSubscriptions,
             "Default EventSubscriptions should be null."
         );
-        Assert.AreEqual(
-            ObsWebSocketClient.DefaultHandshakeTimeoutMs,
-            optionsValue.HandshakeTimeoutMs
-        );
-        Assert.AreEqual(ObsWebSocketClient.DefaultRequestTimeoutMs, optionsValue.RequestTimeoutMs);
+        Assert.AreEqual(TimeSpan.FromSeconds(5), optionsValue.HandshakeTimeout);
+        Assert.AreEqual(TimeSpan.FromSeconds(10), optionsValue.RequestTimeout);
         Assert.AreEqual(SerializationFormat.Json, optionsValue.Format); // Default format
         Assert.AreEqual(true, optionsValue.AutoReconnectEnabled); // Default auto-reconnect
-        Assert.AreEqual(5000, optionsValue.InitialReconnectDelayMs);
+        Assert.AreEqual(TimeSpan.FromSeconds(5), optionsValue.InitialReconnectDelay);
         Assert.AreEqual(5, optionsValue.MaxReconnectAttempts);
         Assert.AreEqual(2.0, optionsValue.ReconnectBackoffMultiplier);
-        Assert.AreEqual(60000, optionsValue.MaxReconnectDelayMs);
+        Assert.AreEqual(TimeSpan.FromMinutes(1), optionsValue.MaxReconnectDelay);
     }
 
     /// <summary>

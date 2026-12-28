@@ -8,7 +8,7 @@ namespace ObsWebSocket.Core.Protocol.Common;
 /// Represents a common structure for scene data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class SceneStub : ObsObject
 {
     /// <summary>Scene name.</summary>
@@ -45,7 +45,7 @@ public sealed partial class SceneStub : ObsObject
 /// which carries only the id and the index. Reading it as a full scene item fails on the source
 /// and transform fields it never sends.
 /// </remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class SceneItemOrderStub : ObsObject
 {
     /// <summary>Numeric ID of the scene item.</summary>
@@ -70,7 +70,7 @@ public sealed partial class SceneItemOrderStub : ObsObject
 /// Not an <see cref="InputStub"/>: the meter payload carries only the name, the uuid and the
 /// levels, so reading it as one fails on the input kind it never sends.
 /// </remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class InputVolumeMeterStub : ObsObject
 {
     /// <summary>Input name.</summary>
@@ -102,7 +102,7 @@ public sealed partial class InputVolumeMeterStub : ObsObject
 /// The protocol definition types the array as <c>Array&lt;Object&gt;</c> and says no more, so the
 /// shape is taken from the request handler: name, uuid, flags and video settings.
 /// </remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class CanvasStub : ObsObject
 {
     /// <summary>Canvas name. No request accepts it; it is for display and for looking up a uuid.</summary>
@@ -133,7 +133,7 @@ public sealed partial class CanvasStub : ObsObject
 /// <summary>
 /// The capability flags reported for a canvas.
 /// </summary>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class CanvasFlagsStub : ObsObject
 {
     /// <summary>The main canvas, the one every request addresses when <c>canvasUuid</c> is omitted.</summary>
@@ -173,7 +173,7 @@ public sealed partial class CanvasFlagsStub : ObsObject
 /// Every field is nullable because OBS sends the whole object as nulls when it cannot read the
 /// canvas video info, rather than omitting it.
 /// </remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class CanvasVideoSettingsStub : ObsObject
 {
     /// <summary>Numerator of the frame rate.</summary>
@@ -215,7 +215,7 @@ public sealed partial class CanvasVideoSettingsStub : ObsObject
 /// Represents a common structure for scene item transform data. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class SceneItemTransformStub : ObsObject
 {
     /// <summary>
@@ -399,7 +399,7 @@ public sealed partial class SceneItemTransformStub : ObsObject
 /// A transform read back from OBS is refused, because it carries the source dimensions OBS
 /// computes for itself.
 /// </remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class SceneItemTransformPatchStub : ObsObject
 {
     /// <summary>
@@ -542,7 +542,7 @@ public sealed partial class SceneItemTransformPatchStub : ObsObject
 /// Represents a common structure for scene item data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class SceneItemStub : ObsObject
 {
     /// <summary>Scene item ID.</summary>
@@ -631,7 +631,7 @@ public sealed partial class SceneItemStub : ObsObject
 /// Represents a common structure for filter data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class FilterStub : ObsObject
 {
     /// <summary>Filter name.</summary>
@@ -668,7 +668,7 @@ public sealed partial class FilterStub : ObsObject
 /// Represents a common structure for input data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class InputStub : ObsObject
 {
     /// <summary>Input name.</summary>
@@ -709,7 +709,7 @@ public sealed partial class InputStub : ObsObject
 /// Represents a common structure for transition data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class TransitionStub : ObsObject
 {
     /// <summary>Transition name.</summary>
@@ -746,7 +746,7 @@ public sealed partial class TransitionStub : ObsObject
 /// Represents a common structure for output data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class OutputStub : ObsObject
 {
     /// <summary>Output name.</summary>
@@ -805,7 +805,7 @@ public sealed partial class OutputStub : ObsObject
 /// Represents a common structure for monitor data, often used in lists. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class MonitorStub : ObsObject
 {
     /// <summary>Monitor name.</summary>
@@ -847,7 +847,7 @@ public sealed partial class MonitorStub : ObsObject
 /// Represents a common structure for input property list items. Resilient to missing fields.
 /// </summary>
 /// <remarks>Generated from heuristics based on obs-websocket protocol.</remarks>
-[MessagePackObject(AllowPrivate = true)]
+[MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class PropertyItemStub : ObsObject
 {
     /// <summary>Item name.</summary>

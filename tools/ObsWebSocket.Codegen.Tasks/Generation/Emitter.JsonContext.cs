@@ -37,8 +37,9 @@ internal static partial class Emitter
             _ = builder.AppendLine("[JsonSourceGenerationOptions(");
             _ = builder.AppendLine("    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,");
             _ = builder.AppendLine(
-                "    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]"
+                "    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,"
             );
+            _ = builder.AppendLine("    AllowDuplicateProperties = false)]");
 
             // Fixed protocol wrapper and payload types.
             if (
@@ -51,24 +52,7 @@ internal static partial class Emitter
                 );
             }
 
-            _ = builder.AppendLine("[JsonSerializable(typeof(OutgoingMessage<RequestPayload>))]");
-            _ = builder.AppendLine("[JsonSerializable(typeof(OutgoingMessage<IdentifyPayload>))]");
-            _ = builder.AppendLine(
-                "[JsonSerializable(typeof(OutgoingMessage<ReidentifyPayload>))]"
-            );
-            _ = builder.AppendLine(
-                "[JsonSerializable(typeof(OutgoingMessage<RequestBatchPayload>))]"
-            );
-            _ = builder.AppendLine("[JsonSerializable(typeof(IncomingMessage<JsonElement>))]");
-            _ = builder.AppendLine(
-                "[JsonSerializable(typeof(RequestResponsePayload<JsonElement>))]"
-            );
-            _ = builder.AppendLine(
-                "[JsonSerializable(typeof(RequestBatchResponsePayload<JsonElement>))]"
-            );
-            _ = builder.AppendLine("[JsonSerializable(typeof(EventPayloadBase<JsonElement>))]");
             _ = builder.AppendLine("[JsonSerializable(typeof(HelloPayload))]");
-            _ = builder.AppendLine("[JsonSerializable(typeof(IdentifiedPayload))]");
             _ = builder.AppendLine("[JsonSerializable(typeof(RequestStatus))]");
 
             // Handwritten stub types.
@@ -92,9 +76,6 @@ internal static partial class Emitter
             _ = builder.AppendLine("[JsonSerializable(typeof(List<JsonElement>))]");
             _ = builder.AppendLine("[JsonSerializable(typeof(Dictionary<string, bool>))]");
             _ = builder.AppendLine("[JsonSerializable(typeof(Dictionary<string, JsonElement>))]");
-            _ = builder.AppendLine(
-                "[JsonSerializable(typeof(List<RequestResponsePayload<JsonElement>>))]"
-            );
 
             // Generated request/response/event DTOs.
             if (protocol.Requests is not null)

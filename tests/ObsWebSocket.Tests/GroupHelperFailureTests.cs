@@ -179,7 +179,7 @@ public sealed class GroupHelperFailureTests
         FakeObsServer server = new();
         _ = server.OnRequest("GetInputList", _ => FakeObsServer.RequestOutcome.NoReply);
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server, options =>
-            options.RequestTimeoutMs = 200
+            options.RequestTimeout = TimeSpan.FromMilliseconds(200)
         );
 
         // Absent would invite the caller to create it again.
@@ -271,25 +271,6 @@ public sealed class GroupHelperFailureTests
                 cancellationToken: cancel.Token
             )
         );
-    }
-
-    [TestMethod]
-    [Timeout(TestTimeout)]
-    public async Task SwitchSceneAsync_ObsoleteForwarders_StillSwitch()
-    {
-        FakeObsServer server = new();
-        _ = server.Returns(
-            "GetSceneList",
-            """{"currentProgramSceneName":"Standby","currentProgramSceneUuid":"s","scenes":[]}"""
-        );
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
-
-#pragma warning disable CS0618 // The forwarders under test are the obsolete ones.
-        await fake.Client.Scenes.SwitchSceneAsync("Live");
-        await fake.Client.Scenes.SwitchSceneAndWaitAsync("Standby");
-#pragma warning restore CS0618
-
-        CollectionAssert.Contains(server.Requests.ToList(), "SetCurrentProgramScene");
     }
 
     #endregion

@@ -63,10 +63,9 @@ public static class ObsWebSocketResilience
             MaxRetryAttempts = Math.Max(options.MaxRetryAttempts, 1),
             BackoffType = DelayBackoffType.Exponential,
             UseJitter = true,
-            Delay = TimeSpan.FromMilliseconds(Math.Max(options.InitialDelayMs, 0)),
-            MaxDelay = TimeSpan.FromMilliseconds(
-                Math.Max(options.MaxDelayMs, options.InitialDelayMs)
-            ),
+            Delay = options.InitialDelay,
+            MaxDelay =
+                options.MaxDelay > options.InitialDelay ? options.MaxDelay : options.InitialDelay,
             ShouldHandle = static args =>
                 ValueTask.FromResult(
                     args.Outcome.Exception is ObsWebSocketRequestException request
@@ -75,41 +74,18 @@ public static class ObsWebSocketResilience
         };
     }
 
-    /// <summary>
-    /// Builds the retry strategy describing the reconnect backoff curve.
-    /// </summary>
-    /// <param name="backoffMultiplier">Growth applied per attempt.</param>
-    /// <param name="initialDelayMs">Delay before the first retry.</param>
-    /// <param name="maxDelayMs">Ceiling on the delay.</param>
-    internal static RetryStrategyOptions CreateReconnectRetryOptions(
-        double backoffMultiplier,
-        int initialDelayMs,
-        int maxDelayMs
+    /// <summary>Builds the pipeline of a client the application registered none for.</summary>
+    internal static ResiliencePipeline CreateNotReadyPipeline(
+        NotReadyRetryOptions options,
+        TimeProvider timeProvider
     )
     {
-        double multiplier = backoffMultiplier > 1.0 ? backoffMultiplier : 1.0;
-        double initialMs = initialDelayMs;
-        double maxMs = Math.Max(maxDelayMs, initialMs);
-
-        return new RetryStrategyOptions
+        if (!options.Enabled)
         {
-            MaxRetryAttempts = int.MaxValue,
-            UseJitter = true,
-            Delay = TimeSpan.FromMilliseconds(initialMs),
-            MaxDelay = TimeSpan.FromMilliseconds(maxMs),
-            ShouldHandle = static args =>
-                ValueTask.FromResult(
-                    args.Outcome.Exception
-                        is not null
-                            and not AuthenticationFailureException
-                            and not OperationCanceledException
-                ),
-            DelayGenerator = args =>
-                ValueTask.FromResult<TimeSpan?>(
-                    TimeSpan.FromMilliseconds(
-                        Math.Min(initialMs * Math.Pow(multiplier, args.AttemptNumber), maxMs)
-                    )
-                ),
-        };
+            return ResiliencePipeline.Empty;
+        }
+
+        ResiliencePipelineBuilder builder = new() { TimeProvider = timeProvider };
+        return builder.AddRetry(CreateNotReadyRetryOptions(options)).Build();
     }
 }

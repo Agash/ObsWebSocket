@@ -537,7 +537,7 @@ internal static class ObsRequestSweeps
                             )
                             .ConfigureAwait(false);
 
-                        RequestResponsePayload<object>[] failures = [.. partial.GetFailures()];
+                        ObsRequestResult[] failures = [.. partial.GetFailures()];
                         if (partial.Count != 3 || failures.Length != 1)
                         {
                             return (
@@ -1243,8 +1243,8 @@ internal static class ObsRequestSweeps
 
                         bool ok =
                             muteResults.Count == 2
-                            && muteResults[0].RequestStatus.Result
-                            && !muteResults[1].RequestStatus.Result
+                            && muteResults[0].Status.Result
+                            && !muteResults[1].Status.Result
                             && after.InputMuted == !before.InputMuted;
 
                         return (
@@ -1434,15 +1434,12 @@ internal static class ObsRequestSweeps
                             )
                             .ConfigureAwait(false);
 
-                        GetVersionResponseData? v = rawResults
-                            .Raw[0]
-                            .GetData<GetVersionResponseData>();
+                        GetVersionResponseData? v = rawResults[0].GetData<GetVersionResponseData>();
 
                         // And the same request without any batch at all.
                         GetVersionResponseData? direct = await client
                             .CallAsync<GetVersionResponseData>(
-                                "GetVersion",
-                                null,
+                                new ObsRequest("GetVersion"),
                                 cancellationToken: cancellationToken
                             )
                             .ConfigureAwait(false);
@@ -1561,10 +1558,8 @@ internal static class ObsRequestSweeps
                         EventSubscription? before = client.CurrentEventSubscriptions;
                         await client
                             .ReidentifyAsync(
-                                (uint)(
-                                    (before ?? EventSubscription.All)
-                                    | EventSubscription.InputVolumeMeters
-                                ),
+                                (before ?? EventSubscription.All)
+                                    | EventSubscription.InputVolumeMeters,
                                 cancellationToken: cancellationToken
                             )
                             .ConfigureAwait(false);
@@ -1609,7 +1604,7 @@ internal static class ObsRequestSweeps
                             {
                                 await client
                                     .ReidentifyAsync(
-                                        (uint)before.Value,
+                                        before.Value,
                                         cancellationToken: CancellationToken.None
                                     )
                                     .ConfigureAwait(false);
@@ -1970,34 +1965,35 @@ internal static class ObsRequestSweeps
                         // 2. The low level typed call, for a reference type response.
                         GetVersionResponseData? viaCall = await client
                             .CallAsync<GetVersionResponseData>(
-                                "GetVersion",
-                                null,
+                                new ObsRequest("GetVersion"),
                                 cancellationToken: cancellationToken
                             )
                             .ConfigureAwait(false);
 
-                        // 3. The low level untyped call, for a value type response.
-                        JsonElement? viaValue = await client
-                            .CallAsyncValue<JsonElement>(
-                                "GetVersion",
-                                null,
+                        // 3. The low level call whose answer is read as JSON.
+                        ObsPayload viaPayload = await client
+                            .CallAsync(
+                                new ObsRequest("GetVersion"),
                                 cancellationToken: cancellationToken
                             )
                             .ConfigureAwait(false);
-                        string? viaRawJson = viaValue?.GetProperty("obsVersion").GetString();
+                        string? viaRawJson = viaPayload
+                            .ToJson()
+                            ?.GetProperty("obsVersion")
+                            .GetString();
 
                         // 4. A hand built JsonElement as the request payload.
                         using JsonDocument requestBody = JsonDocument.Parse(
                             $$"""{"sceneName":"{{sceneName}}"}"""
                         );
-                        JsonElement? viaJsonBody = await client
-                            .CallAsyncValue<JsonElement>(
-                                "GetSceneItemList",
-                                requestBody.RootElement,
+                        ObsPayload viaJsonBody = await client
+                            .CallAsync(
+                                ObsRequest.Create("GetSceneItemList", requestBody.RootElement),
                                 cancellationToken: cancellationToken
                             )
                             .ConfigureAwait(false);
                         int itemsViaJsonBody = viaJsonBody
+                            .ToJson()
                             ?.GetProperty("sceneItems")
                             .GetArrayLength()
                             ?? -1;
@@ -2014,15 +2010,15 @@ internal static class ObsRequestSweeps
                             .ConfigureAwait(false);
                         string viaBatch = built.Get(batched).ObsVersion;
 
-                        // 6. A hand rolled batch item, with a JsonElement payload.
+                        // 6. A hand rolled batch, with a JsonElement payload.
                         using JsonDocument batchBody = JsonDocument.Parse(
                             $$"""{"sceneName":"{{sceneName}}"}"""
                         );
-                        List<RequestResponsePayload<object>> viaRawBatch = await client
+                        BatchResults viaRawBatch = await client
                             .CallBatchAsync(
                                 [
-                                    new BatchRequestItem("GetVersion", null),
-                                    new BatchRequestItem("GetSceneItemList", batchBody.RootElement),
+                                    new ObsRequest("GetVersion"),
+                                    ObsRequest.Create("GetSceneItemList", batchBody.RootElement),
                                 ],
                                 executionType: RequestBatchExecutionType.SerialRealtime,
                                 cancellationToken: cancellationToken
@@ -2034,15 +2030,18 @@ internal static class ObsRequestSweeps
 
                         // 7. A consumer's own JsonSerializerContext, so a type this library
                         // has never heard of is sent without hand building a JsonElement.
-                        JsonElement? viaConsumerContext = await client
-                            .CallAsyncValue<JsonElement>(
-                                "GetSceneItemList",
-                                new ConsumerSceneRequest(sceneName),
-                                ExampleRequestContext.Default.ConsumerSceneRequest,
+                        ObsPayload viaConsumerContext = await client
+                            .CallAsync(
+                                ObsRequest.Create(
+                                    "GetSceneItemList",
+                                    new ConsumerSceneRequest(sceneName),
+                                    ExampleRequestContext.Default.ConsumerSceneRequest
+                                ),
                                 cancellationToken: cancellationToken
                             )
                             .ConfigureAwait(false);
                         int itemsViaContext = viaConsumerContext
+                            .ToJson()
                             ?.GetProperty("sceneItems")
                             .GetArrayLength()
                             ?? -1;
@@ -2053,9 +2052,8 @@ internal static class ObsRequestSweeps
                         try
                         {
                             _ = await client
-                                .CallAsyncValue<JsonElement>(
-                                    "GetSceneItemList",
-                                    new { sceneName },
+                                .CallAsync(
+                                    ObsRequest.Create("GetSceneItemList", new { sceneName }),
                                     cancellationToken: cancellationToken
                                 )
                                 .ConfigureAwait(false);

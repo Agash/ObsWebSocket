@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -27,7 +26,7 @@ public readonly partial struct TransitionsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized transition settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<T?> GetCurrentSceneTransitionSettingsAsync<T>(
         JsonTypeInfo<T> typeInfo,
         CancellationToken cancellationToken = default
@@ -53,7 +52,7 @@ public readonly partial struct TransitionsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized transition settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task<T?> GetCurrentSceneTransitionSettingsAsync<T>(
         CancellationToken cancellationToken = default
     )
@@ -75,7 +74,7 @@ public readonly partial struct TransitionsGroup
     /// <param name="overlay">If <see langword="true"/>, the provided settings are overlaid on top of the existing settings. Defaults to <see langword="true"/>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SetCurrentSceneTransitionSettingsAsync<T>(
         T settings,
         JsonTypeInfo<T> typeInfo,
@@ -112,7 +111,7 @@ public readonly partial struct TransitionsGroup
     /// <param name="overlay">If <see langword="true"/>, the provided settings are overlaid on top of the existing settings. Defaults to <see langword="true"/>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task SetCurrentSceneTransitionSettingsAsync<T>(
         T settings,
         bool? overlay = true,

@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -27,7 +26,7 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized stream service settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<T?> GetStreamServiceSettingsAsync<T>(
         JsonTypeInfo<T> typeInfo,
         CancellationToken cancellationToken = default
@@ -53,7 +52,7 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized stream service settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task<T?> GetStreamServiceSettingsAsync<T>(CancellationToken cancellationToken = default)
         where T : class
     {
@@ -70,7 +69,7 @@ public readonly partial struct ConfigGroup
     /// <param name="typeInfo">The <see cref="JsonTypeInfo{T}"/> for <typeparamref name="T"/>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SetStreamServiceSettingsAsync<T>(
         string streamServiceType,
         T settings,
@@ -108,7 +107,7 @@ public readonly partial struct ConfigGroup
     /// <param name="settings">The settings to apply.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task SetStreamServiceSettingsAsync<T>(
         string streamServiceType,
         T settings,
@@ -132,7 +131,7 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>True if the target scene collection is active after the call; false if the switch failed (e.g., not found).</returns>
     /// <exception cref="ObsWebSocketException">Thrown for unexpected OBS errors during the process.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<bool> EnsureSceneCollectionActiveAsync(
         string targetSceneCollectionName,
         CancellationToken cancellationToken = default
@@ -189,7 +188,7 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>True if the target profile is active after the call; false if the switch failed (e.g., not found).</returns>
     /// <exception cref="ObsWebSocketException">Thrown for unexpected OBS errors during the process.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<bool> EnsureProfileActiveAsync(
         string targetProfileName,
         CancellationToken cancellationToken = default
@@ -250,7 +249,7 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The slot's value, or <see langword="default"/> when the slot is empty.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or the value does not have that shape.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<T?> GetPersistentDataAsync<T>(
         string realm,
         string slotName,
@@ -290,7 +289,7 @@ public readonly partial struct ConfigGroup
     /// <param name="typeInfo">Metadata for <typeparamref name="T"/>, typically from your own <c>JsonSerializerContext</c>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SetPersistentDataAsync<T>(
         string realm,
         string slotName,

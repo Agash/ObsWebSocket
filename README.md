@@ -29,7 +29,7 @@ Two compatibility claims, which are not the same thing:
   added well after v5 shipped, such as `GetCanvasList`. Calling one against an older OBS returns a
   protocol error from the server rather than failing at compile time.
 
-Validation runs against the current OBS release; see [Example app](#example-app).
+Validation runs against the current OBS release; see [Contributing](#contributing).
 
 ## Quick start
 
@@ -86,7 +86,7 @@ public sealed class Worker(ObsWebSocketClient client) : BackgroundService
 |---|---|---|
 | [Handles](#handles) | `client.Input("Mic").SetMuteAsync(true, ct)` | Requests about one scene, input, source, scene item or filter |
 | [Category groups](#category-groups) | `client.Inputs.SetInputMuteAsync(new("Mic", true), ct)` | Everything. One method per protocol request, plus helpers |
-| [Raw requests](#raw-requests) | `client.CallAsync("SetInputMute", data, cancellationToken: ct)` | Requests this build does not model |
+| [Raw requests](#raw-requests) | `client.CallAsync(new ObsRequest("NewRequest"), cancellationToken: ct)` | Requests this build does not model |
 
 Each forwards to the one below it, so they mix freely.
 
@@ -442,7 +442,7 @@ if (!results.AllSucceeded())
 {
     foreach (var failed in results.GetFailures())
     {
-        Console.WriteLine($"{failed.RequestType}: {failed.RequestStatus.Comment}");
+        Console.WriteLine($"{failed.RequestType}: {failed.Status.Comment}");
     }
 }
 ```
@@ -450,8 +450,8 @@ if (!results.AllSucceeded())
 With `haltOnFailure: true`, OBS stops at the first failure, so fewer results come back than requests
 were sent. Reading a reference past that point throws, and `Count` reports how many ran.
 
-`Add` covers anything the generated methods do not, including a raw `JsonElement`, with an overload
-taking a `JsonTypeInfo<T>`:
+`Add` takes any request by its name, with data as a `JsonElement` or as your own type with its
+`JsonTypeInfo<T>`:
 
 ```csharp
 batch.Add("GetStats");
@@ -477,10 +477,9 @@ bool everythingWorked = results.AllSucceeded();
 int failureCount = results.GetFailures().Count();
 ```
 
-`results.Raw` reaches every payload, and `GetData<T>` reads one without consulting the label, so a
-batch where every request returns the same type is fully recoverable.
-`GetDataJson` returns a payload as JSON on either transport, for results you pass on rather than
-read.
+`BatchResults` is a list of `ObsRequestResult`. `GetData<T>` on a result reads its data without
+consulting the label, so a batch where every request returns the same type is fully recoverable.
+`Data.ToJson()` returns the data as JSON on either format, for results you pass on rather than read.
 
 Use `Parallel` for a set of writes you only need a pass or fail on. When you need results attributed
 to requests, send them concurrently instead; the client multiplexes on the request id:
@@ -496,43 +495,40 @@ That costs a round trip per request. Use a serial batch when the round trip is w
 
 ## Raw requests
 
-Every generated request wraps the same primitives, which stay available for requests this build does
-not model, a newer OBS, or a vendor plugin:
+Every generated request sends an `ObsRequest`, which you can also create yourself for requests this
+build does not model, a newer OBS, or a vendor plugin:
 
 ```csharp
-// A request without response data.
-await client.CallAsync("SetInputMute", new SetInputMuteRequestData { InputName = "Mic", InputMuted = true }, cancellationToken: ct);
+// The answer as it is. It is read when you ask for it.
+ObsPayload answer = await client.CallAsync(new ObsRequest("SomeNewRequest"), cancellationToken: ct);
+JsonElement? json = answer.ToJson();
 
-// Reference type response.
-GetVersionResponseData? v = await client.CallAsync<GetVersionResponseData>("GetVersion", null, cancellationToken: ct);
-
-// Value type response, including JsonElement. CallAsync is constrained to classes.
-JsonElement? raw = await client.CallAsyncValue<JsonElement>("GetStats", null, cancellationToken: ct);
-
-// Your own request type, with your own context.
+// Your own types, with your own context.
 [JsonSerializable(typeof(MyRequest))]
+[JsonSerializable(typeof(MyAnswer))]
 internal sealed partial class MyContext : JsonSerializerContext;
 
-JsonElement? answer = await client.CallAsyncValue<JsonElement>(
-    "SomeNewRequest", new MyRequest(1), MyContext.Default.MyRequest, cancellationToken: ct);
+ObsPayload typed = await client.CallAsync(
+    ObsRequest.Create("SomeNewRequest", new MyRequest(1), MyContext.Default.MyRequest),
+    TimeSpan.FromSeconds(30),
+    ct);
+MyAnswer? read = typed.Read(MyContext.Default.MyAnswer);
 
-// Or a JsonElement built by hand.
+// Data that is JSON already.
 using JsonDocument body = JsonDocument.Parse("""{"someField":1}""");
-JsonElement? viaElement = await client.CallAsyncValue<JsonElement>(
-    "SomeNewRequest", body.RootElement, cancellationToken: ct);
+await client.CallAsync(ObsRequest.Create("SomeNewRequest", body.RootElement), cancellationToken: ct);
+
+// The types of this library need no metadata.
+GetVersionResponseData version = await client.CallAsync<GetVersionResponseData>(
+    new ObsRequest("GetVersion"), cancellationToken: ct);
 
 // A batch without the typed builder.
-List<RequestResponsePayload<object>> results = await client.CallBatchAsync(
-    [new BatchRequestItem("GetVersion", null), new BatchRequestItem("GetStats", null)],
-    executionType: RequestBatchExecutionType.SerialRealtime,
-    cancellationToken: ct);
+BatchResults results = await client.CallBatchAsync(
+    [new ObsRequest("GetVersion"), new ObsRequest("GetStats")], cancellationToken: ct);
 ```
 
-Request data is written through a source-generated context, so it must be a `JsonElement`, a type
-the library knows, or a type you supply metadata for. An anonymous object throws
-`ObsWebSocketSerializationException`. `JsonSerializer.SerializeToElement` without a `JsonTypeInfo`,
-and the `JsonNode` and `JsonObject` routes, work at runtime but carry `IL2026` and `IL3050`, so they
-are not options under Native AOT.
+Request data has to be a type of this library, a `JsonElement`, or a type you supply metadata for. An
+anonymous object throws `ObsWebSocketSerializationException`.
 
 Events and enums have the same escape hatch: `client.SceneCreated` remains alongside
 `client.Scenes.SceneCreated`, and `ToWireValue()` and `FromWireValue()` convert an enum to and from
@@ -588,16 +584,16 @@ builder.AddObsWebSocketClient("obs")   // reads ConnectionStrings:obs
 ```
 
 The password can travel in the connection string or be set on the options; either way it is kept off
-`ServerUri`. A connection that cannot be established at startup is logged rather than thrown, since
-OBS is often started after the application, and reconnect takes over.
+`ServerUri`. The host does not wait for the connection, since OBS is often started after the
+application. The client tries as often as `MaxReconnectAttempts` allows; a negative number means
+without end.
 
 Options are read through `IOptionsMonitor`, so configuration changes take effect without a restart.
 This holds for a named client as much as for the unnamed one.
 
 Options divide in two. Timeouts and reconnect settings are read per call and apply to the next call
 that uses them. The endpoint, password, wire format and event subscriptions are fixed for the life
-of a connection, because the sub-protocol is agreed during the handshake and the serializer has to
-match it; changing any of them reconnects, and the new connection is built for the new format.
+of a connection. With `WithAutoConnect`, changing any of them reconnects.
 
 To configure in code instead:
 
@@ -644,6 +640,10 @@ catch (ObsWebSocketTimeoutException)
 {
     // No response within the request timeout.
 }
+catch (ObsWebSocketNotConnectedException)
+{
+    // There is no connection, or it ended before the response arrived.
+}
 ```
 
 `StatusCode` is the `RequestStatusCode` enum, so a filter can name the reason:
@@ -657,53 +657,53 @@ catch (ObsWebSocketRequestException ex) when (ex.StatusCode is RequestStatusCode
 }
 ```
 
-`ObsWebSocketSerializationException` covers payloads that cannot be written or read. All three
-derive from `ObsWebSocketException`.
+`ObsWebSocketSerializationException` covers payloads that cannot be written or read. All of
+them derive from `ObsWebSocketException`.
 
 ## Connection lifetime
 
-The socket, its serializer, the settings it was established with, its cancellation and its handshake
-state are one unit, replaced together. That gives three guarantees:
-
-- The serializer is chosen when the connection is established, so changing `Format` never leaves a
-  reconnected socket speaking the old wire format.
-- A reconnect replaces everything, and the previous receive loop finishes before the next starts.
-- Disposal or a reconnect cancels the connection's token, so pending requests fail rather than wait
-  for a reply that cannot arrive.
-
-`IsConnected`, `NegotiatedRpcVersion` and `CurrentEventSubscriptions` describe the live connection;
-the `Connecting`, `Connected`, `Disconnected`, `ConnectionFailed` and `AuthenticationFailure` events
-mark the transitions.
-
-### Without dependency injection
-
-The constructor takes a factory rather than a serializer, since the format is a per-connection
-decision:
-
 ```csharp
 await using ObsWebSocketClient client = new(
-    loggerFactory.CreateLogger<ObsWebSocketClient>(),
-    format => format is SerializationFormat.MsgPack
-        ? new MsgPackMessageSerializer(loggerFactory.CreateLogger<MsgPackMessageSerializer>())
-        : new JsonMessageSerializer(loggerFactory.CreateLogger<JsonMessageSerializer>()),
-    Options.Create(new ObsWebSocketClientOptions { ServerUri = new Uri("ws://localhost:4455") }));
+    new ObsWebSocketClientOptions
+    {
+        ServerUri = new Uri("ws://localhost:4455"),
+        Password = "secret",
+    }
+);
+
+client.Disconnected += (_, e) =>
+    Console.WriteLine(e.WillReconnect ? $"Lost OBS: {e.ReasonException?.Message}" : "Disconnected");
 
 await client.ConnectAsync();
 ```
 
-To pin one format for the client's lifetime, ignore the argument: `_ => serializer`.
+`AddObsWebSocketClient` creates the client for you if you use dependency injection.
 
-`AddObsWebSocketClient` does this for you, so nothing changes if you register through DI.
+- `ConnectAsync` returns with the first connection. With `AutoReconnectEnabled` it goes on trying
+  until `MaxReconnectAttempts` is reached or its token is cancelled. The token has no effect on a
+  connection that exists.
+- When a connection is lost, the client connects again at once and then with growing waits. Requests
+  that were waiting for an answer fail with `ObsWebSocketNotConnectedException`.
+- `DisconnectAsync` ends the connection and the attempts, and completes when the client is
+  disconnected. `ConnectAsync` can be called again afterwards.
+
+`IsConnected`, `NegotiatedRpcVersion` and `CurrentEventSubscriptions` describe the live connection.
+`Connecting`, `Connected`, `Disconnected`, `ConnectionFailed` and `AuthenticationFailure` mark the
+transitions. `Disconnected` carries the reason, unless you disconnected, and `WillReconnect`.
+
+`ReidentifyAsync(EventSubscription.All | EventSubscription.InputVolumeMeters)` changes which events
+OBS sends without a new connection.
+
+For a proxy or another kind of transport, pass or register your own `IObsConnector`. It returns the
+open `WebSocket`.
 
 ## Reconnect
 
-Reconnect delays grow by `ReconnectBackoffMultiplier`, are capped at `MaxReconnectDelayMs`, and
+Reconnect delays grow by `ReconnectBackoffMultiplier`, are capped at `MaxReconnectDelay`, and
 carry jitter so several clients recovering from one outage do not retry in lockstep. Authentication
 failures are not retried.
 
-Reconnect is not a Polly pipeline. A clean disconnect is not an exception, so the connection loop
-owns attempt counting and takes only the delay from `IObsReconnectDelays`. Register your own
-implementation after `AddObsWebSocketClient` to replace the curve.
+Register your own `IObsReconnectDelays` to replace the waits.
 
 ## Retrying NotReady
 
@@ -760,45 +760,33 @@ Timeouts and reconnect delays run on an injectable `TimeProvider`, so tests can 
 ## Limits
 
 `MaxIncomingMessageBytes` caps how large a single inbound message may grow, and defaults to 64 MiB.
-A WebSocket message arrives as any number of fragments and its size is only known once the last one
-has been read, so without a ceiling the client assembles whatever it is sent. Crossing the limit
-fails the connection with `ObsWebSocketMessageTooLargeException` rather than continuing to allocate.
+A larger message ends the connection with `ObsWebSocketMessageTooLargeException`. Size it to the
+largest response you ask OBS for: a `GetSourceScreenshot` of a 4K canvas is several megabytes long.
 
-Size it to the largest response you actually ask OBS for, not to the receive buffer: a
-`GetSourceScreenshot` of a 4K canvas is a base64 data URI several megabytes long.
+## Formats
 
-## Serialization
+OBS speaks JSON and MessagePack, and so does this client; `Format` selects one. Everything in this
+document works the same with either. Messages are read from their bytes straight into the types,
+and an event or response nobody reads is not parsed. MessagePack messages are smaller and faster to
+read. Types of your own have a JSON contract only, so over MessagePack they take a detour through
+JSON.
 
-JSON and MessagePack are both supported, selected with `Format`. The serializer is chosen per
-connection, so changing `Format` at runtime negotiates the new sub-protocol on the next connection.
+Changing `Format` takes effect with the next connection.
 
-Everything in this document behaves the same on either. That is a design goal rather than a
-guarantee the compiler can make, which is why both are exercised against a real OBS on every change
-rather than only under unit tests.
+## Sample
 
-## Example app
+[`ObsWebSocket.Sample`](samples/ObsWebSocket.Sample) is a small console application with the calls most
+applications need. Start it for a prompt, or with a command:
 
-`ObsWebSocket.Example` is a host-based sample with configuration and DI: an interactive command
-loop, listed by `help`.
-
-The checks that prove the client against a real OBS live in the test project instead. The
-integration tests call every read request and every safely sendable write request over JSON and
-MessagePack, and exercise the settings helpers, event streams, `WaitForEventAsync`, the batch
-builder, typed enums, screenshots and handles. See `CONTRIBUTING.md` for how to run them; the
-`Full suite against live OBS` workflow runs them against an OBS it installs and starts itself.
+```bash
+export Obs__Password=secret
+dotnet run --project samples/ObsWebSocket.Sample -- scene Intro
+```
 
 ## Native AOT
 
-The library is built for AOT: both transports are source-generated with no reflection fallback
-(System.Text.Json for JSON, MessagePack's generator on its AOT chain for MessagePack), option
-validation is hand written rather than DataAnnotations-based, and `IsAotCompatible` is set for
-every compatible target.
-
-```bash
-dotnet publish samples/ObsWebSocket.Example/ObsWebSocket.Example.csproj -c Release -r win-x64 --self-contained true
-```
-
-CI publishes this sample for `linux-x64` and `win-x64` and fails on any trimming or AOT warning.
+The library is trim- and AOT-compatible. CI publishes the sample as a native executable for Linux and
+Windows and fails on any warning.
 
 ## Contributing
 

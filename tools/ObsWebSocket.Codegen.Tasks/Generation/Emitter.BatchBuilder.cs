@@ -146,14 +146,14 @@ internal static partial class Emitter
                 builder.AppendLine("    {");
                 builder.AppendLine("        ArgumentNullException.ThrowIfNull(requestData);");
                 builder.AppendLine(
-                    $"        return new(builder.AddRequest(\"{requestType}\", requestData));"
+                    $"        return new(builder.Add(ObsRequest.Create(\"{requestType}\", requestData)).Index);"
                 );
                 builder.AppendLine("    }");
             }
             else
             {
                 builder.AppendLine(
-                    $"    public {returnType} {methodName}() => new(builder.AddRequest(\"{requestType}\", null));"
+                    $"    public {returnType} {methodName}() => new(builder.Add(\"{requestType}\").Index);"
                 );
             }
 

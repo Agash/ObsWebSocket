@@ -5,6 +5,8 @@ using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Events;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Core.Wire;
+using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
 
@@ -25,7 +27,7 @@ public sealed class StubArrayTests
 
         SceneItemOrderStub read = MessagePackSerializer.Deserialize<SceneItemOrderStub>(
             sent,
-            MsgPackMessageSerializer.s_msgPackOptions
+            MessagePackWireFormat.Options
         );
         Assert.AreEqual(3, read.SceneItemId);
         Assert.IsNotNull(read.ExtensionData);
@@ -34,7 +36,7 @@ public sealed class StubArrayTests
 
         Assert.AreSequenceEqual(
             sent,
-            MessagePackSerializer.Serialize(read, MsgPackMessageSerializer.s_msgPackOptions)
+            MessagePackSerializer.Serialize(read, MessagePackWireFormat.Options)
         );
     }
 
@@ -49,7 +51,7 @@ public sealed class StubArrayTests
 
         JsonElement written = JsonElement.Parse(
             MessagePackSerializer.ConvertToJson(
-                MessagePackSerializer.Serialize(patch, MsgPackMessageSerializer.s_msgPackOptions)
+                MessagePackSerializer.Serialize(patch, MessagePackWireFormat.Options)
             )
         );
 
@@ -89,14 +91,11 @@ public sealed class StubArrayTests
             ],
         };
 
-        byte[] packed = MessagePackSerializer.Serialize(
-            original,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        byte[] packed = MessagePackSerializer.Serialize(original, MessagePackWireFormat.Options);
         GetCanvasListResponseData read =
             MessagePackSerializer.Deserialize<GetCanvasListResponseData>(
                 packed,
-                MsgPackMessageSerializer.s_msgPackOptions
+                MessagePackWireFormat.Options
             );
 
         Assert.AreEqual(1, read.Canvases.Count);
@@ -138,8 +137,7 @@ public sealed class StubArrayTests
             )
             .RootElement.Clone();
 
-        GetCanvasListResponseData? read = CreateJsonSerializer()
-            .DeserializePayload<GetCanvasListResponseData>(payload);
+        GetCanvasListResponseData? read = Read<GetCanvasListResponseData>(payload);
 
         Assert.IsNotNull(read);
         Assert.AreEqual("Vertical", read.Canvases[0].CanvasName);
@@ -170,8 +168,7 @@ public sealed class StubArrayTests
             )
             .RootElement.Clone();
 
-        InputVolumeMetersPayload? read = CreateJsonSerializer()
-            .DeserializePayload<InputVolumeMetersPayload>(payload);
+        InputVolumeMetersPayload? read = Read<InputVolumeMetersPayload>(payload);
 
         Assert.IsNotNull(read);
         Assert.AreEqual(1, read.Inputs.Count);
@@ -199,13 +196,10 @@ public sealed class StubArrayTests
             ],
         };
 
-        byte[] packed = MessagePackSerializer.Serialize(
-            original,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        byte[] packed = MessagePackSerializer.Serialize(original, MessagePackWireFormat.Options);
         InputVolumeMetersPayload read = MessagePackSerializer.Deserialize<InputVolumeMetersPayload>(
             packed,
-            MsgPackMessageSerializer.s_msgPackOptions
+            MessagePackWireFormat.Options
         );
 
         Assert.AreEqual("Desktop Audio", read.Inputs[0].InputName);
@@ -234,8 +228,7 @@ public sealed class StubArrayTests
             )
             .RootElement.Clone();
 
-        SceneItemListReindexedPayload? read = CreateJsonSerializer()
-            .DeserializePayload<SceneItemListReindexedPayload>(payload);
+        SceneItemListReindexedPayload? read = Read<SceneItemListReindexedPayload>(payload);
 
         Assert.IsNotNull(read);
         Assert.AreEqual(2, read.SceneItems.Count);
@@ -253,14 +246,11 @@ public sealed class StubArrayTests
             SceneItems = [new SceneItemOrderStub { SceneItemId = 7, SceneItemIndex = 2 }],
         };
 
-        byte[] packed = MessagePackSerializer.Serialize(
-            original,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        byte[] packed = MessagePackSerializer.Serialize(original, MessagePackWireFormat.Options);
         SceneItemListReindexedPayload read =
             MessagePackSerializer.Deserialize<SceneItemListReindexedPayload>(
                 packed,
-                MsgPackMessageSerializer.s_msgPackOptions
+                MessagePackWireFormat.Options
             );
 
         Assert.AreEqual(7, read.SceneItems[0].SceneItemId);
@@ -288,9 +278,7 @@ public sealed class StubArrayTests
             .RootElement.Clone();
 
         ObsWebSocketSerializationException ex =
-            Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
-                CreateJsonSerializer().DeserializePayload<InputStub>(item)
-            );
+            Assert.ThrowsExactly<ObsWebSocketSerializationException>(() => Read<InputStub>(item));
 
         StringAssert.Contains(ex.InnerException!.Message, "inputKind");
     }
@@ -324,8 +312,7 @@ public sealed class StubArrayTests
             )
             .RootElement.Clone();
 
-        GetOutputListResponseData? read = CreateJsonSerializer()
-            .DeserializePayload<GetOutputListResponseData>(payload);
+        GetOutputListResponseData? read = Read<GetOutputListResponseData>(payload);
 
         Assert.IsNotNull(read);
         Assert.AreEqual(1, read.Outputs.Count);
@@ -350,14 +337,11 @@ public sealed class StubArrayTests
             ],
         };
 
-        byte[] packed = MessagePackSerializer.Serialize(
-            original,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        byte[] packed = MessagePackSerializer.Serialize(original, MessagePackWireFormat.Options);
         GetOutputListResponseData read =
             MessagePackSerializer.Deserialize<GetOutputListResponseData>(
                 packed,
-                MsgPackMessageSerializer.s_msgPackOptions
+                MessagePackWireFormat.Options
             );
 
         Assert.AreEqual(2586032160L, read.Outputs[0].OutputHeight);
@@ -391,8 +375,7 @@ public sealed class StubArrayTests
             )
             .RootElement.Clone();
 
-        GetStatsResponseData? read = CreateJsonSerializer()
-            .DeserializePayload<GetStatsResponseData>(payload);
+        GetStatsResponseData? read = Read<GetStatsResponseData>(payload);
 
         Assert.IsNotNull(read);
         Assert.AreEqual(4294967295L, read.RenderSkippedFrames);
@@ -423,8 +406,7 @@ public sealed class StubArrayTests
             )
             .RootElement.Clone();
 
-        GetSceneListResponseData? read = CreateJsonSerializer()
-            .DeserializePayload<GetSceneListResponseData>(payload);
+        GetSceneListResponseData? read = Read<GetSceneListResponseData>(payload);
 
         Assert.IsNotNull(read);
         Assert.AreEqual(1, read.Scenes.Count);
@@ -459,8 +441,7 @@ public sealed class StubArrayTests
             )
             .RootElement.Clone();
 
-        GetSceneItemTransformResponseData? read = CreateJsonSerializer()
-            .DeserializePayload<GetSceneItemTransformResponseData>(payload);
+        GetSceneItemTransformResponseData? read = Read<GetSceneItemTransformResponseData>(payload);
 
         Assert.IsNotNull(read);
         Assert.AreEqual(4294967295L, read.SceneItemTransform.Alignment);
@@ -478,19 +459,16 @@ public sealed class StubArrayTests
         using JsonDocument doc = JsonDocument.Parse("""{"a":1}""");
         List<JsonElement> original = [doc.RootElement.Clone()];
 
-        byte[] packed = MessagePackSerializer.Serialize(
-            original,
-            MsgPackMessageSerializer.s_msgPackOptions
-        );
+        byte[] packed = MessagePackSerializer.Serialize(original, MessagePackWireFormat.Options);
         List<JsonElement> read = MessagePackSerializer.Deserialize<List<JsonElement>>(
             packed,
-            MsgPackMessageSerializer.s_msgPackOptions
+            MessagePackWireFormat.Options
         );
 
         Assert.AreEqual(1, read.Count);
         Assert.AreEqual(1, read[0].GetProperty("a").GetInt32());
     }
 
-    private static JsonMessageSerializer CreateJsonSerializer() =>
-        new(Microsoft.Extensions.Logging.Abstractions.NullLogger<JsonMessageSerializer>.Instance);
+    private static T? Read<T>(JsonElement json)
+        where T : class => Wire.Payload(SerializationFormat.Json, json.GetRawText()).Read<T>();
 }

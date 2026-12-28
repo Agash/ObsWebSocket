@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -26,7 +25,7 @@ public readonly partial struct InputsGroup
     /// <param name="text">The text content to set.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails to set the text (e.g., input not found, not a text source).</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SetInputTextAsync(
         string inputName,
         string text,
@@ -58,7 +57,7 @@ public readonly partial struct InputsGroup
     /// The batch does not halt on a failure, so one unknown input does not skip the rest.
     /// </returns>
     /// <exception cref="ObsWebSocketException">Thrown if the batch itself fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="inputMutes"/> is null.</exception>
     public async Task<BatchResults> SetInputMutesAsync(
         IEnumerable<(string InputName, bool IsMuted)> inputMutes,
@@ -96,13 +95,13 @@ public readonly partial struct InputsGroup
 
         for (int i = 0; i < results.Count; i++)
         {
-            RequestResponsePayload<object> result = results[i];
-            if (!result.RequestStatus.Result)
+            ObsRequestResult result = results[i];
+            if (!result.Status.Result)
             {
                 client._logger.LogInputMuteRejected(
                     names[i],
-                    result.RequestStatus.Code,
-                    result.RequestStatus.Comment ?? "no comment"
+                    result.Status.Code,
+                    result.Status.Comment ?? "no comment"
                 );
             }
         }
@@ -120,7 +119,7 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized settings, or null if the input is not found or deserialization fails.</returns>
     /// <exception cref="ObsWebSocketException">Thrown for unexpected OBS errors.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<T?> GetInputSettingsAsync<T>(
         string inputName,
         JsonTypeInfo<T> typeInfo,
@@ -174,7 +173,7 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized settings, or null if the input is not found or deserialization fails.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered or OBS returns an error.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task<T?> GetInputSettingsAsync<T>(
         string inputName,
         CancellationToken cancellationToken = default
@@ -196,7 +195,7 @@ public readonly partial struct InputsGroup
     /// <param name="overlay">True (default) to merge settings; false to reset to defaults and then apply.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SetInputSettingsAsync<T>(
         string inputName,
         T settings,
@@ -238,7 +237,7 @@ public readonly partial struct InputsGroup
     /// <param name="overlay">True (default) to merge settings; false to reset to defaults and then apply.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task SetInputSettingsAsync<T>(
         string inputName,
         T settings,
@@ -272,7 +271,7 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The response data containing the new scene item ID, or null on failure.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<CreateInputResponseData?> CreateInputAsync<T>(
         string inputKind,
         string inputName,
@@ -325,7 +324,7 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The response data containing the new scene item ID, or null on failure.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task<CreateInputResponseData?> CreateInputAsync<T>(
         string inputKind,
         string inputName,
@@ -359,7 +358,7 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized default settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<T?> GetInputDefaultSettingsAsync<T>(
         string inputKind,
         JsonTypeInfo<T> typeInfo,
@@ -391,7 +390,7 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized default settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task<T?> GetInputDefaultSettingsAsync<T>(
         string inputKind,
         CancellationToken cancellationToken = default
@@ -410,7 +409,7 @@ public readonly partial struct InputsGroup
     /// <param name="volumeDb">The desired volume in dB. OBS accepts -100 through 26.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS rejects the request.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SetInputVolumeDbAsync(
         string inputName,
         double volumeDb,
@@ -435,7 +434,7 @@ public readonly partial struct InputsGroup
     /// <param name="volumeMul">The desired volume multiplier. OBS accepts 0 through 20.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS rejects the request.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SetInputVolumeMulAsync(
         string inputName,
         double volumeMul,

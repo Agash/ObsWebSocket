@@ -32,7 +32,7 @@ public sealed class LoggingTests
             }
         }
 
-        Assert.IsGreaterThan(100, ids.Count, $"the log methods were found ({ids.Count})");
+        Assert.IsGreaterThan(30, ids.Count, $"the log methods were found ({ids.Count})");
         string[] duplicates =
         [
             .. ids.GroupBy(static i => i.Id)

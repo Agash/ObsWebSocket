@@ -1,98 +1,59 @@
-using System.Runtime.CompilerServices;
+using System.Collections;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using ObsWebSocket.Core.Protocol;
 
 namespace ObsWebSocket.Core;
 
-/// <summary>
-/// Builds a batch of OBS requests where each request type is paired with its own data record,
-/// so a request name can never be sent with the wrong payload.
-/// </summary>
+/// <summary>Collects the requests of a batch.</summary>
 /// <remarks>
-/// The generated methods are conveniences over <see cref="BatchRequestItem"/>. Anything they do
-/// not cover can still be added with <see cref="Add(BatchRequestItem)"/>, and
-/// <see cref="ObsWebSocketClient.CallBatchAsync"/> still accepts a plain list.
-/// <para>Not thread safe. Build a batch on one thread, or give each thread its own builder.</para>
+/// The groups, such as <c>batch.Scenes</c>, have a method for each request of the protocol. The reference such a method
+/// returns reads the answer from the <see cref="BatchResults"/> with its type. A builder is for one thread at a time.
 /// </remarks>
-public sealed partial class ObsBatchBuilder
+public sealed partial class ObsBatchBuilder : IReadOnlyList<ObsRequest>
 {
-    private readonly List<BatchRequestItem> _items = [];
+    private readonly List<ObsRequest> _requests = [];
 
-    /// <summary>
-    /// The items accumulated so far, in the order they will be sent.
-    /// </summary>
-    /// <remarks>A snapshot; later additions to the builder are not reflected.</remarks>
-    public IReadOnlyList<BatchRequestItem> Items => [.. _items];
+    /// <summary>Gets the number of requests.</summary>
+    public int Count => _requests.Count;
 
-    /// <summary>
-    /// Appends a raw batch item. Use this for request types the generated methods do not cover,
-    /// or when the payload is a hand-built <see cref="System.Text.Json.JsonElement"/>.
-    /// </summary>
-    /// <param name="item">The item to append.</param>
-    /// <returns>The same builder, for chaining.</returns>
-    public BatchRef Add(BatchRequestItem item)
+    /// <summary>Gets a request by its position.</summary>
+    /// <param name="index">The position.</param>
+    public ObsRequest this[int index] => _requests[index];
+
+    /// <summary>Adds a request.</summary>
+    /// <param name="request">The request.</param>
+    /// <returns>A reference to its result.</returns>
+    public BatchRef Add(ObsRequest request)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        _items.Add(item);
-        return new BatchRef(_items.Count - 1);
+        ArgumentNullException.ThrowIfNull(request);
+        _requests.Add(request);
+        return new(_requests.Count - 1);
     }
 
-    /// <summary>
-    /// Appends a request by name with optional data, matching the shape OBS expects on the wire.
-    /// </summary>
-    /// <param name="requestType">The OBS request type string.</param>
-    /// <param name="requestData">The request payload, or <see langword="null"/> when it takes none.</param>
-    /// <returns>The same builder, for chaining.</returns>
-    [OverloadResolutionPriority(1)]
-    public BatchRef Add(string requestType, object? requestData = null)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(requestType);
-        _items.Add(new BatchRequestItem(requestType, requestData));
-        return new BatchRef(_items.Count - 1);
-    }
+    /// <summary>Adds a request without data by its name.</summary>
+    /// <param name="requestType">The name of the request.</param>
+    /// <returns>A reference to its result.</returns>
+    public BatchRef Add(string requestType) => Add(new ObsRequest(requestType));
 
-    /// <summary>
-    /// Appends a request whose payload is serialized with an explicit <see cref="JsonTypeInfo{T}"/>,
-    /// so the call stays trim and Native AOT safe.
-    /// </summary>
-    /// <typeparam name="T">The payload type.</typeparam>
-    /// <param name="requestType">The OBS request type string.</param>
-    /// <param name="requestData">The request payload.</param>
-    /// <param name="typeInfo">Serialization metadata for <typeparamref name="T"/>.</param>
-    /// <returns>The same builder, for chaining.</returns>
-    public BatchRef Add<T>(string requestType, T requestData, JsonTypeInfo<T> typeInfo)
-        where T : class
-    {
-        ArgumentException.ThrowIfNullOrEmpty(requestType);
-        ArgumentNullException.ThrowIfNull(requestData);
-        ArgumentNullException.ThrowIfNull(typeInfo);
+    /// <summary>Adds a request with data that is already JSON.</summary>
+    /// <param name="requestType">The name of the request.</param>
+    /// <param name="data">The request data.</param>
+    /// <returns>A reference to its result.</returns>
+    public BatchRef Add(string requestType, JsonElement data) =>
+        Add(ObsRequest.Create(requestType, data));
 
-        _items.Add(
-            new BatchRequestItem(
-                requestType,
-                JsonSerializer.SerializeToElement(requestData, typeInfo)
-            )
-        );
-        return new BatchRef(_items.Count - 1);
-    }
+    /// <summary>Adds a request with a type of your own.</summary>
+    /// <typeparam name="T">The type of the data.</typeparam>
+    /// <param name="requestType">The name of the request.</param>
+    /// <param name="data">The request data.</param>
+    /// <param name="typeInfo">Its metadata, usually from your own <c>JsonSerializerContext</c>.</param>
+    /// <returns>A reference to its result.</returns>
+    public BatchRef Add<T>(string requestType, T data, JsonTypeInfo<T> typeInfo) =>
+        Add(ObsRequest.Create(requestType, data, typeInfo));
 
-    /// <summary>
-    /// Appends a request and returns its position, which the generated group methods wrap in a
-    /// <see cref="BatchRef{TResponse}"/>.
-    /// </summary>
-    /// <param name="requestType">The OBS request type string.</param>
-    /// <param name="requestData">The request payload, or <see langword="null"/>.</param>
-    /// <returns>The position of the appended request.</returns>
-    internal int AddRequest(string requestType, object? requestData)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(requestType);
-        _items.Add(new BatchRequestItem(requestType, requestData));
-        return _items.Count - 1;
-    }
+    /// <inheritdoc/>
+    public IEnumerator<ObsRequest> GetEnumerator() => _requests.GetEnumerator();
 
-    /// <summary>
-    /// Returns the accumulated items as the list <see cref="ObsWebSocketClient.CallBatchAsync"/> takes.
-    /// </summary>
-    public List<BatchRequestItem> Build() => [.. _items];
+    /// <inheritdoc/>
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

@@ -1,5 +1,6 @@
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events.Generated;
+using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
 
@@ -11,66 +12,55 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class GroupEventTests
 {
-    private static Delegate[] Handlers(ObsWebSocketClient client, string eventName) =>
-        TestUtils.GetPrivateField<MulticastDelegate>(client, eventName)?.GetInvocationList() ?? [];
-
     [TestMethod]
-    public void GroupEvent_AddAndRemove_ReachClientSubscriptions()
+    public async Task GroupEvent_AddedAndRemovedThroughEither_SharesOneList()
     {
-        (ObsWebSocketClient client, _, _) = TestUtils.SetupConnectedClientForceState();
-        static void Handler(object? sender, CurrentProgramSceneChangedEventArgs e) { }
-
-        Assert.AreEqual(0, Handlers(client, "CurrentProgramSceneChanged").Length);
+        FakeObsServer server = new();
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        ObsWebSocketClient client = fake.Client;
+        int raised = 0;
+        void Handler(object? sender, CurrentProgramSceneChangedEventArgs e) => raised++;
 
         client.Scenes.CurrentProgramSceneChanged += Handler;
-        Assert.AreEqual(
-            1,
-            Handlers(client, "CurrentProgramSceneChanged").Length,
-            "adding through the group should reach the client"
-        );
+        await RaiseAsync();
+        Assert.AreEqual(1, raised);
 
-        client.Scenes.CurrentProgramSceneChanged -= Handler;
-        Assert.AreEqual(
-            0,
-            Handlers(client, "CurrentProgramSceneChanged").Length,
-            "removing through the group must not leave the handler attached"
-        );
-    }
-
-    [TestMethod]
-    public void GroupEvent_SubscribedThroughEither_SharesOneList()
-    {
-        (ObsWebSocketClient client, _, _) = TestUtils.SetupConnectedClientForceState();
-        static void Handler(object? sender, CurrentProgramSceneChangedEventArgs e) { }
+        client.CurrentProgramSceneChanged -= Handler;
+        await RaiseAsync();
+        Assert.AreEqual(1, raised);
 
         client.CurrentProgramSceneChanged += Handler;
+        await RaiseAsync();
         client.Scenes.CurrentProgramSceneChanged -= Handler;
-        Assert.AreEqual(
-            0,
-            Handlers(client, "CurrentProgramSceneChanged").Length,
-            "a handler added on the client should be removable through the group"
-        );
+        await RaiseAsync();
+        Assert.AreEqual(2, raised);
 
-        client.Scenes.CurrentProgramSceneChanged += Handler;
-        client.CurrentProgramSceneChanged -= Handler;
-        Assert.AreEqual(
-            0,
-            Handlers(client, "CurrentProgramSceneChanged").Length,
-            "a handler added through the group should be removable on the client"
-        );
+        async Task RaiseAsync()
+        {
+            Task<CurrentProgramSceneChangedEventArgs> arrived =
+                client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>();
+            server.RaiseEvent(
+                "CurrentProgramSceneChanged",
+                """{"sceneName":"A","sceneUuid":"a"}"""
+            );
+            _ = await arrived;
+        }
     }
 
     [TestMethod]
     public void CategoryGroups_Every_CarriesItsEvents()
     {
-        // The point of the change: a caller never has to know that some events sit on the client
-        // and some on a group.
-        (ObsWebSocketClient client, _, _) = TestUtils.SetupConnectedClientForceState();
-
-        Assert.IsNotNull(typeof(ScenesGroup).GetEvent(nameof(client.SceneCreated)));
-        Assert.IsNotNull(typeof(InputsGroup).GetEvent(nameof(client.InputCreated)));
-        Assert.IsNotNull(typeof(OutputsGroup).GetEvent(nameof(client.StreamStateChanged)));
-        Assert.IsNotNull(typeof(SceneItemsGroup).GetEvent(nameof(client.SceneItemCreated)));
-        Assert.IsNotNull(typeof(UiGroup).GetEvent(nameof(client.StudioModeStateChanged)));
+        // A caller never has to know which events sit on the client and which on a group.
+        Assert.IsNotNull(typeof(ScenesGroup).GetEvent(nameof(ObsWebSocketClient.SceneCreated)));
+        Assert.IsNotNull(typeof(InputsGroup).GetEvent(nameof(ObsWebSocketClient.InputCreated)));
+        Assert.IsNotNull(
+            typeof(OutputsGroup).GetEvent(nameof(ObsWebSocketClient.StreamStateChanged))
+        );
+        Assert.IsNotNull(
+            typeof(SceneItemsGroup).GetEvent(nameof(ObsWebSocketClient.SceneItemCreated))
+        );
+        Assert.IsNotNull(
+            typeof(UiGroup).GetEvent(nameof(ObsWebSocketClient.StudioModeStateChanged))
+        );
     }
 }

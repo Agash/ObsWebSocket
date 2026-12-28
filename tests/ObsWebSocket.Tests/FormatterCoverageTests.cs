@@ -3,6 +3,7 @@ using MessagePack;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Core.Wire;
 using SerializerFoundation;
 
 namespace ObsWebSocket.Tests;
@@ -111,7 +112,7 @@ public sealed class FormatterCoverageTests
     /// formatter that throws on use for a type no factory serves.
     /// </summary>
     internal static bool Serves(Type type) =>
-        s_createFormatter.Invoke(MsgPackMessageSerializer.s_formatters, [type]) is not null;
+        s_createFormatter.Invoke(MessagePackWireFormat.Formatters, [type]) is not null;
 
     private static string Describe(Type type) =>
         $"{type.Name}<{string.Join(", ", type.GetGenericArguments().Select(a => a.Name))}>";

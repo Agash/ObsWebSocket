@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -29,7 +28,7 @@ public readonly partial struct SourcesGroup
     /// Thrown if the lookup could not be completed, for example because the connection dropped.
     /// A request OBS refuses is reported as the source not existing.
     /// </exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<bool> SourceExistsAsync(
         string sourceName,
         CancellationToken cancellationToken = default
@@ -74,7 +73,7 @@ public readonly partial struct SourcesGroup
             client._logger.LogSourceLookupRefused(ex, sourceName);
             return false;
         }
-        // Let other exceptions (like InvalidOperationException for disconnect) propagate
+        // Let other exceptions (like ObsWebSocketNotConnectedException) propagate
     }
 
     /// <summary>
@@ -88,7 +87,7 @@ public readonly partial struct SourcesGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>A byte array containing the image data, or null if the source was not found or an error occurred.</returns>
     /// <exception cref="ObsWebSocketException">Thrown for OBS errors other than 'ResourceNotFound' or Base64 decoding errors.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<byte[]?> GetSourceScreenshotBytesAsync(
         string sourceName,
         string imageFormat = "png", // Common default
@@ -163,7 +162,7 @@ public readonly partial struct SourcesGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The decoded image bytes, or an empty array if OBS returned no data.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS rejects the request.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<byte[]> GetSourceScreenshotOnCanvasBytesAsync(
         string sourceName,
         string imageFormat = "png",
@@ -219,7 +218,7 @@ public readonly partial struct SourcesGroup
     /// </param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS rejects the request.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SaveSourceScreenshotToFileAsync(
         string sourceName,
         string filePath,

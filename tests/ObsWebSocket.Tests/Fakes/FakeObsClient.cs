@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Networking;
+using ObsWebSocket.Core.Connection;
 
 namespace ObsWebSocket.Tests.Fakes;
 
@@ -23,6 +23,9 @@ internal sealed class FakeObsClient : IAsyncDisposable
     /// <summary>The OBS the client is talking to.</summary>
     public FakeObsServer Server { get; }
 
+    /// <summary>The container the client came from.</summary>
+    public IServiceProvider Services => _provider;
+
     /// <summary>The connected client.</summary>
     public ObsWebSocketClient Client { get; }
 
@@ -30,10 +33,12 @@ internal sealed class FakeObsClient : IAsyncDisposable
     /// <param name="server">The OBS to answer on the wire.</param>
     /// <param name="configure">Further client options.</param>
     /// <param name="logging">Where the client logs; nowhere when null.</param>
+    /// <param name="timeProvider">The clock of the client; the system's when null.</param>
     public static FakeObsClient Build(
         FakeObsServer server,
         Action<ObsWebSocketClientOptions>? configure = null,
-        ILoggerProvider? logging = null
+        ILoggerProvider? logging = null,
+        TimeProvider? timeProvider = null
     )
     {
         ServiceCollection services = new();
@@ -52,11 +57,16 @@ internal sealed class FakeObsClient : IAsyncDisposable
         {
             options.ServerUri = new Uri("ws://fake-obs:4455");
             options.AutoReconnectEnabled = false;
-            options.HandshakeTimeoutMs = 5000;
-            options.RequestTimeoutMs = 5000;
+            options.HandshakeTimeout = TimeSpan.FromSeconds(5);
+            options.RequestTimeout = TimeSpan.FromSeconds(5);
             configure?.Invoke(options);
         });
-        _ = services.AddSingleton<IWebSocketConnectionFactory>(server);
+        _ = services.AddSingleton<IObsConnector>(server);
+
+        if (timeProvider is not null)
+        {
+            _ = services.AddSingleton(timeProvider);
+        }
 
         ServiceProvider provider = services.BuildServiceProvider();
         return new FakeObsClient(

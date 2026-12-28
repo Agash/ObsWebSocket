@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MessagePack;
-using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Core.Wire;
 
 namespace ObsWebSocket.Core.Protocol.Common;
 
@@ -33,7 +33,7 @@ public abstract partial class ObsObject
 
     private static TTo Convert<TFrom, TTo>(TFrom value) =>
         MessagePackSerializer.Deserialize<TTo>(
-            MessagePackSerializer.Serialize(value, MsgPackMessageSerializer.s_msgPackOptions),
-            MsgPackMessageSerializer.s_msgPackOptions
+            MessagePackSerializer.Serialize(value, MessagePackWireFormat.Options),
+            MessagePackWireFormat.Options
         );
 }

@@ -26,7 +26,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CanvasCreated"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CanvasCreatedEventArgs"/> containing event data.</param>
-    private void OnCanvasCreated(ObsWebSocket.Core.Events.Generated.CanvasCreatedEventArgs e)
+    internal void OnCanvasCreated(ObsWebSocket.Core.Events.Generated.CanvasCreatedEventArgs e)
     {
         CanvasCreated?.Invoke(this, e);
         OnEventReceived("CanvasCreated", e);
@@ -45,7 +45,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CanvasRemoved"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CanvasRemovedEventArgs"/> containing event data.</param>
-    private void OnCanvasRemoved(ObsWebSocket.Core.Events.Generated.CanvasRemovedEventArgs e)
+    internal void OnCanvasRemoved(ObsWebSocket.Core.Events.Generated.CanvasRemovedEventArgs e)
     {
         CanvasRemoved?.Invoke(this, e);
         OnEventReceived("CanvasRemoved", e);
@@ -64,7 +64,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CanvasNameChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CanvasNameChangedEventArgs"/> containing event data.</param>
-    private void OnCanvasNameChanged(ObsWebSocket.Core.Events.Generated.CanvasNameChangedEventArgs e)
+    internal void OnCanvasNameChanged(ObsWebSocket.Core.Events.Generated.CanvasNameChangedEventArgs e)
     {
         CanvasNameChanged?.Invoke(this, e);
         OnEventReceived("CanvasNameChanged", e);
@@ -86,7 +86,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CurrentSceneCollectionChanging"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangingEventArgs"/> containing event data.</param>
-    private void OnCurrentSceneCollectionChanging(ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangingEventArgs e)
+    internal void OnCurrentSceneCollectionChanging(ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangingEventArgs e)
     {
         CurrentSceneCollectionChanging?.Invoke(this, e);
         OnEventReceived("CurrentSceneCollectionChanging", e);
@@ -107,7 +107,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CurrentSceneCollectionChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangedEventArgs"/> containing event data.</param>
-    private void OnCurrentSceneCollectionChanged(ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangedEventArgs e)
+    internal void OnCurrentSceneCollectionChanged(ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangedEventArgs e)
     {
         CurrentSceneCollectionChanged?.Invoke(this, e);
         OnEventReceived("CurrentSceneCollectionChanged", e);
@@ -126,7 +126,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneCollectionListChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneCollectionListChangedEventArgs"/> containing event data.</param>
-    private void OnSceneCollectionListChanged(ObsWebSocket.Core.Events.Generated.SceneCollectionListChangedEventArgs e)
+    internal void OnSceneCollectionListChanged(ObsWebSocket.Core.Events.Generated.SceneCollectionListChangedEventArgs e)
     {
         SceneCollectionListChanged?.Invoke(this, e);
         OnEventReceived("SceneCollectionListChanged", e);
@@ -145,7 +145,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CurrentProfileChanging"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CurrentProfileChangingEventArgs"/> containing event data.</param>
-    private void OnCurrentProfileChanging(ObsWebSocket.Core.Events.Generated.CurrentProfileChangingEventArgs e)
+    internal void OnCurrentProfileChanging(ObsWebSocket.Core.Events.Generated.CurrentProfileChangingEventArgs e)
     {
         CurrentProfileChanging?.Invoke(this, e);
         OnEventReceived("CurrentProfileChanging", e);
@@ -164,7 +164,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CurrentProfileChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CurrentProfileChangedEventArgs"/> containing event data.</param>
-    private void OnCurrentProfileChanged(ObsWebSocket.Core.Events.Generated.CurrentProfileChangedEventArgs e)
+    internal void OnCurrentProfileChanged(ObsWebSocket.Core.Events.Generated.CurrentProfileChangedEventArgs e)
     {
         CurrentProfileChanged?.Invoke(this, e);
         OnEventReceived("CurrentProfileChanged", e);
@@ -183,7 +183,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="ProfileListChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.ProfileListChangedEventArgs"/> containing event data.</param>
-    private void OnProfileListChanged(ObsWebSocket.Core.Events.Generated.ProfileListChangedEventArgs e)
+    internal void OnProfileListChanged(ObsWebSocket.Core.Events.Generated.ProfileListChangedEventArgs e)
     {
         ProfileListChanged?.Invoke(this, e);
         OnEventReceived("ProfileListChanged", e);
@@ -202,7 +202,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SourceFilterListReindexed"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SourceFilterListReindexedEventArgs"/> containing event data.</param>
-    private void OnSourceFilterListReindexed(ObsWebSocket.Core.Events.Generated.SourceFilterListReindexedEventArgs e)
+    internal void OnSourceFilterListReindexed(ObsWebSocket.Core.Events.Generated.SourceFilterListReindexedEventArgs e)
     {
         SourceFilterListReindexed?.Invoke(this, e);
         OnEventReceived("SourceFilterListReindexed", e);
@@ -221,7 +221,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SourceFilterCreated"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SourceFilterCreatedEventArgs"/> containing event data.</param>
-    private void OnSourceFilterCreated(ObsWebSocket.Core.Events.Generated.SourceFilterCreatedEventArgs e)
+    internal void OnSourceFilterCreated(ObsWebSocket.Core.Events.Generated.SourceFilterCreatedEventArgs e)
     {
         SourceFilterCreated?.Invoke(this, e);
         OnEventReceived("SourceFilterCreated", e);
@@ -240,7 +240,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SourceFilterRemoved"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SourceFilterRemovedEventArgs"/> containing event data.</param>
-    private void OnSourceFilterRemoved(ObsWebSocket.Core.Events.Generated.SourceFilterRemovedEventArgs e)
+    internal void OnSourceFilterRemoved(ObsWebSocket.Core.Events.Generated.SourceFilterRemovedEventArgs e)
     {
         SourceFilterRemoved?.Invoke(this, e);
         OnEventReceived("SourceFilterRemoved", e);
@@ -259,7 +259,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SourceFilterNameChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SourceFilterNameChangedEventArgs"/> containing event data.</param>
-    private void OnSourceFilterNameChanged(ObsWebSocket.Core.Events.Generated.SourceFilterNameChangedEventArgs e)
+    internal void OnSourceFilterNameChanged(ObsWebSocket.Core.Events.Generated.SourceFilterNameChangedEventArgs e)
     {
         SourceFilterNameChanged?.Invoke(this, e);
         OnEventReceived("SourceFilterNameChanged", e);
@@ -278,7 +278,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SourceFilterSettingsChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SourceFilterSettingsChangedEventArgs"/> containing event data.</param>
-    private void OnSourceFilterSettingsChanged(ObsWebSocket.Core.Events.Generated.SourceFilterSettingsChangedEventArgs e)
+    internal void OnSourceFilterSettingsChanged(ObsWebSocket.Core.Events.Generated.SourceFilterSettingsChangedEventArgs e)
     {
         SourceFilterSettingsChanged?.Invoke(this, e);
         OnEventReceived("SourceFilterSettingsChanged", e);
@@ -297,7 +297,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SourceFilterEnableStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SourceFilterEnableStateChangedEventArgs"/> containing event data.</param>
-    private void OnSourceFilterEnableStateChanged(ObsWebSocket.Core.Events.Generated.SourceFilterEnableStateChangedEventArgs e)
+    internal void OnSourceFilterEnableStateChanged(ObsWebSocket.Core.Events.Generated.SourceFilterEnableStateChangedEventArgs e)
     {
         SourceFilterEnableStateChanged?.Invoke(this, e);
         OnEventReceived("SourceFilterEnableStateChanged", e);
@@ -316,7 +316,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="ExitStarted"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.ExitStartedEventArgs"/> containing event data.</param>
-    private void OnExitStarted(ObsWebSocket.Core.Events.Generated.ExitStartedEventArgs e)
+    internal void OnExitStarted(ObsWebSocket.Core.Events.Generated.ExitStartedEventArgs e)
     {
         ExitStarted?.Invoke(this, e);
         OnEventReceived("ExitStarted", e);
@@ -335,7 +335,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputCreated"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputCreatedEventArgs"/> containing event data.</param>
-    private void OnInputCreated(ObsWebSocket.Core.Events.Generated.InputCreatedEventArgs e)
+    internal void OnInputCreated(ObsWebSocket.Core.Events.Generated.InputCreatedEventArgs e)
     {
         InputCreated?.Invoke(this, e);
         OnEventReceived("InputCreated", e);
@@ -354,7 +354,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputRemoved"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputRemovedEventArgs"/> containing event data.</param>
-    private void OnInputRemoved(ObsWebSocket.Core.Events.Generated.InputRemovedEventArgs e)
+    internal void OnInputRemoved(ObsWebSocket.Core.Events.Generated.InputRemovedEventArgs e)
     {
         InputRemoved?.Invoke(this, e);
         OnEventReceived("InputRemoved", e);
@@ -373,7 +373,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputNameChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputNameChangedEventArgs"/> containing event data.</param>
-    private void OnInputNameChanged(ObsWebSocket.Core.Events.Generated.InputNameChangedEventArgs e)
+    internal void OnInputNameChanged(ObsWebSocket.Core.Events.Generated.InputNameChangedEventArgs e)
     {
         InputNameChanged?.Invoke(this, e);
         OnEventReceived("InputNameChanged", e);
@@ -394,7 +394,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputSettingsChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputSettingsChangedEventArgs"/> containing event data.</param>
-    private void OnInputSettingsChanged(ObsWebSocket.Core.Events.Generated.InputSettingsChangedEventArgs e)
+    internal void OnInputSettingsChanged(ObsWebSocket.Core.Events.Generated.InputSettingsChangedEventArgs e)
     {
         InputSettingsChanged?.Invoke(this, e);
         OnEventReceived("InputSettingsChanged", e);
@@ -415,7 +415,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputActiveStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputActiveStateChangedEventArgs"/> containing event data.</param>
-    private void OnInputActiveStateChanged(ObsWebSocket.Core.Events.Generated.InputActiveStateChangedEventArgs e)
+    internal void OnInputActiveStateChanged(ObsWebSocket.Core.Events.Generated.InputActiveStateChangedEventArgs e)
     {
         InputActiveStateChanged?.Invoke(this, e);
         OnEventReceived("InputActiveStateChanged", e);
@@ -436,7 +436,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputShowStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputShowStateChangedEventArgs"/> containing event data.</param>
-    private void OnInputShowStateChanged(ObsWebSocket.Core.Events.Generated.InputShowStateChangedEventArgs e)
+    internal void OnInputShowStateChanged(ObsWebSocket.Core.Events.Generated.InputShowStateChangedEventArgs e)
     {
         InputShowStateChanged?.Invoke(this, e);
         OnEventReceived("InputShowStateChanged", e);
@@ -455,7 +455,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputMuteStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputMuteStateChangedEventArgs"/> containing event data.</param>
-    private void OnInputMuteStateChanged(ObsWebSocket.Core.Events.Generated.InputMuteStateChangedEventArgs e)
+    internal void OnInputMuteStateChanged(ObsWebSocket.Core.Events.Generated.InputMuteStateChangedEventArgs e)
     {
         InputMuteStateChanged?.Invoke(this, e);
         OnEventReceived("InputMuteStateChanged", e);
@@ -474,7 +474,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputVolumeChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputVolumeChangedEventArgs"/> containing event data.</param>
-    private void OnInputVolumeChanged(ObsWebSocket.Core.Events.Generated.InputVolumeChangedEventArgs e)
+    internal void OnInputVolumeChanged(ObsWebSocket.Core.Events.Generated.InputVolumeChangedEventArgs e)
     {
         InputVolumeChanged?.Invoke(this, e);
         OnEventReceived("InputVolumeChanged", e);
@@ -493,7 +493,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputAudioBalanceChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputAudioBalanceChangedEventArgs"/> containing event data.</param>
-    private void OnInputAudioBalanceChanged(ObsWebSocket.Core.Events.Generated.InputAudioBalanceChangedEventArgs e)
+    internal void OnInputAudioBalanceChanged(ObsWebSocket.Core.Events.Generated.InputAudioBalanceChangedEventArgs e)
     {
         InputAudioBalanceChanged?.Invoke(this, e);
         OnEventReceived("InputAudioBalanceChanged", e);
@@ -512,7 +512,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputAudioSyncOffsetChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputAudioSyncOffsetChangedEventArgs"/> containing event data.</param>
-    private void OnInputAudioSyncOffsetChanged(ObsWebSocket.Core.Events.Generated.InputAudioSyncOffsetChangedEventArgs e)
+    internal void OnInputAudioSyncOffsetChanged(ObsWebSocket.Core.Events.Generated.InputAudioSyncOffsetChangedEventArgs e)
     {
         InputAudioSyncOffsetChanged?.Invoke(this, e);
         OnEventReceived("InputAudioSyncOffsetChanged", e);
@@ -531,7 +531,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputAudioTracksChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputAudioTracksChangedEventArgs"/> containing event data.</param>
-    private void OnInputAudioTracksChanged(ObsWebSocket.Core.Events.Generated.InputAudioTracksChangedEventArgs e)
+    internal void OnInputAudioTracksChanged(ObsWebSocket.Core.Events.Generated.InputAudioTracksChangedEventArgs e)
     {
         InputAudioTracksChanged?.Invoke(this, e);
         OnEventReceived("InputAudioTracksChanged", e);
@@ -556,7 +556,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputAudioMonitorTypeChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputAudioMonitorTypeChangedEventArgs"/> containing event data.</param>
-    private void OnInputAudioMonitorTypeChanged(ObsWebSocket.Core.Events.Generated.InputAudioMonitorTypeChangedEventArgs e)
+    internal void OnInputAudioMonitorTypeChanged(ObsWebSocket.Core.Events.Generated.InputAudioMonitorTypeChangedEventArgs e)
     {
         InputAudioMonitorTypeChanged?.Invoke(this, e);
         OnEventReceived("InputAudioMonitorTypeChanged", e);
@@ -575,7 +575,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="InputVolumeMeters"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.InputVolumeMetersEventArgs"/> containing event data.</param>
-    private void OnInputVolumeMeters(ObsWebSocket.Core.Events.Generated.InputVolumeMetersEventArgs e)
+    internal void OnInputVolumeMeters(ObsWebSocket.Core.Events.Generated.InputVolumeMetersEventArgs e)
     {
         InputVolumeMeters?.Invoke(this, e);
         OnEventReceived("InputVolumeMeters", e);
@@ -594,7 +594,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="MediaInputPlaybackStarted"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.MediaInputPlaybackStartedEventArgs"/> containing event data.</param>
-    private void OnMediaInputPlaybackStarted(ObsWebSocket.Core.Events.Generated.MediaInputPlaybackStartedEventArgs e)
+    internal void OnMediaInputPlaybackStarted(ObsWebSocket.Core.Events.Generated.MediaInputPlaybackStartedEventArgs e)
     {
         MediaInputPlaybackStarted?.Invoke(this, e);
         OnEventReceived("MediaInputPlaybackStarted", e);
@@ -613,7 +613,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="MediaInputPlaybackEnded"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.MediaInputPlaybackEndedEventArgs"/> containing event data.</param>
-    private void OnMediaInputPlaybackEnded(ObsWebSocket.Core.Events.Generated.MediaInputPlaybackEndedEventArgs e)
+    internal void OnMediaInputPlaybackEnded(ObsWebSocket.Core.Events.Generated.MediaInputPlaybackEndedEventArgs e)
     {
         MediaInputPlaybackEnded?.Invoke(this, e);
         OnEventReceived("MediaInputPlaybackEnded", e);
@@ -632,7 +632,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="MediaInputActionTriggered"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.MediaInputActionTriggeredEventArgs"/> containing event data.</param>
-    private void OnMediaInputActionTriggered(ObsWebSocket.Core.Events.Generated.MediaInputActionTriggeredEventArgs e)
+    internal void OnMediaInputActionTriggered(ObsWebSocket.Core.Events.Generated.MediaInputActionTriggeredEventArgs e)
     {
         MediaInputActionTriggered?.Invoke(this, e);
         OnEventReceived("MediaInputActionTriggered", e);
@@ -651,7 +651,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="StreamStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.StreamStateChangedEventArgs"/> containing event data.</param>
-    private void OnStreamStateChanged(ObsWebSocket.Core.Events.Generated.StreamStateChangedEventArgs e)
+    internal void OnStreamStateChanged(ObsWebSocket.Core.Events.Generated.StreamStateChangedEventArgs e)
     {
         StreamStateChanged?.Invoke(this, e);
         OnEventReceived("StreamStateChanged", e);
@@ -670,7 +670,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="RecordStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.RecordStateChangedEventArgs"/> containing event data.</param>
-    private void OnRecordStateChanged(ObsWebSocket.Core.Events.Generated.RecordStateChangedEventArgs e)
+    internal void OnRecordStateChanged(ObsWebSocket.Core.Events.Generated.RecordStateChangedEventArgs e)
     {
         RecordStateChanged?.Invoke(this, e);
         OnEventReceived("RecordStateChanged", e);
@@ -689,7 +689,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="RecordFileChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.RecordFileChangedEventArgs"/> containing event data.</param>
-    private void OnRecordFileChanged(ObsWebSocket.Core.Events.Generated.RecordFileChangedEventArgs e)
+    internal void OnRecordFileChanged(ObsWebSocket.Core.Events.Generated.RecordFileChangedEventArgs e)
     {
         RecordFileChanged?.Invoke(this, e);
         OnEventReceived("RecordFileChanged", e);
@@ -708,7 +708,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="ReplayBufferStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.ReplayBufferStateChangedEventArgs"/> containing event data.</param>
-    private void OnReplayBufferStateChanged(ObsWebSocket.Core.Events.Generated.ReplayBufferStateChangedEventArgs e)
+    internal void OnReplayBufferStateChanged(ObsWebSocket.Core.Events.Generated.ReplayBufferStateChangedEventArgs e)
     {
         ReplayBufferStateChanged?.Invoke(this, e);
         OnEventReceived("ReplayBufferStateChanged", e);
@@ -727,7 +727,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="VirtualcamStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.VirtualcamStateChangedEventArgs"/> containing event data.</param>
-    private void OnVirtualcamStateChanged(ObsWebSocket.Core.Events.Generated.VirtualcamStateChangedEventArgs e)
+    internal void OnVirtualcamStateChanged(ObsWebSocket.Core.Events.Generated.VirtualcamStateChangedEventArgs e)
     {
         VirtualcamStateChanged?.Invoke(this, e);
         OnEventReceived("VirtualcamStateChanged", e);
@@ -746,7 +746,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="ReplayBufferSaved"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.ReplayBufferSavedEventArgs"/> containing event data.</param>
-    private void OnReplayBufferSaved(ObsWebSocket.Core.Events.Generated.ReplayBufferSavedEventArgs e)
+    internal void OnReplayBufferSaved(ObsWebSocket.Core.Events.Generated.ReplayBufferSavedEventArgs e)
     {
         ReplayBufferSaved?.Invoke(this, e);
         OnEventReceived("ReplayBufferSaved", e);
@@ -765,7 +765,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneItemCreated"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneItemCreatedEventArgs"/> containing event data.</param>
-    private void OnSceneItemCreated(ObsWebSocket.Core.Events.Generated.SceneItemCreatedEventArgs e)
+    internal void OnSceneItemCreated(ObsWebSocket.Core.Events.Generated.SceneItemCreatedEventArgs e)
     {
         SceneItemCreated?.Invoke(this, e);
         OnEventReceived("SceneItemCreated", e);
@@ -786,7 +786,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneItemRemoved"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneItemRemovedEventArgs"/> containing event data.</param>
-    private void OnSceneItemRemoved(ObsWebSocket.Core.Events.Generated.SceneItemRemovedEventArgs e)
+    internal void OnSceneItemRemoved(ObsWebSocket.Core.Events.Generated.SceneItemRemovedEventArgs e)
     {
         SceneItemRemoved?.Invoke(this, e);
         OnEventReceived("SceneItemRemoved", e);
@@ -805,7 +805,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneItemListReindexed"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneItemListReindexedEventArgs"/> containing event data.</param>
-    private void OnSceneItemListReindexed(ObsWebSocket.Core.Events.Generated.SceneItemListReindexedEventArgs e)
+    internal void OnSceneItemListReindexed(ObsWebSocket.Core.Events.Generated.SceneItemListReindexedEventArgs e)
     {
         SceneItemListReindexed?.Invoke(this, e);
         OnEventReceived("SceneItemListReindexed", e);
@@ -824,7 +824,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneItemEnableStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneItemEnableStateChangedEventArgs"/> containing event data.</param>
-    private void OnSceneItemEnableStateChanged(ObsWebSocket.Core.Events.Generated.SceneItemEnableStateChangedEventArgs e)
+    internal void OnSceneItemEnableStateChanged(ObsWebSocket.Core.Events.Generated.SceneItemEnableStateChangedEventArgs e)
     {
         SceneItemEnableStateChanged?.Invoke(this, e);
         OnEventReceived("SceneItemEnableStateChanged", e);
@@ -843,7 +843,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneItemLockStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneItemLockStateChangedEventArgs"/> containing event data.</param>
-    private void OnSceneItemLockStateChanged(ObsWebSocket.Core.Events.Generated.SceneItemLockStateChangedEventArgs e)
+    internal void OnSceneItemLockStateChanged(ObsWebSocket.Core.Events.Generated.SceneItemLockStateChangedEventArgs e)
     {
         SceneItemLockStateChanged?.Invoke(this, e);
         OnEventReceived("SceneItemLockStateChanged", e);
@@ -862,7 +862,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneItemSelected"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneItemSelectedEventArgs"/> containing event data.</param>
-    private void OnSceneItemSelected(ObsWebSocket.Core.Events.Generated.SceneItemSelectedEventArgs e)
+    internal void OnSceneItemSelected(ObsWebSocket.Core.Events.Generated.SceneItemSelectedEventArgs e)
     {
         SceneItemSelected?.Invoke(this, e);
         OnEventReceived("SceneItemSelected", e);
@@ -881,7 +881,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneItemTransformChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneItemTransformChangedEventArgs"/> containing event data.</param>
-    private void OnSceneItemTransformChanged(ObsWebSocket.Core.Events.Generated.SceneItemTransformChangedEventArgs e)
+    internal void OnSceneItemTransformChanged(ObsWebSocket.Core.Events.Generated.SceneItemTransformChangedEventArgs e)
     {
         SceneItemTransformChanged?.Invoke(this, e);
         OnEventReceived("SceneItemTransformChanged", e);
@@ -900,7 +900,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneCreated"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneCreatedEventArgs"/> containing event data.</param>
-    private void OnSceneCreated(ObsWebSocket.Core.Events.Generated.SceneCreatedEventArgs e)
+    internal void OnSceneCreated(ObsWebSocket.Core.Events.Generated.SceneCreatedEventArgs e)
     {
         SceneCreated?.Invoke(this, e);
         OnEventReceived("SceneCreated", e);
@@ -919,7 +919,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneRemoved"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneRemovedEventArgs"/> containing event data.</param>
-    private void OnSceneRemoved(ObsWebSocket.Core.Events.Generated.SceneRemovedEventArgs e)
+    internal void OnSceneRemoved(ObsWebSocket.Core.Events.Generated.SceneRemovedEventArgs e)
     {
         SceneRemoved?.Invoke(this, e);
         OnEventReceived("SceneRemoved", e);
@@ -938,7 +938,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneNameChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneNameChangedEventArgs"/> containing event data.</param>
-    private void OnSceneNameChanged(ObsWebSocket.Core.Events.Generated.SceneNameChangedEventArgs e)
+    internal void OnSceneNameChanged(ObsWebSocket.Core.Events.Generated.SceneNameChangedEventArgs e)
     {
         SceneNameChanged?.Invoke(this, e);
         OnEventReceived("SceneNameChanged", e);
@@ -957,7 +957,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CurrentProgramSceneChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CurrentProgramSceneChangedEventArgs"/> containing event data.</param>
-    private void OnCurrentProgramSceneChanged(ObsWebSocket.Core.Events.Generated.CurrentProgramSceneChangedEventArgs e)
+    internal void OnCurrentProgramSceneChanged(ObsWebSocket.Core.Events.Generated.CurrentProgramSceneChangedEventArgs e)
     {
         CurrentProgramSceneChanged?.Invoke(this, e);
         OnEventReceived("CurrentProgramSceneChanged", e);
@@ -976,7 +976,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CurrentPreviewSceneChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CurrentPreviewSceneChangedEventArgs"/> containing event data.</param>
-    private void OnCurrentPreviewSceneChanged(ObsWebSocket.Core.Events.Generated.CurrentPreviewSceneChangedEventArgs e)
+    internal void OnCurrentPreviewSceneChanged(ObsWebSocket.Core.Events.Generated.CurrentPreviewSceneChangedEventArgs e)
     {
         CurrentPreviewSceneChanged?.Invoke(this, e);
         OnEventReceived("CurrentPreviewSceneChanged", e);
@@ -997,7 +997,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneListChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneListChangedEventArgs"/> containing event data.</param>
-    private void OnSceneListChanged(ObsWebSocket.Core.Events.Generated.SceneListChangedEventArgs e)
+    internal void OnSceneListChanged(ObsWebSocket.Core.Events.Generated.SceneListChangedEventArgs e)
     {
         SceneListChanged?.Invoke(this, e);
         OnEventReceived("SceneListChanged", e);
@@ -1016,7 +1016,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CurrentSceneTransitionChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionChangedEventArgs"/> containing event data.</param>
-    private void OnCurrentSceneTransitionChanged(ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionChangedEventArgs e)
+    internal void OnCurrentSceneTransitionChanged(ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionChangedEventArgs e)
     {
         CurrentSceneTransitionChanged?.Invoke(this, e);
         OnEventReceived("CurrentSceneTransitionChanged", e);
@@ -1035,7 +1035,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CurrentSceneTransitionDurationChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionDurationChangedEventArgs"/> containing event data.</param>
-    private void OnCurrentSceneTransitionDurationChanged(ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionDurationChangedEventArgs e)
+    internal void OnCurrentSceneTransitionDurationChanged(ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionDurationChangedEventArgs e)
     {
         CurrentSceneTransitionDurationChanged?.Invoke(this, e);
         OnEventReceived("CurrentSceneTransitionDurationChanged", e);
@@ -1054,7 +1054,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneTransitionStarted"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneTransitionStartedEventArgs"/> containing event data.</param>
-    private void OnSceneTransitionStarted(ObsWebSocket.Core.Events.Generated.SceneTransitionStartedEventArgs e)
+    internal void OnSceneTransitionStarted(ObsWebSocket.Core.Events.Generated.SceneTransitionStartedEventArgs e)
     {
         SceneTransitionStarted?.Invoke(this, e);
         OnEventReceived("SceneTransitionStarted", e);
@@ -1075,7 +1075,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneTransitionEnded"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneTransitionEndedEventArgs"/> containing event data.</param>
-    private void OnSceneTransitionEnded(ObsWebSocket.Core.Events.Generated.SceneTransitionEndedEventArgs e)
+    internal void OnSceneTransitionEnded(ObsWebSocket.Core.Events.Generated.SceneTransitionEndedEventArgs e)
     {
         SceneTransitionEnded?.Invoke(this, e);
         OnEventReceived("SceneTransitionEnded", e);
@@ -1099,7 +1099,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="SceneTransitionVideoEnded"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.SceneTransitionVideoEndedEventArgs"/> containing event data.</param>
-    private void OnSceneTransitionVideoEnded(ObsWebSocket.Core.Events.Generated.SceneTransitionVideoEndedEventArgs e)
+    internal void OnSceneTransitionVideoEnded(ObsWebSocket.Core.Events.Generated.SceneTransitionVideoEndedEventArgs e)
     {
         SceneTransitionVideoEnded?.Invoke(this, e);
         OnEventReceived("SceneTransitionVideoEnded", e);
@@ -1118,7 +1118,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="StudioModeStateChanged"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.StudioModeStateChangedEventArgs"/> containing event data.</param>
-    private void OnStudioModeStateChanged(ObsWebSocket.Core.Events.Generated.StudioModeStateChangedEventArgs e)
+    internal void OnStudioModeStateChanged(ObsWebSocket.Core.Events.Generated.StudioModeStateChangedEventArgs e)
     {
         StudioModeStateChanged?.Invoke(this, e);
         OnEventReceived("StudioModeStateChanged", e);
@@ -1141,7 +1141,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="ScreenshotSaved"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.ScreenshotSavedEventArgs"/> containing event data.</param>
-    private void OnScreenshotSaved(ObsWebSocket.Core.Events.Generated.ScreenshotSavedEventArgs e)
+    internal void OnScreenshotSaved(ObsWebSocket.Core.Events.Generated.ScreenshotSavedEventArgs e)
     {
         ScreenshotSaved?.Invoke(this, e);
         OnEventReceived("ScreenshotSaved", e);
@@ -1163,7 +1163,7 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="VendorEvent"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.VendorEventEventArgs"/> containing event data.</param>
-    private void OnVendorEvent(ObsWebSocket.Core.Events.Generated.VendorEventEventArgs e)
+    internal void OnVendorEvent(ObsWebSocket.Core.Events.Generated.VendorEventEventArgs e)
     {
         VendorEvent?.Invoke(this, e);
         OnEventReceived("VendorEvent", e);
@@ -1182,77 +1182,9 @@ public sealed partial class ObsWebSocketClient
 
     /// <summary>Invokes the <see cref="CustomEvent"/> event handler safely.</summary>
     /// <param name="e">The <see cref="ObsWebSocket.Core.Events.Generated.CustomEventEventArgs"/> containing event data.</param>
-    private void OnCustomEvent(ObsWebSocket.Core.Events.Generated.CustomEventEventArgs e)
+    internal void OnCustomEvent(ObsWebSocket.Core.Events.Generated.CustomEventEventArgs e)
     {
         CustomEvent?.Invoke(this, e);
         OnEventReceived("CustomEvent", e);
-    }
-
-    /// <summary>Routes each protocol event type to the handler that raises its event.</summary>
-    private static global::System.Collections.Generic.Dictionary<string, global::System.Action<ObsWebSocketClient, global::ObsWebSocket.Core.Serialization.IWebSocketMessageSerializer, object?>> CreateEventDispatchTable()
-    {
-        return new global::System.Collections.Generic.Dictionary<string, global::System.Action<ObsWebSocketClient, global::ObsWebSocket.Core.Serialization.IWebSocketMessageSerializer, object?>>(global::System.StringComparer.Ordinal)
-        {
-            ["CanvasCreated"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CanvasCreatedPayload, ObsWebSocket.Core.Events.Generated.CanvasCreatedEventArgs>(s, "CanvasCreated", d, static p => new(p), c.OnCanvasCreated),
-            ["CanvasRemoved"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CanvasRemovedPayload, ObsWebSocket.Core.Events.Generated.CanvasRemovedEventArgs>(s, "CanvasRemoved", d, static p => new(p), c.OnCanvasRemoved),
-            ["CanvasNameChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CanvasNameChangedPayload, ObsWebSocket.Core.Events.Generated.CanvasNameChangedEventArgs>(s, "CanvasNameChanged", d, static p => new(p), c.OnCanvasNameChanged),
-            ["CurrentSceneCollectionChanging"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CurrentSceneCollectionChangingPayload, ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangingEventArgs>(s, "CurrentSceneCollectionChanging", d, static p => new(p), c.OnCurrentSceneCollectionChanging),
-            ["CurrentSceneCollectionChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CurrentSceneCollectionChangedPayload, ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangedEventArgs>(s, "CurrentSceneCollectionChanged", d, static p => new(p), c.OnCurrentSceneCollectionChanged),
-            ["SceneCollectionListChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneCollectionListChangedPayload, ObsWebSocket.Core.Events.Generated.SceneCollectionListChangedEventArgs>(s, "SceneCollectionListChanged", d, static p => new(p), c.OnSceneCollectionListChanged),
-            ["CurrentProfileChanging"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CurrentProfileChangingPayload, ObsWebSocket.Core.Events.Generated.CurrentProfileChangingEventArgs>(s, "CurrentProfileChanging", d, static p => new(p), c.OnCurrentProfileChanging),
-            ["CurrentProfileChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CurrentProfileChangedPayload, ObsWebSocket.Core.Events.Generated.CurrentProfileChangedEventArgs>(s, "CurrentProfileChanged", d, static p => new(p), c.OnCurrentProfileChanged),
-            ["ProfileListChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.ProfileListChangedPayload, ObsWebSocket.Core.Events.Generated.ProfileListChangedEventArgs>(s, "ProfileListChanged", d, static p => new(p), c.OnProfileListChanged),
-            ["SourceFilterListReindexed"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SourceFilterListReindexedPayload, ObsWebSocket.Core.Events.Generated.SourceFilterListReindexedEventArgs>(s, "SourceFilterListReindexed", d, static p => new(p), c.OnSourceFilterListReindexed),
-            ["SourceFilterCreated"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SourceFilterCreatedPayload, ObsWebSocket.Core.Events.Generated.SourceFilterCreatedEventArgs>(s, "SourceFilterCreated", d, static p => new(p), c.OnSourceFilterCreated),
-            ["SourceFilterRemoved"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SourceFilterRemovedPayload, ObsWebSocket.Core.Events.Generated.SourceFilterRemovedEventArgs>(s, "SourceFilterRemoved", d, static p => new(p), c.OnSourceFilterRemoved),
-            ["SourceFilterNameChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SourceFilterNameChangedPayload, ObsWebSocket.Core.Events.Generated.SourceFilterNameChangedEventArgs>(s, "SourceFilterNameChanged", d, static p => new(p), c.OnSourceFilterNameChanged),
-            ["SourceFilterSettingsChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SourceFilterSettingsChangedPayload, ObsWebSocket.Core.Events.Generated.SourceFilterSettingsChangedEventArgs>(s, "SourceFilterSettingsChanged", d, static p => new(p), c.OnSourceFilterSettingsChanged),
-            ["SourceFilterEnableStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SourceFilterEnableStateChangedPayload, ObsWebSocket.Core.Events.Generated.SourceFilterEnableStateChangedEventArgs>(s, "SourceFilterEnableStateChanged", d, static p => new(p), c.OnSourceFilterEnableStateChanged),
-            ["ExitStarted"] = static (c, _, _) => c.OnExitStarted(new ObsWebSocket.Core.Events.Generated.ExitStartedEventArgs()),
-            ["InputCreated"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputCreatedPayload, ObsWebSocket.Core.Events.Generated.InputCreatedEventArgs>(s, "InputCreated", d, static p => new(p), c.OnInputCreated),
-            ["InputRemoved"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputRemovedPayload, ObsWebSocket.Core.Events.Generated.InputRemovedEventArgs>(s, "InputRemoved", d, static p => new(p), c.OnInputRemoved),
-            ["InputNameChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputNameChangedPayload, ObsWebSocket.Core.Events.Generated.InputNameChangedEventArgs>(s, "InputNameChanged", d, static p => new(p), c.OnInputNameChanged),
-            ["InputSettingsChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputSettingsChangedPayload, ObsWebSocket.Core.Events.Generated.InputSettingsChangedEventArgs>(s, "InputSettingsChanged", d, static p => new(p), c.OnInputSettingsChanged),
-            ["InputActiveStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputActiveStateChangedPayload, ObsWebSocket.Core.Events.Generated.InputActiveStateChangedEventArgs>(s, "InputActiveStateChanged", d, static p => new(p), c.OnInputActiveStateChanged),
-            ["InputShowStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputShowStateChangedPayload, ObsWebSocket.Core.Events.Generated.InputShowStateChangedEventArgs>(s, "InputShowStateChanged", d, static p => new(p), c.OnInputShowStateChanged),
-            ["InputMuteStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputMuteStateChangedPayload, ObsWebSocket.Core.Events.Generated.InputMuteStateChangedEventArgs>(s, "InputMuteStateChanged", d, static p => new(p), c.OnInputMuteStateChanged),
-            ["InputVolumeChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputVolumeChangedPayload, ObsWebSocket.Core.Events.Generated.InputVolumeChangedEventArgs>(s, "InputVolumeChanged", d, static p => new(p), c.OnInputVolumeChanged),
-            ["InputAudioBalanceChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputAudioBalanceChangedPayload, ObsWebSocket.Core.Events.Generated.InputAudioBalanceChangedEventArgs>(s, "InputAudioBalanceChanged", d, static p => new(p), c.OnInputAudioBalanceChanged),
-            ["InputAudioSyncOffsetChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputAudioSyncOffsetChangedPayload, ObsWebSocket.Core.Events.Generated.InputAudioSyncOffsetChangedEventArgs>(s, "InputAudioSyncOffsetChanged", d, static p => new(p), c.OnInputAudioSyncOffsetChanged),
-            ["InputAudioTracksChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputAudioTracksChangedPayload, ObsWebSocket.Core.Events.Generated.InputAudioTracksChangedEventArgs>(s, "InputAudioTracksChanged", d, static p => new(p), c.OnInputAudioTracksChanged),
-            ["InputAudioMonitorTypeChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputAudioMonitorTypeChangedPayload, ObsWebSocket.Core.Events.Generated.InputAudioMonitorTypeChangedEventArgs>(s, "InputAudioMonitorTypeChanged", d, static p => new(p), c.OnInputAudioMonitorTypeChanged),
-            ["InputVolumeMeters"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.InputVolumeMetersPayload, ObsWebSocket.Core.Events.Generated.InputVolumeMetersEventArgs>(s, "InputVolumeMeters", d, static p => new(p), c.OnInputVolumeMeters),
-            ["MediaInputPlaybackStarted"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.MediaInputPlaybackStartedPayload, ObsWebSocket.Core.Events.Generated.MediaInputPlaybackStartedEventArgs>(s, "MediaInputPlaybackStarted", d, static p => new(p), c.OnMediaInputPlaybackStarted),
-            ["MediaInputPlaybackEnded"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.MediaInputPlaybackEndedPayload, ObsWebSocket.Core.Events.Generated.MediaInputPlaybackEndedEventArgs>(s, "MediaInputPlaybackEnded", d, static p => new(p), c.OnMediaInputPlaybackEnded),
-            ["MediaInputActionTriggered"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.MediaInputActionTriggeredPayload, ObsWebSocket.Core.Events.Generated.MediaInputActionTriggeredEventArgs>(s, "MediaInputActionTriggered", d, static p => new(p), c.OnMediaInputActionTriggered),
-            ["StreamStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.StreamStateChangedPayload, ObsWebSocket.Core.Events.Generated.StreamStateChangedEventArgs>(s, "StreamStateChanged", d, static p => new(p), c.OnStreamStateChanged),
-            ["RecordStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.RecordStateChangedPayload, ObsWebSocket.Core.Events.Generated.RecordStateChangedEventArgs>(s, "RecordStateChanged", d, static p => new(p), c.OnRecordStateChanged),
-            ["RecordFileChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.RecordFileChangedPayload, ObsWebSocket.Core.Events.Generated.RecordFileChangedEventArgs>(s, "RecordFileChanged", d, static p => new(p), c.OnRecordFileChanged),
-            ["ReplayBufferStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.ReplayBufferStateChangedPayload, ObsWebSocket.Core.Events.Generated.ReplayBufferStateChangedEventArgs>(s, "ReplayBufferStateChanged", d, static p => new(p), c.OnReplayBufferStateChanged),
-            ["VirtualcamStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.VirtualcamStateChangedPayload, ObsWebSocket.Core.Events.Generated.VirtualcamStateChangedEventArgs>(s, "VirtualcamStateChanged", d, static p => new(p), c.OnVirtualcamStateChanged),
-            ["ReplayBufferSaved"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.ReplayBufferSavedPayload, ObsWebSocket.Core.Events.Generated.ReplayBufferSavedEventArgs>(s, "ReplayBufferSaved", d, static p => new(p), c.OnReplayBufferSaved),
-            ["SceneItemCreated"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneItemCreatedPayload, ObsWebSocket.Core.Events.Generated.SceneItemCreatedEventArgs>(s, "SceneItemCreated", d, static p => new(p), c.OnSceneItemCreated),
-            ["SceneItemRemoved"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneItemRemovedPayload, ObsWebSocket.Core.Events.Generated.SceneItemRemovedEventArgs>(s, "SceneItemRemoved", d, static p => new(p), c.OnSceneItemRemoved),
-            ["SceneItemListReindexed"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneItemListReindexedPayload, ObsWebSocket.Core.Events.Generated.SceneItemListReindexedEventArgs>(s, "SceneItemListReindexed", d, static p => new(p), c.OnSceneItemListReindexed),
-            ["SceneItemEnableStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneItemEnableStateChangedPayload, ObsWebSocket.Core.Events.Generated.SceneItemEnableStateChangedEventArgs>(s, "SceneItemEnableStateChanged", d, static p => new(p), c.OnSceneItemEnableStateChanged),
-            ["SceneItemLockStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneItemLockStateChangedPayload, ObsWebSocket.Core.Events.Generated.SceneItemLockStateChangedEventArgs>(s, "SceneItemLockStateChanged", d, static p => new(p), c.OnSceneItemLockStateChanged),
-            ["SceneItemSelected"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneItemSelectedPayload, ObsWebSocket.Core.Events.Generated.SceneItemSelectedEventArgs>(s, "SceneItemSelected", d, static p => new(p), c.OnSceneItemSelected),
-            ["SceneItemTransformChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneItemTransformChangedPayload, ObsWebSocket.Core.Events.Generated.SceneItemTransformChangedEventArgs>(s, "SceneItemTransformChanged", d, static p => new(p), c.OnSceneItemTransformChanged),
-            ["SceneCreated"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneCreatedPayload, ObsWebSocket.Core.Events.Generated.SceneCreatedEventArgs>(s, "SceneCreated", d, static p => new(p), c.OnSceneCreated),
-            ["SceneRemoved"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneRemovedPayload, ObsWebSocket.Core.Events.Generated.SceneRemovedEventArgs>(s, "SceneRemoved", d, static p => new(p), c.OnSceneRemoved),
-            ["SceneNameChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneNameChangedPayload, ObsWebSocket.Core.Events.Generated.SceneNameChangedEventArgs>(s, "SceneNameChanged", d, static p => new(p), c.OnSceneNameChanged),
-            ["CurrentProgramSceneChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CurrentProgramSceneChangedPayload, ObsWebSocket.Core.Events.Generated.CurrentProgramSceneChangedEventArgs>(s, "CurrentProgramSceneChanged", d, static p => new(p), c.OnCurrentProgramSceneChanged),
-            ["CurrentPreviewSceneChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CurrentPreviewSceneChangedPayload, ObsWebSocket.Core.Events.Generated.CurrentPreviewSceneChangedEventArgs>(s, "CurrentPreviewSceneChanged", d, static p => new(p), c.OnCurrentPreviewSceneChanged),
-            ["SceneListChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneListChangedPayload, ObsWebSocket.Core.Events.Generated.SceneListChangedEventArgs>(s, "SceneListChanged", d, static p => new(p), c.OnSceneListChanged),
-            ["CurrentSceneTransitionChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CurrentSceneTransitionChangedPayload, ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionChangedEventArgs>(s, "CurrentSceneTransitionChanged", d, static p => new(p), c.OnCurrentSceneTransitionChanged),
-            ["CurrentSceneTransitionDurationChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CurrentSceneTransitionDurationChangedPayload, ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionDurationChangedEventArgs>(s, "CurrentSceneTransitionDurationChanged", d, static p => new(p), c.OnCurrentSceneTransitionDurationChanged),
-            ["SceneTransitionStarted"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneTransitionStartedPayload, ObsWebSocket.Core.Events.Generated.SceneTransitionStartedEventArgs>(s, "SceneTransitionStarted", d, static p => new(p), c.OnSceneTransitionStarted),
-            ["SceneTransitionEnded"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneTransitionEndedPayload, ObsWebSocket.Core.Events.Generated.SceneTransitionEndedEventArgs>(s, "SceneTransitionEnded", d, static p => new(p), c.OnSceneTransitionEnded),
-            ["SceneTransitionVideoEnded"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.SceneTransitionVideoEndedPayload, ObsWebSocket.Core.Events.Generated.SceneTransitionVideoEndedEventArgs>(s, "SceneTransitionVideoEnded", d, static p => new(p), c.OnSceneTransitionVideoEnded),
-            ["StudioModeStateChanged"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.StudioModeStateChangedPayload, ObsWebSocket.Core.Events.Generated.StudioModeStateChangedEventArgs>(s, "StudioModeStateChanged", d, static p => new(p), c.OnStudioModeStateChanged),
-            ["ScreenshotSaved"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.ScreenshotSavedPayload, ObsWebSocket.Core.Events.Generated.ScreenshotSavedEventArgs>(s, "ScreenshotSaved", d, static p => new(p), c.OnScreenshotSaved),
-            ["VendorEvent"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.VendorEventPayload, ObsWebSocket.Core.Events.Generated.VendorEventEventArgs>(s, "VendorEvent", d, static p => new(p), c.OnVendorEvent),
-            ["CustomEvent"] = static (c, s, d) => c.TryHandleEvent<ObsWebSocket.Core.Protocol.Events.CustomEventPayload, ObsWebSocket.Core.Events.Generated.CustomEventEventArgs>(s, "CustomEvent", d, static p => new(p), c.OnCustomEvent),
-        };
     }
 }

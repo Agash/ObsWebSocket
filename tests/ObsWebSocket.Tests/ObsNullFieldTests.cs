@@ -1,7 +1,7 @@
-using System.Text.Json;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
 
@@ -14,17 +14,13 @@ namespace ObsWebSocket.Tests;
 public sealed class ObsNullFieldTests
 {
     private static T? Read<T>(string requestType, string json)
-        where T : class
-    {
-        using JsonDocument doc = JsonDocument.Parse(json);
-        RequestResponsePayload<object> row = new(
+        where T : class =>
+        new ObsRequestResult(
             requestType,
             "id",
             new RequestStatus(true, 100),
-            doc.RootElement.Clone()
-        );
-        return row.GetData<T>();
-    }
+            Wire.Payload(SerializationFormat.Json, json)
+        ).GetData<T>();
 
     [TestMethod]
     public void GetStats_OutsideASession_ReadsNullCounters()

@@ -146,7 +146,7 @@ public sealed class LiveConnectionTests
             );
 
             await client
-                .ReidentifyAsync((uint)EventSubscription.Scenes, cancellationToken: token)
+                .ReidentifyAsync(EventSubscription.Scenes, cancellationToken: token)
                 .ConfigureAwait(false);
             Assert.AreEqual(EventSubscription.Scenes, client.CurrentEventSubscriptions);
 
@@ -241,9 +241,9 @@ public sealed class LiveConnectionTests
             options.ServerUri = new Uri($"ws://{uri.Host}:{FindClosedPort()}");
             options.AutoReconnectEnabled = true;
             options.MaxReconnectAttempts = 2;
-            options.InitialReconnectDelayMs = 10;
-            options.MaxReconnectDelayMs = 20;
-            options.HandshakeTimeoutMs = 2000;
+            options.InitialReconnectDelay = TimeSpan.FromMilliseconds(10);
+            options.MaxReconnectDelay = TimeSpan.FromMilliseconds(20);
+            options.HandshakeTimeout = TimeSpan.FromMilliseconds(2000);
         });
 
         await using ServiceProvider provider = services.BuildServiceProvider();
@@ -252,8 +252,8 @@ public sealed class LiveConnectionTests
         int failures = 0;
         client.ConnectionFailed += (_, _) => Interlocked.Increment(ref failures);
 
-        ObsWebSocketException failure = await Assert
-            .ThrowsExactlyAsync<ObsWebSocketException>(() => client.ConnectAsync(token))
+        ConnectionAttemptFailedException failure = await Assert
+            .ThrowsExactlyAsync<ConnectionAttemptFailedException>(() => client.ConnectAsync(token))
             .ConfigureAwait(false);
 
         Assert.IsInstanceOfType<ConnectionAttemptFailedException>(failure.InnerException);

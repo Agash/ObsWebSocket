@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -25,7 +24,7 @@ public readonly partial struct GeneralGroup
     /// <param name="hotkeyName">The canonical name of the hotkey.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails to trigger the hotkey (e.g., hotkey not found).</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task TriggerHotkeyAsync(
         string hotkeyName,
         CancellationToken cancellationToken = default
@@ -56,7 +55,7 @@ public readonly partial struct GeneralGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The vendor's response data, or <see langword="default"/> when it sent none.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS or the vendor rejects the request, or the data cannot be serialized or read.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<TResponse?> CallVendorRequestAsync<TRequest, TResponse>(
         string vendorName,
         string requestType,
@@ -101,7 +100,7 @@ public readonly partial struct GeneralGroup
     /// <param name="typeInfo">Metadata for <typeparamref name="T"/>, typically from your own <c>JsonSerializerContext</c>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task BroadcastCustomEventAsync<T>(
         T eventData,
         JsonTypeInfo<T> typeInfo,

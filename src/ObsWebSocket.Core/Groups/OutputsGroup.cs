@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -28,7 +27,7 @@ public readonly partial struct OutputsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized output settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<T?> GetOutputSettingsAsync<T>(
         string outputName,
         JsonTypeInfo<T> typeInfo,
@@ -60,7 +59,7 @@ public readonly partial struct OutputsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The deserialized output settings, or <see langword="null"/> if no settings are present.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task<T?> GetOutputSettingsAsync<T>(
         string outputName,
         CancellationToken cancellationToken = default
@@ -80,7 +79,7 @@ public readonly partial struct OutputsGroup
     /// <param name="typeInfo">The <see cref="JsonTypeInfo{T}"/> for <typeparamref name="T"/>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS returns an error or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task SetOutputSettingsAsync<T>(
         string outputName,
         T settings,
@@ -118,7 +117,7 @@ public readonly partial struct OutputsGroup
     /// <param name="settings">The settings to apply.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if the type is not registered, OBS returns an error, or serialization fails.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public Task SetOutputSettingsAsync<T>(
         string outputName,
         T settings,
@@ -139,7 +138,7 @@ public readonly partial struct OutputsGroup
     /// Returns <see langword="true"/> if the OBS virtual camera output is currently active.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<bool> IsVirtualCamActiveAsync(CancellationToken cancellationToken = default)
     {
         client.EnsureConnected();
@@ -164,7 +163,7 @@ public readonly partial struct OutputsGroup
     /// The final <c>OutputActive</c> state reported by the event,
     /// or <see langword="null"/> if the timeout elapsed before the event arrived.
     /// </returns>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<bool?> SetVirtualCamActiveAndWaitAsync(
         bool activate,
         TimeSpan? timeout = null,

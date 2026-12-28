@@ -157,9 +157,11 @@ internal static partial class Emitter
                     builder.AppendLine("    {");
                     builder.AppendLine("        ObsWebSocketClient source = client;");
                     builder.AppendLine($"        return EventStream.Create<{eventArgsTypeName}>(");
+                    builder.AppendLine($"            \"{eventName}\",");
                     builder.AppendLine($"            handler => source.{eventName} += handler,");
                     builder.AppendLine($"            handler => source.{eventName} -= handler,");
                     builder.AppendLine("            capacity,");
+                    builder.AppendLine("            source.Metrics,");
                     builder.AppendLine("            cancellationToken);");
                     builder.AppendLine("    }");
                     builder.AppendLine();

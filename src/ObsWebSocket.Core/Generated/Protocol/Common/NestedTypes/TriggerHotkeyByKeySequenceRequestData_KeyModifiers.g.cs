@@ -18,7 +18,7 @@ namespace ObsWebSocket.Core.Protocol.Common.NestedTypes;
 /// Represents the nested 'keyModifiers' structure used within TriggerHotkeyByKeySequenceRequestData.
 /// Generated from obs-websocket protocol definition.</remarks>
 #pragma warning disable CS8618
-[MessagePackObject]
+[MessagePackObject(OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 [global::System.CodeDom.Compiler.GeneratedCode("ObsWebSocket.Codegen", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public sealed partial record TriggerHotkeyByKeySequenceRequestData_KeyModifiers

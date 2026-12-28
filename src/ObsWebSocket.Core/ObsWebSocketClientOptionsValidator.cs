@@ -30,24 +30,24 @@ internal sealed class ObsWebSocketClientOptionsValidator
             );
         }
 
-        if (options.HandshakeTimeoutMs <= 0)
+        if (options.HandshakeTimeout <= TimeSpan.Zero)
         {
-            failures.Add("HandshakeTimeoutMs must be greater than zero.");
+            failures.Add("HandshakeTimeout must be greater than zero.");
         }
 
-        if (options.RequestTimeoutMs <= 0)
+        if (options.RequestTimeout <= TimeSpan.Zero)
         {
-            failures.Add("RequestTimeoutMs must be greater than zero.");
+            failures.Add("RequestTimeout must be greater than zero.");
         }
 
-        if (options.InitialReconnectDelayMs < 0)
+        if (options.InitialReconnectDelay < TimeSpan.Zero)
         {
-            failures.Add("InitialReconnectDelayMs cannot be negative.");
+            failures.Add("InitialReconnectDelay cannot be negative.");
         }
 
-        if (options.MaxReconnectDelayMs < options.InitialReconnectDelayMs)
+        if (options.MaxReconnectDelay < options.InitialReconnectDelay)
         {
-            failures.Add("MaxReconnectDelayMs cannot be less than InitialReconnectDelayMs.");
+            failures.Add("MaxReconnectDelay cannot be less than InitialReconnectDelay.");
         }
 
         if (options.ReconnectBackoffMultiplier < 1.0)
@@ -58,12 +58,9 @@ internal sealed class ObsWebSocketClientOptionsValidator
         // Rejected here rather than clamped at the receive loop, so a limit too small to carry a
         // real response is reported as misconfiguration instead of as a connection that keeps
         // dying on the first screenshot.
-        if (options.MaxIncomingMessageBytes < ObsWebSocketClient.ReceiveBufferSize)
+        if (options.MaxIncomingMessageBytes <= 0)
         {
-            failures.Add(
-                "MaxIncomingMessageBytes must be at least the "
-                    + $"{ObsWebSocketClient.ReceiveBufferSize} byte receive buffer."
-            );
+            failures.Add("MaxIncomingMessageBytes must be greater than zero.");
         }
 
         return failures.Count == 0

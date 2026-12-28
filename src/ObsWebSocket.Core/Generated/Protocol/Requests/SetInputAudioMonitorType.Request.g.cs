@@ -25,7 +25,7 @@ namespace ObsWebSocket.Core.Protocol.Requests;
 /// Generated from obs-websocket protocol definition.</remarks>
 [Obsolete("Associated request/event is deprecated.")]
 #pragma warning disable CS8618
-[MessagePackObject]
+[MessagePackObject(OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 [global::System.CodeDom.Compiler.GeneratedCode("ObsWebSocket.Codegen", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public sealed partial record SetInputAudioMonitorTypeRequestData

@@ -280,10 +280,10 @@ public sealed class FreeFormFieldTests
         ObsWebSocketClient client = fake.Client;
         var cue = FreeFormContext.Default.OverlayCue;
 
-        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketNotConnectedException>(() =>
             client.Config.GetPersistentDataAsync("OBS_WEBSOCKET_DATA_REALM_GLOBAL", "s", cue)
         );
-        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketNotConnectedException>(() =>
             client.General.BroadcastCustomEventAsync(new OverlayCue(null, null), cue)
         );
     }

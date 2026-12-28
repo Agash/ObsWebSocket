@@ -1,121 +1,36 @@
 # Contributing to ObsWebSocket.Core
 
-First off, thank you for considering contributing to ObsWebSocket.Core! 🎉 Your help is appreciated, whether it's reporting bugs, suggesting features, or writing code.
+Bug reports, ideas and pull requests are welcome. Please look through the
+[issues](https://github.com/Agash/ObsWebSocket/issues) first. For a bug, include the version of the package, of
+OBS Studio and of .NET, your operating system, and the log of the client if you have it.
 
-This document provides guidelines for contributing to the project.
+## Set up
 
-## How Can I Contribute?
-
-*   **Reporting Bugs:** Found something not working as expected? Please open an issue!
-*   **Suggesting Enhancements:** Have an idea for a new feature or an improvement? Open an issue to discuss it.
-*   **Code Contributions:** Want to fix a bug or implement a feature? Submit a pull request!
-
-## Reporting Bugs 🐞
-
-Before creating a bug report, please check existing issues to see if someone else has already reported it.
-
-When creating a bug report, please include as much detail as possible:
-
-*   **A clear and descriptive title.**
-*   **Steps to reproduce the behavior:** Be specific!
-*   **Expected behavior:** What you thought would happen.
-*   **Actual behavior:** What actually happened.
-*   **Version information:**
-    *   ObsWebSocket.Core version (or commit hash if building from source)
-    *   OBS Studio version
-    *   obs-websocket plugin version (if using OBS < 28, though this library targets v5+)
-    *   .NET version (`dotnet --version`)
-    *   Operating System
-*   **Screenshots or logs:** If applicable, these can be very helpful.
-
-[➡️ Open a New Bug Report](https://github.com/Agash/ObsWebSocket/issues/new?assignees=&labels=bug&template=bug_report.md&title=Bug:)
-
-## Suggesting Enhancements 💡
-
-We love new ideas! Feel free to suggest enhancements:
-
-*   **Use a clear and descriptive title.**
-*   **Explain the problem or motivation:** Why is this enhancement needed? What use case does it support?
-*   **Describe the proposed solution:** How would this feature work?
-*   **Consider alternatives:** Have you thought of other ways to achieve the same goal?
-
-[➡️ Suggest an Enhancement](https://github.com/Agash/ObsWebSocket/issues/new?assignees=&labels=enhancement&template=feature_request.md&title=Feature:)
-
-## Development Setup 🛠️
-
-To contribute code, you'll need to set up a local development environment:
-
-1.  **Prerequisites:**
-    *   [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
-    *   [Git](https://git-scm.com/)
-    *   An IDE like Visual Studio 2026, VS Code with C# Dev Kit, or JetBrains Rider.
-    *   OBS Studio (v28+) installed locally for testing (manual setup required for integration tests).
-2.  **Clone the Repository:**
-    ```bash
-    git clone https://github.com/Agash/ObsWebSocket.git
-    cd ObsWebSocket
-    ```
-3.  **Build the Solution:**
-    ```bash
-    dotnet build
-    ```
-    *(This will also run the source generators)*
-4.  **Run Unit Tests:**
-    ```bash
-    dotnet test --project ObsWebSocket.Tests -- --filter "TestCategory!=Integration"
-    ```
-5.  **(Optional) Run the Integration Tests:**
-    These need a running OBS with obs-websocket enabled. They call every request over both wire
-    formats and report inconclusive when no OBS is configured.
-    ```bash
-    dotnet test --project ObsWebSocket.Tests --framework net11.0 --       --test-parameter Obs.ServerUri=ws://localhost:4455 --test-parameter Obs.Password=secret
-    ```
-    `Obs__ServerUri` and `Obs__Password` environment variables, or a `testsettings.local.json`
-    with an `Obs` section, work too. Run one framework per OBS start: the write sweep resets
-    video, and on Linux enumerating outputs afterwards takes OBS down (#25). CI starts a fresh OBS
-    for each framework.
-
-## Checking the stub types
-
-The stub types have no schema behind them: `protocol.json` types 14 array fields as
-`Array<Object>`, so their shapes live only as C++ in obs-websocket. `ObsWebSocket.StubAudit`
-diffs ours against those sources and reports fields OBS emits that no stub declares, stub fields
-nothing emits, and numerics narrower than the C type behind them.
-
-It needs local clones and is run by hand, so the package builds without an obs-studio checkout:
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 ```bash
-dotnet run --project ObsWebSocket.StubAudit -- /path/to/obs-websocket /path/to/obs-studio
+git clone https://github.com/Agash/ObsWebSocket.git
+cd ObsWebSocket
+dotnet build
+dotnet test --filter "TestCategory!=Integration"
 ```
 
-Exits non-zero when it finds a missing or narrow field.
+### Tests against a running OBS
 
-## Pull Request Process 🚀
+The integration tests call every request over both formats and need an OBS with its WebSocket server enabled.
+**They change scenes, inputs and profiles, so use an OBS that is not set up for streaming.** Without a configured
+OBS they report inconclusive.
 
-1.  **Fork the repository** and create your branch from `master`.
-2.  **Make your changes.** Ensure code follows the project's style guidelines.
-3.  **Add tests** for any new functionality or bug fixes.
-4.  **Ensure all tests pass** (`dotnet test --project ObsWebSocket.Tests`).
-5.  **Update documentation** (README.md, XML comments) if you added or changed APIs.
-6.  **Commit your changes** using descriptive commit messages.
-7.  **Push your branch** to your fork.
-8.  **Open a pull request** back to the main repository. Explain your changes clearly in the PR description.
+```bash
+dotnet test --project tests/ObsWebSocket.Tests --framework net11.0 -- \
+  --test-parameter Obs.ServerUri=ws://localhost:4455 --test-parameter Obs.Password=secret
+```
 
-## Code Style ✨
+The environment variables `Obs__ServerUri` and `Obs__Password`, or a `testsettings.local.json` with an `Obs`
+section, work too. `Obs__Required=true` makes a missing OBS a failure.
 
-*   Follow modern C# 15 / .NET 11 idioms (file-scoped namespaces, `using static`, pattern matching, etc.).
-*   Adhere to the [.NET Runtime Coding Guidelines](https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/coding-style.md) where applicable.
-*   Use meaningful names for variables, methods, and classes.
-*   Add XML documentation comments for all public APIs.
-*   *(Consider adding a linter like CSharpier or EditorConfig settings)*
-
-## Code of Conduct
-
-This project expects participants to adhere to a standard code of conduct. Please ensure your interactions are respectful and constructive.
-
----
-
-Thank you again for your interest in contributing!
+Start OBS anew for each run. The tests reset its video, and listing the outputs afterwards can crash OBS
+([#25](https://github.com/Agash/ObsWebSocket/issues/25)).
 
 ## House rules
 
@@ -129,21 +44,18 @@ Thank you again for your interest in contributing!
   on every build. Serialization goes through a source-generated `JsonSerializerContext`, never the
   reflection-based `JsonSerializer` overloads.
 
-## Connection state
+## How the client is built
 
-`ObsConnectionContext` (internal, `Core/Networking`) owns one connection: socket, serializer,
-`ObsConnectionSettings`, cancellation and handshake waiters. The client holds one at a time and
-replaces it whole, which keeps those parts from disagreeing with each other.
+- `Wire/` reads and writes messages, with one `ObsWireFormat` for JSON and one for MessagePack. Message data
+  stays as bytes in an `ObsPayload` until someone reads it.
+- `Connection/ObsConnection` is one connection, from the handshake to the close. Everything that belongs to a
+  connection lives there, and a reconnect creates a new one.
+- `Connection/ConnectionLoop` connects, waits between attempts and reconnects.
+- `Requests/RequestSender` sends requests and batches, with timeouts, retries and metrics.
+- `ObsWebSocketClient` is the public surface over these.
 
-When working there:
-
-- Do not add a mutable connection field to the client. It belongs on the context.
-- Take the connection into a local via `RequireConnection()` so one operation cannot straddle two.
-- Decode with the connection's serializer, threaded through the dispatch path, never a field.
-- `Close()` is synchronous and callable from inside the receive loop; `DisposeAsync()` also awaits
-  that loop, so a server-initiated close must use `Close()`.
-- Options a connection is built from go in `ObsConnectionSettings`; the rest stay on the monitor and
-  take effect without a reconnect.
+Options a connection is built from go in `ObsConnectionSettings`; changing one of them means a new connection.
+The others are read for each call.
 
 ## The protocol definition
 
@@ -161,6 +73,16 @@ That fetches exactly that commit, re-pins the lock and regenerates. Commit the g
 with `protocol.json` and `protocol.lock.json`, and run the integration tests
 against a live OBS before opening the pull request: a refresh is the change
 most likely to alter a field's order, width or nullability, and that is not visible to the compiler.
+
+## Checking the stub types
+
+`protocol.json` describes 14 array fields only as `Array<Object>`; their shape exists only in the C++ code of
+obs-websocket. `ObsWebSocket.StubAudit` compares our types with those sources and reports fields that are missing,
+unused or too narrow. It needs local clones and exits non-zero when a field is missing or too narrow:
+
+```bash
+dotnet run --project tools/ObsWebSocket.StubAudit -- /path/to/obs-websocket /path/to/obs-studio
+```
 
 ## Tests
 

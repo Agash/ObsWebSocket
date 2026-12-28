@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -19,6 +18,8 @@ namespace ObsWebSocket.Core;
 /// </summary>
 public readonly partial struct ScenesGroup
 {
+    private static readonly TimeSpan s_confirmationMargin = TimeSpan.FromSeconds(2);
+
     /// <summary>
     /// Switches the active Program or Preview scene, optionally setting a specific transition and duration beforehand.
     /// Does not restore the previously active transition.
@@ -29,7 +30,7 @@ public readonly partial struct ScenesGroup
     /// <param name="switchToProgram">If true (default), switches the Program scene. If false, switches the Preview scene (requires Studio Mode).</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails to perform any step (e.g., scene/transition not found).</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     private async Task SwitchSceneCoreAsync(
         string sceneName,
         string? transitionName = null,
@@ -105,7 +106,7 @@ public readonly partial struct ScenesGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails to perform the switch or if the underlying wait fails unexpectedly.</exception>
     /// <exception cref="ObsWebSocketTimeoutException">Thrown if the expected event confirming the switch completion is not received within the timeout period.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected, or if trying to switch Preview scene when Studio Mode is disabled.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected, or if trying to switch Preview scene when Studio Mode is disabled.</exception>
     /// <exception cref="OperationCanceledException">Thrown if the operation is canceled via the cancellationToken.</exception>
     private async Task SwitchSceneAndWaitCoreAsync(
         string sceneName,
@@ -132,12 +133,12 @@ public readonly partial struct ScenesGroup
             return;
         }
 
-        // Determine default timeout if not provided
-        int baseWaitMs =
-            transitionDurationMs.HasValue && transitionDurationMs > 0 && switchToProgram
-                ? transitionDurationMs.Value + 2000 // Add a 2-second buffer if transition likely
-                : client._options.Value.RequestTimeoutMs + 2000; // Or default request timeout + buffer
-        TimeSpan effectiveTimeout = timeout ?? TimeSpan.FromMilliseconds(baseWaitMs);
+        // A transition can take longer than any request, and OBS confirms the switch at its end.
+        TimeSpan transition =
+            switchToProgram && transitionDurationMs is > 0
+                ? TimeSpan.FromMilliseconds(transitionDurationMs.Value)
+                : client._options.Value.RequestTimeout;
+        TimeSpan effectiveTimeout = timeout ?? (transition + s_confirmationMargin);
 
         // Started before the switch is sent, so a fast confirmation cannot be missed.
         string eventDescription = switchToProgram
@@ -192,7 +193,7 @@ public readonly partial struct ScenesGroup
     /// </summary>
     /// <param name="sceneName">The scene name to look for.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<bool> SceneExistsAsync(
         string sceneName,
         CancellationToken cancellationToken = default
@@ -274,60 +275,5 @@ public readonly partial struct ScenesGroup
             switchToProgram: false,
             timeout: timeout,
             cancellationToken: cancellationToken
-        );
-
-    /// <summary>
-    /// Switches the Program or Preview scene, depending on <paramref name="switchToProgram"/>.
-    /// </summary>
-    /// <param name="sceneName">The scene to switch to.</param>
-    /// <param name="transitionName">Optional transition to use for this switch only.</param>
-    /// <param name="transitionDurationMs">Optional transition duration for this switch only.</param>
-    /// <param name="switchToProgram">Program when true, Preview when false.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    [Obsolete(
-        "Call SwitchProgramSceneAsync or SwitchPreviewSceneAsync, which say which scene they switch. This forwarder will be removed in a future release."
-    )]
-    public Task SwitchSceneAsync(
-        string sceneName,
-        string? transitionName = null,
-        int? transitionDurationMs = null,
-        bool switchToProgram = true,
-        CancellationToken cancellationToken = default
-    ) =>
-        SwitchSceneCoreAsync(
-            sceneName,
-            transitionName,
-            transitionDurationMs,
-            switchToProgram,
-            cancellationToken
-        );
-
-    /// <summary>
-    /// Switches the Program or Preview scene and waits for OBS to confirm it.
-    /// </summary>
-    /// <param name="sceneName">The scene to switch to.</param>
-    /// <param name="transitionName">Optional transition to use for this switch only.</param>
-    /// <param name="transitionDurationMs">Optional transition duration for this switch only.</param>
-    /// <param name="switchToProgram">Program when true, Preview when false.</param>
-    /// <param name="timeout">How long to wait for confirmation.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    [Obsolete(
-        "Call SwitchProgramSceneAndWaitAsync or SwitchPreviewSceneAndWaitAsync, which say which scene they switch. This forwarder will be removed in a future release."
-    )]
-    public Task SwitchSceneAndWaitAsync(
-        string sceneName,
-        string? transitionName = null,
-        int? transitionDurationMs = null,
-        bool switchToProgram = true,
-        TimeSpan? timeout = null,
-        CancellationToken cancellationToken = default
-    ) =>
-        SwitchSceneAndWaitCoreAsync(
-            sceneName,
-            transitionName,
-            transitionDurationMs,
-            switchToProgram,
-            timeout,
-            cancellationToken
         );
 }

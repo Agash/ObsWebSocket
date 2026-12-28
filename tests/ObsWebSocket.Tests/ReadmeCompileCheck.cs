@@ -1,7 +1,5 @@
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events.Generated;
 using ObsWebSocket.Core.Protocol;
@@ -15,11 +13,14 @@ namespace ObsWebSocket.Tests;
 
 [JsonSerializable(typeof(OverlaySettings))]
 [JsonSerializable(typeof(MyRequest))]
+[JsonSerializable(typeof(MyAnswer))]
 internal partial class MyContext : JsonSerializerContext { }
 
 /// <summary>A request payload the library does not model, described by the consumer's context.</summary>
 /// <param name="SomeField">An arbitrary field.</param>
 internal sealed record MyRequest([property: JsonPropertyName("someField")] int SomeField);
+
+internal sealed record MyAnswer([property: JsonPropertyName("someValue")] int SomeValue);
 
 internal sealed record OverlaySettings(
     [property: JsonPropertyName("url")] string? Url = null,
@@ -102,15 +103,15 @@ internal static class ReadmeCompileCheck
 
     internal static async Task BatchAsync(ObsWebSocketClient client, CancellationToken ct)
     {
-        List<BatchRequestItem> items =
+        List<ObsRequest> items =
         [
-            new("GetVersion", null),
-            new(
+            new("GetVersion"),
+            ObsRequest.Create(
                 "SetCurrentProgramScene",
                 new SetCurrentProgramSceneRequestData(sceneName: "Intro")
             ),
-            new("Sleep", new SleepRequestData(sleepMillis: 100)),
-            new(
+            ObsRequest.Create("Sleep", new SleepRequestData(sleepMillis: 100)),
+            ObsRequest.Create(
                 "SetInputMute",
                 new SetInputMuteRequestData { InputName = "Mic", InputMuted = false }
             ),
@@ -125,7 +126,7 @@ internal static class ReadmeCompileCheck
 
         foreach (var result in results)
         {
-            _ = $"{result.RequestType}: {result.RequestStatus.Result}";
+            _ = $"{result.RequestType}: {result.Status.Result}";
         }
     }
 
@@ -205,7 +206,7 @@ internal static class ReadmeCompileCheck
         {
             foreach (var failed in results.GetFailures())
             {
-                _ = $"{failed.RequestType}: {failed.RequestStatus.Comment}";
+                _ = $"{failed.RequestType}: {failed.Status.Comment}";
             }
         }
 
@@ -321,17 +322,10 @@ internal static class ReadmeCompileCheck
     {
         string wire = MediaInputAction.Restart.ToWireValue();
 
-        // Request data has to be a JsonElement or a type the serializer context knows. An
-        // anonymous object compiles and then throws at runtime, so the README does not use one.
-        using System.Text.Json.JsonDocument body = System.Text.Json.JsonDocument.Parse(
-            """{"someField":1}"""
+        ObsPayload raw = await client.CallAsync(
+            new ObsRequest("SomeNewRequest"),
+            cancellationToken: ct
         );
-        System.Text.Json.JsonElement? raw =
-            await client.CallAsyncValue<System.Text.Json.JsonElement>(
-                "SomeNewRequest",
-                body.RootElement,
-                cancellationToken: ct
-            );
         _ = $"{wire} {raw}";
     }
 
@@ -348,11 +342,11 @@ internal static class ReadmeCompileCheck
             cancellationToken: ct
         );
 
-        foreach (RequestResponsePayload<object> row in results.Raw)
+        foreach (ObsRequestResult row in results)
         {
-            if (!row.RequestStatus.Result)
+            if (!row.Status.Result)
             {
-                _ = $"one request failed with {row.RequestStatus.Code}";
+                _ = $"one request failed with {row.Status.Code}";
                 continue;
             }
 
@@ -385,42 +379,38 @@ internal static class ReadmeCompileCheck
 
     internal static async Task LowLevelAsync(ObsWebSocketClient client, CancellationToken ct)
     {
-        await client.CallAsync(
-            "SetInputMute",
-            new SetInputMuteRequestData { InputName = "Mic", InputMuted = true },
+        ObsPayload answer = await client.CallAsync(
+            new ObsRequest("SomeNewRequest"),
             cancellationToken: ct
         );
+        System.Text.Json.JsonElement? json = answer.ToJson();
 
-        GetVersionResponseData? v = await client.CallAsync<GetVersionResponseData>(
-            "GetVersion",
-            null,
-            cancellationToken: ct
+        ObsPayload typed = await client.CallAsync(
+            ObsRequest.Create("SomeNewRequest", new MyRequest(1), MyContext.Default.MyRequest),
+            TimeSpan.FromSeconds(30),
+            ct
         );
+        MyAnswer? read = typed.Read(MyContext.Default.MyAnswer);
 
-        // Request data has to be a JsonElement or a type the serializer context knows. An
-        // anonymous object compiles and then throws at runtime, so the README does not use one.
         using System.Text.Json.JsonDocument body = System.Text.Json.JsonDocument.Parse(
             """{"someField":1}"""
         );
-        System.Text.Json.JsonElement? raw =
-            await client.CallAsyncValue<System.Text.Json.JsonElement>(
-                "SomeNewRequest",
-                body.RootElement,
-                cancellationToken: ct
-            );
-
-        List<RequestResponsePayload<object>> results = await client.CallBatchAsync(
-            [new BatchRequestItem("GetVersion", null), new BatchRequestItem("GetStats", null)],
-            executionType: RequestBatchExecutionType.SerialRealtime,
+        _ = await client.CallAsync(
+            ObsRequest.Create("SomeNewRequest", body.RootElement),
             cancellationToken: ct
         );
 
-        foreach (RequestResponsePayload<object> result in results)
-        {
-            _ = result.GetData<GetVersionResponseData>();
-        }
+        GetVersionResponseData version = await client.CallAsync<GetVersionResponseData>(
+            new ObsRequest("GetVersion"),
+            cancellationToken: ct
+        );
 
-        _ = $"{v?.ObsVersion} {raw}";
+        BatchResults results = await client.CallBatchAsync(
+            [new ObsRequest("GetVersion"), new ObsRequest("GetStats")],
+            cancellationToken: ct
+        );
+
+        _ = $"{version.ObsVersion} {json} {read} {results.Count}";
     }
 
     internal static async Task HandlesAsync(
@@ -507,35 +497,6 @@ internal static class ReadmeCompileCheck
         }
     }
 
-    internal static async Task ConsumerContextPayloadAsync(
-        ObsWebSocketClient client,
-        CancellationToken ct
-    )
-    {
-        // The preferred way to send a payload the library does not model: your own type and your
-        // own context, which is AOT safe and needs nothing hand built.
-        System.Text.Json.JsonElement? answer =
-            await client.CallAsyncValue<System.Text.Json.JsonElement>(
-                "SomeNewRequest",
-                new MyRequest(1),
-                MyContext.Default.MyRequest,
-                cancellationToken: ct
-            );
-
-        // The alternative, for a one-off payload that does not deserve a type.
-        using System.Text.Json.JsonDocument body = System.Text.Json.JsonDocument.Parse(
-            """{"someField":1}"""
-        );
-        System.Text.Json.JsonElement? viaElement =
-            await client.CallAsyncValue<System.Text.Json.JsonElement>(
-                "SomeNewRequest",
-                body.RootElement,
-                cancellationToken: ct
-            );
-
-        _ = $"{answer} {viaElement}";
-    }
-
     internal static void HostIntegration(
         Microsoft.Extensions.Hosting.IHostApplicationBuilder builder
     )
@@ -593,26 +554,29 @@ internal static class ReadmeCompileCheck
             _ = $"{ex.RequestType} failed with {(int?)ex.StatusCode}: {ex.Comment}";
         }
         catch (ObsWebSocketTimeoutException) { }
+        catch (ObsWebSocketNotConnectedException) { }
     }
 
-    internal static async Task WithoutDependencyInjectionAsync(ILoggerFactory loggerFactory)
+    internal static async Task WithoutDependencyInjectionAsync(CancellationToken ct)
     {
         await using ObsWebSocketClient client = new(
-            loggerFactory.CreateLogger<ObsWebSocketClient>(),
-            format =>
-                format is SerializationFormat.MsgPack
-                    ? new MsgPackMessageSerializer(
-                        loggerFactory.CreateLogger<MsgPackMessageSerializer>()
-                    )
-                    : new JsonMessageSerializer(
-                        loggerFactory.CreateLogger<JsonMessageSerializer>()
-                    ),
-            Options.Create(
-                new ObsWebSocketClientOptions { ServerUri = new Uri("ws://localhost:4455") }
-            )
+            new ObsWebSocketClientOptions
+            {
+                ServerUri = new Uri("ws://localhost:4455"),
+                Password = "secret",
+            }
         );
 
-        await client.ConnectAsync();
+        client.Disconnected += (_, e) =>
+            Console.WriteLine(
+                e.WillReconnect ? $"Lost OBS: {e.ReasonException?.Message}" : "Disconnected"
+            );
+
+        await client.ConnectAsync(ct);
+        await client.ReidentifyAsync(
+            EventSubscription.All | EventSubscription.InputVolumeMeters,
+            cancellationToken: ct
+        );
     }
 
     internal static void FreeFormReaders(ObsWebSocketClient client)

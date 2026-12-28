@@ -1,13 +1,9 @@
 using System.Reflection;
-using System.Text.Json;
-using MessagePack;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Responses;
-using ObsWebSocket.Core.Serialization;
 using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;
@@ -40,23 +36,19 @@ public sealed class ClientSurfaceTests
     }
 
     [TestMethod]
-    [DataRow(nameof(ObsWebSocketClientOptions.HandshakeTimeoutMs), 0, "HandshakeTimeoutMs")]
-    [DataRow(nameof(ObsWebSocketClientOptions.RequestTimeoutMs), 0, "RequestTimeoutMs")]
-    [DataRow(
-        nameof(ObsWebSocketClientOptions.InitialReconnectDelayMs),
-        -1,
-        "InitialReconnectDelayMs"
-    )]
-    [DataRow(nameof(ObsWebSocketClientOptions.MaxReconnectDelayMs), -5, "MaxReconnectDelayMs")]
-    [DataRow(
-        nameof(ObsWebSocketClientOptions.MaxIncomingMessageBytes),
-        16,
-        "MaxIncomingMessageBytes"
-    )]
-    public void Validate_NumberOutOfRange_Fails(string property, int value, string expected)
+    [DataRow(nameof(ObsWebSocketClientOptions.HandshakeTimeout), 0)]
+    [DataRow(nameof(ObsWebSocketClientOptions.RequestTimeout), 0)]
+    [DataRow(nameof(ObsWebSocketClientOptions.InitialReconnectDelay), -1)]
+    [DataRow(nameof(ObsWebSocketClientOptions.MaxReconnectDelay), -1)]
+    [DataRow(nameof(ObsWebSocketClientOptions.MaxIncomingMessageBytes), 0)]
+    public void Validate_NumberOutOfRange_Fails(string expected, int value)
     {
         ObsWebSocketClientOptions options = new() { ServerUri = new Uri("ws://localhost:4455") };
-        typeof(ObsWebSocketClientOptions).GetProperty(property)!.SetValue(options, value);
+        PropertyInfo property = typeof(ObsWebSocketClientOptions).GetProperty(expected)!;
+        property.SetValue(
+            options,
+            property.PropertyType == typeof(TimeSpan) ? TimeSpan.FromSeconds(value) : value
+        );
 
         ValidateOptionsResult result = new ObsWebSocketClientOptionsValidator().Validate(
             null,
@@ -195,94 +187,6 @@ public sealed class ClientSurfaceTests
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
             fake.Client.CallBatchAsync((Action<ObsBatchBuilder>)null!)
         );
-    }
-
-    #endregion
-
-    #region Reading batch results
-
-    private static RequestResponsePayload<object> Result(object? data, bool succeeded = true) =>
-        new("GetStudioModeEnabled", "1", new RequestStatus(succeeded, succeeded ? 100 : 600), data);
-
-    [TestMethod]
-    public void GetData_AlreadyTyped_ReturnsSameInstance()
-    {
-        GetStudioModeEnabledResponseData typed = new() { StudioModeEnabled = true };
-
-        Assert.AreSame(typed, Result(typed).GetData<GetStudioModeEnabledResponseData>());
-    }
-
-    [TestMethod]
-    public void GetData_MessagePackBytes_Deserializes()
-    {
-        ReadOnlyMemory<byte> packed = MessagePackSerializer.ConvertFromJson(
-            """{"studioModeEnabled":true}"""
-        );
-
-        Assert.IsTrue(
-            Result(packed).GetRequiredData<GetStudioModeEnabledResponseData>().StudioModeEnabled
-        );
-    }
-
-    [TestMethod]
-    public void GetData_MessagePackWrongShape_ThrowsSerialization()
-    {
-        ReadOnlyMemory<byte> packed = MessagePackSerializer.ConvertFromJson(
-            """{"studioModeEnabled":"not a bool"}"""
-        );
-
-        _ = Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
-            Result(packed).GetData<GetStudioModeEnabledResponseData>()
-        );
-        Assert.IsFalse(Result(packed).TryGetData(out GetStudioModeEnabledResponseData? _));
-    }
-
-    [TestMethod]
-    public void GetData_UnreadableRuntimeType_ThrowsSerialization()
-    {
-        _ = Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
-            Result(new object()).GetData<GetStudioModeEnabledResponseData>()
-        );
-    }
-
-    [TestMethod]
-    public void GetData_AbsentPayload_ReturnsNull()
-    {
-        Assert.IsNull(Result(null).GetData<GetStudioModeEnabledResponseData>());
-        Assert.IsNull(Result(default(JsonElement)).GetData<GetStudioModeEnabledResponseData>());
-        Assert.IsNull(
-            Result(JsonDocument.Parse("null").RootElement.Clone())
-                .GetData<GetStudioModeEnabledResponseData>()
-        );
-        Assert.IsFalse(Result(null).TryGetData(out GetStudioModeEnabledResponseData? _));
-    }
-
-    [TestMethod]
-    public void TryGetData_FailedResult_ReturnsFalse()
-    {
-        RequestResponsePayload<object> failed = Result(
-            JsonDocument.Parse("""{"studioModeEnabled":true}""").RootElement.Clone(),
-            succeeded: false
-        );
-
-        Assert.IsFalse(failed.TryGetData(out GetStudioModeEnabledResponseData? data));
-        Assert.IsNull(data);
-        _ = Assert.ThrowsExactly<ObsWebSocketRequestException>(() =>
-            failed.GetRequiredData<GetStudioModeEnabledResponseData>()
-        );
-    }
-
-    [TestMethod]
-    public void GetData_JsonWrongShape_ThrowsSerialization()
-    {
-        RequestResponsePayload<object> wrong = Result(
-            JsonDocument.Parse("""{"studioModeEnabled":"yes"}""").RootElement.Clone()
-        );
-
-        _ = Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
-            wrong.GetData<GetStudioModeEnabledResponseData>()
-        );
-        Assert.IsFalse(wrong.TryGetData(out GetStudioModeEnabledResponseData? _));
     }
 
     #endregion

@@ -3,7 +3,6 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Networking;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.FilterSettings;
@@ -28,7 +27,7 @@ public readonly partial struct SceneItemsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The final enabled state of the scene item after the operation.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails the operation (e.g., scene/item not found).</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<bool> SetSceneItemEnabledAsync(
         string sceneName,
         long sceneItemId,
@@ -85,7 +84,7 @@ public readonly partial struct SceneItemsGroup
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The final enabled state of the scene item after the operation.</returns>
     /// <exception cref="ObsWebSocketException">Thrown if OBS fails the operation (e.g., scene/item not found).</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="SceneItemNotFoundException">Thrown if the source name is not found within the specified scene.</exception>
     public async Task<bool> SetSceneItemEnabledAsync(
         string sceneName,
@@ -124,7 +123,7 @@ public readonly partial struct SceneItemsGroup
     /// <param name="sourceName">The name of the source to locate.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The scene item id, or <see langword="null"/> if the source is not in the scene.</returns>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     public async Task<long?> FindSceneItemIdAsync(
         string sceneName,
         string sourceName,

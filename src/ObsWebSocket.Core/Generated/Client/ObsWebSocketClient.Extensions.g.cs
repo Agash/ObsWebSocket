@@ -30,12 +30,10 @@ public readonly partial struct CanvasesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.7.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetCanvasListResponseData> GetCanvasListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetCanvasListResponseData>("GetCanvasList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetCanvasListResponseData> GetCanvasListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetCanvasListResponseData>(new ObsRequest("GetCanvasList"), cancellationToken: cancellationToken);
 
 }
 
@@ -57,12 +55,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetPersistentDataResponseData> GetPersistentDataAsync(ObsWebSocket.Core.Protocol.Requests.GetPersistentDataRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetPersistentDataResponseData>("GetPersistentData", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetPersistentDataResponseData> GetPersistentDataAsync(ObsWebSocket.Core.Protocol.Requests.GetPersistentDataRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetPersistentDataResponseData>(ObsRequest.Create("GetPersistentData", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the value of a &quot;slot&quot; from the selected persistent data realm.
@@ -76,12 +72,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetPersistentDataAsync(ObsWebSocket.Core.Protocol.Requests.SetPersistentDataRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetPersistentData", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetPersistentDataAsync(ObsWebSocket.Core.Protocol.Requests.SetPersistentDataRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetPersistentData", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets an array of all scene collections
@@ -94,12 +88,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneCollectionListResponseData> GetSceneCollectionListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneCollectionListResponseData>("GetSceneCollectionList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneCollectionListResponseData> GetSceneCollectionListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneCollectionListResponseData>(new ObsRequest("GetSceneCollectionList"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Switches to a scene collection.
@@ -115,12 +107,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetCurrentSceneCollectionAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneCollectionRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetCurrentSceneCollection", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetCurrentSceneCollectionAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneCollectionRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetCurrentSceneCollection", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Creates a new scene collection, switching to it in the process.
@@ -136,12 +126,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task CreateSceneCollectionAsync(ObsWebSocket.Core.Protocol.Requests.CreateSceneCollectionRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("CreateSceneCollection", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task CreateSceneCollectionAsync(ObsWebSocket.Core.Protocol.Requests.CreateSceneCollectionRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("CreateSceneCollection", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets an array of all profiles
@@ -154,12 +142,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetProfileListResponseData> GetProfileListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetProfileListResponseData>("GetProfileList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetProfileListResponseData> GetProfileListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetProfileListResponseData>(new ObsRequest("GetProfileList"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Switches to a profile.
@@ -173,12 +159,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetCurrentProfileAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentProfileRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetCurrentProfile", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetCurrentProfileAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentProfileRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetCurrentProfile", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Creates a new profile, switching to it in the process
@@ -192,12 +176,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task CreateProfileAsync(ObsWebSocket.Core.Protocol.Requests.CreateProfileRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("CreateProfile", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task CreateProfileAsync(ObsWebSocket.Core.Protocol.Requests.CreateProfileRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("CreateProfile", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Removes a profile. If the current profile is chosen, it will change to a different profile first.
@@ -211,12 +193,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task RemoveProfileAsync(ObsWebSocket.Core.Protocol.Requests.RemoveProfileRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("RemoveProfile", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task RemoveProfileAsync(ObsWebSocket.Core.Protocol.Requests.RemoveProfileRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("RemoveProfile", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets a parameter from the current profile&apos;s configuration.
@@ -230,12 +210,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetProfileParameterResponseData> GetProfileParameterAsync(ObsWebSocket.Core.Protocol.Requests.GetProfileParameterRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetProfileParameterResponseData>("GetProfileParameter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetProfileParameterResponseData> GetProfileParameterAsync(ObsWebSocket.Core.Protocol.Requests.GetProfileParameterRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetProfileParameterResponseData>(ObsRequest.Create("GetProfileParameter", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the value of a parameter in the current profile&apos;s configuration.
@@ -249,12 +227,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetProfileParameterAsync(ObsWebSocket.Core.Protocol.Requests.SetProfileParameterRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetProfileParameter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetProfileParameterAsync(ObsWebSocket.Core.Protocol.Requests.SetProfileParameterRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetProfileParameter", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the current video settings.
@@ -269,12 +245,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetVideoSettingsResponseData> GetVideoSettingsAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetVideoSettingsResponseData>("GetVideoSettings", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetVideoSettingsResponseData> GetVideoSettingsAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetVideoSettingsResponseData>(new ObsRequest("GetVideoSettings"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the current video settings.
@@ -290,12 +264,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetVideoSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetVideoSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetVideoSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetVideoSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetVideoSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetVideoSettings", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the current stream service settings (stream destination).
@@ -308,12 +280,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetStreamServiceSettingsResponseData> GetStreamServiceSettingsAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetStreamServiceSettingsResponseData>("GetStreamServiceSettings", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetStreamServiceSettingsResponseData> GetStreamServiceSettingsAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetStreamServiceSettingsResponseData>(new ObsRequest("GetStreamServiceSettings"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the current stream service settings (stream destination).
@@ -329,12 +299,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetStreamServiceSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetStreamServiceSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetStreamServiceSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetStreamServiceSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetStreamServiceSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetStreamServiceSettings", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the current directory that the record output is set to.
@@ -347,12 +315,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetRecordDirectoryResponseData> GetRecordDirectoryAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetRecordDirectoryResponseData>("GetRecordDirectory", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetRecordDirectoryResponseData> GetRecordDirectoryAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetRecordDirectoryResponseData>(new ObsRequest("GetRecordDirectory"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the current directory that the record output writes files to.
@@ -366,12 +332,10 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.3.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetRecordDirectoryAsync(ObsWebSocket.Core.Protocol.Requests.SetRecordDirectoryRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetRecordDirectory", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetRecordDirectoryAsync(ObsWebSocket.Core.Protocol.Requests.SetRecordDirectoryRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetRecordDirectory", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -394,12 +358,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.4.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterKindListResponseData> GetSourceFilterKindListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterKindListResponseData>("GetSourceFilterKindList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterKindListResponseData> GetSourceFilterKindListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterKindListResponseData>(new ObsRequest("GetSourceFilterKindList"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets an array of all of a source&apos;s filters.
@@ -413,12 +375,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterListResponseData> GetSourceFilterListAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceFilterListRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterListResponseData>("GetSourceFilterList", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterListResponseData> GetSourceFilterListAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceFilterListRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterListResponseData>(ObsRequest.Create("GetSourceFilterList", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the default settings for a filter kind.
@@ -432,12 +392,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterDefaultSettingsResponseData> GetSourceFilterDefaultSettingsAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceFilterDefaultSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterDefaultSettingsResponseData>("GetSourceFilterDefaultSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterDefaultSettingsResponseData> GetSourceFilterDefaultSettingsAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceFilterDefaultSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterDefaultSettingsResponseData>(ObsRequest.Create("GetSourceFilterDefaultSettings", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Creates a new filter, adding it to the specified source.
@@ -451,12 +409,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task CreateSourceFilterAsync(ObsWebSocket.Core.Protocol.Requests.CreateSourceFilterRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("CreateSourceFilter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task CreateSourceFilterAsync(ObsWebSocket.Core.Protocol.Requests.CreateSourceFilterRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("CreateSourceFilter", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Removes a filter from a source.
@@ -470,12 +426,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task RemoveSourceFilterAsync(ObsWebSocket.Core.Protocol.Requests.RemoveSourceFilterRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("RemoveSourceFilter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task RemoveSourceFilterAsync(ObsWebSocket.Core.Protocol.Requests.RemoveSourceFilterRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("RemoveSourceFilter", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the name of a source filter (rename).
@@ -489,12 +443,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSourceFilterNameAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterNameRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSourceFilterName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSourceFilterNameAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterNameRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSourceFilterName", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the info for a specific source filter.
@@ -508,12 +460,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterResponseData> GetSourceFilterAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceFilterRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterResponseData>("GetSourceFilter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterResponseData> GetSourceFilterAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceFilterRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceFilterResponseData>(ObsRequest.Create("GetSourceFilter", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the index position of a filter on a source.
@@ -527,12 +477,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSourceFilterIndexAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterIndexRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSourceFilterIndex", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSourceFilterIndexAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterIndexRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSourceFilterIndex", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the settings of a source filter.
@@ -546,12 +494,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSourceFilterSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSourceFilterSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSourceFilterSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSourceFilterSettings", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the enable state of a source filter.
@@ -565,12 +511,10 @@ public readonly partial struct FiltersGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSourceFilterEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterEnabledRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSourceFilterEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSourceFilterEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetSourceFilterEnabledRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSourceFilterEnabled", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -591,12 +535,10 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetVersionResponseData> GetVersionAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetVersionResponseData>("GetVersion", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetVersionResponseData> GetVersionAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetVersionResponseData>(new ObsRequest("GetVersion"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets statistics about OBS, obs-websocket, and the current session.
@@ -609,12 +551,10 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetStatsResponseData> GetStatsAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetStatsResponseData>("GetStats", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetStatsResponseData> GetStatsAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetStatsResponseData>(new ObsRequest("GetStats"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Broadcasts a `CustomEvent` to all WebSocket clients. Receivers are clients which are identified and subscribed.
@@ -628,12 +568,10 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task BroadcastCustomEventAsync(ObsWebSocket.Core.Protocol.Requests.BroadcastCustomEventRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("BroadcastCustomEvent", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task BroadcastCustomEventAsync(ObsWebSocket.Core.Protocol.Requests.BroadcastCustomEventRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("BroadcastCustomEvent", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Call a request registered to a vendor.
@@ -650,12 +588,10 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.CallVendorRequestResponseData> CallVendorRequestAsync(ObsWebSocket.Core.Protocol.Requests.CallVendorRequestRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.CallVendorRequestResponseData>("CallVendorRequest", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.CallVendorRequestResponseData> CallVendorRequestAsync(ObsWebSocket.Core.Protocol.Requests.CallVendorRequestRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.CallVendorRequestResponseData>(ObsRequest.Create("CallVendorRequest", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets an array of all hotkey names in OBS.
@@ -670,12 +606,10 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetHotkeyListResponseData> GetHotkeyListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetHotkeyListResponseData>("GetHotkeyList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetHotkeyListResponseData> GetHotkeyListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetHotkeyListResponseData>(new ObsRequest("GetHotkeyList"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Triggers a hotkey using its name. See `GetHotkeyList`.
@@ -691,12 +625,10 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task TriggerHotkeyByNameAsync(ObsWebSocket.Core.Protocol.Requests.TriggerHotkeyByNameRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("TriggerHotkeyByName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task TriggerHotkeyByNameAsync(ObsWebSocket.Core.Protocol.Requests.TriggerHotkeyByNameRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("TriggerHotkeyByName", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Triggers a hotkey using a sequence of keys.
@@ -712,12 +644,10 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task TriggerHotkeyByKeySequenceAsync(ObsWebSocket.Core.Protocol.Requests.TriggerHotkeyByKeySequenceRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("TriggerHotkeyByKeySequence", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task TriggerHotkeyByKeySequenceAsync(ObsWebSocket.Core.Protocol.Requests.TriggerHotkeyByKeySequenceRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("TriggerHotkeyByKeySequence", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sleeps for a time duration or number of frames. Only available in request batches with types `SERIAL_REALTIME` or `SERIAL_FRAME`.
@@ -731,12 +661,10 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SleepAsync(ObsWebSocket.Core.Protocol.Requests.SleepRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("Sleep", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SleepAsync(ObsWebSocket.Core.Protocol.Requests.SleepRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("Sleep", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -758,12 +686,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputListResponseData> GetInputListAsync(ObsWebSocket.Core.Protocol.Requests.GetInputListRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputListResponseData>("GetInputList", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputListResponseData> GetInputListAsync(ObsWebSocket.Core.Protocol.Requests.GetInputListRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputListResponseData>(ObsRequest.Create("GetInputList", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets an array of all available input kinds in OBS.
@@ -777,12 +703,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputKindListResponseData> GetInputKindListAsync(ObsWebSocket.Core.Protocol.Requests.GetInputKindListRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputKindListResponseData>("GetInputKindList", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputKindListResponseData> GetInputKindListAsync(ObsWebSocket.Core.Protocol.Requests.GetInputKindListRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputKindListResponseData>(ObsRequest.Create("GetInputKindList", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the names of all special inputs.
@@ -795,12 +719,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSpecialInputsResponseData> GetSpecialInputsAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSpecialInputsResponseData>("GetSpecialInputs", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSpecialInputsResponseData> GetSpecialInputsAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSpecialInputsResponseData>(new ObsRequest("GetSpecialInputs"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Creates a new input, adding it as a scene item to the specified scene.
@@ -814,12 +736,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.CreateInputResponseData> CreateInputAsync(ObsWebSocket.Core.Protocol.Requests.CreateInputRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.CreateInputResponseData>("CreateInput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.CreateInputResponseData> CreateInputAsync(ObsWebSocket.Core.Protocol.Requests.CreateInputRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.CreateInputResponseData>(ObsRequest.Create("CreateInput", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Removes an existing input.
@@ -835,12 +755,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task RemoveInputAsync(ObsWebSocket.Core.Protocol.Requests.RemoveInputRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("RemoveInput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task RemoveInputAsync(ObsWebSocket.Core.Protocol.Requests.RemoveInputRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("RemoveInput", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the name of an input (rename).
@@ -854,12 +772,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputNameAsync(ObsWebSocket.Core.Protocol.Requests.SetInputNameRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputNameAsync(ObsWebSocket.Core.Protocol.Requests.SetInputNameRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputName", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the default settings for an input kind.
@@ -873,12 +789,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputDefaultSettingsResponseData> GetInputDefaultSettingsAsync(ObsWebSocket.Core.Protocol.Requests.GetInputDefaultSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputDefaultSettingsResponseData>("GetInputDefaultSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputDefaultSettingsResponseData> GetInputDefaultSettingsAsync(ObsWebSocket.Core.Protocol.Requests.GetInputDefaultSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputDefaultSettingsResponseData>(ObsRequest.Create("GetInputDefaultSettings", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the settings of an input.
@@ -894,12 +808,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputSettingsResponseData> GetInputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.GetInputSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputSettingsResponseData>("GetInputSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputSettingsResponseData> GetInputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.GetInputSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputSettingsResponseData>(ObsRequest.Create("GetInputSettings", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the settings of an input.
@@ -913,12 +825,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetInputSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetInputSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputSettings", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the audio mute state of an input.
@@ -932,12 +842,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputMuteResponseData> GetInputMuteAsync(ObsWebSocket.Core.Protocol.Requests.GetInputMuteRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputMuteResponseData>("GetInputMute", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputMuteResponseData> GetInputMuteAsync(ObsWebSocket.Core.Protocol.Requests.GetInputMuteRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputMuteResponseData>(ObsRequest.Create("GetInputMute", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the audio mute state of an input.
@@ -951,12 +859,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputMuteAsync(ObsWebSocket.Core.Protocol.Requests.SetInputMuteRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputMute", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputMuteAsync(ObsWebSocket.Core.Protocol.Requests.SetInputMuteRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputMute", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Toggles the audio mute state of an input.
@@ -970,12 +876,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.ToggleInputMuteResponseData> ToggleInputMuteAsync(ObsWebSocket.Core.Protocol.Requests.ToggleInputMuteRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.ToggleInputMuteResponseData>("ToggleInputMute", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.ToggleInputMuteResponseData> ToggleInputMuteAsync(ObsWebSocket.Core.Protocol.Requests.ToggleInputMuteRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.ToggleInputMuteResponseData>(ObsRequest.Create("ToggleInputMute", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the current volume setting of an input.
@@ -989,12 +893,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputVolumeResponseData> GetInputVolumeAsync(ObsWebSocket.Core.Protocol.Requests.GetInputVolumeRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputVolumeResponseData>("GetInputVolume", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputVolumeResponseData> GetInputVolumeAsync(ObsWebSocket.Core.Protocol.Requests.GetInputVolumeRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputVolumeResponseData>(ObsRequest.Create("GetInputVolume", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the volume setting of an input.
@@ -1008,12 +910,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputVolumeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputVolumeRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputVolume", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputVolumeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputVolumeRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputVolume", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the audio balance of an input.
@@ -1027,12 +927,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioBalanceResponseData> GetInputAudioBalanceAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioBalanceRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioBalanceResponseData>("GetInputAudioBalance", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioBalanceResponseData> GetInputAudioBalanceAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioBalanceRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioBalanceResponseData>(ObsRequest.Create("GetInputAudioBalance", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the audio balance of an input.
@@ -1046,12 +944,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputAudioBalanceAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioBalanceRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputAudioBalance", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputAudioBalanceAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioBalanceRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputAudioBalance", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the audio sync offset of an input.
@@ -1067,12 +963,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioSyncOffsetResponseData> GetInputAudioSyncOffsetAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioSyncOffsetRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioSyncOffsetResponseData>("GetInputAudioSyncOffset", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioSyncOffsetResponseData> GetInputAudioSyncOffsetAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioSyncOffsetRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioSyncOffsetResponseData>(ObsRequest.Create("GetInputAudioSyncOffset", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the audio sync offset of an input.
@@ -1086,12 +980,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputAudioSyncOffsetAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioSyncOffsetRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputAudioSyncOffset", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputAudioSyncOffsetAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioSyncOffsetRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputAudioSyncOffset", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the audio monitor type of an input.
@@ -1114,13 +1006,11 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>⚠️ This request is deprecated!</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     [Obsolete("Request 'GetInputAudioMonitorType' is deprecated.")]
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData> GetInputAudioMonitorTypeAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorTypeRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData>("GetInputAudioMonitorType", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData> GetInputAudioMonitorTypeAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorTypeRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorTypeResponseData>(ObsRequest.Create("GetInputAudioMonitorType", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the audio monitor type of an input.
@@ -1137,13 +1027,11 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>⚠️ This request is deprecated!</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
     [Obsolete("Request 'SetInputAudioMonitorType' is deprecated.")]
-    public async Task SetInputAudioMonitorTypeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorTypeRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputAudioMonitorType", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputAudioMonitorTypeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorTypeRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputAudioMonitorType", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the audio monitor enabled status of an input.
@@ -1157,12 +1045,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.8.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData> GetInputAudioMonitorEnabledAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorEnabledRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData>("GetInputAudioMonitorEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData> GetInputAudioMonitorEnabledAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioMonitorEnabledRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioMonitorEnabledResponseData>(ObsRequest.Create("GetInputAudioMonitorEnabled", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the audio monitor enabled status of an input.
@@ -1176,12 +1062,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.8.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputAudioMonitorEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorEnabledRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputAudioMonitorEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputAudioMonitorEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioMonitorEnabledRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputAudioMonitorEnabled", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the enable state of all audio tracks of an input.
@@ -1195,12 +1079,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioTracksResponseData> GetInputAudioTracksAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioTracksRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioTracksResponseData>("GetInputAudioTracks", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputAudioTracksResponseData> GetInputAudioTracksAsync(ObsWebSocket.Core.Protocol.Requests.GetInputAudioTracksRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputAudioTracksResponseData>(ObsRequest.Create("GetInputAudioTracks", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the enable state of audio tracks of an input.
@@ -1214,12 +1096,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputAudioTracksAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioTracksRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputAudioTracks", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputAudioTracksAsync(ObsWebSocket.Core.Protocol.Requests.SetInputAudioTracksRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputAudioTracks", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the deinterlace mode of an input.
@@ -1247,12 +1127,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.6.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceModeResponseData> GetInputDeinterlaceModeAsync(ObsWebSocket.Core.Protocol.Requests.GetInputDeinterlaceModeRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceModeResponseData>("GetInputDeinterlaceMode", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceModeResponseData> GetInputDeinterlaceModeAsync(ObsWebSocket.Core.Protocol.Requests.GetInputDeinterlaceModeRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceModeResponseData>(ObsRequest.Create("GetInputDeinterlaceMode", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the deinterlace mode of an input.
@@ -1268,12 +1146,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.6.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputDeinterlaceModeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputDeinterlaceModeRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputDeinterlaceMode", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputDeinterlaceModeAsync(ObsWebSocket.Core.Protocol.Requests.SetInputDeinterlaceModeRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputDeinterlaceMode", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the deinterlace field order of an input.
@@ -1294,12 +1170,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.6.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceFieldOrderResponseData> GetInputDeinterlaceFieldOrderAsync(ObsWebSocket.Core.Protocol.Requests.GetInputDeinterlaceFieldOrderRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceFieldOrderResponseData>("GetInputDeinterlaceFieldOrder", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceFieldOrderResponseData> GetInputDeinterlaceFieldOrderAsync(ObsWebSocket.Core.Protocol.Requests.GetInputDeinterlaceFieldOrderRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputDeinterlaceFieldOrderResponseData>(ObsRequest.Create("GetInputDeinterlaceFieldOrder", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the deinterlace field order of an input.
@@ -1315,12 +1189,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.6.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetInputDeinterlaceFieldOrderAsync(ObsWebSocket.Core.Protocol.Requests.SetInputDeinterlaceFieldOrderRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetInputDeinterlaceFieldOrder", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetInputDeinterlaceFieldOrderAsync(ObsWebSocket.Core.Protocol.Requests.SetInputDeinterlaceFieldOrderRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetInputDeinterlaceFieldOrder", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the items of a list property from an input&apos;s properties.
@@ -1336,12 +1208,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetInputPropertiesListPropertyItemsResponseData> GetInputPropertiesListPropertyItemsAsync(ObsWebSocket.Core.Protocol.Requests.GetInputPropertiesListPropertyItemsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetInputPropertiesListPropertyItemsResponseData>("GetInputPropertiesListPropertyItems", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetInputPropertiesListPropertyItemsResponseData> GetInputPropertiesListPropertyItemsAsync(ObsWebSocket.Core.Protocol.Requests.GetInputPropertiesListPropertyItemsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetInputPropertiesListPropertyItemsResponseData>(ObsRequest.Create("GetInputPropertiesListPropertyItems", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Presses a button in the properties of an input.
@@ -1361,12 +1231,10 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task PressInputPropertiesButtonAsync(ObsWebSocket.Core.Protocol.Requests.PressInputPropertiesButtonRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("PressInputPropertiesButton", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task PressInputPropertiesButtonAsync(ObsWebSocket.Core.Protocol.Requests.PressInputPropertiesButtonRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("PressInputPropertiesButton", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -1399,12 +1267,10 @@ public readonly partial struct MediaInputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetMediaInputStatusResponseData> GetMediaInputStatusAsync(ObsWebSocket.Core.Protocol.Requests.GetMediaInputStatusRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetMediaInputStatusResponseData>("GetMediaInputStatus", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetMediaInputStatusResponseData> GetMediaInputStatusAsync(ObsWebSocket.Core.Protocol.Requests.GetMediaInputStatusRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetMediaInputStatusResponseData>(ObsRequest.Create("GetMediaInputStatus", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the cursor position of a media input.
@@ -1420,12 +1286,10 @@ public readonly partial struct MediaInputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetMediaInputCursorAsync(ObsWebSocket.Core.Protocol.Requests.SetMediaInputCursorRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetMediaInputCursor", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetMediaInputCursorAsync(ObsWebSocket.Core.Protocol.Requests.SetMediaInputCursorRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetMediaInputCursor", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Offsets the current cursor position of a media input by the specified value.
@@ -1441,12 +1305,10 @@ public readonly partial struct MediaInputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task OffsetMediaInputCursorAsync(ObsWebSocket.Core.Protocol.Requests.OffsetMediaInputCursorRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("OffsetMediaInputCursor", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task OffsetMediaInputCursorAsync(ObsWebSocket.Core.Protocol.Requests.OffsetMediaInputCursorRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("OffsetMediaInputCursor", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Triggers an action on a media input.
@@ -1460,12 +1322,10 @@ public readonly partial struct MediaInputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task TriggerMediaInputActionAsync(ObsWebSocket.Core.Protocol.Requests.TriggerMediaInputActionRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("TriggerMediaInputAction", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task TriggerMediaInputActionAsync(ObsWebSocket.Core.Protocol.Requests.TriggerMediaInputActionRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("TriggerMediaInputAction", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -1486,12 +1346,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetVirtualCamStatusResponseData> GetVirtualCamStatusAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetVirtualCamStatusResponseData>("GetVirtualCamStatus", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetVirtualCamStatusResponseData> GetVirtualCamStatusAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetVirtualCamStatusResponseData>(new ObsRequest("GetVirtualCamStatus"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Toggles the state of the virtualcam output.
@@ -1504,12 +1362,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.ToggleVirtualCamResponseData> ToggleVirtualCamAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.ToggleVirtualCamResponseData>("ToggleVirtualCam", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.ToggleVirtualCamResponseData> ToggleVirtualCamAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.ToggleVirtualCamResponseData>(new ObsRequest("ToggleVirtualCam"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Starts the virtualcam output.
@@ -1522,12 +1378,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task StartVirtualCamAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("StartVirtualCam", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task StartVirtualCamAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("StartVirtualCam"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Stops the virtualcam output.
@@ -1540,12 +1394,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task StopVirtualCamAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("StopVirtualCam", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task StopVirtualCamAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("StopVirtualCam"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the status of the replay buffer output.
@@ -1558,12 +1410,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetReplayBufferStatusResponseData> GetReplayBufferStatusAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetReplayBufferStatusResponseData>("GetReplayBufferStatus", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetReplayBufferStatusResponseData> GetReplayBufferStatusAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetReplayBufferStatusResponseData>(new ObsRequest("GetReplayBufferStatus"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Toggles the state of the replay buffer output.
@@ -1576,12 +1426,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.ToggleReplayBufferResponseData> ToggleReplayBufferAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.ToggleReplayBufferResponseData>("ToggleReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.ToggleReplayBufferResponseData> ToggleReplayBufferAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.ToggleReplayBufferResponseData>(new ObsRequest("ToggleReplayBuffer"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Starts the replay buffer output.
@@ -1594,12 +1442,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task StartReplayBufferAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("StartReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task StartReplayBufferAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("StartReplayBuffer"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Stops the replay buffer output.
@@ -1612,12 +1458,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task StopReplayBufferAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("StopReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task StopReplayBufferAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("StopReplayBuffer"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Saves the contents of the replay buffer output.
@@ -1630,12 +1474,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SaveReplayBufferAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SaveReplayBuffer", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SaveReplayBufferAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("SaveReplayBuffer"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the filename of the last replay buffer save file.
@@ -1648,12 +1490,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetLastReplayBufferReplayResponseData> GetLastReplayBufferReplayAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetLastReplayBufferReplayResponseData>("GetLastReplayBufferReplay", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetLastReplayBufferReplayResponseData> GetLastReplayBufferReplayAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetLastReplayBufferReplayResponseData>(new ObsRequest("GetLastReplayBufferReplay"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the list of available outputs.
@@ -1666,12 +1506,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetOutputListResponseData> GetOutputListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetOutputListResponseData>("GetOutputList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetOutputListResponseData> GetOutputListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetOutputListResponseData>(new ObsRequest("GetOutputList"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the status of an output.
@@ -1685,12 +1523,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetOutputStatusResponseData> GetOutputStatusAsync(ObsWebSocket.Core.Protocol.Requests.GetOutputStatusRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetOutputStatusResponseData>("GetOutputStatus", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetOutputStatusResponseData> GetOutputStatusAsync(ObsWebSocket.Core.Protocol.Requests.GetOutputStatusRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetOutputStatusResponseData>(ObsRequest.Create("GetOutputStatus", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Toggles the status of an output.
@@ -1704,12 +1540,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.ToggleOutputResponseData> ToggleOutputAsync(ObsWebSocket.Core.Protocol.Requests.ToggleOutputRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.ToggleOutputResponseData>("ToggleOutput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.ToggleOutputResponseData> ToggleOutputAsync(ObsWebSocket.Core.Protocol.Requests.ToggleOutputRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.ToggleOutputResponseData>(ObsRequest.Create("ToggleOutput", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Starts an output.
@@ -1723,12 +1557,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task StartOutputAsync(ObsWebSocket.Core.Protocol.Requests.StartOutputRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("StartOutput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task StartOutputAsync(ObsWebSocket.Core.Protocol.Requests.StartOutputRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("StartOutput", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Stops an output.
@@ -1742,12 +1574,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task StopOutputAsync(ObsWebSocket.Core.Protocol.Requests.StopOutputRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("StopOutput", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task StopOutputAsync(ObsWebSocket.Core.Protocol.Requests.StopOutputRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("StopOutput", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the settings of an output.
@@ -1761,12 +1591,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetOutputSettingsResponseData> GetOutputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.GetOutputSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetOutputSettingsResponseData>("GetOutputSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetOutputSettingsResponseData> GetOutputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.GetOutputSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetOutputSettingsResponseData>(ObsRequest.Create("GetOutputSettings", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the settings of an output.
@@ -1780,12 +1608,10 @@ public readonly partial struct OutputsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetOutputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetOutputSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetOutputSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetOutputSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetOutputSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetOutputSettings", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -1806,12 +1632,10 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetRecordStatusResponseData> GetRecordStatusAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetRecordStatusResponseData>("GetRecordStatus", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetRecordStatusResponseData> GetRecordStatusAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetRecordStatusResponseData>(new ObsRequest("GetRecordStatus"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Toggles the status of the record output.
@@ -1824,12 +1648,10 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.ToggleRecordResponseData> ToggleRecordAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.ToggleRecordResponseData>("ToggleRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.ToggleRecordResponseData> ToggleRecordAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.ToggleRecordResponseData>(new ObsRequest("ToggleRecord"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Starts the record output.
@@ -1842,12 +1664,10 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task StartRecordAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("StartRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task StartRecordAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("StartRecord"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Stops the record output.
@@ -1860,12 +1680,10 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.StopRecordResponseData> StopRecordAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.StopRecordResponseData>("StopRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.StopRecordResponseData> StopRecordAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.StopRecordResponseData>(new ObsRequest("StopRecord"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Toggles pause on the record output.
@@ -1878,12 +1696,10 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData> ToggleRecordPauseAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData>("ToggleRecordPause", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData> ToggleRecordPauseAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.ToggleRecordPauseResponseData>(new ObsRequest("ToggleRecordPause"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Pauses the record output.
@@ -1896,12 +1712,10 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task PauseRecordAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("PauseRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task PauseRecordAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("PauseRecord"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Resumes the record output.
@@ -1914,12 +1728,10 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task ResumeRecordAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("ResumeRecord", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task ResumeRecordAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("ResumeRecord"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Splits the current file being recorded into a new file.
@@ -1932,12 +1744,10 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.5.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SplitRecordFileAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SplitRecordFile", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SplitRecordFileAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("SplitRecordFile"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Adds a new chapter marker to the file currently being recorded.
@@ -1953,12 +1763,10 @@ public readonly partial struct RecordGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.5.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task CreateRecordChapterAsync(ObsWebSocket.Core.Protocol.Requests.CreateRecordChapterRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("CreateRecordChapter", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task CreateRecordChapterAsync(ObsWebSocket.Core.Protocol.Requests.CreateRecordChapterRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("CreateRecordChapter", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -1982,12 +1790,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemListResponseData> GetSceneItemListAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemListRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemListResponseData>("GetSceneItemList", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemListResponseData> GetSceneItemListAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemListRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemListResponseData>(ObsRequest.Create("GetSceneItemList", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Basically GetSceneItemList, but for groups.
@@ -2005,12 +1811,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetGroupSceneItemListResponseData> GetGroupSceneItemListAsync(ObsWebSocket.Core.Protocol.Requests.GetGroupSceneItemListRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetGroupSceneItemListResponseData>("GetGroupSceneItemList", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetGroupSceneItemListResponseData> GetGroupSceneItemListAsync(ObsWebSocket.Core.Protocol.Requests.GetGroupSceneItemListRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetGroupSceneItemListResponseData>(ObsRequest.Create("GetGroupSceneItemList", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Searches a scene for a source, and returns its id.
@@ -2026,12 +1830,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIdResponseData> GetSceneItemIdAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemIdRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIdResponseData>("GetSceneItemId", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIdResponseData> GetSceneItemIdAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemIdRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIdResponseData>(ObsRequest.Create("GetSceneItemId", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the source associated with a scene item.
@@ -2045,12 +1847,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.4.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemSourceResponseData> GetSceneItemSourceAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemSourceRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemSourceResponseData>("GetSceneItemSource", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemSourceResponseData> GetSceneItemSourceAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemSourceRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemSourceResponseData>(ObsRequest.Create("GetSceneItemSource", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Creates a new scene item using a source.
@@ -2066,12 +1866,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.CreateSceneItemResponseData> CreateSceneItemAsync(ObsWebSocket.Core.Protocol.Requests.CreateSceneItemRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.CreateSceneItemResponseData>("CreateSceneItem", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.CreateSceneItemResponseData> CreateSceneItemAsync(ObsWebSocket.Core.Protocol.Requests.CreateSceneItemRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.CreateSceneItemResponseData>(ObsRequest.Create("CreateSceneItem", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Removes a scene item from a scene.
@@ -2087,12 +1885,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task RemoveSceneItemAsync(ObsWebSocket.Core.Protocol.Requests.RemoveSceneItemRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("RemoveSceneItem", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task RemoveSceneItemAsync(ObsWebSocket.Core.Protocol.Requests.RemoveSceneItemRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("RemoveSceneItem", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Duplicates a scene item, copying all transform and crop info.
@@ -2108,12 +1904,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.DuplicateSceneItemResponseData> DuplicateSceneItemAsync(ObsWebSocket.Core.Protocol.Requests.DuplicateSceneItemRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.DuplicateSceneItemResponseData>("DuplicateSceneItem", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.DuplicateSceneItemResponseData> DuplicateSceneItemAsync(ObsWebSocket.Core.Protocol.Requests.DuplicateSceneItemRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.DuplicateSceneItemResponseData>(ObsRequest.Create("DuplicateSceneItem", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the transform and crop info of a scene item.
@@ -2129,12 +1923,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemTransformResponseData> GetSceneItemTransformAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemTransformRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemTransformResponseData>("GetSceneItemTransform", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemTransformResponseData> GetSceneItemTransformAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemTransformRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemTransformResponseData>(ObsRequest.Create("GetSceneItemTransform", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the transform and crop info of a scene item.
@@ -2148,12 +1940,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSceneItemTransformAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemTransformRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSceneItemTransform", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSceneItemTransformAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemTransformRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSceneItemTransform", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the enable state of a scene item.
@@ -2169,12 +1959,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemEnabledResponseData> GetSceneItemEnabledAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemEnabledRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemEnabledResponseData>("GetSceneItemEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemEnabledResponseData> GetSceneItemEnabledAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemEnabledRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemEnabledResponseData>(ObsRequest.Create("GetSceneItemEnabled", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the enable state of a scene item.
@@ -2190,12 +1978,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSceneItemEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemEnabledRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSceneItemEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSceneItemEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemEnabledRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSceneItemEnabled", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the lock state of a scene item.
@@ -2211,12 +1997,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemLockedResponseData> GetSceneItemLockedAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemLockedRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemLockedResponseData>("GetSceneItemLocked", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemLockedResponseData> GetSceneItemLockedAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemLockedRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemLockedResponseData>(ObsRequest.Create("GetSceneItemLocked", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the lock state of a scene item.
@@ -2232,12 +2016,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSceneItemLockedAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemLockedRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSceneItemLocked", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSceneItemLockedAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemLockedRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSceneItemLocked", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the index position of a scene item in a scene.
@@ -2255,12 +2037,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIndexResponseData> GetSceneItemIndexAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemIndexRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIndexResponseData>("GetSceneItemIndex", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIndexResponseData> GetSceneItemIndexAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemIndexRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemIndexResponseData>(ObsRequest.Create("GetSceneItemIndex", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the index position of a scene item in a scene.
@@ -2276,12 +2056,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSceneItemIndexAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemIndexRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSceneItemIndex", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSceneItemIndexAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemIndexRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSceneItemIndex", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the blend mode of a scene item.
@@ -2307,12 +2085,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendModeResponseData> GetSceneItemBlendModeAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendModeRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendModeResponseData>("GetSceneItemBlendMode", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendModeResponseData> GetSceneItemBlendModeAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendModeRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendModeResponseData>(ObsRequest.Create("GetSceneItemBlendMode", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the blend mode of a scene item.
@@ -2328,12 +2104,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSceneItemBlendModeAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendModeRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSceneItemBlendMode", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSceneItemBlendModeAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendModeRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSceneItemBlendMode", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the blend method of a scene item.
@@ -2354,12 +2128,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.8.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData> GetSceneItemBlendMethodAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendMethodRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData>("GetSceneItemBlendMethod", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData> GetSceneItemBlendMethodAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneItemBlendMethodRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneItemBlendMethodResponseData>(ObsRequest.Create("GetSceneItemBlendMethod", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the blend method of a scene item.
@@ -2375,12 +2147,10 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.8.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSceneItemBlendMethodAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendMethodRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSceneItemBlendMethod", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSceneItemBlendMethodAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneItemBlendMethodRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSceneItemBlendMethod", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -2402,12 +2172,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneListResponseData> GetSceneListAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneListRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneListResponseData>("GetSceneList", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneListResponseData> GetSceneListAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneListRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneListResponseData>(ObsRequest.Create("GetSceneList", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets an array of all groups in OBS.
@@ -2422,12 +2190,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetGroupListResponseData> GetGroupListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetGroupListResponseData>("GetGroupList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetGroupListResponseData> GetGroupListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetGroupListResponseData>(new ObsRequest("GetGroupList"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the current program scene.
@@ -2444,12 +2210,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetCurrentProgramSceneResponseData> GetCurrentProgramSceneAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetCurrentProgramSceneResponseData>("GetCurrentProgramScene", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetCurrentProgramSceneResponseData> GetCurrentProgramSceneAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetCurrentProgramSceneResponseData>(new ObsRequest("GetCurrentProgramScene"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the current program scene.
@@ -2463,12 +2227,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetCurrentProgramSceneAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentProgramSceneRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetCurrentProgramScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetCurrentProgramSceneAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentProgramSceneRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetCurrentProgramScene", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the current preview scene.
@@ -2485,12 +2247,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetCurrentPreviewSceneResponseData> GetCurrentPreviewSceneAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetCurrentPreviewSceneResponseData>("GetCurrentPreviewScene", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetCurrentPreviewSceneResponseData> GetCurrentPreviewSceneAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetCurrentPreviewSceneResponseData>(new ObsRequest("GetCurrentPreviewScene"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the current preview scene.
@@ -2506,12 +2266,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetCurrentPreviewSceneAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentPreviewSceneRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetCurrentPreviewScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetCurrentPreviewSceneAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentPreviewSceneRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetCurrentPreviewScene", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Creates a new scene in OBS.
@@ -2525,12 +2283,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.CreateSceneResponseData> CreateSceneAsync(ObsWebSocket.Core.Protocol.Requests.CreateSceneRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.CreateSceneResponseData>("CreateScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.CreateSceneResponseData> CreateSceneAsync(ObsWebSocket.Core.Protocol.Requests.CreateSceneRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.CreateSceneResponseData>(ObsRequest.Create("CreateScene", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Removes a scene from OBS.
@@ -2544,12 +2300,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task RemoveSceneAsync(ObsWebSocket.Core.Protocol.Requests.RemoveSceneRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("RemoveScene", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task RemoveSceneAsync(ObsWebSocket.Core.Protocol.Requests.RemoveSceneRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("RemoveScene", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the name of a scene (rename).
@@ -2563,12 +2317,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSceneNameAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneNameRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSceneName", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSceneNameAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneNameRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSceneName", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the scene transition overridden for a scene.
@@ -2584,12 +2336,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneSceneTransitionOverrideResponseData> GetSceneSceneTransitionOverrideAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneSceneTransitionOverrideRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneSceneTransitionOverrideResponseData>("GetSceneSceneTransitionOverride", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneSceneTransitionOverrideResponseData> GetSceneSceneTransitionOverrideAsync(ObsWebSocket.Core.Protocol.Requests.GetSceneSceneTransitionOverrideRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneSceneTransitionOverrideResponseData>(ObsRequest.Create("GetSceneSceneTransitionOverride", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the scene transition overridden for a scene.
@@ -2603,12 +2353,10 @@ public readonly partial struct ScenesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetSceneSceneTransitionOverrideAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneSceneTransitionOverrideRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetSceneSceneTransitionOverride", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetSceneSceneTransitionOverrideAsync(ObsWebSocket.Core.Protocol.Requests.SetSceneSceneTransitionOverrideRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetSceneSceneTransitionOverride", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -2632,12 +2380,10 @@ public readonly partial struct SourcesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSourceActiveResponseData> GetSourceActiveAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceActiveRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceActiveResponseData>("GetSourceActive", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSourceActiveResponseData> GetSourceActiveAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceActiveRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceActiveResponseData>(ObsRequest.Create("GetSourceActive", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets a Base64-encoded screenshot of a source.
@@ -2656,12 +2402,10 @@ public readonly partial struct SourcesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSourceScreenshotResponseData> GetSourceScreenshotAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceScreenshotRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceScreenshotResponseData>("GetSourceScreenshot", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSourceScreenshotResponseData> GetSourceScreenshotAsync(ObsWebSocket.Core.Protocol.Requests.GetSourceScreenshotRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSourceScreenshotResponseData>(ObsRequest.Create("GetSourceScreenshot", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Saves a screenshot of a source to the filesystem.
@@ -2680,12 +2424,10 @@ public readonly partial struct SourcesGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SaveSourceScreenshotAsync(ObsWebSocket.Core.Protocol.Requests.SaveSourceScreenshotRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SaveSourceScreenshot", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SaveSourceScreenshotAsync(ObsWebSocket.Core.Protocol.Requests.SaveSourceScreenshotRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SaveSourceScreenshot", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -2706,12 +2448,10 @@ public readonly partial struct StreamGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetStreamStatusResponseData> GetStreamStatusAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetStreamStatusResponseData>("GetStreamStatus", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetStreamStatusResponseData> GetStreamStatusAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetStreamStatusResponseData>(new ObsRequest("GetStreamStatus"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Toggles the status of the stream output.
@@ -2724,12 +2464,10 @@ public readonly partial struct StreamGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.ToggleStreamResponseData> ToggleStreamAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.ToggleStreamResponseData>("ToggleStream", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.ToggleStreamResponseData> ToggleStreamAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.ToggleStreamResponseData>(new ObsRequest("ToggleStream"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Starts the stream output.
@@ -2742,12 +2480,10 @@ public readonly partial struct StreamGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task StartStreamAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("StartStream", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task StartStreamAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("StartStream"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Stops the stream output.
@@ -2760,12 +2496,10 @@ public readonly partial struct StreamGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task StopStreamAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("StopStream", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task StopStreamAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("StopStream"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sends CEA-608 caption text over the stream output.
@@ -2779,12 +2513,10 @@ public readonly partial struct StreamGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SendStreamCaptionAsync(ObsWebSocket.Core.Protocol.Requests.SendStreamCaptionRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SendStreamCaption", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SendStreamCaptionAsync(ObsWebSocket.Core.Protocol.Requests.SendStreamCaptionRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SendStreamCaption", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -2807,12 +2539,10 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetTransitionKindListResponseData> GetTransitionKindListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetTransitionKindListResponseData>("GetTransitionKindList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetTransitionKindListResponseData> GetTransitionKindListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetTransitionKindListResponseData>(new ObsRequest("GetTransitionKindList"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets an array of all scene transitions in OBS.
@@ -2825,12 +2555,10 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetSceneTransitionListResponseData> GetSceneTransitionListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneTransitionListResponseData>("GetSceneTransitionList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetSceneTransitionListResponseData> GetSceneTransitionListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetSceneTransitionListResponseData>(new ObsRequest("GetSceneTransitionList"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets information about the current scene transition.
@@ -2843,12 +2571,10 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionResponseData> GetCurrentSceneTransitionAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionResponseData>("GetCurrentSceneTransition", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionResponseData> GetCurrentSceneTransitionAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionResponseData>(new ObsRequest("GetCurrentSceneTransition"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the current scene transition.
@@ -2864,12 +2590,10 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetCurrentSceneTransitionAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetCurrentSceneTransition", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetCurrentSceneTransitionAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetCurrentSceneTransition", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the duration of the current scene transition, if it is not fixed.
@@ -2883,12 +2607,10 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetCurrentSceneTransitionDurationAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionDurationRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetCurrentSceneTransitionDuration", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetCurrentSceneTransitionDurationAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionDurationRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetCurrentSceneTransitionDuration", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the settings of the current scene transition.
@@ -2902,12 +2624,10 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetCurrentSceneTransitionSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionSettingsRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetCurrentSceneTransitionSettings", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetCurrentSceneTransitionSettingsAsync(ObsWebSocket.Core.Protocol.Requests.SetCurrentSceneTransitionSettingsRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetCurrentSceneTransitionSettings", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets the cursor position of the current scene transition.
@@ -2922,12 +2642,10 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionCursorResponseData> GetCurrentSceneTransitionCursorAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionCursorResponseData>("GetCurrentSceneTransitionCursor", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionCursorResponseData> GetCurrentSceneTransitionCursorAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetCurrentSceneTransitionCursorResponseData>(new ObsRequest("GetCurrentSceneTransitionCursor"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Triggers the current scene transition. Same functionality as the `Transition` button in studio mode.
@@ -2940,12 +2658,10 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task TriggerStudioModeTransitionAsync(CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("TriggerStudioModeTransition", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task TriggerStudioModeTransitionAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync(new ObsRequest("TriggerStudioModeTransition"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Sets the position of the TBar.
@@ -2961,12 +2677,10 @@ public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetTBarPositionAsync(ObsWebSocket.Core.Protocol.Requests.SetTBarPositionRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetTBarPosition", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetTBarPositionAsync(ObsWebSocket.Core.Protocol.Requests.SetTBarPositionRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetTBarPosition", requestData), cancellationToken: cancellationToken);
 
 }
 
@@ -2987,12 +2701,10 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetStudioModeEnabledResponseData> GetStudioModeEnabledAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetStudioModeEnabledResponseData>("GetStudioModeEnabled", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetStudioModeEnabledResponseData> GetStudioModeEnabledAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetStudioModeEnabledResponseData>(new ObsRequest("GetStudioModeEnabled"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Enables or disables studio mode
@@ -3006,12 +2718,10 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task SetStudioModeEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetStudioModeEnabledRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("SetStudioModeEnabled", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task SetStudioModeEnabledAsync(ObsWebSocket.Core.Protocol.Requests.SetStudioModeEnabledRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("SetStudioModeEnabled", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Opens the properties dialog of an input.
@@ -3025,12 +2735,10 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task OpenInputPropertiesDialogAsync(ObsWebSocket.Core.Protocol.Requests.OpenInputPropertiesDialogRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("OpenInputPropertiesDialog", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task OpenInputPropertiesDialogAsync(ObsWebSocket.Core.Protocol.Requests.OpenInputPropertiesDialogRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("OpenInputPropertiesDialog", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Opens the filters dialog of an input.
@@ -3044,12 +2752,10 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task OpenInputFiltersDialogAsync(ObsWebSocket.Core.Protocol.Requests.OpenInputFiltersDialogRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("OpenInputFiltersDialog", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task OpenInputFiltersDialogAsync(ObsWebSocket.Core.Protocol.Requests.OpenInputFiltersDialogRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("OpenInputFiltersDialog", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Opens the interact dialog of an input.
@@ -3063,12 +2769,10 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task OpenInputInteractDialogAsync(ObsWebSocket.Core.Protocol.Requests.OpenInputInteractDialogRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("OpenInputInteractDialog", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task OpenInputInteractDialogAsync(ObsWebSocket.Core.Protocol.Requests.OpenInputInteractDialogRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("OpenInputInteractDialog", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets a list of connected monitors and information about them.
@@ -3081,12 +2785,10 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task<ObsWebSocket.Core.Protocol.Responses.GetMonitorListResponseData> GetMonitorListAsync(CancellationToken cancellationToken = default)
-    {
-        return await client.CallRequiredAsync<ObsWebSocket.Core.Protocol.Responses.GetMonitorListResponseData>("GetMonitorList", null, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task<ObsWebSocket.Core.Protocol.Responses.GetMonitorListResponseData> GetMonitorListAsync(CancellationToken cancellationToken = default) =>
+        client.CallAsync<ObsWebSocket.Core.Protocol.Responses.GetMonitorListResponseData>(new ObsRequest("GetMonitorList"), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Opens a projector for a specific output video mix.
@@ -3108,12 +2810,10 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task OpenVideoMixProjectorAsync(ObsWebSocket.Core.Protocol.Requests.OpenVideoMixProjectorRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("OpenVideoMixProjector", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task OpenVideoMixProjectorAsync(ObsWebSocket.Core.Protocol.Requests.OpenVideoMixProjectorRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("OpenVideoMixProjector", requestData), cancellationToken: cancellationToken);
 
     /// <summary>
     /// Opens a projector for a source.
@@ -3129,12 +2829,10 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     /// <para>RPC Version: 1 | Initial OBS WebSocket Version: 5.0.0</para>
     /// Generated from obs-websocket protocol definition.</remarks>
     /// <exception cref="ObsWebSocketException">Thrown if the request fails on the OBS side.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the client is not connected.</exception>
+    /// <exception cref="ObsWebSocketNotConnectedException">Thrown if the client is not connected.</exception>
     /// <exception cref="OperationCanceledException">Thrown if cancelled.</exception>
-    public async Task OpenSourceProjectorAsync(ObsWebSocket.Core.Protocol.Requests.OpenSourceProjectorRequestData requestData, CancellationToken cancellationToken = default)
-    {
-        await client.CallAsync("OpenSourceProjector", requestData, cancellationToken: cancellationToken).ConfigureAwait(false);
-    }
+    public Task OpenSourceProjectorAsync(ObsWebSocket.Core.Protocol.Requests.OpenSourceProjectorRequestData requestData, CancellationToken cancellationToken = default) =>
+        client.CallAsync(ObsRequest.Create("OpenSourceProjector", requestData), cancellationToken: cancellationToken);
 
 }
 

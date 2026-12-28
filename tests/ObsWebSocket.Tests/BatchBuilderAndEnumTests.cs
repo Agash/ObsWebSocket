@@ -24,18 +24,20 @@ public sealed class ObsBatchBuilderTests
         );
         _ = builder.General.Sleep(new SleepRequestData(sleepMillis: 100));
 
-        List<BatchRequestItem> items = builder.Build();
+        IReadOnlyList<ObsRequest> items = builder;
 
         Assert.AreEqual(3, items.Count);
 
         Assert.AreEqual("GetVersion", items[0].RequestType);
-        Assert.IsNull(items[0].RequestData, "requests without fields carry no payload");
+        Assert.IsNull(items[0].Data, "requests without fields carry no payload");
 
         Assert.AreEqual("SetCurrentProgramScene", items[1].RequestType);
-        Assert.IsInstanceOfType<SetCurrentProgramSceneRequestData>(items[1].RequestData);
+        Assert.IsInstanceOfType<ProtocolRequestData<SetCurrentProgramSceneRequestData>>(
+            items[1].Data
+        );
 
         Assert.AreEqual("Sleep", items[2].RequestType);
-        Assert.IsInstanceOfType<SleepRequestData>(items[2].RequestData);
+        Assert.IsInstanceOfType<ProtocolRequestData<SleepRequestData>>(items[2].Data);
     }
 
     [TestMethod]
@@ -54,7 +56,7 @@ public sealed class ObsBatchBuilderTests
 
         CollectionAssert.AreEqual(
             new[] { "GetVersion", "GetStats", "GetSceneList" },
-            builder.Build().Select(i => i.RequestType).ToArray()
+            builder.Select(i => i.RequestType).ToArray()
         );
     }
 
@@ -83,24 +85,11 @@ public sealed class ObsBatchBuilderTests
         _ = builder.Add("GetStats");
         _ = builder.Add("SetInputSettings", doc.RootElement.Clone());
 
-        List<BatchRequestItem> items = builder.Build();
+        IReadOnlyList<ObsRequest> items = builder;
         Assert.AreEqual("GetStats", items[0].RequestType);
-        Assert.IsNull(items[0].RequestData);
+        Assert.IsNull(items[0].Data);
         Assert.AreEqual("SetInputSettings", items[1].RequestType);
-        Assert.IsInstanceOfType<JsonElement>(items[1].RequestData);
-    }
-
-    [TestMethod]
-    public void Build_CalledTwice_ReturnsIndependentCopies()
-    {
-        ObsBatchBuilder builder = new();
-        _ = builder.General.GetVersion();
-
-        List<BatchRequestItem> first = builder.Build();
-        _ = builder.General.GetStats();
-
-        Assert.AreEqual(1, first.Count, "an already-built list must not grow with the builder");
-        Assert.AreEqual(2, builder.Build().Count);
+        Assert.IsInstanceOfType<JsonRequestData>(items[1].Data);
     }
 
     [TestMethod]

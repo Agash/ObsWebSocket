@@ -12,74 +12,46 @@ internal static partial class ObsWebSocketClientLog
     [LoggerMessage(
         EventId = 1,
         Level = LogLevel.Debug,
-        Message = "Starting connection sequence for {Uri}..."
+        Message = "Connected to the server, subprotocol {SubProtocol}."
     )]
-    public static partial void LogStartingConnectionSequenceFor(this ILogger logger, Uri? uri);
+    public static partial void LogSocketOpened(this ILogger logger, string subProtocol);
 
     [LoggerMessage(
         EventId = 2,
-        Level = LogLevel.Information,
-        Message = "ConnectAsync initial connection confirmed successfully."
+        Level = LogLevel.Debug,
+        Message = "OBS greeted the client: version {ObsVersion}, RPC version {RpcVersion}."
     )]
-    public static partial void LogConnectasyncInitialConnectionConfirmedSuccessfully(
-        this ILogger logger
-    );
+    public static partial void LogGreeted(this ILogger logger, string obsVersion, int rpcVersion);
 
     [LoggerMessage(
         EventId = 3,
-        Level = LogLevel.Debug,
-        Message = "ConnectAsync failed to establish initial connection."
+        Level = LogLevel.Information,
+        Message = "Connected to OBS at {ServerUri}, RPC version {RpcVersion}."
     )]
-    public static partial void LogConnectasyncFailedToEstablishInitialConnection(
-        this ILogger logger,
-        Exception exception
-    );
+    public static partial void LogConnected(this ILogger logger, Uri serverUri, int rpcVersion);
 
     [LoggerMessage(
         EventId = 4,
-        Level = LogLevel.Debug,
-        Message = "Waiting for Identified after Reidentify (Timeout: {TimeoutMs}ms)..."
+        Level = LogLevel.Information,
+        Message = "Disconnected from OBS: {Reason}"
     )]
-    public static partial void LogWaitingForIdentifiedAfterReidentifyTimeoutMs(
-        this ILogger logger,
-        int timeoutMs
-    );
+    public static partial void LogDisconnected(this ILogger logger, string reason);
 
     [LoggerMessage(
         EventId = 5,
         Level = LogLevel.Information,
-        Message = "Re-identification successful. RPC Version: {RpcVersion}"
+        Message = "Attempt {Attempt} of {MaxAttempts} to connect starts in {Delay}."
     )]
-    public static partial void LogReIdentificationSuccessfulRpcVersion(
+    public static partial void LogReconnecting(
         this ILogger logger,
-        int rpcVersion
-    );
-
-    [LoggerMessage(EventId = 6, Level = LogLevel.Error, Message = "ReidentifyAsync failed.")]
-    public static partial void LogReidentifyasyncFailed(this ILogger logger, Exception exception);
-
-    [LoggerMessage(
-        EventId = 7,
-        Level = LogLevel.Warning,
-        Message = "ReidentifyAsync canceled due to client shutdown."
-    )]
-    public static partial void LogReidentifyasyncCanceledDueToClientShutdown(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 8,
-        Level = LogLevel.Debug,
-        Message = "Waiting for Response {RequestId} ({RequestType}, Timeout: {TimeoutMs}ms)..."
-    )]
-    public static partial void LogWaitingForResponseTimeoutMs(
-        this ILogger logger,
-        string requestId,
-        string requestType,
-        int timeoutMs
+        int attempt,
+        string maxAttempts,
+        TimeSpan delay
     );
 
     [LoggerMessage(
         EventId = 9,
-        Level = LogLevel.Error,
+        Level = LogLevel.Debug,
         Message = "Request {RequestType} ({RequestId}) failed"
     )]
     public static partial void LogRequestFailed(
@@ -91,7 +63,7 @@ internal static partial class ObsWebSocketClientLog
 
     [LoggerMessage(
         EventId = 10,
-        Level = LogLevel.Warning,
+        Level = LogLevel.Debug,
         Message = "Request {RequestType} ({RequestId}) canceled."
     )]
     public static partial void LogRequestCanceled(
@@ -104,654 +76,100 @@ internal static partial class ObsWebSocketClientLog
     public static partial void LogEmptyBatchRequest(this ILogger logger);
 
     [LoggerMessage(
-        EventId = 14,
-        Level = LogLevel.Debug,
-        Message = "Waiting for Batch Response {BatchRequestId} ({RequestCount}, Timeout: {TimeoutMs}ms)..."
-    )]
-    public static partial void LogWaitingForBatchResponseTimeoutMs(
-        this ILogger logger,
-        string batchRequestId,
-        int requestCount,
-        int timeoutMs
-    );
-
-    [LoggerMessage(
-        EventId = 15,
-        Level = LogLevel.Debug,
-        Message = "Received Batch Response {BatchRequestId} ({ResultCount} results)."
-    )]
-    public static partial void LogReceivedBatchResponseResults(
-        this ILogger logger,
-        string batchRequestId,
-        int resultCount
-    );
-
-    [LoggerMessage(
-        EventId = 16,
-        Level = LogLevel.Error,
-        Message = "CallBatchAsync failed for batch {BatchRequestId}"
-    )]
-    public static partial void LogCallbatchasyncFailedForBatch(
-        this ILogger logger,
-        Exception exception,
-        string batchRequestId
-    );
-
-    [LoggerMessage(
-        EventId = 17,
-        Level = LogLevel.Warning,
-        Message = "CallBatchAsync for {BatchRequestId} canceled."
-    )]
-    public static partial void LogCallbatchasyncForCanceled(
-        this ILogger logger,
-        string batchRequestId
-    );
-
-    [LoggerMessage(
-        EventId = 18,
-        Level = LogLevel.Debug,
-        Message = "DisconnectAsync ignored, already {ConnectionState}."
-    )]
-    public static partial void LogDisconnectasyncIgnoredAlready(
-        this ILogger logger,
-        ConnectionState connectionState
-    );
-
-    [LoggerMessage(
-        EventId = 19,
-        Level = LogLevel.Information,
-        Message = "DisconnectAsync initiating graceful shutdown..."
-    )]
-    public static partial void LogDisconnectasyncInitiatingGracefulShutdown(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 20,
-        Level = LogLevel.Debug,
-        Message = "Waiting for connection loop task to complete during disconnect..."
-    )]
-    public static partial void LogWaitingForConnectionLoopTaskToComplete(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 21,
-        Level = LogLevel.Debug,
-        Message = "Connection loop task completed or wait timed out/canceled during DisconnectAsync."
-    )]
-    public static partial void LogConnectionLoopTaskCompletedOrWaitTimed(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 22,
-        Level = LogLevel.Warning,
-        Message = "Wait for connection loop task timed out or canceled during DisconnectAsync."
-    )]
-    public static partial void LogWaitForConnectionLoopTaskTimedOut(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 23,
-        Level = LogLevel.Error,
-        Message = "Exception from connection loop task during DisconnectAsync."
-    )]
-    public static partial void LogExceptionFromConnectionLoopTaskDuringDisconnectasync(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(EventId = 24, Level = LogLevel.Debug, Message = "DisposeAsync called.")]
-    public static partial void LogDisposeasyncCalled(this ILogger logger);
-
-    [LoggerMessage(EventId = 25, Level = LogLevel.Debug, Message = "DisposeAsync completed.")]
-    public static partial void LogDisposeasyncCompleted(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 26,
-        Level = LogLevel.Warning,
-        Message = "All {MaxAttempts} reconnect attempts failed. Stopping."
-    )]
-    public static partial void LogReconnectAttemptsUsedUp(this ILogger logger, int maxAttempts);
-
-    [LoggerMessage(
-        EventId = 27,
-        Level = LogLevel.Information,
-        Message = "Reconnecting attempt {AttemptNumber}/{MaxAttempts} after {DelayMs}ms..."
-    )]
-    public static partial void LogReconnectingAttemptAfterMs(
-        this ILogger logger,
-        int attemptNumber,
-        string maxAttempts,
-        int delayMs
-    );
-
-    [LoggerMessage(
-        EventId = 28,
-        Level = LogLevel.Information,
-        Message = "Connected (Attempt {AttemptNumber}), but disconnect requested. Aborting."
-    )]
-    public static partial void LogConnectedAttemptButDisconnectRequestedAborting(
-        this ILogger logger,
-        int attemptNumber
-    );
-
-    [LoggerMessage(
-        EventId = 29,
-        Level = LogLevel.Debug,
-        Message = "[Attempt:{AttemptNumber}] Handshake complete, receive loop is running."
-    )]
-    public static partial void LogAttemptHandshakeCompleteReceiveLoopIsRunning(
-        this ILogger logger,
-        int attemptNumber
-    );
-
-    [LoggerMessage(
-        EventId = 30,
-        Level = LogLevel.Information,
-        Message = "Successfully connected and identified (Attempt {AttemptNumber})."
-    )]
-    public static partial void LogSuccessfullyConnectedAndIdentifiedAttempt(
-        this ILogger logger,
-        int attemptNumber
-    );
-
-    [LoggerMessage(
-        EventId = 31,
-        Level = LogLevel.Debug,
-        Message = "Connection established. Waiting for receive loop completion or cancellation..."
-    )]
-    public static partial void LogConnectionEstablishedWaitingForReceiveLoopCompletion(
-        this ILogger logger
-    );
-
-    [LoggerMessage(
-        EventId = 32,
-        Level = LogLevel.Debug,
-        Message = "Receive loop task completed while connected."
-    )]
-    public static partial void LogReceiveLoopTaskCompletedWhileConnected(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 33,
-        Level = LogLevel.Information,
-        Message = "Connection loop canceled (Attempt {AttemptNumber})."
-    )]
-    public static partial void LogConnectionLoopCanceledAttempt(
-        this ILogger logger,
-        int attemptNumber
-    );
-
-    [LoggerMessage(
         EventId = 34,
         Level = LogLevel.Error,
-        Message = "Authentication failed (Attempt {AttemptNumber}). Stopping."
+        Message = "OBS refused the password (attempt {Attempt}). The client stops connecting."
     )]
-    public static partial void LogAuthenticationFailedAttemptStopping(
+    public static partial void LogAuthenticationFailed(
         this ILogger logger,
         Exception exception,
-        int attemptNumber
+        int attempt
     );
 
     [LoggerMessage(
         EventId = 35,
         Level = LogLevel.Warning,
-        Message = "Connect attempt {AttemptNumber} failed. Retrying..."
+        Message = "Attempt {Attempt} to connect failed, the client tries again: {Reason}"
     )]
-    public static partial void LogConnectAttemptFailedRetrying(
+    public static partial void LogAttemptFailedRetrying(
         this ILogger logger,
-        Exception exception,
-        int attemptNumber
+        int attempt,
+        string reason
     );
 
     [LoggerMessage(
         EventId = 36,
         Level = LogLevel.Debug,
-        Message = "Connect attempt {AttemptNumber} failed."
+        Message = "Attempt {Attempt} to connect failed."
     )]
-    public static partial void LogConnectAttemptFailed(
+    public static partial void LogAttemptFailed(
         this ILogger logger,
         Exception exception,
-        int attemptNumber
-    );
-
-    [LoggerMessage(
-        EventId = 37,
-        Level = LogLevel.Error,
-        Message = "Unexpected error in connection loop (Attempt {AttemptNumber})."
-    )]
-    public static partial void LogUnexpectedErrorInConnectionLoop(
-        this ILogger logger,
-        Exception exception,
-        int attemptNumber
+        int attempt
     );
 
     [LoggerMessage(
         EventId = 38,
         Level = LogLevel.Warning,
-        Message = "Connection lost during connected state due to: {ErrorType}"
+        Message = "Lost the connection to OBS: {Reason}"
     )]
-    public static partial void LogConnectionLostDuringConnectedStateDueTo(
-        this ILogger logger,
-        string errorType
-    );
+    public static partial void LogConnectionLost(this ILogger logger, string reason);
 
     [LoggerMessage(
         EventId = 39,
         Level = LogLevel.Critical,
-        Message = "Catastrophic error in ConnectionLoopAsync."
+        Message = "Keeping the connection to OBS failed."
     )]
-    public static partial void LogCatastrophicErrorInConnectionloopasync(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(
-        EventId = 40,
-        Level = LogLevel.Debug,
-        Message = "Exited connection loop. Finalizing state."
-    )]
-    public static partial void LogExitedConnectionLoopFinalizingState(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 41,
-        Level = LogLevel.Warning,
-        Message = "Attempted duplicate subprotocol add: {SubProtocol}"
-    )]
-    public static partial void LogAttemptedDuplicateSubprotocolAdd(
-        this ILogger logger,
-        Exception exception,
-        string subProtocol
-    );
-
-    [LoggerMessage(
-        EventId = 42,
-        Level = LogLevel.Debug,
-        Message = "[Attempt:{AttemptNumber}] Connecting..."
-    )]
-    public static partial void LogAttemptConnecting(this ILogger logger, int attemptNumber);
-
-    [LoggerMessage(
-        EventId = 43,
-        Level = LogLevel.Information,
-        Message = "[Attempt:{AttemptNumber}] WebSocket connection established. Protocol: {SubProtocol}"
-    )]
-    public static partial void LogAttemptWebsocketConnectionEstablishedProtocol(
-        this ILogger logger,
-        int attemptNumber,
-        string subProtocol
-    );
-
-    [LoggerMessage(
-        EventId = 44,
-        Level = LogLevel.Debug,
-        Message = "[Attempt:{AttemptNumber}] Receive loop started for handshake."
-    )]
-    public static partial void LogAttemptReceiveLoopStartedForHandshake(
-        this ILogger logger,
-        int attemptNumber
-    );
-
-    [LoggerMessage(
-        EventId = 45,
-        Level = LogLevel.Debug,
-        Message = "[Attempt:{AttemptNumber}] Waiting for Hello..."
-    )]
-    public static partial void LogAttemptWaitingForHello(this ILogger logger, int attemptNumber);
-
-    [LoggerMessage(
-        EventId = 46,
-        Level = LogLevel.Debug,
-        Message = "[Attempt:{AttemptNumber}] Received Hello. RPC Version: {RpcVersion}"
-    )]
-    public static partial void LogAttemptReceivedHelloRpcVersion(
-        this ILogger logger,
-        int attemptNumber,
-        int rpcVersion
-    );
-
-    [LoggerMessage(
-        EventId = 47,
-        Level = LogLevel.Debug,
-        Message = "[Attempt:{AttemptNumber}] Authentication required."
-    )]
-    public static partial void LogAttemptAuthenticationRequired(
-        this ILogger logger,
-        int attemptNumber
-    );
-
-    [LoggerMessage(
-        EventId = 48,
-        Level = LogLevel.Debug,
-        Message = "[Attempt:{AttemptNumber}] Waiting for Identified..."
-    )]
-    public static partial void LogAttemptWaitingForIdentified(
-        this ILogger logger,
-        int attemptNumber
-    );
-
-    [LoggerMessage(
-        EventId = 49,
-        Level = LogLevel.Debug,
-        Message = "[Attempt:{AttemptNumber}] Received Identified. Negotiated RPC Version: {NegotiatedRpcVersion}"
-    )]
-    public static partial void LogAttemptReceivedIdentifiedNegotiatedRpcVersion(
-        this ILogger logger,
-        int attemptNumber,
-        int negotiatedRpcVersion
-    );
-
-    [LoggerMessage(
-        EventId = 50,
-        Level = LogLevel.Debug,
-        Message = "Receive loop starting for WebSocket {HashCode}."
-    )]
-    public static partial void LogReceiveLoopStartingForWebsocket(
-        this ILogger logger,
-        int hashCode
-    );
-
-    [LoggerMessage(
-        EventId = 51,
-        Level = LogLevel.Warning,
-        Message = "WebSocket state changed to {WebSocketState} during receive loop."
-    )]
-    public static partial void LogWebsocketStateChangedToDuringReceiveLoop(
-        this ILogger logger,
-        WebSocketState webSocketState
-    );
-
-    [LoggerMessage(EventId = 52, Level = LogLevel.Trace, Message = "Received empty message.")]
-    public static partial void LogReceivedEmptyMessage(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 100,
-        Level = LogLevel.Error,
-        Message = "An incoming message exceeded the {MaxBytes} byte limit; closing the connection."
-    )]
-    public static partial void LogIncomingMessageExceededLimit(this ILogger logger, int maxBytes);
+    public static partial void LogConnectionLoopFailed(this ILogger logger, Exception exception);
 
     [LoggerMessage(
         EventId = 53,
         Level = LogLevel.Warning,
-        Message = "Deserialization returned null (Length: {BufferLength})."
+        Message = "Dropped a message of {Length} bytes that could not be read."
     )]
-    public static partial void LogDeserializationReturnedNullLength(
-        this ILogger logger,
-        long bufferLength
-    );
-
-    [LoggerMessage(
-        EventId = 54,
-        Level = LogLevel.Information,
-        Message = "Receive loop exiting: cancellation requested."
-    )]
-    public static partial void LogReceiveLoopExitingCancellationRequested(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 55,
-        Level = LogLevel.Information,
-        Message = "Receive loop cancelled gracefully via token."
-    )]
-    public static partial void LogReceiveLoopCancelledGracefullyViaToken(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 56,
-        Level = LogLevel.Warning,
-        Message = "WebSocketException in receive loop (Code: {WebSocketErrorCode})."
-    )]
-    public static partial void LogWebsocketexceptionInReceiveLoopCode(
+    public static partial void LogMessageUnreadable(
         this ILogger logger,
         Exception exception,
-        WebSocketError webSocketErrorCode
+        int length
     );
 
-    [LoggerMessage(
-        EventId = 57,
-        Level = LogLevel.Error,
-        Message = "Unexpected exception in receive loop."
-    )]
-    public static partial void LogUnexpectedExceptionInReceiveLoop(
-        this ILogger logger,
-        Exception exception
-    );
+    [LoggerMessage(EventId = 57, Level = LogLevel.Debug, Message = "The connection ended.")]
+    public static partial void LogConnectionEnded(this ILogger logger, Exception? exception);
 
     [LoggerMessage(
         EventId = 58,
         Level = LogLevel.Debug,
-        Message = "Receive loop finished for WebSocket {HashCode}."
+        Message = "The connection was closed by the client."
     )]
-    public static partial void LogReceiveLoopFinishedForWebsocket(
-        this ILogger logger,
-        int hashCode
-    );
-
-    [LoggerMessage(
-        EventId = 59,
-        Level = LogLevel.Information,
-        Message = "Server acknowledged client closure. Status: {WebSocketCloseStatus}, Desc: {Description}"
-    )]
-    public static partial void LogServerAcknowledgedClientClosureStatusDesc(
-        this ILogger logger,
-        WebSocketCloseStatus? webSocketCloseStatus,
-        string? description
-    );
-
-    [LoggerMessage(
-        EventId = 60,
-        Level = LogLevel.Warning,
-        Message = "Server initiated unexpected close. Status: {WebSocketCloseStatus}, Desc: {Description}"
-    )]
-    public static partial void LogServerInitiatedUnexpectedCloseStatusDesc(
-        this ILogger logger,
-        WebSocketCloseStatus? webSocketCloseStatus,
-        string? description
-    );
-
-    [LoggerMessage(
-        EventId = 61,
-        Level = LogLevel.Debug,
-        Message = "Acknowledging server close frame..."
-    )]
-    public static partial void LogAcknowledgingServerCloseFrame(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 62,
-        Level = LogLevel.Debug,
-        Message = "Server close frame acknowledged."
-    )]
-    public static partial void LogServerCloseFrameAcknowledged(this ILogger logger);
+    public static partial void LogConnectionClosed(this ILogger logger);
 
     [LoggerMessage(
         EventId = 63,
-        Level = LogLevel.Warning,
-        Message = "Failed to acknowledge server close frame."
-    )]
-    public static partial void LogFailedToAcknowledgeServerCloseFrame(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(
-        EventId = 64,
-        Level = LogLevel.Trace,
-        Message = "CleanupConnectionOnly due to: {ExceptionType} - {ExceptionMessage}"
-    )]
-    public static partial void LogCleanupconnectiononlyDueTo(
-        this ILogger logger,
-        string exceptionType,
-        string exceptionMessage
-    );
-
-    [LoggerMessage(
-        EventId = 65,
-        Level = LogLevel.Warning,
-        Message = "Exception cancelling receive CTS during cleanup."
-    )]
-    public static partial void LogExceptionCancellingReceiveCtsDuringCleanup(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(
-        EventId = 66,
-        Level = LogLevel.Warning,
-        Message = "Exception disposing receive CTS during cleanup."
-    )]
-    public static partial void LogExceptionDisposingReceiveCtsDuringCleanup(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(
-        EventId = 67,
         Level = LogLevel.Debug,
-        Message = "Disposing WebSocket instance {HashCode}"
+        Message = "The other side did not take part in closing the connection."
     )]
-    public static partial void LogDisposingWebsocketInstance(this ILogger logger, int hashCode);
-
-    [LoggerMessage(
-        EventId = 68,
-        Level = LogLevel.Debug,
-        Message = "Finalizing disconnection... Reason: {ReasonType}"
-    )]
-    public static partial void LogFinalizingDisconnectionReason(
-        this ILogger logger,
-        string reasonType
-    );
-
-    [LoggerMessage(
-        EventId = 69,
-        Level = LogLevel.Debug,
-        Message = "Client definitively disconnected. Reason: {DisconnectionReason}"
-    )]
-    public static partial void LogClientDefinitivelyDisconnectedReason(
-        this ILogger logger,
-        string disconnectionReason
-    );
-
-    [LoggerMessage(
-        EventId = 70,
-        Level = LogLevel.Error,
-        Message = "Unexpected incoming message type encountered: {MessageType}"
-    )]
-    public static partial void LogUnexpectedIncomingMessageTypeEncountered(
-        this ILogger logger,
-        string? messageType
-    );
-
-    [LoggerMessage(EventId = 71, Level = LogLevel.Trace, Message = "Processing Hello message.")]
-    public static partial void LogProcessingHelloMessage(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 72,
-        Level = LogLevel.Trace,
-        Message = "Processing Identified message."
-    )]
-    public static partial void LogProcessingIdentifiedMessage(this ILogger logger);
+    public static partial void LogCloseUnanswered(this ILogger logger, Exception exception);
 
     [LoggerMessage(
         EventId = 73,
         Level = LogLevel.Warning,
-        Message = "Received message with unhandled OpCode: {OpCode}"
+        Message = "Received a message of the unknown kind {OpCode}."
     )]
-    public static partial void LogReceivedMessageWithUnhandledOpcode(
-        this ILogger logger,
-        WebSocketOpCode opCode
-    );
-
-    [LoggerMessage(
-        EventId = 74,
-        Level = LogLevel.Warning,
-        Message = "Received null payload for RequestResponse."
-    )]
-    public static partial void LogReceivedNullPayloadForRequestresponse(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 75,
-        Level = LogLevel.Trace,
-        Message = "Processing RequestResponse for RequestId: {RequestId}, Status: {StatusResult}"
-    )]
-    public static partial void LogProcessingRequestresponseForRequestidStatus(
-        this ILogger logger,
-        string requestId,
-        bool statusResult
-    );
+    public static partial void LogUnknownMessage(this ILogger logger, WebSocketOpCode opCode);
 
     [LoggerMessage(
         EventId = 76,
         Level = LogLevel.Warning,
-        Message = "Received response for unknown or timed out RequestId: {RequestId}"
+        Message = "Received an answer to {RequestId}, which nobody waits for any more."
     )]
-    public static partial void LogReceivedResponseForUnknownOrTimedOut(
-        this ILogger logger,
-        string requestId
-    );
-
-    [LoggerMessage(
-        EventId = 77,
-        Level = LogLevel.Error,
-        Message = "Exception during processing of RequestResponse payload: {Payload}"
-    )]
-    public static partial void LogExceptionDuringProcessingOfRequestresponsePayload(
-        this ILogger logger,
-        Exception exception,
-        string? payload
-    );
-
-    [LoggerMessage(
-        EventId = 78,
-        Level = LogLevel.Warning,
-        Message = "Received null payload for RequestBatchResponse."
-    )]
-    public static partial void LogReceivedNullPayloadForRequestbatchresponse(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 79,
-        Level = LogLevel.Trace,
-        Message = "Processing RequestBatchResponse for RequestId: {RequestId} ({ResultCount} results)"
-    )]
-    public static partial void LogProcessingRequestbatchresponseForRequestidResults(
-        this ILogger logger,
-        string requestId,
-        int resultCount
-    );
-
-    [LoggerMessage(
-        EventId = 80,
-        Level = LogLevel.Warning,
-        Message = "Received response for unknown or timed out BatchRequestId: {RequestId}"
-    )]
-    public static partial void LogReceivedResponseForUnknownOrTimedOut2(
-        this ILogger logger,
-        string requestId
-    );
-
-    [LoggerMessage(
-        EventId = 81,
-        Level = LogLevel.Error,
-        Message = "Exception during processing of RequestBatchResponse payload: {Payload}"
-    )]
-    public static partial void LogExceptionDuringProcessingOfRequestbatchresponsePayload(
-        this ILogger logger,
-        Exception exception,
-        string? payload
-    );
-
-    [LoggerMessage(
-        EventId = 82,
-        Level = LogLevel.Warning,
-        Message = "Received null payload for Event."
-    )]
-    public static partial void LogReceivedNullPayloadForEvent(this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 83,
-        Level = LogLevel.Trace,
-        Message = "Handling incoming event: {EventType}"
-    )]
-    public static partial void LogHandlingIncomingEvent(this ILogger logger, string eventType);
+    public static partial void LogAnswerUnexpected(this ILogger logger, string requestId);
 
     [LoggerMessage(
         EventId = 84,
         Level = LogLevel.Error,
-        Message = "Exception occurred within the event handler for {EventType}."
+        Message = "A handler of the event {EventType} failed."
     )]
-    public static partial void LogExceptionOccurredWithinTheEventHandlerFor(
+    public static partial void LogEventHandlerFailed(
         this ILogger logger,
         Exception exception,
         string eventType
@@ -760,141 +178,24 @@ internal static partial class ObsWebSocketClientLog
     [LoggerMessage(
         EventId = 85,
         Level = LogLevel.Warning,
-        Message = "Received event with unhandled type: {EventType}"
+        Message = "Received the event {EventType}, which this version does not know."
     )]
-    public static partial void LogReceivedEventWithUnhandledType(
-        this ILogger logger,
-        string eventType
-    );
+    public static partial void LogEventUnknown(this ILogger logger, string eventType);
 
     [LoggerMessage(
         EventId = 86,
         Level = LogLevel.Error,
-        Message = "Critical exception during event handling for '{EventType}': {Payload}"
+        Message = "Could not read the event {EventType}: {Data}"
     )]
-    public static partial void LogCriticalExceptionDuringEventHandlingFor(
+    public static partial void LogEventUnreadable(
         this ILogger logger,
         Exception exception,
         string eventType,
-        string? payload
-    );
-
-    [LoggerMessage(
-        EventId = 87,
-        Level = LogLevel.Error,
-        Message = "Exception while trying to handle event {EventType}."
-    )]
-    public static partial void LogExceptionWhileTryingToHandleEvent(
-        this ILogger logger,
-        Exception exception,
-        string eventType
-    );
-
-    [LoggerMessage(
-        EventId = 88,
-        Level = LogLevel.Warning,
-        Message = "{RequestDescription} canceled."
-    )]
-    public static partial void LogCanceled(this ILogger logger, string requestDescription);
-
-    [LoggerMessage(EventId = 89, Level = LogLevel.Trace, Message = "Sending {OpCode} message...")]
-    public static partial void LogSendingMessage(this ILogger logger, WebSocketOpCode opCode);
-
-    [LoggerMessage(
-        EventId = 90,
-        Level = LogLevel.Error,
-        Message = "Serialization failed for {OpCode} message."
-    )]
-    public static partial void LogSerializationFailedForMessage(
-        this ILogger logger,
-        Exception exception,
-        WebSocketOpCode opCode
+        string data
     );
 
     [LoggerMessage(EventId = 91, Level = LogLevel.Trace, Message = "{OpCode} message sent.")]
     public static partial void LogMessageSent(this ILogger logger, WebSocketOpCode opCode);
-
-    [LoggerMessage(
-        EventId = 92,
-        Level = LogLevel.Warning,
-        Message = "Send operation for {OpCode} canceled."
-    )]
-    public static partial void LogSendOperationForCanceled(
-        this ILogger logger,
-        WebSocketOpCode opCode
-    );
-
-    [LoggerMessage(
-        EventId = 93,
-        Level = LogLevel.Error,
-        Message = "Failed to send {OpCode} message via WebSocket."
-    )]
-    public static partial void LogFailedToSendMessageViaWebsocket(
-        this ILogger logger,
-        Exception exception,
-        WebSocketOpCode opCode
-    );
-
-    [LoggerMessage(
-        EventId = 94,
-        Level = LogLevel.Debug,
-        Message = "Failing {RequestCount} pending request(s) due to: {ExceptionType}"
-    )]
-    public static partial void LogFailingPendingRequestSDueTo(
-        this ILogger logger,
-        int requestCount,
-        string exceptionType
-    );
-
-    [LoggerMessage(
-        EventId = 95,
-        Level = LogLevel.Error,
-        Message = "Exception in user-provided Connecting event handler."
-    )]
-    public static partial void LogExceptionInUserProvidedConnectingEventHandler(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(
-        EventId = 96,
-        Level = LogLevel.Error,
-        Message = "Exception in user-provided Connected event handler."
-    )]
-    public static partial void LogExceptionInUserProvidedConnectedEventHandler(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(
-        EventId = 97,
-        Level = LogLevel.Error,
-        Message = "Exception in user-provided Disconnected event handler."
-    )]
-    public static partial void LogExceptionInUserProvidedDisconnectedEventHandler(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(
-        EventId = 98,
-        Level = LogLevel.Error,
-        Message = "Exception in user-provided ConnectionFailed event handler."
-    )]
-    public static partial void LogExceptionInUserProvidedConnectionfailedEventHandler(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(
-        EventId = 99,
-        Level = LogLevel.Error,
-        Message = "Exception in user-provided AuthenticationFailure event handler."
-    )]
-    public static partial void LogExceptionInUserProvidedAuthenticationfailureEventHandler(
-        this ILogger logger,
-        Exception exception
-    );
 
     [LoggerMessage(
         EventId = 101,
@@ -967,7 +268,7 @@ internal static partial class ObsWebSocketClientLog
 
     [LoggerMessage(
         EventId = 108,
-        Level = LogLevel.Information,
+        Level = LogLevel.Debug,
         Message = "Switch confirmed by {EventDescription}."
     )]
     public static partial void LogSceneSwitchConfirmed(
@@ -977,7 +278,7 @@ internal static partial class ObsWebSocketClientLog
 
     [LoggerMessage(
         EventId = 109,
-        Level = LogLevel.Information,
+        Level = LogLevel.Debug,
         Message = "Waiting for the switch to '{SceneName}' was cancelled."
     )]
     public static partial void LogSceneSwitchCancelled(this ILogger logger, string sceneName);
@@ -1046,29 +347,7 @@ internal static partial class ObsWebSocketClientLog
     [LoggerMessage(
         EventId = 117,
         Level = LogLevel.Warning,
-        Message = "Reconnect after a settings change did not succeed."
+        Message = "The changed options are not valid. The previous ones stay in use."
     )]
-    public static partial void LogReconnectAfterSettingsChangeFailed(
-        this ILogger logger,
-        Exception exception
-    );
-
-    [LoggerMessage(
-        EventId = 118,
-        Level = LogLevel.Warning,
-        Message = "Could not read {Description}. Type: {DataType}, Raw: {RawData}"
-    )]
-    public static partial void LogPayloadUnreadable(
-        this ILogger logger,
-        string description,
-        string dataType,
-        string rawData
-    );
-
-    [LoggerMessage(
-        EventId = 119,
-        Level = LogLevel.Warning,
-        Message = "A callback registered on the client's lifetime threw while the client disconnected."
-    )]
-    public static partial void LogLifetimeCallbackFailed(this ILogger logger, Exception exception);
+    public static partial void LogInvalidOptionsIgnored(this ILogger logger, Exception exception);
 }

@@ -453,7 +453,9 @@ internal static partial class Emitter
         mainBuilder.AppendLine("#pragma warning disable CS8618");
 
         // --- Record Definition Start ---
-        mainBuilder.AppendLine("[MessagePackObject]");
+        mainBuilder.AppendLine(
+            "[MessagePackObject(OmitWritingMembers = OmitWritingMembersPolicy.Null)]"
+        );
         AppendGeneratedAttributes(mainBuilder);
         mainBuilder.AppendLine($"public sealed partial record {recordName}");
         mainBuilder.AppendLine("{");

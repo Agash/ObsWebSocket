@@ -788,7 +788,7 @@ internal static partial class Emitter
                 builder.AppendLine(
                     $"    /// <param name=\"e\">The <see cref=\"{eventArgsTypeName}\"/> containing event data.</param>"
                 );
-                builder.AppendLine($"    private void On{eventName}({eventArgsTypeName} e)");
+                builder.AppendLine($"    internal void On{eventName}({eventArgsTypeName} e)");
                 builder.AppendLine("    {");
                 builder.AppendLine($"        {eventName}?.Invoke(this, e);");
                 builder.AppendLine($"        OnEventReceived(\"{eventDef.EventType}\", e);");
@@ -807,8 +807,11 @@ internal static partial class Emitter
                 );
             }
         }
-        AppendEventDispatchTable(builder, protocol.Events);
         builder.AppendLine("}");
+        context.AddSource(
+            "ObsEventDispatcher.Handlers.g.cs",
+            SourceText.From(EventHandlerTable(protocol.Events), Encoding.UTF8)
+        );
         context.AddSource(
             "ObsWebSocketClient.Events.g.cs",
             SourceText.From(builder.ToString(), Encoding.UTF8)
@@ -816,58 +819,44 @@ internal static partial class Emitter
     }
 
     /// <summary>
-    /// Emits the table that routes each protocol event type to its typed handler, generated from
-    /// the same definition as the events themselves so no event can be declared yet never raised.
+    /// Emits the table that routes each protocol event type to its typed event, from the same definition as the events
+    /// themselves, so no event can be declared and never raised.
     /// </summary>
-    private static void AppendEventDispatchTable(StringBuilder builder, List<OBSEvent> events)
+    private static string EventHandlerTable(List<OBSEvent> events)
     {
-        bool anyDeprecated = events.Exists(e => e.Deprecated);
-
-        builder.AppendLine();
-        builder.AppendLine(
-            "    /// <summary>Routes each protocol event type to the handler that raises its event.</summary>"
-        );
-        builder.AppendLine(
-            "    private static global::System.Collections.Generic.Dictionary<string, global::System.Action<ObsWebSocketClient, global::ObsWebSocket.Core.Serialization.IWebSocketMessageSerializer, object?>> CreateEventDispatchTable()"
-        );
-        builder.AppendLine("    {");
-        if (anyDeprecated)
+        IEnumerable<string> entries = events.Select(eventDef =>
         {
-            builder.AppendLine(
-                "#pragma warning disable CS0618 // Deprecated events still dispatch."
-            );
-        }
-
-        builder.AppendLine(
-            "        return new global::System.Collections.Generic.Dictionary<string, global::System.Action<ObsWebSocketClient, global::ObsWebSocket.Core.Serialization.IWebSocketMessageSerializer, object?>>(global::System.StringComparer.Ordinal)"
-        );
-        builder.AppendLine("        {");
-        foreach (OBSEvent eventDef in events)
-        {
-            string eventName = SanitizeIdentifier(eventDef.EventType);
-            string argsType = $"{GeneratedEventArgsNamespace}.{eventName}EventArgs";
-            if (eventDef.DataFields?.Count > 0)
+            string name = SanitizeIdentifier(eventDef.EventType);
+            string raise = eventDef switch
             {
-                string payloadType = $"{GeneratedEventsNamespace}.{eventName}Payload";
-                builder.AppendLine(
-                    $"            [\"{eventDef.EventType}\"] = static (c, s, d) => c.TryHandleEvent<{payloadType}, {argsType}>(s, \"{eventDef.EventType}\", d, static p => new(p), c.On{eventName}),"
-                );
-            }
-            else
+                // Its data has another shape than the definition says.
+                { EventType: "CustomEvent" } => "dispatcher.RaiseCustomEvent(message)",
+                { DataFields.Count: > 0 } =>
+                    $"dispatcher.Client.On{name}(new(Read<{GeneratedEventsNamespace}.{name}Payload>(message)))",
+                _ => $"dispatcher.Client.On{name}(new())",
+            };
+            return $"            [\"{eventDef.EventType}\"] = static (dispatcher, message) => {raise},";
+        });
+        return $$"""
+            {{BuildSourceHeader("// Event dispatch")}}
+            using System;
+            using System.Collections.Generic;
+            using ObsWebSocket.Core.Wire;
+
+            namespace ObsWebSocket.Core.Events;
+
+            internal sealed partial class ObsEventDispatcher
             {
-                builder.AppendLine(
-                    $"            [\"{eventDef.EventType}\"] = static (c, _, _) => c.On{eventName}(new {argsType}()),"
-                );
+            #pragma warning disable CS0618 // Deprecated events are raised too.
+                private static Dictionary<string, Action<ObsEventDispatcher, EventMessage>> CreateHandlers() =>
+                    new(StringComparer.Ordinal)
+                    {
+            {{string.Join("\n", entries)}}
+                    };
+            #pragma warning restore CS0618
             }
-        }
 
-        builder.AppendLine("        };");
-        if (anyDeprecated)
-        {
-            builder.AppendLine("#pragma warning restore CS0618");
-        }
-
-        builder.AppendLine("    }");
+            """;
     }
 
     #endregion
@@ -1000,17 +989,13 @@ internal static partial class Emitter
             ? $"{GeneratedResponsesNamespace}.{SanitizeIdentifier(reqDef.RequestType)}ResponseData"
             : "";
         string returnType;
-        string baseCallMethod;
         if (hasResponseData)
         {
-            bool responseIsValueType = false; // Assume class/record
             returnType = $"Task<{responseDtoType}>";
-            baseCallMethod = responseIsValueType ? "CallAsyncValue" : "CallRequiredAsync";
         }
         else
         {
             returnType = "Task";
-            baseCallMethod = "CallAsync";
         }
 
         // XML Documentation
@@ -1031,14 +1016,7 @@ internal static partial class Emitter
         builder.Append($"    /// <returns>A task representing the asynchronous operation. ");
         if (hasResponseData)
         {
-            if (baseCallMethod == "CallAsyncValue")
-            {
-                builder.Append($"Yields the <see cref=\"{responseDtoType}\"/> response data.");
-            }
-            else // Assumed CallAsync (reference type)
-            {
-                builder.Append($"Yields the <see cref=\"{responseDtoType}\"/> response data.");
-            }
+            builder.Append($"Yields the <see cref=\"{responseDtoType}\"/> response data.");
         }
         else // No response data
         {
@@ -1064,7 +1042,7 @@ internal static partial class Emitter
             $"    /// <exception cref=\"ObsWebSocketException\">Thrown if the request fails on the OBS side.</exception>"
         );
         builder.AppendLine(
-            $"    /// <exception cref=\"InvalidOperationException\">Thrown if the client is not connected.</exception>"
+            $"    /// <exception cref=\"ObsWebSocketNotConnectedException\">Thrown if the client is not connected.</exception>"
         );
         builder.AppendLine(
             $"    /// <exception cref=\"OperationCanceledException\">Thrown if cancelled.</exception>"
@@ -1077,17 +1055,14 @@ internal static partial class Emitter
             );
         }
 
-        builder.AppendLine($"    public async {returnType} {methodName}({parameterList})");
-        builder.AppendLine("    {");
-        // Method Body
-        string callParams = hasRequestData ? requestParamName : "null";
-        string awaitPrefix = hasResponseData ? "return " : ""; // Add "return " only if there's response data
+        string request = hasRequestData
+            ? $"ObsRequest.Create({requestTypeStringLiteral}, {requestParamName})"
+            : $"new ObsRequest({requestTypeStringLiteral})";
+        string response = hasResponseData ? $"<{responseDtoType}>" : string.Empty;
+        builder.AppendLine($"    public {returnType} {methodName}({parameterList}) =>");
         builder.AppendLine(
-            hasResponseData
-                ? $"        {awaitPrefix}await client.{baseCallMethod}<{responseDtoType}>({requestTypeStringLiteral}, {callParams}, cancellationToken: cancellationToken).ConfigureAwait(false);"
-                : $"        await client.{baseCallMethod}({requestTypeStringLiteral}, {callParams}, cancellationToken: cancellationToken).ConfigureAwait(false);"
+            $"        client.CallAsync{response}({request}, cancellationToken: cancellationToken);"
         );
-        builder.AppendLine("    }");
     }
 
     #endregion

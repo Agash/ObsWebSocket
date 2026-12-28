@@ -353,9 +353,9 @@ public sealed class GroupHelperTests
         ]);
 
         Assert.HasCount(3, results);
-        Assert.IsTrue(results[0].RequestStatus.Result);
-        Assert.IsFalse(results[1].RequestStatus.Result);
-        Assert.IsTrue(results[2].RequestStatus.Result);
+        Assert.IsTrue(results[0].Status.Result);
+        Assert.IsFalse(results[1].Status.Result);
+        Assert.IsTrue(results[2].Status.Result);
     }
 
     [TestMethod]
@@ -713,7 +713,7 @@ public sealed class GroupHelperTests
     }
 
     private static async Task AssertRefusedAsync(Func<Task> call) =>
-        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(call);
+        _ = await Assert.ThrowsExactlyAsync<ObsWebSocketNotConnectedException>(call);
 
     #endregion
 }

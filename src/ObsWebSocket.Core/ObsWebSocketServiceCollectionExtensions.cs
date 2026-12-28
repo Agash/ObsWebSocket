@@ -2,8 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ObsWebSocket.Core.Networking;
-using ObsWebSocket.Core.Serialization;
+using ObsWebSocket.Core.Connection;
 using Polly.Registry;
 
 namespace ObsWebSocket.Core;
@@ -44,18 +43,12 @@ public static class ObsWebSocketServiceCollectionExtensions
 
         AddSharedServices(services);
 
-        // For callers resolving a serializer directly; the client uses the factory per connection.
-        _ = services.AddSingleton<IWebSocketMessageSerializer>(sp =>
-            sp.GetRequiredService<ObsSerializerFactory>()(
-                sp.GetRequiredService<IOptions<ObsWebSocketClientOptions>>().Value.Format
-            )
-        );
-
         // Resolve options through the monitor, so a configuration change is picked up rather
         // than the values captured when the container was built.
         _ = services.AddSingleton<IOptions<ObsWebSocketClientOptions>>(
             sp => new MonitorBackedOptions(
                 sp.GetRequiredService<IOptionsMonitor<ObsWebSocketClientOptions>>(),
+                sp.GetRequiredService<ILogger<ObsWebSocketClient>>(),
                 name: null
             )
         );
@@ -69,22 +62,9 @@ public static class ObsWebSocketServiceCollectionExtensions
     /// <remarks>Shared so the named and unnamed registration paths cannot drift.</remarks>
     private static void AddSharedServices(IServiceCollection services)
     {
-        services.TryAddSingleton<JsonMessageSerializer>();
-        services.TryAddSingleton<MsgPackMessageSerializer>();
-        services.TryAddSingleton<IWebSocketConnectionFactory, WebSocketConnectionFactory>();
         services.TryAddSingleton(TimeProvider.System);
         _ = services.AddMetrics();
         services.TryAddSingleton<ObsWebSocketMetrics>();
-
-        services.TryAddSingleton<ObsSerializerFactory>(sp =>
-            format =>
-                format switch
-                {
-                    SerializationFormat.MsgPack =>
-                        sp.GetRequiredService<MsgPackMessageSerializer>(),
-                    SerializationFormat.Json or _ => sp.GetRequiredService<JsonMessageSerializer>(),
-                }
-        );
     }
 
     /// <summary>
@@ -137,6 +117,7 @@ public static class ObsWebSocketServiceCollectionExtensions
     {
         MonitorBackedOptions options = new(
             services.GetRequiredService<IOptionsMonitor<ObsWebSocketClientOptions>>(),
+            services.GetRequiredService<ILogger<ObsWebSocketClient>>(),
             name
         );
 
@@ -145,28 +126,13 @@ public static class ObsWebSocketServiceCollectionExtensions
         _ = options.Value;
 
         return new ObsWebSocketClient(
-            services.GetRequiredService<ILogger<ObsWebSocketClient>>(),
-            services.GetRequiredService<ObsSerializerFactory>(),
             options,
-            services.GetRequiredService<IWebSocketConnectionFactory>(),
+            services.GetRequiredService<ILogger<ObsWebSocketClient>>(),
+            services.GetService<IObsConnector>(),
             services.GetRequiredService<TimeProvider>(),
             services.GetRequiredService<ObsWebSocketMetrics>(),
             services.GetService<ResiliencePipelineProvider<string>>(),
             services.GetService<IObsReconnectDelays>()
         );
     }
-}
-
-/// <summary>
-/// Presents one client's current monitored options as <see cref="IOptions{T}"/>.
-/// </summary>
-/// <param name="monitor">The monitor to read from.</param>
-/// <param name="name">The client's key, or <see langword="null"/> for the unnamed client.</param>
-internal sealed class MonitorBackedOptions(
-    IOptionsMonitor<ObsWebSocketClientOptions> monitor,
-    string? name
-) : IOptions<ObsWebSocketClientOptions>
-{
-    /// <inheritdoc/>
-    public ObsWebSocketClientOptions Value => monitor.Get(name ?? Options.DefaultName);
 }
