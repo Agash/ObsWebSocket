@@ -1,41 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Reproducibility is delegated to DotNet.ReproducibleBuilds rather than restated here.
-         It sets DebugType to embedded (so the portable PDB with its Source Link map travels
-         inside the assembly and no symbol package is needed), turns on
-         ContinuousIntegrationBuild for every CI provider it recognises, and publishes the
-         repository URL, branch and commit into the nuspec. Source Link itself ships in the
-         SDK. Deterministic is already the SDK default. -->
     <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <!-- Explicit rather than 'latest', which ties accepted syntax to the installed compiler.
-         Extension blocks need C# 14 or later, above the net10.0 default. -->
-    <LangVersion>15.0</LangVersion>
-    <AssemblyName>ObsWebSocket.Core</AssemblyName>
-    <RootNamespace>ObsWebSocket.Core</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>true</IsPackable>
     <PackageId>ObsWebSocket.Core</PackageId>
-    <Authors>Agash</Authors>
-    <Company>Agash</Company>
-    <Description>A modern .NET 10 / C# 14 library for interacting with the OBS Studio WebSocket v5 API, featuring source generation for protocol types and DI support.</Description>
-    <Copyright>Copyright (c) Agash 2025</Copyright>
-    <PackageProjectUrl>https://github.com/Agash/ObsWebSocket</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/Agash/ObsWebSocket.git</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PackageTags>obs obs-studio websocket obs-websocket obswebsocket obs-websocket-dotnet dotnet csharp websocket-client stream automation</PackageTags>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <EnablePackageValidation>true</EnablePackageValidation>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-  </PropertyGroup>
-  <PropertyGroup>
-    <IsAotCompatible
-      Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net7.0'))"
-      >true</IsAotCompatible>
+    <Title>ObsWebSocket.Core</Title>
+    <Description>Typed .NET client for OBS Studio's WebSocket API (protocol 5): every request and event of the protocol as C# types, batches, reconnecting, JSON and MessagePack.</Description>
+    <!-- The MessagePack source generator (4.1.2) does not mark its unsafe calls, so its output does not compile
+         under the memory safety rules. -->
+    <Features>$(Features.Replace('updated-memory-safety-rules', ''))</Features>
   </PropertyGroup>
   <!-- Part of the framework since .NET 11. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
@@ -46,102 +19,19 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
+    <PackageReference Include="MessagePack" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
-    <PackageReference Include="MessagePack" />
     <PackageReference Include="Microsoft.Extensions.Resilience" />
-    <PackageReference Include="MinVer">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="DotNet.ReproducibleBuilds">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
-  <PropertyGroup>
-    <ObsCodegenTaskProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\tools\ObsWebSocket.Codegen.Tasks\ObsWebSocket.Codegen.Tasks.csproj'))</ObsCodegenTaskProject>
-    <ObsCodegenTaskAssembly>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\tools\ObsWebSocket.Codegen.Tasks\bin\$(Configuration)\net11.0\ObsWebSocket.Codegen.Tasks.dll'))</ObsCodegenTaskAssembly>
-    <ObsCodegenProtocolPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\protocol.json'))</ObsCodegenProtocolPath>
-    <ObsCodegenOutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated'))</ObsCodegenOutputPath>
-    <ObsCodegenKeyFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated\Serialization\ObsWebSocketJsonContext.g.cs'))</ObsCodegenKeyFile>
-  </PropertyGroup>
-  <UsingTask
-    TaskName="ObsWebSocket.Codegen.Tasks.GenerateObsWebSocketSourcesTask"
-    AssemblyFile="$(ObsCodegenTaskAssembly)"
-  />
-  <Target
-    Name="BuildObsCodegenTask"
-    Condition="'$(DesignTimeBuild)' != 'true' and ('$(ObsProtocolCommit)' != '' or '$(Rebuild)' == 'true' or '$(ObsCodegenForceRegeneration)' == 'true' or !Exists('$(ObsCodegenKeyFile)'))"
-  >
-    <Message Text="Building codegen task project $(ObsCodegenTaskProject)..." Importance="high" />
-    <Exec
-      Command="dotnet build &quot;$(ObsCodegenTaskProject)&quot; -c $(Configuration) --nologo"
-      WorkingDirectory="$(MSBuildProjectDirectory)"
-    />
-  </Target>
-  <Target
-    Name="SetObsCodegenForceRegeneration"
-    BeforeTargets="Rebuild"
-    Condition="'$(DesignTimeBuild)' != 'true'"
-  >
-    <PropertyGroup>
-      <ObsCodegenForceRegeneration>true</ObsCodegenForceRegeneration>
-    </PropertyGroup>
-  </Target>
-  <Target
-    Name="GenerateObsWebSocketSourcesCrossTargeting"
-    BeforeTargets="DispatchToInnerBuilds"
-    DependsOnTargets="BuildObsCodegenTask"
-    Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' == 'true' and ('$(Rebuild)' == 'true' or '$(ObsCodegenForceRegeneration)' == 'true' or !Exists('$(ObsCodegenKeyFile)'))"
-  >
-    <Message
-      Text="Generating ObsWebSocket.Core sources using $(ObsCodegenTaskAssembly)..."
-      Importance="high"
-    />
-    <GenerateObsWebSocketSourcesTask
-      ProtocolPath="$(ObsCodegenProtocolPath)"
-      OutputDirectory="$(ObsCodegenOutputPath)"
-    />
-  </Target>
-  <Target
-    Name="GenerateObsWebSocketSourcesSingleTarget"
-    BeforeTargets="CoreCompile"
-    DependsOnTargets="BuildObsCodegenTask"
-    Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true' and ('$(Rebuild)' == 'true' or '$(ObsCodegenForceRegeneration)' == 'true' or !Exists('$(ObsCodegenKeyFile)'))"
-  >
-    <Message
-      Text="Generating ObsWebSocket.Core sources using $(ObsCodegenTaskAssembly)..."
-      Importance="high"
-    />
-    <GenerateObsWebSocketSourcesTask
-      ProtocolPath="$(ObsCodegenProtocolPath)"
-      OutputDirectory="$(ObsCodegenOutputPath)"
-    />
-  </Target>
-  <!-- Fetches a new upstream revision, re-pins protocol.lock.json and regenerates. The only
-       target that goes to the network, and must be asked for by name:
-         dotnet build src/ObsWebSocket.Core -t:RefreshObsProtocol -p:ObsProtocolCommit=<sha> -->
-  <Target Name="RefreshObsProtocol" DependsOnTargets="BuildObsCodegenTask">
-    <Error
-      Condition="'$(ObsProtocolCommit)' == ''"
-      Text="Set ObsProtocolCommit to the upstream obs-websocket commit to refresh to, for example -p:ObsProtocolCommit=bc50ba19b7007c84647bf2afbfac9ac42503fc34."
-    />
-    <GenerateObsWebSocketSourcesTask
-      ProtocolPath="$(ObsCodegenProtocolPath)"
-      OutputDirectory="$(ObsCodegenOutputPath)"
-      RefreshCommit="$(ObsProtocolCommit)"
-    />
-  </Target>
+
   <ItemGroup>
-    <None Include="..\..\LICENSE" Pack="true" PackagePath="" />
-    <None Include="..\..\README.md" Pack="true" PackagePath="" />
+    <InternalsVisibleTo Include="ObsWebSocket.Tests" />
   </ItemGroup>
-  <ItemGroup>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>ObsWebSocket.Tests</_Parameter1>
-    </AssemblyAttribute>
-  </ItemGroup>
+
+  <Import Project="ObsCodegen.targets" />
 </Project>

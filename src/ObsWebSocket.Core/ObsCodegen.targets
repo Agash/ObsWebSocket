@@ -1,0 +1,77 @@
+<Project>
+  <PropertyGroup>
+    <ObsCodegenTaskProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\tools\ObsWebSocket.Codegen.Tasks\ObsWebSocket.Codegen.Tasks.csproj'))</ObsCodegenTaskProject>
+    <ObsCodegenTaskAssembly>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\tools\ObsWebSocket.Codegen.Tasks\bin\$(Configuration)\net11.0\ObsWebSocket.Codegen.Tasks.dll'))</ObsCodegenTaskAssembly>
+    <ObsCodegenProtocolPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\protocol.json'))</ObsCodegenProtocolPath>
+    <ObsCodegenOutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated'))</ObsCodegenOutputPath>
+    <ObsCodegenKeyFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated\Serialization\ObsWebSocketJsonContext.g.cs'))</ObsCodegenKeyFile>
+  </PropertyGroup>
+  <UsingTask
+    TaskName="ObsWebSocket.Codegen.Tasks.GenerateObsWebSocketSourcesTask"
+    AssemblyFile="$(ObsCodegenTaskAssembly)"
+    TaskFactory="TaskHostFactory"
+  />
+  <Target
+    Name="BuildObsCodegenTask"
+    Condition="'$(DesignTimeBuild)' != 'true' and ('$(ObsProtocolCommit)' != '' or '$(Rebuild)' == 'true' or '$(ObsCodegenForceRegeneration)' == 'true' or !Exists('$(ObsCodegenKeyFile)'))"
+  >
+    <Message Text="Building codegen task project $(ObsCodegenTaskProject)..." Importance="high" />
+    <Exec
+      Command="dotnet build &quot;$(ObsCodegenTaskProject)&quot; -c $(Configuration) --nologo"
+      WorkingDirectory="$(MSBuildProjectDirectory)"
+    />
+  </Target>
+  <Target
+    Name="SetObsCodegenForceRegeneration"
+    BeforeTargets="Rebuild"
+    Condition="'$(DesignTimeBuild)' != 'true'"
+  >
+    <PropertyGroup>
+      <ObsCodegenForceRegeneration>true</ObsCodegenForceRegeneration>
+    </PropertyGroup>
+  </Target>
+  <Target
+    Name="GenerateObsWebSocketSourcesCrossTargeting"
+    BeforeTargets="DispatchToInnerBuilds"
+    DependsOnTargets="BuildObsCodegenTask"
+    Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' == 'true' and ('$(Rebuild)' == 'true' or '$(ObsCodegenForceRegeneration)' == 'true' or !Exists('$(ObsCodegenKeyFile)'))"
+  >
+    <Message
+      Text="Generating ObsWebSocket.Core sources using $(ObsCodegenTaskAssembly)..."
+      Importance="high"
+    />
+    <GenerateObsWebSocketSourcesTask
+      ProtocolPath="$(ObsCodegenProtocolPath)"
+      OutputDirectory="$(ObsCodegenOutputPath)"
+    />
+  </Target>
+  <Target
+    Name="GenerateObsWebSocketSourcesSingleTarget"
+    BeforeTargets="CoreCompile"
+    DependsOnTargets="BuildObsCodegenTask"
+    Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true' and ('$(Rebuild)' == 'true' or '$(ObsCodegenForceRegeneration)' == 'true' or !Exists('$(ObsCodegenKeyFile)'))"
+  >
+    <Message
+      Text="Generating ObsWebSocket.Core sources using $(ObsCodegenTaskAssembly)..."
+      Importance="high"
+    />
+    <GenerateObsWebSocketSourcesTask
+      ProtocolPath="$(ObsCodegenProtocolPath)"
+      OutputDirectory="$(ObsCodegenOutputPath)"
+    />
+  </Target>
+  <!-- Fetches a new upstream revision, re-pins protocol.lock.json and regenerates. The only
+       target that goes to the network, and must be asked for by name:
+         dotnet build src/ObsWebSocket.Core -t:RefreshObsProtocol -p:ObsProtocolCommit=<sha> -->
+  <Target Name="RefreshObsProtocol" DependsOnTargets="BuildObsCodegenTask">
+    <Error
+      Condition="'$(ObsProtocolCommit)' == ''"
+      Text="Set ObsProtocolCommit to the upstream obs-websocket commit to refresh to, for example -p:ObsProtocolCommit=bc50ba19b7007c84647bf2afbfac9ac42503fc34."
+    />
+    <GenerateObsWebSocketSourcesTask
+      ProtocolPath="$(ObsCodegenProtocolPath)"
+      OutputDirectory="$(ObsCodegenOutputPath)"
+      RefreshCommit="$(ObsProtocolCommit)"
+    />
+  </Target>
+</Project>
