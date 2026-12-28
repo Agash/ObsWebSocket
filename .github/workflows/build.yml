@@ -51,7 +51,7 @@ jobs:
           11.0.x
 
     - name: Restore dependencies
-      run: dotnet restore ObsWebSocket.sln
+      run: dotnet restore ObsWebSocket.slnx
 
     - name: Check formatting
       run: |
@@ -59,12 +59,12 @@ jobs:
         dotnet csharpier check .
 
     - name: Build Solution
-      run: dotnet build ObsWebSocket.sln --configuration Release --no-restore
+      run: dotnet build ObsWebSocket.slnx --configuration Release --no-restore
 
     - name: Run Unit Tests
       # Integration tests need a live OBS; the live-obs workflow runs those.
       run: >
-        dotnet test --project ${{ github.workspace }}/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj
+        dotnet test --project ${{ github.workspace }}/tests/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj
         --configuration Release
         --no-build
         --verbosity normal
@@ -127,7 +127,7 @@ jobs:
       # Pack if it's a push to master OR if the event is a release
       if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'release'
       run: >
-        dotnet pack ObsWebSocket.Core/ObsWebSocket.Core.csproj
+        dotnet pack src/ObsWebSocket.Core/ObsWebSocket.Core.csproj
         --configuration Release
         --no-build
         --output ${{ env.NuGetDirectory }}
@@ -178,7 +178,7 @@ jobs:
 
     - name: Restore for the AOT RID graph
       run: >
-        dotnet restore ObsWebSocket.Example/ObsWebSocket.Example.csproj
+        dotnet restore samples/ObsWebSocket.Example/ObsWebSocket.Example.csproj
         -p:TargetFramework=net11.0
         --runtime ${{ matrix.rid }}
         -p:SelfContained=true
@@ -188,7 +188,7 @@ jobs:
       # TrimmerSingleWarn=false itemises warnings instead of collapsing them into the IL2104 and
       # IL3053 aggregates, so each can be attributed to the assembly that raised it.
       run: >
-        dotnet publish ObsWebSocket.Example/ObsWebSocket.Example.csproj
+        dotnet publish samples/ObsWebSocket.Example/ObsWebSocket.Example.csproj
         --configuration Release
         --framework net11.0
         --runtime ${{ matrix.rid }}

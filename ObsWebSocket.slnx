@@ -1,0 +1,15 @@
+<Solution>
+    <Folder Name="/samples/">
+        <Project Path="samples/ObsWebSocket.Example/ObsWebSocket.Example.csproj" />
+    </Folder>
+    <Folder Name="/src/">
+        <Project Path="src/ObsWebSocket.Core/ObsWebSocket.Core.csproj" />
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj" />
+    </Folder>
+    <Folder Name="/tools/">
+        <Project Path="tools/ObsWebSocket.Codegen.Tasks/ObsWebSocket.Codegen.Tasks.csproj" />
+        <Project Path="tools/ObsWebSocket.StubAudit/ObsWebSocket.StubAudit.csproj" />
+    </Folder>
+</Solution>

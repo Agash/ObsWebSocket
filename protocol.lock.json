@@ -2,7 +2,7 @@
   "$comment": [
     "Pins the upstream revision protocol.json was taken from. The build verifies sha256 and never",
     "reaches the network; only an explicit refresh does, and it rewrites this file:",
-    "  dotnet build ObsWebSocket.Core -t:RefreshObsProtocol -p:ObsProtocolCommit=<sha>"
+    "  dotnet build src/ObsWebSocket.Core -t:RefreshObsProtocol -p:ObsProtocolCommit=<sha>"
   ],
   "repository": "https://github.com/obsproject/obs-websocket",
   "path": "docs/generated/protocol.json",

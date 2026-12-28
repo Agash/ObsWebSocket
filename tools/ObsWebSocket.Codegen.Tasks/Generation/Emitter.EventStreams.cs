@@ -1,4 +1,3 @@
-// ObsWebSocket.Codegen.Tasks/Generation/Emitter.EventStreams.cs
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;

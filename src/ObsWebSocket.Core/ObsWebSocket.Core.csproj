@@ -24,7 +24,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>obs obs-studio websocket obs-websocket obswebsocket obs-websocket-dotnet dotnet csharp websocket-client stream automation</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnablePackageValidation>true</EnablePackageValidation>
@@ -62,9 +62,9 @@
     </PackageReference>
   </ItemGroup>
   <PropertyGroup>
-    <ObsCodegenTaskProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\ObsWebSocket.Codegen.Tasks\ObsWebSocket.Codegen.Tasks.csproj'))</ObsCodegenTaskProject>
-    <ObsCodegenTaskAssembly>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\ObsWebSocket.Codegen.Tasks\bin\$(Configuration)\net11.0\ObsWebSocket.Codegen.Tasks.dll'))</ObsCodegenTaskAssembly>
-    <ObsCodegenProtocolPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\protocol.json'))</ObsCodegenProtocolPath>
+    <ObsCodegenTaskProject>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\tools\ObsWebSocket.Codegen.Tasks\ObsWebSocket.Codegen.Tasks.csproj'))</ObsCodegenTaskProject>
+    <ObsCodegenTaskAssembly>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\tools\ObsWebSocket.Codegen.Tasks\bin\$(Configuration)\net11.0\ObsWebSocket.Codegen.Tasks.dll'))</ObsCodegenTaskAssembly>
+    <ObsCodegenProtocolPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\protocol.json'))</ObsCodegenProtocolPath>
     <ObsCodegenOutputPath>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated'))</ObsCodegenOutputPath>
     <ObsCodegenKeyFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)Generated\Serialization\ObsWebSocketJsonContext.g.cs'))</ObsCodegenKeyFile>
   </PropertyGroup>
@@ -123,7 +123,7 @@
   </Target>
   <!-- Fetches a new upstream revision, re-pins protocol.lock.json and regenerates. The only
        target that goes to the network, and must be asked for by name:
-         dotnet build ObsWebSocket.Core -t:RefreshObsProtocol -p:ObsProtocolCommit=<sha> -->
+         dotnet build src/ObsWebSocket.Core -t:RefreshObsProtocol -p:ObsProtocolCommit=<sha> -->
   <Target Name="RefreshObsProtocol" DependsOnTargets="BuildObsCodegenTask">
     <Error
       Condition="'$(ObsProtocolCommit)' == ''"
@@ -136,9 +136,8 @@
     />
   </Target>
   <ItemGroup>
-    <None Include="..\LICENSE.txt" Pack="true" PackagePath="" />
-    <None Include="..\README.md" Pack="true" PackagePath="" />
-    <None Include="..\CONTRIBUTING.md" Pack="false" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">

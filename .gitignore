@@ -363,7 +363,7 @@ MigrationBackup/
 FodyWeavers.xsd
 obswebsocket.xml
 obs-client-example-js.xml
-/ObsWebSocket.Tests/testsettings.local.json
+/tests/ObsWebSocket.Tests/testsettings.local.json
 
 # The coverage scope config is source, not a coverage report.
 !coverage.settings.xml

@@ -56,7 +56,7 @@ jobs:
       - name: Refresh and regenerate
         if: steps.upstream.outputs.commit != steps.pinned.outputs.commit
         run: >
-          dotnet build ObsWebSocket.Core
+          dotnet build src/ObsWebSocket.Core
           -t:RefreshObsProtocol
           -p:ObsProtocolCommit=${{ steps.upstream.outputs.commit }}
           -p:ObsCodegenForceRegeneration=true
@@ -65,8 +65,8 @@ jobs:
         if: steps.upstream.outputs.commit != steps.pinned.outputs.commit
         run: |
           set -euo pipefail
-          dotnet build ObsWebSocket.sln --configuration Release
-          dotnet test --project "${{ github.workspace }}/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj" \
+          dotnet build ObsWebSocket.slnx --configuration Release
+          dotnet test --project "${{ github.workspace }}/tests/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj" \
             --configuration Release --no-build -- --filter "TestCategory!=Integration"
 
       - name: Open a pull request

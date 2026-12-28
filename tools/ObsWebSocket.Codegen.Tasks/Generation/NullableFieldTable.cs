@@ -1,4 +1,3 @@
-// ObsWebSocket.Codegen.Tasks/Generation/NullableFieldTable.cs
 namespace ObsWebSocket.Codegen.Tasks.Generation;
 
 /// <summary>

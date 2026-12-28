@@ -1,4 +1,3 @@
-// ObsWebSocket.Codegen.Tasks/Generation/NumericFieldTable.cs
 namespace ObsWebSocket.Codegen.Tasks.Generation;
 
 /// <summary>

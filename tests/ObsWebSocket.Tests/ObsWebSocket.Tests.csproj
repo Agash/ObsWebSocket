@@ -33,7 +33,7 @@
   </ItemGroup>
   <!-- Project Reference -->
   <ItemGroup>
-    <ProjectReference Include="..\ObsWebSocket.Core\ObsWebSocket.Core.csproj" />
+    <ProjectReference Include="..\..\src\ObsWebSocket.Core\ObsWebSocket.Core.csproj" />
   </ItemGroup>
   <!-- Test Settings File -->
   <ItemGroup>
@@ -43,7 +43,7 @@
     <None Update="obs.runsettings">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="..\protocol.json" Link="protocol.json">
+    <None Include="..\..\protocol.json" Link="protocol.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

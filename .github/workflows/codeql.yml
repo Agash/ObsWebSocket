@@ -46,7 +46,7 @@ jobs:
       # Manual build mode: the autobuilder does not know about the pinned preview SDK or the
       # solution layout, and a build it cannot complete yields no analysis at all.
       - name: Build solution
-        run: dotnet build ObsWebSocket.sln --configuration Release
+        run: dotnet build ObsWebSocket.slnx --configuration Release
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4

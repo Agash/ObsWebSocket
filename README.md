@@ -795,15 +795,15 @@ validation is hand written rather than DataAnnotations-based, and `IsAotCompatib
 every compatible target.
 
 ```bash
-dotnet publish ObsWebSocket.Example/ObsWebSocket.Example.csproj -c Release -r win-x64 --self-contained true
+dotnet publish samples/ObsWebSocket.Example/ObsWebSocket.Example.csproj -c Release -r win-x64 --self-contained true
 ```
 
 CI publishes this sample for `linux-x64` and `win-x64` and fails on any trimming or AOT warning.
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+See [`CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 
 ## License
 
-MIT. See [`LICENSE.txt`](LICENSE.txt).
+MIT. See [`LICENSE`](LICENSE).

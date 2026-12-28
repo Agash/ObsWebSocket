@@ -1,4 +1,4 @@
-﻿# Contributing to ObsWebSocket.Core
+# Contributing to ObsWebSocket.Core
 
 First off, thank you for considering contributing to ObsWebSocket.Core! 🎉 Your help is appreciated, whether it's reporting bugs, suggesting features, or writing code.
 
@@ -154,7 +154,7 @@ anything, so the same revision of this repository always generates the same publ
 Editing `protocol.json` by hand therefore fails the build. To move to a newer upstream revision:
 
 ```bash
-dotnet build ObsWebSocket.Core -t:RefreshObsProtocol -p:ObsProtocolCommit=<upstream-sha>
+dotnet build src/ObsWebSocket.Core -t:RefreshObsProtocol -p:ObsProtocolCommit=<upstream-sha>
 ```
 
 That fetches exactly that commit, re-pins the lock and regenerates. Commit the generated diff along

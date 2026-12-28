@@ -7,6 +7,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ObsWebSocket.Core\ObsWebSocket.Core.csproj" />
+    <ProjectReference Include="..\..\src\ObsWebSocket.Core\ObsWebSocket.Core.csproj" />
   </ItemGroup>
 </Project>

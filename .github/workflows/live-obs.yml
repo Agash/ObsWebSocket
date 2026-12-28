@@ -98,7 +98,7 @@ jobs:
           pactl load-module module-null-sink sink_name=ci_sink
 
       - name: Build the tests
-        run: dotnet build ${{ github.workspace }}/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj --configuration Release
+        run: dotnet build ${{ github.workspace }}/tests/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj --configuration Release
 
       - name: Run the full suite against OBS
         # No filter: the unit tests and the live sweep in one run, so the coverage report covers
@@ -141,7 +141,7 @@ jobs:
           for framework in net10.0 net11.0; do
             echo "::group::$framework"
             if start_obs "$framework"; then
-              dotnet test --project ${{ github.workspace }}/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj \
+              dotnet test --project ${{ github.workspace }}/tests/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj \
                 --configuration Release --no-build --framework "$framework" \
                 --results-directory-layout per-module \
                 -- --test-parameter Obs.ServerUri=ws://localhost:${{ env.OBS_WEBSOCKET_PORT }} \
