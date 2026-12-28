@@ -2,11 +2,14 @@ using Microsoft.Build.Framework;
 
 namespace ObsWebSocket.Codegen.Tasks;
 
+/// <summary>Writes the C# sources of the protocol definition into the library.</summary>
 public sealed class GenerateObsWebSocketSourcesTask : Microsoft.Build.Utilities.Task
 {
+    /// <summary>The checked-in protocol definition.</summary>
     [Required]
     public string ProtocolPath { get; set; } = string.Empty;
 
+    /// <summary>The directory the sources are written to.</summary>
     [Required]
     public string OutputDirectory { get; set; } = string.Empty;
 
@@ -19,6 +22,7 @@ public sealed class GenerateObsWebSocketSourcesTask : Microsoft.Build.Utilities.
     /// </remarks>
     public string RefreshCommit { get; set; } = string.Empty;
 
+    /// <inheritdoc/>
     public override bool Execute()
     {
         int exitCode = ProtocolCodegenRunner

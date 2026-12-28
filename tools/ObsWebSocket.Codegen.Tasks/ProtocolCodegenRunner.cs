@@ -207,15 +207,23 @@ internal static class ProtocolCodegenRunner
             string normalizedRelativePath = NormalizeRelativePath(relativePath);
             string outputPath = Path.Combine(outputDirectory, normalizedRelativePath);
             _ = Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
-            // One newline per file. StringBuilder.AppendLine writes the OS newline while protocol
-            // descriptions carry a bare "\n", which left mixed endings that showed as a change on
-            // every regeneration. The OS newline is what git checks out on that OS, and git stores
-            // LF either way.
+            string content = source.ReplaceLineEndings("\n");
+
+            // Each framework of a build generates the same sources, some while another one already compiles them, so
+            // a file that is right is left alone.
+            if (
+                File.Exists(outputPath)
+                && File.ReadAllText(outputPath).ReplaceLineEndings("\n") == content
+            )
+            {
+                continue;
+            }
+
+            // The newline of the OS throughout: git checks files out with it and stores LF either way, and protocol
+            // descriptions carry a bare "\n" of their own.
             File.WriteAllText(
                 outputPath,
-                source
-                    .Replace("\r\n", "\n", StringComparison.Ordinal)
-                    .Replace("\n", Environment.NewLine, StringComparison.Ordinal),
+                content.ReplaceLineEndings(Environment.NewLine),
                 new UTF8Encoding(false)
             );
         }

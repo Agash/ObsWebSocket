@@ -101,8 +101,8 @@ internal static class Diagnostics
     );
 
     /// <summary>
-    /// Reported when an 'Array<T>' type is encountered, but the inner type 'T' cannot be determined.
-    /// The generator maps this to List<JsonElement> as a fallback.
+    /// Reported when an 'Array&lt;T&gt;' type is encountered, but the inner type 'T' cannot be determined.
+    /// The generator maps this to List&lt;JsonElement&gt; as a fallback.
     /// </summary>
     public static readonly DiagnosticDescriptor ArrayItemTypeUnknownWarning = new(
         id: "OBSWSGEN010",

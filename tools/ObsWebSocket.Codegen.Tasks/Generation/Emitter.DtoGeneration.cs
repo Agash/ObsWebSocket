@@ -348,6 +348,13 @@ internal static partial class Emitter
     /// <summary>
     /// Generates the C# source code string for a DTO record.
     /// </summary>
+    /// <param name="context">Source generation context for reporting diagnostics.</param>
+    /// <param name="node">The fields of the record, with its nested objects.</param>
+    /// <param name="targetNamespace">Namespace of the record; a nested type has its own.</param>
+    /// <param name="recordName">Name of the record.</param>
+    /// <param name="reqDef">The request the record belongs to, if it is request or response data.</param>
+    /// <param name="eventDef">The event the record belongs to, if it is event data.</param>
+    /// <param name="isNestedType">Whether the record is a nested object of another one.</param>
     /// <param name="originalFields">The original flat list of fields from protocol.json for this DTO (used for constructor order). Null for nested types.</param>
     private static string? GenerateRecordSource(
         SourceProductionContext context,

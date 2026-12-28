@@ -117,7 +117,7 @@ internal sealed record RequestDefinition(
 /// Used to generate properties within DTO records.
 /// </summary>
 /// <param name="ValueName">Name of the field (e.g., "sceneName", "inputSettings.volume").</param>
-/// <param name="ValueType">Protocol type string (e.g., "String", "Number", "Boolean", "Object", "Array<String>").</param>
+/// <param name="ValueType">Protocol type string (e.g., "String", "Number", "Boolean", "Object", "Array&lt;String&gt;").</param>
 /// <param name="ValueDescription">Description for documentation comments.</param>
 /// <param name="ValueRestrictions">Optional restrictions (e.g., range for numbers).</param>
 /// <param name="ValueOptional">Whether the field is optional in the request data (nullable bool for safety).</param>

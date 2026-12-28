@@ -246,23 +246,23 @@ internal static partial class Emitter
         return builder;
     }
 
+    [System.Text.RegularExpressions.GeneratedRegex(@"\d\.\d")]
+    private static partial System.Text.RegularExpressions.Regex FractionalRestriction();
+
     /// <summary>
     /// Maps an OBS WebSocket protocol type string to its corresponding C# type name and value type status.
     /// Reports diagnostics for unmappable types and handles fallback for Object/Any.
-    /// Includes heuristics for common Array<Object> and specific Object fields.
+    /// Includes heuristics for common Array&lt;Object&gt; and specific Object fields.
     /// Note: Does not handle nested object types derived from dot notation; that's handled during hierarchy processing.
     /// </summary>
     /// <param name="context">Source generation context for reporting diagnostics.</param>
     /// <param name="field">The field definition being mapped.</param>
     /// <param name="parentDtoName">Name of the DTO this field belongs to (for diagnostics).</param>
-    /// <returns>A tuple containing the C# type name (or null if unmappable) and a boolean indicating if it's a value type.</returns>
-    [System.Text.RegularExpressions.GeneratedRegex(@"\d\.\d")]
-    private static partial System.Text.RegularExpressions.Regex FractionalRestriction();
-
     /// <param name="reportDiagnostics">
     /// False when a second emitter is asking about a field the DTO emitter has already reported
     /// on, so the same finding is not raised twice for one field.
     /// </param>
+    /// <returns>A tuple containing the C# type name (or null if unmappable) and a boolean indicating if it's a value type.</returns>
     private static (string? CSharpType, bool IsValueType) MapProtocolTypeToCSharp(
         SourceProductionContext context,
         FieldDefinition field,
