@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net.WebSockets;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -5,8 +6,9 @@ using Microsoft.Extensions.Options;
 using ObsWebSocket.Core.Connection;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Requests;
 using ObsWebSocket.Core.Wire;
-using Polly.Registry;
+using Polly;
 
 namespace ObsWebSocket.Core;
 
@@ -18,10 +20,7 @@ namespace ObsWebSocket.Core;
 /// </remarks>
 public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionObserver
 {
-    internal readonly ILogger _logger;
-    internal readonly IOptions<ObsWebSocketClientOptions> _options;
-    internal readonly TimeProvider _timeProvider;
-
+    private readonly IOptions<ObsWebSocketClientOptions> _options;
     private readonly ConnectionServices _services;
     private readonly RequestSender _requests;
     private readonly ObsEventDispatcher _events;
@@ -36,7 +35,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
         ObsWebSocketClientOptions options,
         ILogger<ObsWebSocketClient>? logger = null
     )
-        : this(Options.Create(options), logger) { }
+        : this(Options.Create(options), logger, timeProvider: TimeProvider.System) { }
 
     /// <summary>Initializes a new instance of the <see cref="ObsWebSocketClient"/> class.</summary>
     /// <param name="options">Where OBS is and how to connect to it. They are read anew for every connect.</param>
@@ -44,7 +43,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
     /// <param name="connector">Opens the WebSocket. By default a network connection.</param>
     /// <param name="timeProvider">The clock of timeouts and waits. By default the system's.</param>
     /// <param name="metrics">The instruments to record to. By default <see cref="ObsWebSocketMetrics.Shared"/>.</param>
-    /// <param name="pipelines">Finds a pipeline registered as <see cref="ObsWebSocketResilience.NotReadyPipelineKey"/>.</param>
+    /// <param name="requestPipeline">What requests go through. By default the retry of <see cref="ObsWebSocketClientOptions.NotReadyRetry"/>.</param>
     /// <param name="reconnectDelays">The waits between attempts. By default they come from the options.</param>
     public ObsWebSocketClient(
         IOptions<ObsWebSocketClientOptions> options,
@@ -52,22 +51,20 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
         IObsConnector? connector = null,
         TimeProvider? timeProvider = null,
         ObsWebSocketMetrics? metrics = null,
-        ResiliencePipelineProvider<string>? pipelines = null,
+        ResiliencePipeline? requestPipeline = null,
         IObsReconnectDelays? reconnectDelays = null
     )
     {
         ArgumentNullException.ThrowIfNull(options);
         _options = options;
-        _logger = logger ?? NullLogger<ObsWebSocketClient>.Instance;
-        _timeProvider = timeProvider ?? TimeProvider.System;
         _services = new(
             connector ?? new ClientWebSocketConnector(),
             reconnectDelays,
-            _timeProvider,
+            timeProvider ?? TimeProvider.System,
             metrics ?? ObsWebSocketMetrics.Shared,
-            _logger
+            logger ?? NullLogger<ObsWebSocketClient>.Instance
         );
-        _requests = new(RequireConnection, options, pipelines, _services);
+        _requests = new(RequireConnection, options, requestPipeline, _services);
         _events = new(this, _services);
     }
 
@@ -104,6 +101,12 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
     /// <summary>Gets the instruments this client records to.</summary>
     internal ObsWebSocketMetrics Metrics => _services.Metrics;
 
+    internal ILogger Logger => _services.Logger;
+
+    internal TimeProvider TimeProvider => _services.TimeProvider;
+
+    internal TimeSpan RequestTimeout => _options.Value.RequestTimeout;
+
     /// <summary>Connects to OBS and stays connected as the options say.</summary>
     /// <param name="cancellationToken">Ends the wait and the attempts. It has no effect on an existing connection.</param>
     /// <returns>A task that completes with the first connection.</returns>
@@ -118,7 +121,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
     public async Task ConnectAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        ObsConnectionSettings settings = ObsConnectionSettings.Capture(_options.Value);
+        var settings = ObsConnectionSettings.Capture(_options.Value);
         ConnectionLoop loop;
         using (_gate.EnterScope())
         {
@@ -151,11 +154,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
         CancellationToken cancellationToken = default
     ) =>
         RequireConnection()
-            .ReidentifyAsync(
-                eventSubscriptions,
-                timeout ?? _options.Value.RequestTimeout,
-                cancellationToken
-            );
+            .ReidentifyAsync(eventSubscriptions, timeout ?? RequestTimeout, cancellationToken);
 
     /// <summary>Sends a request and waits for the answer of OBS.</summary>
     /// <param name="request">The request.</param>
@@ -246,7 +245,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
     )
     {
         ArgumentNullException.ThrowIfNull(build);
-        ObsBatchBuilder batch = new();
+        ObsBatchBuilder batch = [];
         build(batch);
         return CallBatchAsync(batch, executionType, haltOnFailure, timeout, cancellationToken);
     }
@@ -275,14 +274,6 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
     }
 
     internal void EnsureConnected() => _ = RequireConnection();
-
-    private ObsConnection RequireConnection() =>
-        _loop?.Connection is { IsOpen: true } connection
-            ? connection
-            : throw new ObsWebSocketNotConnectedException();
-
-    private void OnEventReceived(string eventType, ObsEventArgs e) =>
-        EventReceived?.Invoke(this, new ObsEventReceivedEventArgs(eventType, e));
 
     void IConnectionObserver.OnConnecting(Uri serverUri, int attempt) =>
         Raise(nameof(Connecting), () => Connecting?.Invoke(this, new(serverUri, attempt)));
@@ -321,6 +312,19 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
 
     void IConnectionObserver.OnEvent(EventMessage message) => _events.Dispatch(message);
 
+    private ObsConnection RequireConnection() =>
+        _loop?.Connection is { IsOpen: true } connection
+            ? connection
+            : throw new ObsWebSocketNotConnectedException();
+
+    private void OnEventReceived(string eventType, ObsEventArgs e) =>
+        EventReceived?.Invoke(this, new ObsEventReceivedEventArgs(eventType, e));
+
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "A handler of the application that throws must not end the connection."
+    )]
     private void Raise(string eventName, Action raise)
     {
         try
@@ -329,7 +333,7 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
         }
         catch (Exception exception)
         {
-            _logger.LogEventHandlerFailed(exception, eventName);
+            Logger.LogEventHandlerFailed(exception, eventName);
         }
     }
 }

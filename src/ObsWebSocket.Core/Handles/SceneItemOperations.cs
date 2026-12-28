@@ -4,7 +4,7 @@ namespace ObsWebSocket.Core;
 
 public readonly partial struct SceneItemOperations
 {
-    /// <summary>The scene this item lives in.</summary>
+    /// <summary>Gets the scene this item lives in.</summary>
     public SceneOperations Scene => new(client, handle.Scene);
 
     /// <summary>Shows the source when the scene hides it, and hides it when the scene shows it.</summary>

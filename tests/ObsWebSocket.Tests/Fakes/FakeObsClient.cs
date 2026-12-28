@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Connection;
+using ObsWebSocket.DependencyInjection;
 
 namespace ObsWebSocket.Tests.Fakes;
 
@@ -20,13 +21,13 @@ internal sealed class FakeObsClient : IAsyncDisposable
         Client = client;
     }
 
-    /// <summary>The OBS the client is talking to.</summary>
+    /// <summary>Gets the OBS the client is talking to.</summary>
     public FakeObsServer Server { get; }
 
-    /// <summary>The container the client came from.</summary>
+    /// <summary>Gets the container the client came from.</summary>
     public IServiceProvider Services => _provider;
 
-    /// <summary>The connected client.</summary>
+    /// <summary>Gets the connected client.</summary>
     public ObsWebSocketClient Client { get; }
 
     /// <summary>Builds a client against <paramref name="server"/> without connecting it.</summary>

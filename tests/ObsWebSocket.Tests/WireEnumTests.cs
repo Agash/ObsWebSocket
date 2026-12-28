@@ -30,7 +30,7 @@ public sealed class WireEnumTests
             ObsWebSocketJsonContext.Default.TriggerMediaInputActionRequestData
         );
 
-        StringAssert.Contains(json, "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP");
+        Assert.Contains("OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP", json);
         Assert.IsFalse(json.Contains("\"Stop\"", StringComparison.Ordinal), "member name leaked");
     }
 
@@ -47,7 +47,7 @@ public sealed class WireEnumTests
         // Converting to JSON shows what actually landed in the buffer.
         string asJson = MessagePackSerializer.ConvertToJson(bytes);
 
-        StringAssert.Contains(asJson, "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP");
+        Assert.Contains("OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP", asJson);
     }
 
     [TestMethod]
@@ -59,9 +59,9 @@ public sealed class WireEnumTests
         );
 
         byte[] bytes = MessagePackSerializer.Serialize(payload, MessagePackWireFormat.Options);
-        StringAssert.Contains(
-            MessagePackSerializer.ConvertToJson(bytes),
-            "OBS_WEBSOCKET_OUTPUT_RECONNECTING"
+        Assert.Contains(
+            "OBS_WEBSOCKET_OUTPUT_RECONNECTING",
+            MessagePackSerializer.ConvertToJson(bytes)
         );
 
         StreamStateChangedPayload read =
@@ -77,7 +77,8 @@ public sealed class WireEnumTests
     public void Read_UnrecognisedWireValue_FallsBackToZeroMember()
     {
         // A state added by a newer OBS must not fail the whole message.
-        string json = """{"outputActive":true,"outputState":"OBS_WEBSOCKET_OUTPUT_FUTURE_STATE"}""";
+        const string json =
+            """{"outputActive":true,"outputState":"OBS_WEBSOCKET_OUTPUT_FUTURE_STATE"}""";
 
         StreamStateChangedPayload? read = JsonSerializer.Deserialize(
             json,
@@ -104,7 +105,7 @@ public sealed class WireEnumTests
             ObsWebSocketJsonContext.Default.SetSceneItemBlendMethodRequestData
         );
 
-        StringAssert.Contains(json, "\"OBS_BLEND_METHOD_SRGB_OFF\"");
+        Assert.Contains("\"OBS_BLEND_METHOD_SRGB_OFF\"", json);
     }
 
     [TestMethod]
@@ -117,9 +118,9 @@ public sealed class WireEnumTests
         );
 
         byte[] bytes = MessagePackSerializer.Serialize(payload, MessagePackWireFormat.Options);
-        StringAssert.Contains(
-            MessagePackSerializer.ConvertToJson(bytes),
-            "OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT"
+        Assert.Contains(
+            "OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT",
+            MessagePackSerializer.ConvertToJson(bytes)
         );
 
         InputAudioMonitorTypeChangedPayload read =
@@ -139,7 +140,7 @@ public sealed class WireEnumTests
             """{"mediaState":"OBS_MEDIA_STATE_SOMETHING_NEW","mediaDuration":null,"mediaCursor":null}""",
             ObsWebSocketJsonContext.Default.GetMediaInputStatusResponseData
         );
-
-        Assert.AreEqual(MediaState.None, read?.MediaState);
+        Assert.IsNotNull(read);
+        Assert.AreEqual(MediaState.None, read.MediaState);
     }
 }

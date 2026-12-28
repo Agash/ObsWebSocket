@@ -14,12 +14,12 @@ namespace ObsWebSocket.Core.Protocol.Common;
 [MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class ObsSceneItemOrder : ObsObject
 {
-    /// <summary>Numeric ID of the scene item.</summary>
+    /// <summary>Gets or initializes the ID of the scene item.</summary>
     [JsonPropertyName("sceneItemId")]
     [Key("sceneItemId")]
     public required long SceneItemId { get; init; }
 
-    /// <summary>Index of the scene item, counted from the bottom of the list.</summary>
+    /// <summary>Gets or initializes its position, counted from the bottom.</summary>
     [JsonPropertyName("sceneItemIndex")]
     [Key("sceneItemIndex")]
     public required int SceneItemIndex { get; init; }

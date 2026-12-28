@@ -7,27 +7,29 @@ namespace ObsWebSocket.Core.Protocol.Common;
 [MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class ObsInput : ObsObject
 {
-    /// <summary>Input name.</summary>
+    /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init; }
 
-    /// <summary>Input UUID.</summary>
+    /// <summary>Gets or initializes the UUID.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init; }
 
-    /// <summary>Input kind.</summary>
+    /// <summary>Gets or initializes the kind.</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
     public required string InputKind { get; init; }
 
-    /// <summary>Unversioned input kind.</summary>
+    /// <summary>
+    /// Gets or initializes the kind without its version, such as <c>text_gdiplus</c> for <c>text_gdiplus_v3</c>.
+    /// </summary>
     [JsonPropertyName("unversionedInputKind")]
     [Key("unversionedInputKind")]
     public required string UnversionedInputKind { get; init; }
 
-    /// <summary>Capability flags for the input's kind, as an <c>OBS_SOURCE_*</c> bit mask.</summary>
+    /// <summary>Gets or initializes what the kind can do, as a bit mask of <c>OBS_SOURCE_*</c>.</summary>
     /// <remarks>
     /// 64 bits wide because the wire value is: OBS fills it from
     /// <c>obs_source_get_output_flags</c>, which returns <c>uint32_t</c> and is not clamped.

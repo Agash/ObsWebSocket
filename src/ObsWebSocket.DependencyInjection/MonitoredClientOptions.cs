@@ -1,25 +1,23 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using ObsWebSocket.Core;
 
-namespace ObsWebSocket.Core;
+namespace ObsWebSocket.DependencyInjection;
 
-/// <summary>
-/// Presents one client's current monitored options as <see cref="IOptions{T}"/>.
-/// </summary>
+/// <summary>The current options of one client.</summary>
 /// <remarks>
 /// The monitor throws on every read after a change that does not validate. The last valid options stay in use then, so
 /// a mistake in a settings file does not fail the requests of a working connection.
 /// </remarks>
 /// <param name="monitor">The monitor to read from.</param>
 /// <param name="logger">The logger a refused change is reported to.</param>
-/// <param name="name">The client's key, or <see langword="null"/> for the unnamed client.</param>
-internal sealed class MonitorBackedOptions(
+/// <param name="name">The name of the options.</param>
+internal sealed class MonitoredClientOptions(
     IOptionsMonitor<ObsWebSocketClientOptions> monitor,
     ILogger logger,
-    string? name
+    string name
 ) : IOptions<ObsWebSocketClientOptions>
 {
-    private ObsWebSocketClientOptions? _lastValid;
     private string? _reported;
 
     /// <inheritdoc/>
@@ -30,16 +28,18 @@ internal sealed class MonitorBackedOptions(
         {
             try
             {
-                ObsWebSocketClientOptions current = monitor.Get(name ?? Options.DefaultName);
-                _lastValid = current;
-                _reported = null;
+                ObsWebSocketClientOptions current = monitor.Get(name);
+                Volatile.Write(ref field, current);
+                Volatile.Write(ref _reported, value: null);
                 return current;
             }
-            catch (OptionsValidationException exception) when (_lastValid is { } lastValid)
+            catch (OptionsValidationException exception)
+                when (Volatile.Read(ref field) is { } lastValid)
             {
-                if (!string.Equals(_reported, exception.Message, StringComparison.Ordinal))
+                // Every request reads the options, and one report is enough.
+                string? reported = Interlocked.Exchange(ref _reported, exception.Message);
+                if (!string.Equals(reported, exception.Message, StringComparison.Ordinal))
                 {
-                    _reported = exception.Message;
                     logger.LogInvalidOptionsIgnored(exception);
                 }
 

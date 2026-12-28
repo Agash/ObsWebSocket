@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using ObsWebSocket.Core.Requests;
 
 namespace ObsWebSocket.Core;
 
@@ -13,7 +14,7 @@ public sealed class ObsRequest
     /// <summary>Initializes a new instance of the <see cref="ObsRequest"/> class without data.</summary>
     /// <param name="requestType">The name of the request, such as <c>GetVersion</c>.</param>
     public ObsRequest(string requestType)
-        : this(requestType, null) { }
+        : this(requestType, data: null) { }
 
     private ObsRequest(string requestType, ObsRequestData? data)
     {

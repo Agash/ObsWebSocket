@@ -31,7 +31,7 @@ public sealed partial record GetVersionResponseData
     /// </summary>
     [JsonPropertyName("availableRequests")]
     [Key("availableRequests")]
-    public required System.Collections.Generic.List<string> AvailableRequests { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<string> AvailableRequests { get; init; }
 
     /// <summary>
     /// Current OBS Studio version
@@ -73,7 +73,7 @@ public sealed partial record GetVersionResponseData
     /// </summary>
     [JsonPropertyName("supportedImageFormats")]
     [Key("supportedImageFormats")]
-    public required System.Collections.Generic.List<string> SupportedImageFormats { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<string> SupportedImageFormats { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -84,7 +84,7 @@ public sealed partial record GetVersionResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetVersionResponseData(string obsVersion, string obsWebSocketVersion, int rpcVersion, System.Collections.Generic.List<string> availableRequests, System.Collections.Generic.List<string> supportedImageFormats, string platform, string platformDescription)
+    public GetVersionResponseData(string obsVersion, string obsWebSocketVersion, int rpcVersion, System.Collections.Generic.IReadOnlyList<string> availableRequests, System.Collections.Generic.IReadOnlyList<string> supportedImageFormats, string platform, string platformDescription)
     {
         this.ObsVersion = obsVersion;
         this.ObsWebSocketVersion = obsWebSocketVersion;

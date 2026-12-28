@@ -21,7 +21,7 @@ public readonly partial struct SourcesGroup
         GetInputListResponseData inputs = await client
             .Inputs.GetInputListAsync(new GetInputListRequestData(), cancellationToken)
             .ConfigureAwait(false);
-        if (inputs.Inputs.Exists(input => input.InputName == sourceName))
+        if (inputs.Inputs.Any(input => input.InputName == sourceName))
         {
             return true;
         }
@@ -38,7 +38,7 @@ public readonly partial struct SourcesGroup
         GetGroupListResponseData groups = await client
             .Scenes.GetGroupListAsync(cancellationToken)
             .ConfigureAwait(false);
-        return groups.Groups.Contains(sourceName);
+        return groups.Groups.Contains(sourceName, StringComparer.Ordinal);
     }
 
     /// <summary>Takes a screenshot of a source.</summary>
@@ -127,31 +127,6 @@ public readonly partial struct SourcesGroup
         );
     }
 
-    /// <summary>Reads the image out of a data URI, or out of Base64 alone.</summary>
-    /// <param name="imageData">What OBS sent.</param>
-    /// <returns>The image file.</returns>
-    /// <exception cref="ObsWebSocketSerializationException">There is no image in it.</exception>
-    internal static byte[] DecodeImageData(string? imageData)
-    {
-        if (string.IsNullOrEmpty(imageData))
-        {
-            throw new ObsWebSocketSerializationException("OBS sent no image.");
-        }
-
-        int comma = imageData.IndexOf(',', StringComparison.Ordinal);
-        try
-        {
-            return Convert.FromBase64String(imageData[(comma + 1)..]);
-        }
-        catch (FormatException exception)
-        {
-            throw new ObsWebSocketSerializationException(
-                "The image OBS sent is not valid Base64.",
-                exception
-            );
-        }
-    }
-
     /// <summary>
     /// Looks up a source's uuid. A source is a scene or an input, so this may take two lookups.
     /// </summary>
@@ -179,7 +154,7 @@ public readonly partial struct SourcesGroup
             .Inputs.GetInputListAsync(new GetInputListRequestData(), cancellationToken)
             .ConfigureAwait(false);
 
-        ObsInput? input = inputs.Inputs.Find(i =>
+        ObsInput? input = inputs.Inputs.FirstOrDefault(i =>
             string.Equals(i.InputName, source.Name, StringComparison.Ordinal)
         );
         if (input is not null)
@@ -194,7 +169,7 @@ public readonly partial struct SourcesGroup
             )
             .ConfigureAwait(false);
 
-        ObsScene? scene = scenes.Scenes.Find(s =>
+        ObsScene? scene = scenes.Scenes.FirstOrDefault(s =>
             string.Equals(s.SceneName, source.Name, StringComparison.Ordinal)
         );
 
@@ -202,12 +177,37 @@ public readonly partial struct SourcesGroup
             ? SourceHandle.FromUuid(scene.SceneUuid)
             : throw ObsWebSocketResourceNotFoundException.For(
                 "source",
-                source.Name!,
+                source.RequiredName,
                 [
-                    .. inputs.Inputs.ConvertAll(i => i.InputName),
-                    .. scenes.Scenes.ConvertAll(s => s.SceneName),
+                    .. inputs.Inputs.Select(i => i.InputName),
+                    .. scenes.Scenes.Select(s => s.SceneName),
                 ],
                 source.Canvas
             );
+    }
+
+    /// <summary>Reads the image out of a data URI, or out of Base64 alone.</summary>
+    /// <param name="imageData">What OBS sent.</param>
+    /// <returns>The image file.</returns>
+    /// <exception cref="ObsWebSocketSerializationException">There is no image in it.</exception>
+    internal static byte[] DecodeImageData(string? imageData)
+    {
+        if (string.IsNullOrEmpty(imageData))
+        {
+            throw new ObsWebSocketSerializationException("OBS sent no image.");
+        }
+
+        int comma = imageData.IndexOf(',', StringComparison.Ordinal);
+        try
+        {
+            return Convert.FromBase64String(imageData[(comma + 1)..]);
+        }
+        catch (FormatException exception)
+        {
+            throw new ObsWebSocketSerializationException(
+                "The image OBS sent is not valid Base64.",
+                exception
+            );
+        }
     }
 }

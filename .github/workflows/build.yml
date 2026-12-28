@@ -1,4 +1,4 @@
-# GitHub Actions workflow for building, testing, packing, and publishing the ObsWebSocket.Core library.
+# GitHub Actions workflow for building, testing, packing, and publishing the libraries.
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 
 name: Build, Test, and Publish ObsWebSocket.Core
@@ -123,14 +123,14 @@ jobs:
         if-no-files-found: warn
         path: '**/coverage.cobertura.xml'
 
-    - name: Pack Library (on master push or release)
+    - name: Pack the libraries (on master push or release)
       # Pack if it's a push to master OR if the event is a release
       if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'release'
-      run: >
-        dotnet pack src/ObsWebSocket.Core/ObsWebSocket.Core.csproj
-        --configuration Release
-        --no-build
-        --output ${{ env.NuGetDirectory }}
+      shell: bash
+      run: |
+        for project in ObsWebSocket.Core ObsWebSocket.DependencyInjection; do
+          dotnet pack "src/$project" --configuration Release --no-build --output "$NuGetDirectory"
+        done
 
     # --- Upload artifact on push to master OR on release event ---
     - name: Attest build provenance

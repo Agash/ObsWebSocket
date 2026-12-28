@@ -15,6 +15,6 @@ namespace ObsWebSocket.Core.Events.Generated;
 /// <para>RPC Version: 1 | Initial Version: 5.7.0</para>
 /// Generated from obs-websocket protocol definition.</remarks>
 /// <param name="payload">The strongly-typed data payload (<see cref="CanvasNameChangedPayload"/>) for this event.</param>
-public sealed partial class CanvasNameChangedEventArgs(CanvasNameChangedPayload payload) : ObsEventEventArgs<ObsWebSocket.Core.Protocol.Events.CanvasNameChangedPayload>(payload)
+public sealed partial class CanvasNameChangedEventArgs(CanvasNameChangedPayload payload) : ObsEventArgs<ObsWebSocket.Core.Protocol.Events.CanvasNameChangedPayload>(payload)
 {
 }

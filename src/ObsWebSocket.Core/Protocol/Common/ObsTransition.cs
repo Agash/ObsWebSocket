@@ -7,27 +7,27 @@ namespace ObsWebSocket.Core.Protocol.Common;
 [MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class ObsTransition : ObsObject
 {
-    /// <summary>Transition name.</summary>
+    /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("transitionName")]
     [Key("transitionName")]
     public required string TransitionName { get; init; }
 
-    /// <summary>Transition UUID.</summary>
+    /// <summary>Gets or initializes the UUID.</summary>
     [JsonPropertyName("transitionUuid")]
     [Key("transitionUuid")]
     public required string TransitionUuid { get; init; }
 
-    /// <summary>Transition kind.</summary>
+    /// <summary>Gets or initializes the kind.</summary>
     [JsonPropertyName("transitionKind")]
     [Key("transitionKind")]
     public required string TransitionKind { get; init; }
 
-    /// <summary>Whether the transition is configurable.</summary>
+    /// <summary>Gets or initializes a value indicating whether the transition has settings.</summary>
     [JsonPropertyName("transitionConfigurable")]
     [Key("transitionConfigurable")]
     public required bool TransitionConfigurable { get; init; }
 
-    /// <summary>Whether the transition duration is fixed.</summary>
+    /// <summary>Gets or initializes a value indicating whether the transition sets its duration itself.</summary>
     [JsonPropertyName("transitionFixed")]
     [Key("transitionFixed")]
     public required bool TransitionFixed { get; init; }

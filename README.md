@@ -1,7 +1,7 @@
 # ObsWebSocket.Core
 
-A .NET client for the OBS Studio WebSocket v5 protocol, with generated request types and DI-first
-integration.
+A .NET client for the OBS Studio WebSocket v5 protocol, with generated request types and a package that
+registers it in a .NET host.
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/Agash/ObsWebSocket/build.yml?branch=master&style=flat-square&logo=github&logoColor=white)](https://github.com/Agash/ObsWebSocket/actions)
 [![NuGet Version](https://img.shields.io/nuget/v/ObsWebSocket.Core.svg?style=flat-square&logo=nuget&logoColor=white)](https://www.nuget.org/packages/ObsWebSocket.Core/)
@@ -13,10 +13,14 @@ Targets `net11.0` and `net10.0`.
 
 ```bash
 dotnet add package ObsWebSocket.Core
+dotnet add package ObsWebSocket.DependencyInjection
 ```
 
-The package is pre-1.0 and currently published as a prerelease, so `--prerelease` is needed to
-install it and the public surface can still change between versions.
+The second package registers the client in an application with a host. The first works alone, see
+[Connection lifetime](#connection-lifetime).
+
+The packages are pre-1.0 and currently published as prereleases, so `--prerelease` is needed to
+install them and the public surface can still change between versions.
 
 Enable the server under *Tools > WebSocket Server Settings*.
 
@@ -46,7 +50,7 @@ Validation runs against the current OBS release; see [Contributing](#contributin
 `Program.cs`:
 
 ```csharp
-using ObsWebSocket.Core;
+using ObsWebSocket.DependencyInjection;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
@@ -271,7 +275,7 @@ client.CustomEvent += (_, e) =>
 };
 ```
 
-They work on responses too, including a batch result read with `GetRequiredData`. A reader returns
+They work on responses too, including a batch result read with `ReadRequired`. A reader returns
 null when OBS sent nothing, and throws `ObsWebSocketSerializationException` when the field has a
 different shape.
 
@@ -507,7 +511,7 @@ bool everythingWorked = results.AllSucceeded();
 int failureCount = results.GetFailures().Count();
 ```
 
-`BatchResults` is a list of `ObsRequestResult`. `GetData<T>` on a result reads its data without
+`BatchResults` is a list of `ObsRequestResult`. `Read<T>` on a result reads its data without
 consulting the label, so a batch where every request returns the same type is fully recoverable.
 `Data.ToJson()` returns the data as JSON on either format, for results you pass on rather than read.
 
@@ -607,6 +611,8 @@ values are available as `const` strings on `ObsOutputState` and `ObsMediaInputAc
 
 ## Host integration
 
+This part is the package `ObsWebSocket.DependencyInjection`.
+
 ```csharp
 builder.AddObsWebSocketClient("obs")   // reads ConnectionStrings:obs
        .WithAutoConnect()              // connects on start, disconnects on stop
@@ -653,7 +659,8 @@ public sealed class Worker(
     [FromKeyedServices("booth")] ObsWebSocketClient booth);
 ```
 
-Each client gets its own options, connection service and health check named after its key.
+Each client gets its own options, connection service and health check named after its key. An
+`IObsConnector` or `IObsReconnectDelays` registered under the same key applies to that client alone.
 
 ## Errors
 
@@ -750,11 +757,14 @@ builder.AddObsWebSocketClient("obs", o =>
 ```
 
 Each attempt sends a fresh request id, because OBS pairs a response to the id it was sent with.
-Only 207 is retried. To replace the policy, register a pipeline under
-`ObsWebSocketResilience.NotReadyPipelineKey` after adding the client:
+Only 207 is retried. To send requests through a [Polly](https://www.pollydocs.org) pipeline of your own
+instead, which then also decides about these retries:
 
 ```csharp
-builder.AddObsWebSocketClient("obs").WithNotReadyPipeline();
+builder.AddObsWebSocketClient("obs")
+       .WithRequestPipeline(_ => new ResiliencePipelineBuilder()
+           .AddRetry(ObsWebSocketResilience.CreateNotReadyRetry(new() { MaxRetryAttempts = 10 }))
+           .Build());
 ```
 
 ## Telemetry

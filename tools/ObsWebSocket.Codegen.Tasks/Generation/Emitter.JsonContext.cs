@@ -113,7 +113,7 @@ internal static partial class Emitter
                 }
             }
 
-            foreach (string nestedTypeName in s_generatedNestedTypes.Keys.OrderBy(k => k))
+            foreach (string nestedTypeName in _generatedNestedTypes.Keys.OrderBy(k => k))
             {
                 _ = builder.AppendLine(
                     $"[JsonSerializable(typeof({NestedTypesNamespace}.{nestedTypeName}))]"

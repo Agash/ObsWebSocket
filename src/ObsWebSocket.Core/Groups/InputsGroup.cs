@@ -43,7 +43,7 @@ public readonly partial struct InputsGroup
     )
     {
         ArgumentNullException.ThrowIfNull(inputMutes);
-        ObsBatchBuilder batch = new();
+        ObsBatchBuilder batch = [];
         List<InputHandle> inputs = [];
         foreach ((InputHandle input, bool isMuted) in inputMutes)
         {
@@ -59,7 +59,7 @@ public readonly partial struct InputsGroup
 
         if (inputs.Count == 0)
         {
-            client._logger.LogNoInputMutesToSet();
+            client.Logger.LogNoInputMutesToSet();
             return new BatchResults([]);
         }
 
@@ -74,9 +74,9 @@ public readonly partial struct InputsGroup
             .ConfigureAwait(false);
         for (int i = 0; i < results.Count; i++)
         {
-            if (!results[i].Status.Result && client._logger.IsEnabled(LogLevel.Warning))
+            if (!results[i].Status.Result && client.Logger.IsEnabled(LogLevel.Warning))
             {
-                client._logger.LogInputMuteRejected(
+                client.Logger.LogInputMuteRejected(
                     inputs[i].ToString(),
                     results[i].Status.Code,
                     results[i].Status.Comment ?? "no comment"
@@ -360,7 +360,7 @@ public readonly partial struct InputsGroup
             )
             .ConfigureAwait(false);
 
-        ObsInput? match = inputs.Inputs.Find(i =>
+        ObsInput? match = inputs.Inputs.FirstOrDefault(i =>
             string.Equals(i.InputName, input.Name, StringComparison.Ordinal)
         );
 
@@ -368,9 +368,9 @@ public readonly partial struct InputsGroup
             ? InputHandle.FromUuid(match.InputUuid)
             : throw ObsWebSocketResourceNotFoundException.For(
                 "input",
-                input.Name!,
-                inputs.Inputs.ConvertAll(i => i.InputName),
-                null
+                input.RequiredName,
+                [.. inputs.Inputs.Select(i => i.InputName)],
+                canvas: null
             );
     }
 }

@@ -9,11 +9,11 @@ internal sealed class GenerationContext(ProtocolEnums? enums = null)
 {
     private readonly List<Diagnostic> _diagnostics = [];
 
-    /// <summary>The protocol's string vocabularies and the fields carrying them.</summary>
+    /// <summary>Gets the protocol's string vocabularies and the fields carrying them.</summary>
     public ProtocolEnums Enums =>
         enums
         ?? throw new InvalidOperationException("The protocol was not read, so it has no enums.");
-    private readonly Dictionary<string, string> _sources = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _sources = [with(StringComparer.OrdinalIgnoreCase)];
 
     public IReadOnlyList<Diagnostic> Diagnostics => _diagnostics;
 

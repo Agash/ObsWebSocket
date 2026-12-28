@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Text;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ObsWebSocket.Core.Wire;
@@ -70,9 +70,7 @@ public sealed class ObsPayload
         try
         {
             string json = _format.ToJson(_raw).GetRawText();
-            return json.Length > DescriptionLimit
-                ? string.Concat(json.AsSpan(0, DescriptionLimit), "...")
-                : json;
+            return json.Length > DescriptionLimit ? $"{json.AsSpan(0, DescriptionLimit)}..." : json;
         }
         catch (Exception exception) when (ObsWireFormat.IsUnreadable(exception))
         {
@@ -94,7 +92,10 @@ public sealed class ObsPayload
         catch (Exception exception) when (ObsWireFormat.IsUnreadable(exception))
         {
             throw new ObsWebSocketSerializationException(
-                $"Could not read {_raw.Length} bytes of {_format!.SubProtocol} as {type.Name}: {exception.Message}",
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"Could not read {_raw.Length} bytes of {_format?.SubProtocol} as {type.Name}: {exception.Message}"
+                ),
                 exception
             );
         }

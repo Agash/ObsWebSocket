@@ -15,7 +15,7 @@ public sealed class ObsWebSocketMetrics : IDisposable
     private readonly Meter _meter;
     private readonly bool _ownsMeter;
 
-    /// <summary>Creates the instruments from a factory.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ObsWebSocketMetrics"/> class.</summary>
     /// <param name="meterFactory">The factory to create the meter from.</param>
     public ObsWebSocketMetrics(IMeterFactory meterFactory)
     {
@@ -48,36 +48,32 @@ public sealed class ObsWebSocketMetrics : IDisposable
         ) = Create(_meter);
     }
 
-    /// <summary>Instruments for a client built outside dependency injection.</summary>
+    /// <summary>Gets the instruments of clients created without dependency injection.</summary>
     public static ObsWebSocketMetrics Shared { get; } = new();
 
-    /// <summary>Requests sent to OBS.</summary>
+    /// <summary>Gets the count of requests sent.</summary>
     public Counter<long> RequestsSent { get; }
 
-    /// <summary>Requests that OBS rejected or that timed out.</summary>
+    /// <summary>Gets the count of requests that OBS refused or did not answer in time.</summary>
     public Counter<long> RequestsFailed { get; }
 
-    /// <summary>Time from sending a request to receiving its response.</summary>
+    /// <summary>Gets the time from sending a request to its answer.</summary>
     public Histogram<double> RequestDuration { get; }
 
-    /// <summary>Events received from OBS.</summary>
+    /// <summary>Gets the count of events received.</summary>
     public Counter<long> EventsReceived { get; }
 
-    /// <summary>Reconnection attempts.</summary>
+    /// <summary>Gets the count of attempts to connect again.</summary>
     public Counter<long> Reconnects { get; }
 
-    /// <summary>
-    /// Events dropped because a stream's consumer fell behind, tagged by event type.
-    /// </summary>
+    /// <summary>Gets the count of events dropped because the reader of a stream fell behind, by event type.</summary>
     /// <remarks>
     /// Streams drop the oldest event when full so a slow consumer cannot stall the receive loop.
     /// Without this counter the only evidence is an event that never arrived.
     /// </remarks>
     public Counter<long> EventsDropped { get; }
 
-    /// <summary>
-    /// Inbound messages discarded without being dispatched, tagged by reason.
-    /// </summary>
+    /// <summary>Gets the count of messages that could not be read, by reason.</summary>
     /// <remarks>
     /// The receive loop tolerates a message it cannot read, so a newer OBS cannot tear the
     /// connection down. A malformed frame is indistinguishable from a forward-compatible one, so

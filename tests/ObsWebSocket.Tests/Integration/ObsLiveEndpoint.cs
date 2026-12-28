@@ -17,8 +17,9 @@ internal static class ObsLiveEndpoint
     private const string PasswordParameter = "Obs.Password";
     private const string RequiredParameter = "Obs.Required";
 
-    private static readonly Lazy<(string? Uri, string? Password, string? Required)> s_fallback =
-        new(ReadFallback);
+    private static readonly Lazy<(string? Uri, string? Password, string? Required)> _fallback = new(
+        ReadFallback
+    );
 
     /// <summary>Reads the endpoint for the running test.</summary>
     /// <param name="context">The running test, whose properties carry the run parameters.</param>
@@ -26,8 +27,8 @@ internal static class ObsLiveEndpoint
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        string? uri = Parameter(context, UriParameter) ?? s_fallback.Value.Uri;
-        string? password = Parameter(context, PasswordParameter) ?? s_fallback.Value.Password;
+        string? uri = Parameter(context, UriParameter) ?? _fallback.Value.Uri;
+        string? password = Parameter(context, PasswordParameter) ?? _fallback.Value.Password;
 
         return (
             Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed) ? parsed : null,
@@ -71,7 +72,7 @@ internal static class ObsLiveEndpoint
 
         if (
             bool.TryParse(
-                Parameter(context, RequiredParameter) ?? s_fallback.Value.Required,
+                Parameter(context, RequiredParameter) ?? _fallback.Value.Required,
                 out bool required
             ) && required
         )

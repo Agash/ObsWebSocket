@@ -14,7 +14,7 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class HandleOperationTests
 {
-    private static readonly Guid s_uuid = new("5d5db648-93a5-4985-bff8-45f4c9fe15f7");
+    private static readonly Guid _uuid = new("5d5db648-93a5-4985-bff8-45f4c9fe15f7");
 
     [TestMethod]
     public async Task Operation_NameHandle_SendsNameOnly()
@@ -35,7 +35,7 @@ public sealed class HandleOperationTests
     public async Task Operation_UuidHandle_SendsUuidOnly()
     {
         JsonElement sent = await CaptureAsync(
-            (client, ct) => client.Scene(s_uuid).SetCurrentProgramAsync(ct)
+            (client, ct) => client.Scene(_uuid).SetCurrentProgramAsync(ct)
         );
 
         Assert.AreEqual(
@@ -55,7 +55,7 @@ public sealed class HandleOperationTests
     [TestMethod]
     public async Task Operation_CanvasScopedName_SendsCanvas()
     {
-        CanvasHandle vertical = CanvasHandle.FromUuid(s_uuid);
+        var vertical = CanvasHandle.FromUuid(_uuid);
 
         JsonElement sent = await CaptureAsync(
             (client, ct) => client.Scene(vertical.Scene("Intro")).GetItemListAsync(ct)
@@ -76,7 +76,9 @@ public sealed class HandleOperationTests
     {
         JsonElement sent = await CaptureAsync(
             (client, ct) =>
-                client.SceneItem(SceneHandle.FromName("Intro").Item(7)).SetEnabledAsync(false, ct)
+                client
+                    .SceneItem(SceneHandle.FromName("Intro").Item(7))
+                    .SetEnabledAsync(sceneItemEnabled: false, ct)
         );
 
         Assert.AreEqual("Intro", sent.GetProperty("sceneName").GetString());
@@ -89,7 +91,9 @@ public sealed class HandleOperationTests
     {
         JsonElement sent = await CaptureAsync(
             (client, ct) =>
-                client.Filter(InputHandle.FromName("Mic").Filter("EQ")).SetEnabledAsync(true, ct)
+                client
+                    .Filter(InputHandle.FromName("Mic").Filter("EQ"))
+                    .SetEnabledAsync(filterEnabled: true, ct)
         );
 
         Assert.AreEqual("Mic", sent.GetProperty("sourceName").GetString());

@@ -7,20 +7,13 @@ namespace ObsWebSocket.Core;
 /// </summary>
 public sealed class ObsWebSocketClientOptions
 {
-    /// <summary>
-    /// The URI of the OBS WebSocket server (e.g., ws://localhost:4455).
-    /// This must be provided either directly or via configuration.
-    /// </summary>
+    /// <summary>Gets or sets the address of OBS, such as <c>ws://localhost:4455</c>. It is required.</summary>
     public Uri? ServerUri { get; set; }
 
-    /// <summary>
-    /// The password for authentication, if required by the server.
-    /// </summary>
+    /// <summary>Gets or sets the password, if OBS asks for one.</summary>
     public string? Password { get; set; }
 
-    /// <summary>
-    /// Optional event subscriptions. Defaults to all non-high-volume events when null.
-    /// </summary>
+    /// <summary>Gets or sets the events OBS is to send. By default all but the high-volume ones.</summary>
     public EventSubscription? EventSubscriptions { get; set; }
 
     /// <summary>Gets or sets how long each step of connecting may take. By default 5 seconds.</summary>
@@ -29,15 +22,11 @@ public sealed class ObsWebSocketClientOptions
     /// <summary>Gets or sets how long to wait for the answer to a request. By default 10 seconds.</summary>
     public TimeSpan RequestTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
-    /// <summary>
-    /// Specifies the serialization format (JSON or MessagePack) to use for communication.
-    /// Defaults to <see cref="SerializationFormat.Json"/>.
-    /// </summary>
+    /// <summary>Gets or sets the format of the messages. By default JSON.</summary>
     public SerializationFormat Format { get; set; } = SerializationFormat.Json;
 
     /// <summary>
-    /// Gets or sets whether the client should automatically attempt to reconnect if the connection is lost unexpectedly.
-    /// Defaults to <c>true</c>.
+    /// Gets or sets a value indicating whether the client connects again after it lost the connection. On by default.
     /// </summary>
     public bool AutoReconnectEnabled { get; set; } = true;
 
@@ -63,8 +52,8 @@ public sealed class ObsWebSocketClientOptions
     public TimeSpan MaxReconnectDelay { get; set; } = TimeSpan.FromMinutes(1);
 
     /// <summary>
-    /// Retries requests OBS refuses with <c>NotReady</c> (207), which it does while changing
-    /// scene collection or shutting down. Off by default.
+    /// Gets or sets the retry of requests OBS refuses with <c>NotReady</c> (207), which it does while it changes the
+    /// scene collection or shuts down. Off by default.
     /// </summary>
     public NotReadyRetryOptions NotReadyRetry { get; set; } = new();
 

@@ -15,6 +15,6 @@ namespace ObsWebSocket.Core.Events.Generated;
 /// <para>RPC Version: 1 | Initial Version: 5.0.0</para>
 /// Generated from obs-websocket protocol definition.</remarks>
 /// <param name="payload">The strongly-typed data payload (<see cref="CurrentProfileChangingPayload"/>) for this event.</param>
-public sealed partial class CurrentProfileChangingEventArgs(CurrentProfileChangingPayload payload) : ObsEventEventArgs<ObsWebSocket.Core.Protocol.Events.CurrentProfileChangingPayload>(payload)
+public sealed partial class CurrentProfileChangingEventArgs(CurrentProfileChangingPayload payload) : ObsEventArgs<ObsWebSocket.Core.Protocol.Events.CurrentProfileChangingPayload>(payload)
 {
 }

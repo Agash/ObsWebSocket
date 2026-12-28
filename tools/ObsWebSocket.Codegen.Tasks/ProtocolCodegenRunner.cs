@@ -25,7 +25,7 @@ internal static class ProtocolCodegenRunner
         {
             string fullProtocolPath = Path.GetFullPath(protocolPath);
             string fullOutputDirectory = Path.GetFullPath(outputDirectory);
-            ProtocolLock pinned = ProtocolLock.Read(fullProtocolPath);
+            var pinned = ProtocolLock.Read(fullProtocolPath);
 
             if (!string.IsNullOrEmpty(refreshCommit))
             {
@@ -187,7 +187,7 @@ internal static class ProtocolCodegenRunner
     {
         _ = Directory.CreateDirectory(outputDirectory);
 
-        HashSet<string> generatedRelativePaths = sources
+        var generatedRelativePaths = sources
             .Keys.Select(NormalizeRelativePath)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -230,7 +230,7 @@ internal static class ProtocolCodegenRunner
             File.WriteAllText(
                 outputPath,
                 content.ReplaceLineEndings(Environment.NewLine),
-                new UTF8Encoding(false)
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
             );
         }
     }

@@ -9,7 +9,7 @@ namespace ObsWebSocket.Core;
 /// <summary>Conveniences for the <c>Scenes</c> category, alongside its generated requests.</summary>
 public readonly partial struct ScenesGroup
 {
-    private static readonly TimeSpan s_confirmationMargin = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan _confirmationMargin = TimeSpan.FromSeconds(2);
 
     /// <summary>Tells whether there is a scene of that name.</summary>
     /// <param name="sceneName">The name.</param>
@@ -24,7 +24,7 @@ public readonly partial struct ScenesGroup
         GetSceneListResponseData scenes = await client
             .Scenes.GetSceneListAsync(new GetSceneListRequestData(), cancellationToken)
             .ConfigureAwait(false);
-        return scenes.Scenes.Exists(scene => scene.SceneName == sceneName);
+        return scenes.Scenes.Any(scene => scene.SceneName == sceneName);
     }
 
     /// <summary>Switches the program scene.</summary>
@@ -111,9 +111,7 @@ public readonly partial struct ScenesGroup
                 token =>
                     group.SwitchProgramSceneAsync(scene, transitionName, transitionDuration, token),
                 changed => IsScene(scene, changed.EventData.SceneName, changed.EventData.SceneUuid),
-                timeout
-                    ?? (transitionDuration ?? client._options.Value.RequestTimeout)
-                        + s_confirmationMargin,
+                timeout ?? ((transitionDuration ?? client.RequestTimeout) + _confirmationMargin),
                 cancellationToken
             )
             .ConfigureAwait(false);
@@ -160,14 +158,11 @@ public readonly partial struct ScenesGroup
             .SendAndWaitForEventAsync<CurrentPreviewSceneChangedEventArgs>(
                 token => group.SwitchPreviewSceneAsync(scene, token),
                 changed => IsScene(scene, changed.EventData.SceneName, changed.EventData.SceneUuid),
-                timeout ?? (client._options.Value.RequestTimeout + s_confirmationMargin),
+                timeout ?? (client.RequestTimeout + _confirmationMargin),
                 cancellationToken
             )
             .ConfigureAwait(false);
     }
-
-    private static bool IsScene(SceneHandle scene, string? name, string? uuid) =>
-        scene.IsResolved ? scene.Uuid == uuid : scene.Name == name;
 
     /// <summary>
     /// Looks up a scene's uuid, so the handle survives a rename and needs no canvas.
@@ -194,7 +189,7 @@ public readonly partial struct ScenesGroup
             )
             .ConfigureAwait(false);
 
-        ObsScene? match = scenes.Scenes.Find(s =>
+        ObsScene? match = scenes.Scenes.FirstOrDefault(s =>
             string.Equals(s.SceneName, scene.Name, StringComparison.Ordinal)
         );
 
@@ -202,9 +197,12 @@ public readonly partial struct ScenesGroup
             ? SceneHandle.FromUuid(match.SceneUuid)
             : throw ObsWebSocketResourceNotFoundException.For(
                 "scene",
-                scene.Name!,
-                scenes.Scenes.ConvertAll(s => s.SceneName),
+                scene.RequiredName,
+                [.. scenes.Scenes.Select(s => s.SceneName)],
                 scene.Canvas
             );
     }
+
+    private static bool IsScene(SceneHandle scene, string? name, string? uuid) =>
+        scene.IsResolved ? scene.Uuid == uuid : scene.Name == name;
 }

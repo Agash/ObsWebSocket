@@ -10,9 +10,9 @@ namespace ObsWebSocket.SourceAudit;
 /// <param name="report">Where the differences go.</param>
 internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, AuditReport report)
 {
-    private static readonly string[] s_extensions = [".c", ".cpp", ".m", ".mm"];
+    private static readonly string[] _extensions = [".c", ".cpp", ".m", ".mm"];
 
-    private readonly Dictionary<string, ObsSourceFile> _files = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ObsSourceFile> _files = [with(StringComparer.Ordinal)];
     private readonly List<string> _missing = [];
     private readonly List<string> _unknown = [];
     private readonly List<string> _types = [];
@@ -225,7 +225,7 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
 
     private void CompareKinds(SettingsType[] ofObs)
     {
-        HashSet<string> registered = new(StringComparer.Ordinal);
+        HashSet<string> registered = [with(StringComparer.Ordinal)];
         foreach (
             string path in Directory
                 .EnumerateFiles(
@@ -233,7 +233,7 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
                     "*",
                     SearchOption.AllDirectories
                 )
-                .Where(path => s_extensions.Contains(Path.GetExtension(path)))
+                .Where(path => _extensions.Contains(Path.GetExtension(path)))
         )
         {
             registered.UnionWith(ObsSourceFile.Read(path).Kinds);

@@ -22,20 +22,21 @@ internal static partial class Emitter
 
     // --- Regex Helpers ---
     // Matches numeric literals or C#-like bitwise expressions for enum values.
-    private static readonly Regex s_numericLikeStringRegex = new(
+    private static readonly Regex _numericLikeStringRegex = new(
         @"^([-+]?\d+)$|^(\(1\s*<<\s*\d+\))$|^(\([\w\s|]+\))$",
         RegexOptions.Compiled | RegexOptions.IgnorePatternWhitespace
     );
 
     // Extracts the inner type T from an "Array<T>" string.
-    private static readonly Regex s_arrayTypeRegex = new(
+    private static readonly Regex _arrayTypeRegex = new(
         @"^Array<(.+)>$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase
     );
 
     // Set of C# keywords for identifier sanitization.
-    private static readonly HashSet<string> s_keywords = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> _keywords =
+    [
+        with(StringComparer.Ordinal),
         "abstract",
         "as",
         "base",
@@ -140,7 +141,7 @@ internal static partial class Emitter
         "when",
         "where",
         "yield",
-    };
+    ];
 
     // Represents the kind of values an enum definition contains.
     private enum EnumValueKind
@@ -175,7 +176,7 @@ internal static partial class Emitter
         : ProtocolNode(Name, SanitizedName)
     {
         public Dictionary<string, ProtocolNode> Children { get; } =
-            new(StringComparer.OrdinalIgnoreCase);
+        [with(StringComparer.OrdinalIgnoreCase)];
         public string? GeneratedTypeName { get; set; } // Stores the generated C# type name for this nested object
     }
 
@@ -352,7 +353,7 @@ internal static partial class Emitter
             _ => null,
         };
 
-        if (mappedType != null)
+        if (mappedType is not null)
         {
             // --- Report Diagnostics for Explicit Object/Any Fallback ---
             // Only warn if it fell back to JsonElement and wasn't handled by specific rules above
@@ -371,7 +372,7 @@ internal static partial class Emitter
             }
 
             // --- Report Diagnostics for Optional Value Types ---
-            bool isOptional = field.ValueOptional.GetValueOrDefault(false);
+            bool isOptional = field.ValueOptional.GetValueOrDefault(defaultValue: false);
             if (isOptional && IsValueType(mappedType) && !mappedType.EndsWith("?"))
             {
                 // Report diagnostic for optional value types that need nullable annotation
@@ -389,11 +390,12 @@ internal static partial class Emitter
                 // Note: The actual generation logic in Emitter.DtoGeneration.cs adds the '?' suffix later based on 'isConsideredRequired'.
                 // This diagnostic just informs the user about the mapping decision.
             }
+
             return (mappedType, IsValueType(mappedType));
         }
 
         // --- Handle Array<T> Types ---
-        Match arrayMatch = s_arrayTypeRegex.Match(obsType);
+        Match arrayMatch = _arrayTypeRegex.Match(obsType);
         if (arrayMatch.Success)
         {
             string innerObsType = arrayMatch.Groups[1].Value;
@@ -423,10 +425,10 @@ internal static partial class Emitter
                     _ => null,
                 };
 
-                if (stubType != null)
+                if (stubType is not null)
                 {
                     // Use fully qualified List<T>
-                    return ($"System.Collections.Generic.List<{stubType}>?", false); // List of specific stub type
+                    return ($"System.Collections.Generic.IReadOnlyList<{stubType}>?", false); // List of specific stub type
                 }
                 else // Fallback for an array whose item type is not mapped to a stub.
                 {
@@ -443,7 +445,7 @@ internal static partial class Emitter
                     );
                     // Fallback to List<JsonElement> for InputVolumeMetersPayload.inputs and any other unmapped Array<Object>
                     return (
-                        "System.Collections.Generic.List<System.Text.Json.JsonElement>?",
+                        "System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>?",
                         false
                     );
                 }
@@ -451,21 +453,29 @@ internal static partial class Emitter
 
             // --- Handle Array<Primitive> ---
             // Create a temporary field definition for the inner type to reuse mapping logic
-            FieldDefinition innerField = new("", innerObsType, "", null, null, null, null);
+            FieldDefinition innerField = new(
+                "",
+                innerObsType,
+                "",
+                ValueRestrictions: null,
+                ValueOptional: null,
+                ValueOptionalBehavior: null,
+                ValueUuid: null
+            );
             (string? innerCSharpType, bool isInnerValueType) = MapProtocolTypeToCSharp(
                 context,
                 innerField,
                 $"{parentDtoName}.{fieldName}<>" // Provide context for potential nested diagnostics
             );
 
-            if (innerCSharpType != null)
+            if (innerCSharpType is not null)
             {
                 // Determine if the element type itself should be nullable within the list
                 string elementNullableSuffix =
                     (!isInnerValueType || innerCSharpType.EndsWith("?")) ? "" : "?";
                 // Use fully qualified List<T>
                 return (
-                    $"System.Collections.Generic.List<{innerCSharpType}{elementNullableSuffix}>?",
+                    $"System.Collections.Generic.IReadOnlyList<{innerCSharpType}{elementNullableSuffix}>?",
                     false
                 ); // List<T>? (The list itself is nullable)
             }
@@ -483,7 +493,10 @@ internal static partial class Emitter
                     )
                 );
                 // Fallback if inner type mapping failed
-                return ("System.Collections.Generic.List<System.Text.Json.JsonElement>?", false);
+                return (
+                    "System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>?",
+                    false
+                );
             }
         }
 
@@ -538,10 +551,8 @@ internal static partial class Emitter
     )
     {
         string indent = new(' ', indentLevel * 4);
-        string attribute = attributeName == null ? "" : $" name=\"{attributeName}\"";
-        string content = string.IsNullOrWhiteSpace(text)
-            ? "No description provided."
-            : text!.Trim();
+        string attribute = attributeName is null ? "" : $" name=\"{attributeName}\"";
+        string content = string.IsNullOrWhiteSpace(text) ? "No description provided." : text.Trim();
         string[] lines = content.Split(["\r\n", "\n"], StringSplitOptions.None);
 
         builder.AppendLine($"{indent}/// <{tag}{attribute}>");
@@ -549,6 +560,7 @@ internal static partial class Emitter
         {
             builder.AppendLine($"{indent}/// {System.Security.SecurityElement.Escape(line)}");
         }
+
         builder.AppendLine($"{indent}/// </{tag}>");
     }
 
@@ -631,7 +643,7 @@ internal static partial class Emitter
         }
 
         StringBuilder builder = new();
-        char firstChar = originalName![0];
+        char firstChar = originalName[0];
 
         // Ensure the first character is valid
         if (!char.IsLetter(firstChar) && firstChar != '_')
@@ -660,7 +672,7 @@ internal static partial class Emitter
         string sanitized = builder.ToString();
 
         // Check if the sanitized name is a C# keyword
-        return s_keywords.Contains(sanitized) ? "@" + sanitized : sanitized;
+        return _keywords.Contains(sanitized) ? "@" + sanitized : sanitized;
     }
 
     /// <summary>
@@ -675,7 +687,7 @@ internal static partial class Emitter
         }
 
         bool startsWithAt = input.StartsWith("@");
-        string baseName = startsWithAt ? input.Substring(1) : input;
+        string baseName = startsWithAt ? input[1..] : input;
 
         if (string.IsNullOrEmpty(baseName))
         {
@@ -691,7 +703,7 @@ internal static partial class Emitter
         // Convert first character to uppercase
         string pascalName =
             char.ToUpperInvariant(baseName[0]).ToString()
-            + (baseName.Length > 1 ? baseName.Substring(1) : "");
+            + (baseName.Length > 1 ? baseName[1..] : "");
 
         return startsWithAt ? "@" + pascalName : pascalName;
     }
@@ -708,7 +720,7 @@ internal static partial class Emitter
         }
 
         bool startsWithAt = input.StartsWith("@");
-        string baseName = startsWithAt ? input.Substring(1) : input;
+        string baseName = startsWithAt ? input[1..] : input;
 
         if (string.IsNullOrEmpty(baseName))
         {
@@ -724,7 +736,7 @@ internal static partial class Emitter
         // Convert first character to lowercase
         string camelName =
             char.ToLowerInvariant(baseName[0]).ToString()
-            + (baseName.Length > 1 ? baseName.Substring(1) : "");
+            + (baseName.Length > 1 ? baseName[1..] : "");
 
         return startsWithAt ? "@" + camelName : camelName;
     }
@@ -775,7 +787,7 @@ internal static partial class Emitter
                 case JsonValueKind.String:
                 {
                     // Check if the string looks like a number or a bitwise expression
-                    if (s_numericLikeStringRegex.IsMatch(rawText))
+                    if (_numericLikeStringRegex.IsMatch(rawText))
                     {
                         currentMemberKind = EnumValueKind.Numeric;
                         // Try parsing simple numbers for range checks
@@ -796,6 +808,7 @@ internal static partial class Emitter
                         currentMemberKind = EnumValueKind.StringBased;
                         canBeByte = canBeInt = false; // Cannot be numeric underlying type
                     }
+
                     break;
                 }
                 default:
@@ -864,8 +877,10 @@ internal static partial class Emitter
                     // Still generate as 'int' with a warning
                     return (EnumValueKind.Numeric, "int");
                 }
+
                 return (EnumValueKind.Numeric, "int");
             }
+
             if (enumDef.EnumType is "WebSocketOpCode")
             {
                 // WebSocketOpCode specifically uses byte in the protocol

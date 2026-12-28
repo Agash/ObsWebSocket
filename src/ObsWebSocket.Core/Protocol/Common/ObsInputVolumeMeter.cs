@@ -13,18 +13,20 @@ namespace ObsWebSocket.Core.Protocol.Common;
 [MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class ObsInputVolumeMeter : ObsObject
 {
-    /// <summary>Input name.</summary>
+    /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init; }
 
-    /// <summary>Input UUID.</summary>
+    /// <summary>Gets or initializes the UUID.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init; }
 
-    /// <summary>Per channel levels as multipliers, each entry being magnitude, peak and input peak.</summary>
+    /// <summary>
+    /// Gets or initializes the levels of each channel as multipliers: magnitude, peak and input peak.
+    /// </summary>
     [JsonPropertyName("inputLevelsMul")]
     [Key("inputLevelsMul")]
-    public required List<List<double>> InputLevelsMul { get; init; }
+    public required IReadOnlyList<IReadOnlyList<double>> InputLevelsMul { get; init; }
 }

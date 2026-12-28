@@ -4,6 +4,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/ObsWebSocket.Core/ObsWebSocket.Core.csproj" />
+    <Project Path="src/ObsWebSocket.DependencyInjection/ObsWebSocket.DependencyInjection.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ObsWebSocket.Tests/ObsWebSocket.Tests.csproj" />

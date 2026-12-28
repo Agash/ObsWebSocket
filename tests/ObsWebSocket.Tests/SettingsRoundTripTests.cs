@@ -32,7 +32,7 @@ public sealed class SettingsRoundTripTests
         _ = typeof(SettingsRoundTripTests)
             .GetMethod(nameof(RoundTrip), BindingFlags.NonPublic | BindingFlags.Static)!
             .MakeGenericMethod(settingsType)
-            .Invoke(null, null);
+            .Invoke(null, parameters: null);
 
     private static void RoundTrip<T>()
         where T : class, IObsSettings<T>, new()
@@ -51,19 +51,20 @@ public sealed class SettingsRoundTripTests
         }
 
         JsonNode written = JsonSerializer.SerializeToNode(settings, T.TypeInfo)!;
-        CollectionAssert.AreEquivalent(
+        Assert.AreSequenceEqual(
             properties
                 .Select(property => property.GetCustomAttribute<JsonPropertyNameAttribute>()!.Name)
                 .ToList(),
-            written.AsObject().Select(member => member.Key).ToList()
+            written.AsObject().Select(member => member.Key).ToList(),
+            Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
         );
 
         AssertSame(written, JsonSerializer.Deserialize(written, T.TypeInfo)!, T.TypeInfo);
 
         byte[] packed = MessagePackSerializer.Serialize(
             new GetInputSettingsResponseData(
-                inputSettings: JsonSerializer.SerializeToElement(settings, T.TypeInfo),
-                inputKind: T.Kind
+                inputKind: T.Kind,
+                inputSettings: JsonSerializer.SerializeToElement(settings, T.TypeInfo)
             ),
             MessagePackWireFormat.Options
         );

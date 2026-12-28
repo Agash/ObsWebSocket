@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.Json;
 using MessagePack;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol;
@@ -49,13 +48,13 @@ public sealed class ObsPayloadTests
         ObsRequestResult result = Result(Wire.Payload(format, """{"inputMuted":"perhaps"}"""));
 
         ObsWebSocketSerializationException error =
-            Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
-                result.GetData<GetInputMuteResponseData>()
+            Assert.ThrowsExactly<ObsWebSocketSerializationException>(
+                result.Read<GetInputMuteResponseData>
             );
 
         Assert.Contains(nameof(GetInputMuteResponseData), error.Message);
         Assert.IsNotNull(error.InnerException);
-        Assert.IsFalse(result.TryGetData(out GetInputMuteResponseData? _));
+        Assert.IsFalse(result.TryRead(out GetInputMuteResponseData? _));
     }
 
     [TestMethod]
@@ -66,12 +65,12 @@ public sealed class ObsPayloadTests
         ObsRequestResult result = Result(Wire.Payload(format, """{"inputMuted":true}"""));
 
         ObsWebSocketSerializationException error =
-            Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
-                result.GetData<GetVersionResponseData>()
+            Assert.ThrowsExactly<ObsWebSocketSerializationException>(
+                result.Read<GetVersionResponseData>
             );
 
         Assert.Contains("belongs to another request", error.Message);
-        Assert.IsTrue(result.GetRequiredData<GetInputMuteResponseData>().InputMuted);
+        Assert.IsTrue(result.ReadRequired<GetInputMuteResponseData>().InputMuted);
     }
 
     [TestMethod]
@@ -84,31 +83,30 @@ public sealed class ObsPayloadTests
             Assert.IsTrue(payload.IsEmpty);
             Assert.IsNull(payload.Read<GetVersionResponseData>());
             Assert.IsNull(payload.ToJson());
-            Assert.IsNull(Result(payload).GetData<GetVersionResponseData>());
-            Assert.IsFalse(Result(payload).TryGetData(out GetVersionResponseData? _));
+            Assert.IsNull(Result(payload).Read<GetVersionResponseData>());
+            Assert.IsFalse(Result(payload).TryRead(out GetVersionResponseData? _));
             _ = Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
-                Result(payload).GetRequiredData<GetVersionResponseData>()
+                Result(payload).ReadRequired<GetVersionResponseData>()
             );
         }
     }
 
     [TestMethod]
-    public void GetRequiredData_FailedRequest_ThrowsTheStatus()
+    public void ReadRequired_FailedRequest_ThrowsTheStatus()
     {
         ObsRequestResult failed = Result(
             Wire.Payload(SerializationFormat.Json, """{"inputMuted":true}""")
         ) with
         {
-            Status = new RequestStatus(false, 604, "nope"),
+            Status = new RequestStatus(Result: false, 604, "nope"),
         };
 
         ObsWebSocketRequestException error = Assert.ThrowsExactly<ObsWebSocketRequestException>(
-            () =>
-                failed.GetRequiredData<GetInputMuteResponseData>()
+            failed.ReadRequired<GetInputMuteResponseData>
         );
 
         Assert.AreEqual(604, (int?)error.StatusCode);
-        Assert.IsFalse(failed.TryGetData(out GetInputMuteResponseData? _));
+        Assert.IsFalse(failed.TryRead(out GetInputMuteResponseData? _));
     }
 
     [TestMethod]
@@ -141,5 +139,5 @@ public sealed class ObsPayloadTests
     }
 
     private static ObsRequestResult Result(ObsPayload data) =>
-        new("GetSomething", "1", new RequestStatus(true, 100), data);
+        new("GetSomething", "1", new RequestStatus(Result: true, 100), data);
 }

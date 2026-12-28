@@ -5,6 +5,7 @@ using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events.Generated;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
+using ObsWebSocket.DependencyInjection;
 
 namespace ObsWebSocket.Tests.Integration;
 
@@ -20,7 +21,7 @@ public sealed class LiveConnectionTests
 {
     private const int TimeoutMs = 120_000;
 
-    /// <summary>The context MSTest assigns, used for cancellation and run parameters.</summary>
+    /// <summary>Gets or sets the context MSTest assigns, used for cancellation and run parameters.</summary>
     public TestContext TestContext { get; set; } = null!;
 
     private ServiceProvider Build(Action<ObsWebSocketClientOptions> configure)

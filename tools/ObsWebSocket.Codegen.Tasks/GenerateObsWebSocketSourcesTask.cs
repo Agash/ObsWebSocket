@@ -5,20 +5,20 @@ namespace ObsWebSocket.Codegen.Tasks;
 /// <summary>Writes the C# sources of the protocol definition into the library.</summary>
 public sealed class GenerateObsWebSocketSourcesTask : Microsoft.Build.Utilities.Task
 {
-    /// <summary>The checked-in protocol definition.</summary>
+    /// <summary>Gets or sets the checked-in protocol definition.</summary>
     [Required]
     public string ProtocolPath { get; set; } = string.Empty;
 
-    /// <summary>The checked-in settings of OBS's own sources and filters.</summary>
+    /// <summary>Gets or sets the checked-in settings of OBS's own sources and filters.</summary>
     [Required]
     public string SettingsPath { get; set; } = string.Empty;
 
-    /// <summary>The directory the sources are written to.</summary>
+    /// <summary>Gets or sets the directory the sources are written to.</summary>
     [Required]
     public string OutputDirectory { get; set; } = string.Empty;
 
     /// <summary>
-    /// An upstream commit to refresh the checked-in protocol definition to before generating.
+    /// Gets or sets an upstream commit to refresh the checked-in protocol definition to before generating.
     /// </summary>
     /// <remarks>
     /// Empty for every ordinary build, which then generates purely from repository content. Set

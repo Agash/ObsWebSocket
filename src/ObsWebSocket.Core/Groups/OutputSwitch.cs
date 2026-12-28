@@ -1,12 +1,12 @@
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Protocol.Generated;
 
-namespace ObsWebSocket.Core;
+namespace ObsWebSocket.Core.Groups;
 
 /// <summary>Turns an output of OBS on or off and waits until it is.</summary>
 internal static class OutputSwitch
 {
-    private static readonly TimeSpan s_defaultTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan _defaultTimeout = TimeSpan.FromSeconds(10);
 
     /// <summary>Turns the output on or off.</summary>
     /// <typeparam name="TEventArgs">The event OBS reports the output's states with.</typeparam>
@@ -43,7 +43,7 @@ internal static class OutputSwitch
                 changed =>
                     stateOf(changed) is OutputState.Stopped
                     || (activate && stateOf(changed) is OutputState.Started),
-                timeout ?? s_defaultTimeout,
+                timeout ?? _defaultTimeout,
                 cancellationToken
             )
             .ConfigureAwait(false);

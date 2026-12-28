@@ -4,6 +4,7 @@ using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.Core.Requests;
 
 namespace ObsWebSocket.Tests;
 
@@ -17,7 +18,7 @@ public sealed class ObsBatchBuilderTests
     [TestMethod]
     public void Builder_TypedAdd_PairsRequestTypeWithPayload()
     {
-        ObsBatchBuilder builder = new();
+        ObsBatchBuilder builder = [];
         _ = builder.General.GetVersion();
         _ = builder.Scenes.SetCurrentProgramScene(
             new SetCurrentProgramSceneRequestData(sceneName: "Intro")
@@ -26,7 +27,7 @@ public sealed class ObsBatchBuilderTests
 
         IReadOnlyList<ObsRequest> items = builder;
 
-        Assert.AreEqual(3, items.Count);
+        Assert.HasCount(3, items);
 
         Assert.AreEqual("GetVersion", items[0].RequestType);
         Assert.IsNull(items[0].Data, "requests without fields carry no payload");
@@ -43,7 +44,7 @@ public sealed class ObsBatchBuilderTests
     [TestMethod]
     public void Builder_SeveralAdds_ReturnsReferencesInOrder()
     {
-        ObsBatchBuilder builder = new();
+        ObsBatchBuilder builder = [];
         BatchRef<GetVersionResponseData> version = builder.General.GetVersion();
         BatchRef<GetStatsResponseData> stats = builder.General.GetStats();
         BatchRef<GetSceneListResponseData> scenes = builder.Scenes.GetSceneList(
@@ -54,7 +55,7 @@ public sealed class ObsBatchBuilderTests
         Assert.AreEqual(1, stats.Index);
         Assert.AreEqual(2, scenes.Index);
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new[] { "GetVersion", "GetStats", "GetSceneList" },
             builder.Select(i => i.RequestType).ToArray()
         );
@@ -63,7 +64,7 @@ public sealed class ObsBatchBuilderTests
     [TestMethod]
     public void Builder_RepeatedRequestType_YieldsDistinctReferences()
     {
-        ObsBatchBuilder builder = new();
+        ObsBatchBuilder builder = [];
         BatchRef<GetSceneItemListResponseData> first = builder.SceneItems.GetSceneItemList(
             new GetSceneItemListRequestData(sceneName: "Intro")
         );
@@ -79,9 +80,9 @@ public sealed class ObsBatchBuilderTests
     [TestMethod]
     public void Add_RawRequest_IsAccepted()
     {
-        using JsonDocument doc = JsonDocument.Parse("""{"inputName":"Mic"}""");
+        using var doc = JsonDocument.Parse("""{"inputName":"Mic"}""");
 
-        ObsBatchBuilder builder = new();
+        ObsBatchBuilder builder = [];
         _ = builder.Add("GetStats");
         _ = builder.Add("SetInputSettings", doc.RootElement.Clone());
 
@@ -151,7 +152,7 @@ public sealed class ProtocolEnumTests
     public void FromWireValue_WithUnknownOrNullInput_ReturnsNull()
     {
         Assert.IsNull(OutputStateExtensions.FromWireValue("OBS_WEBSOCKET_OUTPUT_NOT_A_STATE"));
-        Assert.IsNull(OutputStateExtensions.FromWireValue(null));
+        Assert.IsNull(OutputStateExtensions.FromWireValue(value: null));
         Assert.IsNull(MediaInputActionExtensions.FromWireValue("nonsense"));
     }
 

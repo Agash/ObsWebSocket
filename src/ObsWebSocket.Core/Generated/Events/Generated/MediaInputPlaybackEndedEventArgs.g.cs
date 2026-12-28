@@ -15,6 +15,6 @@ namespace ObsWebSocket.Core.Events.Generated;
 /// <para>RPC Version: 1 | Initial Version: 5.0.0</para>
 /// Generated from obs-websocket protocol definition.</remarks>
 /// <param name="payload">The strongly-typed data payload (<see cref="MediaInputPlaybackEndedPayload"/>) for this event.</param>
-public sealed partial class MediaInputPlaybackEndedEventArgs(MediaInputPlaybackEndedPayload payload) : ObsEventEventArgs<ObsWebSocket.Core.Protocol.Events.MediaInputPlaybackEndedPayload>(payload)
+public sealed partial class MediaInputPlaybackEndedEventArgs(MediaInputPlaybackEndedPayload payload) : ObsEventArgs<ObsWebSocket.Core.Protocol.Events.MediaInputPlaybackEndedPayload>(payload)
 {
 }

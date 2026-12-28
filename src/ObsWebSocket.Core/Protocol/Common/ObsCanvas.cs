@@ -11,22 +11,24 @@ namespace ObsWebSocket.Core.Protocol.Common;
 [MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class ObsCanvas : ObsObject
 {
-    /// <summary>Canvas name. No request accepts it; it is for display and for looking up a uuid.</summary>
+    /// <summary>
+    /// Gets or initializes the name of the canvas, for display and to find its UUID. No request takes it.
+    /// </summary>
     [JsonPropertyName("canvasName")]
     [Key("canvasName")]
     public required string CanvasName { get; init; }
 
-    /// <summary>Canvas UUID. This is what every canvas-scoped request takes.</summary>
+    /// <summary>Gets or initializes the UUID of the canvas, which the requests take.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public required string CanvasUuid { get; init; }
 
-    /// <summary>Canvas capability flags.</summary>
+    /// <summary>Gets or initializes what kind of canvas it is.</summary>
     [JsonPropertyName("canvasFlags")]
     [Key("canvasFlags")]
     public required ObsCanvasFlags CanvasFlags { get; init; }
 
-    /// <summary>Video settings for this canvas.</summary>
+    /// <summary>Gets or initializes its sizes and frame rate.</summary>
     [JsonPropertyName("canvasVideoSettings")]
     [Key("canvasVideoSettings")]
     public required ObsCanvasVideoSettings CanvasVideoSettings { get; init; }

@@ -11,7 +11,7 @@ namespace ObsWebSocket.SourceAudit;
 /// </summary>
 internal static partial class ProtocolTypesAudit
 {
-    private static readonly string[] s_sources =
+    private static readonly string[] _sources =
     [
         "src/utils/Obs_ArrayHelper.cpp",
         "src/utils/Obs_ObjectHelper.cpp",
@@ -63,8 +63,8 @@ internal static partial class ProtocolTypesAudit
 
     private static Dictionary<string, string> FieldsWritten(string obsWebSocket)
     {
-        Dictionary<string, string> written = new(StringComparer.Ordinal);
-        foreach (string source in s_sources)
+        Dictionary<string, string> written = [with(StringComparer.Ordinal)];
+        foreach (string source in _sources)
         {
             string code = File.ReadAllText(Path.Combine(obsWebSocket, source));
             foreach (Match match in Assignment().Matches(code))
@@ -82,7 +82,7 @@ internal static partial class ProtocolTypesAudit
 
     private static Dictionary<string, string> AccessorTypes(string obsStudio)
     {
-        Dictionary<string, string> types = new(StringComparer.Ordinal);
+        Dictionary<string, string> types = [with(StringComparer.Ordinal)];
         foreach (
             string header in Directory.EnumerateFiles(
                 Path.Combine(obsStudio, "libobs"),

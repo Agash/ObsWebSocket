@@ -1,9 +1,9 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol.Events;
-using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Tests.Fakes;
 
@@ -63,11 +63,14 @@ public sealed class FreeFormFieldTests
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task GetInputSettings_EventCarriesSettings_ReadsThemBothWays()
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         TaskCompletionSource<InputSettingsChangedPayload> changed = new(
             TaskCreationOptions.RunContinuationsAsynchronously
@@ -80,17 +83,15 @@ public sealed class FreeFormFieldTests
         );
 
         InputSettingsChangedPayload payload = await changed.Task.WaitAsync(
-            TimeSpan.FromSeconds(10)
+            TimeSpan.FromSeconds(10),
+            TestContext.CancellationToken
         );
-
-        Assert.AreEqual(
-            "https://example.com",
-            payload.GetInputSettings<BrowserSourceSettings>()?.Url
-        );
-        Assert.AreEqual(
-            "body{}",
-            payload.GetInputSettings(FreeFormContext.Default.OverlayCue)?.Css
-        );
+        BrowserSourceSettings? browser = payload.GetInputSettings<BrowserSourceSettings>();
+        Assert.IsNotNull(browser);
+        Assert.AreEqual("https://example.com", browser.Url);
+        OverlayCue? cue = payload.GetInputSettings(FreeFormContext.Default.OverlayCue);
+        Assert.IsNotNull(cue);
+        Assert.AreEqual("body{}", cue.Css);
     }
 
     [TestMethod]
@@ -126,14 +127,14 @@ public sealed class FreeFormFieldTests
         };
 
         ObsWebSocketSerializationException error =
-            Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
-                payload.GetInputSettings<BrowserSourceSettings>()
+            Assert.ThrowsExactly<ObsWebSocketSerializationException>(
+                payload.GetInputSettings<BrowserSourceSettings>
             );
         Assert.Contains("inputSettings", error.Message);
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task PersistentDataAsync_TypedValue_RoundTrips()
     {
         FakeObsServer server = new();
@@ -146,14 +147,18 @@ public sealed class FreeFormFieldTests
         _ = server.OnRequest("GetPersistentData", _ =>
             FakeObsServer.RequestOutcome.Success($$"""{"slotValue":{{stored ?? "null"}}}""")
         );
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
         const string realm = "OBS_WEBSOCKET_DATA_REALM_GLOBAL";
 
         Assert.IsNull(
             await fake.Client.Config.GetPersistentDataAsync(
                 realm,
                 "cue",
-                FreeFormContext.Default.OverlayCue
+                FreeFormContext.Default.OverlayCue,
+                TestContext.CancellationToken
             ),
             "an empty slot reads as nothing"
         );
@@ -162,19 +167,21 @@ public sealed class FreeFormFieldTests
             realm,
             "cue",
             new OverlayCue("lights", "body{}"),
-            FreeFormContext.Default.OverlayCue
+            FreeFormContext.Default.OverlayCue,
+            TestContext.CancellationToken
         );
         OverlayCue? read = await fake.Client.Config.GetPersistentDataAsync(
             realm,
             "cue",
-            FreeFormContext.Default.OverlayCue
+            FreeFormContext.Default.OverlayCue,
+            TestContext.CancellationToken
         );
 
         Assert.AreEqual(new OverlayCue("lights", "body{}"), read);
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task CallVendorRequestAsync_TypedBothWays_SendsAndReads()
     {
         FakeObsServer server = new();
@@ -186,22 +193,27 @@ public sealed class FreeFormFieldTests
                 """{"vendorName":"cues","requestType":"Fire","responseData":{"name":"done","css":null}}"""
             );
         });
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         OverlayCue? reply = await fake.Client.General.CallVendorRequestAsync(
             "cues",
             "Fire",
-            new OverlayCue("lights", null),
+            new OverlayCue("lights", Css: null),
             FreeFormContext.Default.OverlayCue,
-            FreeFormContext.Default.OverlayCue
+            FreeFormContext.Default.OverlayCue,
+            TestContext.CancellationToken
         );
 
         Assert.AreEqual("lights", sentName);
-        Assert.AreEqual("done", reply?.Name);
+        Assert.IsNotNull(reply);
+        Assert.AreEqual("done", reply.Name);
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task BroadcastCustomEventAsync_TypedPayload_ReachesSubscribers()
     {
         FakeObsServer server = new();
@@ -209,9 +221,12 @@ public sealed class FreeFormFieldTests
         {
             // OBS echoes the broadcast to every subscribed client, the sender included.
             server.RaiseEvent("CustomEvent", data!.Value.GetProperty("eventData").GetRawText());
-            return FakeObsServer.RequestOutcome.Success(null);
+            return FakeObsServer.RequestOutcome.Success(responseJson: null);
         });
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         TaskCompletionSource<OverlayCue?> received = new(
             TaskCreationOptions.RunContinuationsAsynchronously
@@ -220,56 +235,87 @@ public sealed class FreeFormFieldTests
             received.TrySetResult(e.EventData.GetEventData(FreeFormContext.Default.OverlayCue));
 
         await fake.Client.General.BroadcastCustomEventAsync(
-            new OverlayCue("lights", null),
-            FreeFormContext.Default.OverlayCue
+            new OverlayCue("lights", Css: null),
+            FreeFormContext.Default.OverlayCue,
+            TestContext.CancellationToken
         );
-
-        Assert.AreEqual("lights", (await received.Task.WaitAsync(TimeSpan.FromSeconds(10)))?.Name);
+        OverlayCue? cue = await received.Task.WaitAsync(
+            TimeSpan.FromSeconds(10),
+            TestContext.CancellationToken
+        );
+        Assert.IsNotNull(cue);
+        Assert.AreEqual("lights", cue.Name);
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task FreeFormHelpers_Unserializable_ThrowBeforeSending()
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
         ObsWebSocketClient client = fake.Client;
         BrokenSettings broken = new(new Unwritable());
-        var typeInfo = BrokenSettingsContext.Default.BrokenSettings;
+        JsonTypeInfo<BrokenSettings> typeInfo = BrokenSettingsContext.Default.BrokenSettings;
 
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketSerializationException>(() =>
             client.Config.SetPersistentDataAsync(
                 "OBS_WEBSOCKET_DATA_REALM_GLOBAL",
                 "s",
                 broken,
-                typeInfo
+                typeInfo,
+                TestContext.CancellationToken
             )
         );
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketSerializationException>(() =>
-            client.General.CallVendorRequestAsync("v", "t", broken, typeInfo, typeInfo)
+            client.General.CallVendorRequestAsync(
+                "v",
+                "t",
+                broken,
+                typeInfo,
+                typeInfo,
+                TestContext.CancellationToken
+            )
         );
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketSerializationException>(() =>
-            client.General.BroadcastCustomEventAsync(broken, typeInfo)
+            client.General.BroadcastCustomEventAsync(
+                broken,
+                typeInfo,
+                TestContext.CancellationToken
+            )
         );
 
         Assert.IsEmpty(server.Requests);
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task FreeFormHelpers_NotConnected_Throw()
     {
-        await using FakeObsClient fake = FakeObsClient.Build(new FakeObsServer());
+        await using var fake = FakeObsClient.Build(new FakeObsServer());
         ObsWebSocketClient client = fake.Client;
-        var cue = FreeFormContext.Default.OverlayCue;
+        JsonTypeInfo<OverlayCue> cue = FreeFormContext.Default.OverlayCue;
 
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketNotConnectedException>(() =>
-            client.Config.GetPersistentDataAsync("OBS_WEBSOCKET_DATA_REALM_GLOBAL", "s", cue)
+            client.Config.GetPersistentDataAsync(
+                "OBS_WEBSOCKET_DATA_REALM_GLOBAL",
+                "s",
+                cue,
+                TestContext.CancellationToken
+            )
         );
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketNotConnectedException>(() =>
-            client.General.BroadcastCustomEventAsync(new OverlayCue(null, null), cue)
+            client.General.BroadcastCustomEventAsync(
+                new OverlayCue(Name: null, Css: null),
+                cue,
+                TestContext.CancellationToken
+            )
         );
     }
+
+    public TestContext TestContext { get; set; }
 }
 
 /// <summary>A payload shape a consumer would define.</summary>
@@ -281,4 +327,4 @@ internal sealed record OverlayCue(
 );
 
 [JsonSerializable(typeof(OverlayCue))]
-internal sealed partial class FreeFormContext : JsonSerializerContext { }
+internal sealed partial class FreeFormContext : JsonSerializerContext;

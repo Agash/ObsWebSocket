@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using ObsWebSocket.Core.Connection;
 using ObsWebSocket.Core.Protocol.Events;
 using ObsWebSocket.Core.Wire;
@@ -15,15 +16,20 @@ internal sealed partial class ObsEventDispatcher(
     private static readonly FrozenDictionary<
         string,
         Action<ObsEventDispatcher, EventMessage>
-    > s_handlers = CreateHandlers().ToFrozenDictionary(StringComparer.Ordinal);
+    > _handlers = CreateHandlers().ToFrozenDictionary(StringComparer.Ordinal);
 
     private ObsWebSocketClient Client { get; } = client;
 
     /// <summary>Raises an event. A failure is logged, so one event cannot end the connection.</summary>
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "A handler of the application that throws must not end the connection."
+    )]
     public void Dispatch(EventMessage message)
     {
         if (
-            !s_handlers.TryGetValue(
+            !_handlers.TryGetValue(
                 message.EventType,
                 out Action<ObsEventDispatcher, EventMessage>? handler
             )

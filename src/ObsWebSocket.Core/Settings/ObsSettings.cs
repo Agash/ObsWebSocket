@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -14,6 +15,11 @@ public abstract record ObsSettings
     /// Gets or sets the settings that have no property here, by key, such as the ones that depend on a device. They
     /// are sent back with the rest.
     /// </summary>
+    [SuppressMessage(
+        "Usage",
+        "CA2227:Collection properties should be read only",
+        Justification = "The serializers set it."
+    )]
     [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+    public IDictionary<string, JsonElement>? ExtensionData { get; set; }
 }

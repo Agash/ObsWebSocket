@@ -28,7 +28,7 @@ internal static class EntityReferenceTable
     /// The kinds that are addressed by a name-or-uuid pair, mapped to the handle type that carries
     /// them. A kind not listed here is a field that happens to end in Name, not an entity.
     /// </summary>
-    private static readonly Dictionary<string, string> s_handleTypes = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> _handleTypes = new(StringComparer.Ordinal)
     {
         ["scene"] = "SceneHandle",
         ["destinationScene"] = "SceneHandle",
@@ -38,7 +38,7 @@ internal static class EntityReferenceTable
 
     /// <summary>Returns the handle type for a kind, or <see langword="null"/> if it is not one.</summary>
     public static string? HandleTypeFor(string kind) =>
-        s_handleTypes.TryGetValue(kind, out string? type) ? type : null;
+        _handleTypes.TryGetValue(kind, out string? type) ? type : null;
 
     /// <summary>
     /// Reads the entity references out of a request's fields.
@@ -64,7 +64,7 @@ internal static class EntityReferenceTable
             return [];
         }
 
-        Dictionary<string, FieldDefinition> byName = new(StringComparer.Ordinal);
+        Dictionary<string, FieldDefinition> byName = [with(StringComparer.Ordinal)];
         foreach (FieldDefinition f in fields)
         {
             byName[f.ValueName] = f;
@@ -79,7 +79,7 @@ internal static class EntityReferenceTable
                 continue;
             }
 
-            string role = name.Substring(0, name.Length - "Name".Length);
+            string role = name[..^"Name".Length];
             string uuid = role + "Uuid";
             if (
                 !byName.TryGetValue(uuid, out FieldDefinition? uuidField)

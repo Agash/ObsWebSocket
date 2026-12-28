@@ -33,7 +33,7 @@ public sealed partial record GetGroupListResponseData
     /// </summary>
     [JsonPropertyName("groups")]
     [Key("groups")]
-    public required System.Collections.Generic.List<string> Groups { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<string> Groups { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -44,7 +44,7 @@ public sealed partial record GetGroupListResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetGroupListResponseData(System.Collections.Generic.List<string> groups)
+    public GetGroupListResponseData(System.Collections.Generic.IReadOnlyList<string> groups)
     {
         this.Groups = groups;
     }

@@ -44,7 +44,7 @@ internal static partial class Emitter
                     ),
                     _ => HandleUnknownEnumValueKind(context, enumDef), // Handles Mixed and Unknown
                 };
-                if (source != null)
+                if (source is not null)
                 {
                     string suffix =
                         valueKind == EnumValueKind.Numeric ? ".Enum.g.cs" : ".Class.g.cs";
@@ -66,7 +66,7 @@ internal static partial class Emitter
                         enumDef,
                         StripObsPrefix(SanitizeIdentifier(enumDef.EnumType))
                     );
-                    if (typedSource != null)
+                    if (typedSource is not null)
                     {
                         context.AddSource(
                             $"{StripObsPrefix(SanitizeIdentifier(enumDef.EnumType))}.TypedEnum.g.cs",
@@ -130,7 +130,7 @@ internal static partial class Emitter
         AppendGeneratedAttributes(builder, excludeFromCoverage: false);
         builder.AppendLine($"public enum {enumName} : {underlyingType}");
         builder.AppendLine("{");
-        if (enumDef.EnumIdentifiers != null)
+        if (enumDef.EnumIdentifiers is not null)
         {
             foreach (EnumIdentifier member in enumDef.EnumIdentifiers)
             {
@@ -142,26 +142,27 @@ internal static partial class Emitter
 
                 string memberValueString = member.EnumValue.GetRawText().Trim('"');
                 AppendXmlDocSummary(builder, member.Description, 1);
-                builder.AppendLine($"    /// <remarks>");
+                builder.AppendLine("    /// <remarks>");
                 builder.AppendLine(
                     $"    /// Initial OBS Websocket Version: {member.InitialVersion}"
                 );
                 builder.AppendLine($"    /// RPC Version: {member.RpcVersion}");
                 if (member.Deprecated)
                 {
-                    builder.AppendLine($"    /// This member is deprecated.");
+                    builder.AppendLine("    /// This member is deprecated.");
                 }
 
-                builder.AppendLine($"    /// </remarks>");
+                builder.AppendLine("    /// </remarks>");
                 if (member.Deprecated)
                 {
-                    builder.AppendLine($"    [System.Obsolete(\"Deprecated.\")]");
+                    builder.AppendLine("    [System.Obsolete(\"Deprecated.\")]");
                 }
 
                 builder.AppendLine($"    {memberName} = {memberValueString},");
                 builder.AppendLine();
             }
         }
+
         builder.AppendLine("}");
         return builder.ToString();
     }
@@ -175,7 +176,7 @@ internal static partial class Emitter
     )
     {
         string className = SanitizeIdentifier(enumDef.EnumType);
-        StringBuilder builder = BuildSourceHeader($"// Type: String-Constant Class");
+        StringBuilder builder = BuildSourceHeader("// Type: String-Constant Class");
         builder.AppendLine($"namespace {GeneratedEnumsNamespace};");
         builder.AppendLine();
         AppendXmlDocSummary(
@@ -189,7 +190,7 @@ internal static partial class Emitter
         AppendGeneratedAttributes(builder);
         builder.AppendLine($"public static class {className}");
         builder.AppendLine("{");
-        if (enumDef.EnumIdentifiers != null)
+        if (enumDef.EnumIdentifiers is not null)
         {
             foreach (EnumIdentifier member in enumDef.EnumIdentifiers)
             {
@@ -211,25 +212,26 @@ internal static partial class Emitter
                     );
                     return null;
                 }
+
                 string memberValueString = member.EnumValue.GetString() ?? "";
                 AppendXmlDocSummary(builder, member.Description, 1);
-                builder.AppendLine($"    /// <remarks>");
+                builder.AppendLine("    /// <remarks>");
                 builder.AppendLine(
                     $"    /// Initial OBS Websocket Version: {member.InitialVersion}"
                 );
                 builder.AppendLine($"    /// RPC Version: {member.RpcVersion}");
                 if (member.Deprecated)
                 {
-                    builder.AppendLine($"    /// This member is deprecated.");
+                    builder.AppendLine("    /// This member is deprecated.");
                 }
 
                 builder.AppendLine(
                     $"    /// Value: \"{System.Security.SecurityElement.Escape(memberValueString)}\""
                 );
-                builder.AppendLine($"    /// </remarks>");
+                builder.AppendLine("    /// </remarks>");
                 if (member.Deprecated)
                 {
-                    builder.AppendLine($"    [System.Obsolete(\"Deprecated.\")]");
+                    builder.AppendLine("    [System.Obsolete(\"Deprecated.\")]");
                 }
 
                 builder.AppendLine(
@@ -238,6 +240,7 @@ internal static partial class Emitter
                 builder.AppendLine();
             }
         }
+
         builder.AppendLine("}");
         return builder.ToString();
     }
@@ -261,7 +264,7 @@ internal static partial class Emitter
     /// </summary>
     private static string StripObsPrefix(string typeName) =>
         typeName.StartsWith("Obs", StringComparison.Ordinal) && typeName.Length > 3
-            ? typeName.Substring(3)
+            ? typeName[3..]
             : typeName + "Value";
 
     /// <summary>
@@ -312,7 +315,7 @@ internal static partial class Emitter
                 .Select(part =>
                     part.Length == 0
                         ? part
-                        : char.ToUpperInvariant(part[0]) + part.Substring(1).ToLowerInvariant()
+                        : char.ToUpperInvariant(part[0]) + part[1..].ToLowerInvariant()
                 )
         );
 
@@ -359,7 +362,7 @@ internal static partial class Emitter
         string firstMember = members[0].Member;
         if (prefix.Length > 0 && firstMember.StartsWith(prefix, StringComparison.Ordinal))
         {
-            firstMember = firstMember.Substring(prefix.Length);
+            firstMember = firstMember[prefix.Length..];
         }
 
         string fallbackMember = SnakeToPascalCase(firstMember);
@@ -388,7 +391,7 @@ internal static partial class Emitter
             string shortName = memberIdentifier;
             if (prefix.Length > 0 && shortName.StartsWith(prefix, StringComparison.Ordinal))
             {
-                shortName = shortName.Substring(prefix.Length);
+                shortName = shortName[prefix.Length..];
             }
 
             string memberName = SnakeToPascalCase(shortName);
@@ -408,7 +411,7 @@ internal static partial class Emitter
         builder.AppendLine($"public static class {enumName}Extensions");
         builder.AppendLine("{");
         builder.AppendLine(
-            $"    /// <summary>Returns the protocol string OBS expects for this value.</summary>"
+            "    /// <summary>Returns the protocol string OBS expects for this value.</summary>"
         );
         builder.AppendLine(
             $"    public static string ToWireValue(this {enumName} value) => value switch"
@@ -419,14 +422,14 @@ internal static partial class Emitter
             string shortName = memberIdentifier;
             if (prefix.Length > 0 && shortName.StartsWith(prefix, StringComparison.Ordinal))
             {
-                shortName = shortName.Substring(prefix.Length);
+                shortName = shortName[prefix.Length..];
             }
 
             builder.AppendLine($"        {enumName}.{SnakeToPascalCase(shortName)} => \"{wire}\",");
         }
 
         builder.AppendLine(
-            $"        _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),"
+            "        _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),"
         );
         builder.AppendLine("    };");
         builder.AppendLine();
@@ -442,7 +445,7 @@ internal static partial class Emitter
             string shortName = memberIdentifier;
             if (prefix.Length > 0 && shortName.StartsWith(prefix, StringComparison.Ordinal))
             {
-                shortName = shortName.Substring(prefix.Length);
+                shortName = shortName[prefix.Length..];
             }
 
             builder.AppendLine($"        \"{wire}\" => {enumName}.{SnakeToPascalCase(shortName)},");
@@ -579,7 +582,7 @@ internal static partial class Emitter
             try
             {
                 string? source = GenerateSingleEventArgsSource(context, eventDef);
-                if (source != null)
+                if (source is not null)
                 {
                     string eventArgsName = SanitizeIdentifier(eventDef.EventType + "EventArgs");
                     context.AddSource(
@@ -634,8 +637,10 @@ internal static partial class Emitter
                     );
                     return null;
                 }
+
                 builder.AppendLine($"using {GeneratedEventsNamespace};");
             }
+
             builder.AppendLine("using ObsWebSocket.Core.Events;");
             builder.AppendLine();
             builder.AppendLine($"namespace {GeneratedEventArgsNamespace};");
@@ -655,7 +660,7 @@ internal static partial class Emitter
             );
             if (eventDef.Deprecated)
             {
-                builder.AppendLine($"/// <para>⚠️ This event is deprecated!</para>");
+                builder.AppendLine("/// <para>⚠️ This event is deprecated!</para>");
             }
 
             builder.AppendLine("/// Generated from obs-websocket protocol definition.</remarks>");
@@ -667,7 +672,7 @@ internal static partial class Emitter
             if (hasData)
             {
                 string fullPayloadDtoName = $"{GeneratedEventsNamespace}.{payloadDtoName}";
-                string baseClassName = $"ObsEventEventArgs<{fullPayloadDtoName}>";
+                string baseClassName = $"ObsEventArgs<{fullPayloadDtoName}>";
                 builder.AppendLine(
                     $"/// <param name=\"payload\">The strongly-typed data payload (<see cref=\"{payloadDtoName}\"/>) for this event.</param>"
                 );
@@ -679,7 +684,7 @@ internal static partial class Emitter
             }
             else
             {
-                string baseClassName = "ObsEventArgs";
+                const string baseClassName = "ObsEventArgs";
                 builder.AppendLine(
                     $"public sealed partial class {eventArgsName} : {baseClassName}"
                 );
@@ -692,6 +697,7 @@ internal static partial class Emitter
                 builder.AppendLine($"    public {eventArgsName}() {{ }}");
                 builder.AppendLine("}");
             }
+
             return builder.ToString();
         }
         catch (Exception ex)
@@ -767,7 +773,7 @@ internal static partial class Emitter
                 );
                 if (eventDef.Deprecated)
                 {
-                    builder.AppendLine($"    /// <para>⚠️ This event is deprecated!</para>");
+                    builder.AppendLine("    /// <para>⚠️ This event is deprecated!</para>");
                 }
 
                 builder.AppendLine("    /// </remarks>");
@@ -807,6 +813,7 @@ internal static partial class Emitter
                 );
             }
         }
+
         builder.AppendLine("}");
         context.AddSource(
             "ObsEventDispatcher.Handlers.g.cs",
@@ -1010,10 +1017,10 @@ internal static partial class Emitter
         }
 
         builder.AppendLine(
-            $"    /// <param name=\"cancellationToken\">A token to cancel the asynchronous operation.</param>"
+            "    /// <param name=\"cancellationToken\">A token to cancel the asynchronous operation.</param>"
         );
 
-        builder.Append($"    /// <returns>A task representing the asynchronous operation. ");
+        builder.Append("    /// <returns>A task representing the asynchronous operation. ");
         if (hasResponseData)
         {
             builder.Append($"Yields the <see cref=\"{responseDtoType}\"/> response data.");
@@ -1022,6 +1029,7 @@ internal static partial class Emitter
         {
             builder.Append("Completes when the request is processed successfully by the server.");
         }
+
         builder.AppendLine("</returns>");
 
         builder.AppendLine("    /// <remarks>");
@@ -1034,18 +1042,18 @@ internal static partial class Emitter
         );
         if (reqDef.Deprecated)
         {
-            builder.AppendLine($"    /// <para>⚠️ This request is deprecated!</para>");
+            builder.AppendLine("    /// <para>⚠️ This request is deprecated!</para>");
         }
 
         builder.AppendLine("    /// Generated from obs-websocket protocol definition.</remarks>");
         builder.AppendLine(
-            $"    /// <exception cref=\"ObsWebSocketException\">Thrown if the request fails on the OBS side.</exception>"
+            "    /// <exception cref=\"ObsWebSocketException\">Thrown if the request fails on the OBS side.</exception>"
         );
         builder.AppendLine(
-            $"    /// <exception cref=\"ObsWebSocketNotConnectedException\">Thrown if the client is not connected.</exception>"
+            "    /// <exception cref=\"ObsWebSocketNotConnectedException\">Thrown if the client is not connected.</exception>"
         );
         builder.AppendLine(
-            $"    /// <exception cref=\"OperationCanceledException\">Thrown if cancelled.</exception>"
+            "    /// <exception cref=\"OperationCanceledException\">Thrown if cancelled.</exception>"
         );
         // Method Signature
         if (reqDef.Deprecated)

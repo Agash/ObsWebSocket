@@ -1,7 +1,7 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using ObsWebSocket.Core;
+using ObsWebSocket.DependencyInjection;
 using ObsWebSocket.Sample;
 
 // Settings come from appsettings.json, environment variables (Obs__Password) and arguments (--Obs:Password=...).

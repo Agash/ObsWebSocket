@@ -38,4 +38,8 @@ public closed record ObsHandle
     /// <summary>Gets a value indicating whether this handle addresses by uuid, and so survives a rename.</summary>
     [MemberNotNullWhen(true, nameof(Uuid))]
     public bool IsResolved => Uuid is not null;
+
+    /// <summary>Gets the name of a handle that has one because it is not resolved.</summary>
+    internal string RequiredName =>
+        Name ?? throw new InvalidOperationException($"{this} is not addressed by name.");
 }

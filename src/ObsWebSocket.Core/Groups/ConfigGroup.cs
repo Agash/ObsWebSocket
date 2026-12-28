@@ -95,7 +95,7 @@ public readonly partial struct ConfigGroup
         GetSceneCollectionListResponseData collections = await client
             .Config.GetSceneCollectionListAsync(cancellationToken)
             .ConfigureAwait(false);
-        if (!collections.SceneCollections.Contains(sceneCollectionName))
+        if (!collections.SceneCollections.Contains(sceneCollectionName, StringComparer.Ordinal))
         {
             return false;
         }
@@ -128,7 +128,7 @@ public readonly partial struct ConfigGroup
         GetProfileListResponseData profiles = await client
             .Config.GetProfileListAsync(cancellationToken)
             .ConfigureAwait(false);
-        if (!profiles.Profiles.Contains(profileName))
+        if (!profiles.Profiles.Contains(profileName, StringComparer.Ordinal))
         {
             return false;
         }

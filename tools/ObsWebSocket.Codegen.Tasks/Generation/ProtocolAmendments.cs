@@ -13,7 +13,7 @@ namespace ObsWebSocket.Codegen.Tasks.Generation;
 /// </remarks>
 internal static class ProtocolAmendments
 {
-    private static readonly (string RequestType, FieldDefinition Field)[] s_responseFields =
+    private static readonly (string RequestType, FieldDefinition Field)[] _responseFields =
     [
         // RequestHandler_Record.cpp ToggleRecordPause writes responseData["outputPaused"] with
         // the pause state it just set.
@@ -23,9 +23,9 @@ internal static class ProtocolAmendments
                 "outputPaused",
                 "Boolean",
                 "Whether the output is paused after the toggle",
-                null,
-                null,
-                null
+                ValueRestrictions: null,
+                ValueOptional: null,
+                ValueOptionalBehavior: null
             )
         ),
     ];
@@ -33,7 +33,7 @@ internal static class ProtocolAmendments
     /// <summary>Adds the response fields the protocol is missing.</summary>
     public static void Apply(ProtocolDefinition protocol)
     {
-        foreach ((string requestType, FieldDefinition field) in s_responseFields)
+        foreach ((string requestType, FieldDefinition field) in _responseFields)
         {
             int index = protocol.Requests.FindIndex(r => r.RequestType == requestType);
             if (index < 0)

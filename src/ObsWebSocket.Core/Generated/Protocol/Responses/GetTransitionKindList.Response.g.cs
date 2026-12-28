@@ -33,7 +33,7 @@ public sealed partial record GetTransitionKindListResponseData
     /// </summary>
     [JsonPropertyName("transitionKinds")]
     [Key("transitionKinds")]
-    public required System.Collections.Generic.List<string> TransitionKinds { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<string> TransitionKinds { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -44,7 +44,7 @@ public sealed partial record GetTransitionKindListResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetTransitionKindListResponseData(System.Collections.Generic.List<string> transitionKinds)
+    public GetTransitionKindListResponseData(System.Collections.Generic.IReadOnlyList<string> transitionKinds)
     {
         this.TransitionKinds = transitionKinds;
     }

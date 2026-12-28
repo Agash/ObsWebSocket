@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ObsWebSocket.Core.Handles;
 
 /// <summary>
@@ -9,14 +11,30 @@ public sealed record SourceHandle : ObsHandle
     private SourceHandle(string? name, string? uuid, CanvasHandle canvas)
         : base(name, uuid) => Canvas = canvas;
 
-    /// <summary>The canvas a name is looked up in.</summary>
+    /// <summary>Gets the canvas a name is looked up in.</summary>
     public CanvasHandle Canvas { get; }
+
+    /// <summary>Addresses a source by name.</summary>
+    [SuppressMessage(
+        "Usage",
+        "CA2225:Operator overloads have named alternates",
+        Justification = "The alternates are FromName and FromUuid."
+    )]
+    public static implicit operator SourceHandle(string name) => FromName(name);
+
+    /// <summary>Addresses a source by uuid.</summary>
+    [SuppressMessage(
+        "Usage",
+        "CA2225:Operator overloads have named alternates",
+        Justification = "The alternates are FromName and FromUuid."
+    )]
+    public static implicit operator SourceHandle(Guid uuid) => FromUuid(uuid);
 
     /// <summary>Addresses a source by name.</summary>
     public static SourceHandle FromName(string name, CanvasHandle? canvas = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
-        return new SourceHandle(name, null, canvas ?? CanvasHandle.Main);
+        return new SourceHandle(name, uuid: null, canvas ?? CanvasHandle.Main);
     }
 
     /// <summary>Addresses a source by uuid, with no lookup.</summary>
@@ -26,14 +44,8 @@ public sealed record SourceHandle : ObsHandle
     public static SourceHandle FromUuid(string uuid)
     {
         ArgumentException.ThrowIfNullOrEmpty(uuid);
-        return new SourceHandle(null, uuid, CanvasHandle.Main);
+        return new SourceHandle(name: null, uuid, CanvasHandle.Main);
     }
-
-    /// <summary>Addresses a source by name.</summary>
-    public static implicit operator SourceHandle(string name) => FromName(name);
-
-    /// <summary>Addresses a source by uuid.</summary>
-    public static implicit operator SourceHandle(Guid uuid) => FromUuid(uuid);
 
     /// <summary>A filter on this source, by name.</summary>
     public FilterHandle Filter(string filterName) => FilterHandle.For(this, filterName);

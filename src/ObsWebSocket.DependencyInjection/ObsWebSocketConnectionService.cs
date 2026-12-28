@@ -1,10 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Channels;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ObsWebSocket.Core.Connection;
+using ObsWebSocket.Core;
 
-namespace ObsWebSocket.Core;
+namespace ObsWebSocket.DependencyInjection;
 
 /// <summary>
 /// Keeps a client connected while the host runs, and moves it when its connection settings change. The host does not wait
@@ -14,13 +15,12 @@ internal sealed class ObsWebSocketConnectionService(
     ObsWebSocketClient client,
     IOptionsMonitor<ObsWebSocketClientOptions> options,
     ILogger<ObsWebSocketConnectionService> logger,
-    string? name = null
+    string optionsName
 ) : BackgroundService
 {
-    private readonly Channel<ObsConnectionSettings> _changes =
-        Channel.CreateBounded<ObsConnectionSettings>(
-            new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropOldest }
-        );
+    private readonly Channel<ConnectionTarget> _changes = Channel.CreateBounded<ConnectionTarget>(
+        new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropOldest }
+    );
 
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
@@ -30,52 +30,54 @@ internal sealed class ObsWebSocketConnectionService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        string ownName = name ?? Options.DefaultName;
         using IDisposable? watch = options.OnChange(
-            (changed, changedName) =>
+            (changed, name) =>
             {
                 if (
                     string.Equals(
-                        changedName ?? Options.DefaultName,
-                        ownName,
+                        name ?? Options.DefaultName,
+                        optionsName,
                         StringComparison.Ordinal
                     )
                 )
                 {
-                    _ = _changes.Writer.TryWrite(ObsConnectionSettings.Capture(changed));
+                    _ = _changes.Writer.TryWrite(ConnectionTarget.Of(changed));
                 }
             }
         );
 
-        ObsConnectionSettings settings = ObsConnectionSettings.Capture(options.Get(ownName));
+        var target = ConnectionTarget.Of(options.Get(optionsName));
         while (true)
         {
-            using CancellationTokenSource outdated =
-                CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+            using var outdated = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
             Task connecting = ConnectAsync(outdated.Token);
-            settings = await NextAfterAsync(settings, stoppingToken).ConfigureAwait(false);
-            logger.LogConnectionSettingsChanged(settings.ServerUri);
+            target = await NextAfterAsync(target, stoppingToken).ConfigureAwait(false);
+            logger.LogConnectionSettingsChanged(target.ServerUri);
             await outdated.CancelAsync().ConfigureAwait(false);
             await connecting.ConfigureAwait(false);
             await client.DisconnectAsync(cancellationToken: stoppingToken).ConfigureAwait(false);
         }
     }
 
-    /// <summary>Waits for settings that a connection made with the current ones does not have.</summary>
-    private async Task<ObsConnectionSettings> NextAfterAsync(
-        ObsConnectionSettings current,
+    private async Task<ConnectionTarget> NextAfterAsync(
+        ConnectionTarget current,
         CancellationToken stoppingToken
     )
     {
-        ObsConnectionSettings next;
+        ConnectionTarget next;
         do
         {
             next = await _changes.Reader.ReadAsync(stoppingToken).ConfigureAwait(false);
-        } while (!current.RequiresNewConnection(next));
+        } while (next == current);
 
         return next;
     }
 
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "An application goes on without OBS, whatever the reason."
+    )]
     private async Task ConnectAsync(CancellationToken cancellationToken)
     {
         try
@@ -88,7 +90,7 @@ internal sealed class ObsWebSocketConnectionService(
         }
         catch (Exception exception)
         {
-            logger.LogObsUnreachableAtStartup(exception);
+            logger.LogConnectingFailed(exception);
         }
     }
 }

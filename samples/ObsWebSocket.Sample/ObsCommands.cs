@@ -3,7 +3,6 @@ using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
 using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Responses;
 
 namespace ObsWebSocket.Sample;
@@ -135,7 +134,7 @@ internal sealed class ObsCommands(ObsWebSocketClient client)
 
     private async Task RunBatchAsync(CancellationToken cancellationToken)
     {
-        ObsBatchBuilder batch = new();
+        ObsBatchBuilder batch = [];
         BatchRef<GetVersionResponseData> version = batch.General.GetVersion();
         BatchRef<GetStatsResponseData> stats = batch.General.GetStats();
         BatchRef<GetStreamStatusResponseData> stream = batch.Stream.GetStreamStatus();
@@ -152,9 +151,7 @@ internal sealed class ObsCommands(ObsWebSocketClient client)
 
     private async Task WatchScenesAsync(CancellationToken cancellationToken)
     {
-        using CancellationTokenSource minute = CancellationTokenSource.CreateLinkedTokenSource(
-            cancellationToken
-        );
+        using var minute = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         minute.CancelAfter(TimeSpan.FromMinutes(1));
         try
         {

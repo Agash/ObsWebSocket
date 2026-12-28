@@ -7,17 +7,17 @@ namespace ObsWebSocket.Core.Protocol.Common;
 [MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class ObsScene : ObsObject
 {
-    /// <summary>Scene name.</summary>
+    /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init; }
 
-    /// <summary>Scene UUID.</summary>
+    /// <summary>Gets or initializes the UUID.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init; }
 
-    /// <summary>Scene index position.</summary>
+    /// <summary>Gets or initializes the position in the list of scenes, counted from the bottom.</summary>
     /// <remarks>
     /// Nullable because OBS sends null, not because the protocol says so. The main scene list
     /// numbers its entries, but GetCanvasSceneList enumerates through a callback that has no index

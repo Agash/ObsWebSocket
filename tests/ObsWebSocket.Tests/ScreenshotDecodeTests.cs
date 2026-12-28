@@ -18,7 +18,7 @@ public sealed class ScreenshotDecodeTests
 
         byte[] decoded = SourcesGroup.DecodeImageData(dataUri);
 
-        CollectionAssert.AreEqual(PngSignature, decoded);
+        Assert.AreSequenceEqual(PngSignature, decoded);
     }
 
     [TestMethod]
@@ -26,7 +26,7 @@ public sealed class ScreenshotDecodeTests
     {
         byte[] decoded = SourcesGroup.DecodeImageData(Convert.ToBase64String(PngSignature));
 
-        CollectionAssert.AreEqual(PngSignature, decoded);
+        Assert.AreSequenceEqual(PngSignature, decoded);
     }
 
     [TestMethod]

@@ -88,6 +88,7 @@ internal static partial class Emitter
                     currentNode = newNode;
                 }
             }
+
             NextFieldPass1:
             ;
         }

@@ -11,7 +11,7 @@ namespace ObsWebSocket.Codegen.Tasks.Generation;
 internal static partial class Emitter
 {
     // Store generated nested type names globally to prevent duplicates
-    private static readonly ConcurrentDictionary<string, bool> s_generatedNestedTypes = new();
+    private static readonly ConcurrentDictionary<string, bool> _generatedNestedTypes = new();
     private const string NestedTypesNamespace = $"{GeneratedCommonNamespace}.NestedTypes";
 
     /// <summary>
@@ -22,12 +22,12 @@ internal static partial class Emitter
         ProtocolDefinition protocol
     )
     {
-        s_generatedNestedTypes.Clear(); // Clear for fresh generation run
+        _generatedNestedTypes.Clear(); // Clear for fresh generation run
 
         // Use a local function to avoid repeating the processing logic
         void ProcessFieldsForNested(List<FieldDefinition>? fields, string baseName)
         {
-            if (fields == null || fields.Count == 0)
+            if (fields is null || fields.Count == 0)
             {
                 return;
             }
@@ -38,7 +38,7 @@ internal static partial class Emitter
                 try
                 {
                     ProtocolObjectNode? hierarchy = BuildObjectHierarchy(fields, baseName, context);
-                    if (hierarchy == null)
+                    if (hierarchy is null)
                     {
                         return;
                     }
@@ -60,7 +60,7 @@ internal static partial class Emitter
             }
         }
 
-        if (protocol.Requests != null)
+        if (protocol.Requests is not null)
         {
             foreach (RequestDefinition reqDef in protocol.Requests)
             {
@@ -75,7 +75,7 @@ internal static partial class Emitter
             }
         }
 
-        if (protocol.Events != null)
+        if (protocol.Events is not null)
         {
             foreach (OBSEvent eventDef in protocol.Events)
             {
@@ -103,7 +103,7 @@ internal static partial class Emitter
             {
                 string nestedRecordName =
                     $"{parentTypeName}_{ToPascalCase(objectNode.SanitizedName)}";
-                if (s_generatedNestedTypes.TryAdd(nestedRecordName, true))
+                if (_generatedNestedTypes.TryAdd(nestedRecordName, value: true))
                 {
                     try
                     {
@@ -113,12 +113,12 @@ internal static partial class Emitter
                             objectNode,
                             NestedTypesNamespace,
                             nestedRecordName,
-                            null,
-                            null,
-                            true,
-                            null
+                            reqDef: null,
+                            eventDef: null,
+                            isNestedType: true,
+                            originalFields: null
                         );
-                        if (source != null)
+                        if (source is not null)
                         {
                             context.AddSource(
                                 $"{nestedRecordName}.g.cs",
@@ -176,7 +176,7 @@ internal static partial class Emitter
                         dtoName,
                         context
                     );
-                    if (hierarchy == null)
+                    if (hierarchy is null)
                     {
                         continue;
                     }
@@ -187,11 +187,11 @@ internal static partial class Emitter
                         GeneratedRequestsNamespace,
                         dtoName,
                         reqDef,
-                        null,
-                        false,
+                        eventDef: null,
+                        isNestedType: false,
                         reqDef.RequestFields
                     );
-                    if (source != null)
+                    if (source is not null)
                     {
                         context.AddSource(
                             $"{baseName}.Request.g.cs",
@@ -241,7 +241,7 @@ internal static partial class Emitter
                         dtoName,
                         context
                     );
-                    if (hierarchy == null)
+                    if (hierarchy is null)
                     {
                         continue;
                     }
@@ -252,11 +252,11 @@ internal static partial class Emitter
                         GeneratedResponsesNamespace,
                         dtoName,
                         reqDef,
-                        null,
-                        false,
+                        eventDef: null,
+                        isNestedType: false,
                         reqDef.ResponseFields
                     );
-                    if (source != null)
+                    if (source is not null)
                     {
                         context.AddSource(
                             $"{baseName}.Response.g.cs",
@@ -306,7 +306,7 @@ internal static partial class Emitter
                         dtoName,
                         context
                     );
-                    if (hierarchy == null)
+                    if (hierarchy is null)
                     {
                         continue;
                     }
@@ -316,12 +316,12 @@ internal static partial class Emitter
                         hierarchy,
                         GeneratedEventsNamespace,
                         dtoName,
-                        null,
+                        reqDef: null,
                         eventDef,
-                        false,
+                        isNestedType: false,
                         eventDef.DataFields
                     );
-                    if (source != null)
+                    if (source is not null)
                     {
                         context.AddSource(
                             $"{baseName}.EventPayload.g.cs",
@@ -368,8 +368,8 @@ internal static partial class Emitter
     )
     {
         string recordTypeContext =
-            (reqDef != null) ? (node.Name.EndsWith("RequestData") ? "request" : "response")
-            : (eventDef != null) ? "payload"
+            (reqDef is not null) ? (node.Name.EndsWith("RequestData") ? "request" : "response")
+            : (eventDef is not null) ? "payload"
             : "nested";
 
         string actualNamespace = isNestedType ? NestedTypesNamespace : targetNamespace;
@@ -387,6 +387,7 @@ internal static partial class Emitter
         {
             mainBuilder.AppendLine($"using {NestedTypesNamespace};");
         }
+
         mainBuilder.AppendLine();
         mainBuilder.AppendLine($"namespace {actualNamespace};");
         mainBuilder.AppendLine();
@@ -402,7 +403,7 @@ internal static partial class Emitter
         };
         AppendXmlDocSummary(mainBuilder, summaryText, 0);
         mainBuilder.AppendLine("/// <remarks>");
-        if (reqDef != null) // Add request-specific docs
+        if (reqDef is not null) // Add request-specific docs
         {
             AppendMultiLineXmlDoc(mainBuilder, reqDef.Description, "/// ");
             mainBuilder.AppendLine(
@@ -416,7 +417,7 @@ internal static partial class Emitter
                 mainBuilder.AppendLine("/// <para>⚠️ This request is deprecated!</para>");
             }
         }
-        else if (eventDef != null) // Add event-specific docs
+        else if (eventDef is not null) // Add event-specific docs
         {
             AppendMultiLineXmlDoc(mainBuilder, eventDef.Description, "/// ");
             mainBuilder.AppendLine(
@@ -433,7 +434,7 @@ internal static partial class Emitter
         else if (isNestedType) // Add nested-specific docs
         {
             string parentNameGuess = recordName.Contains('_')
-                ? recordName.Substring(0, recordName.LastIndexOf('_'))
+                ? recordName[..recordName.LastIndexOf('_')]
                 : "an unknown structure";
             mainBuilder.AppendLine(
                 $"/// Represents the nested '{node.Name}' structure used within {parentNameGuess}."
@@ -443,10 +444,11 @@ internal static partial class Emitter
         {
             mainBuilder.AppendLine($"/// Part of the data structure for {recordName}.");
         }
+
         mainBuilder.AppendLine("/// Generated from obs-websocket protocol definition.</remarks>");
         if (reqDef?.Deprecated ?? eventDef?.Deprecated ?? false)
         {
-            mainBuilder.AppendLine($"[Obsolete(\"Associated request/event is deprecated.\")]");
+            mainBuilder.AppendLine("[Obsolete(\"Associated request/event is deprecated.\")]");
         }
 
         // Suppress CS8618
@@ -483,13 +485,13 @@ internal static partial class Emitter
                     associatedFieldDef,
                     recordName
                 );
-                if (csharpType == null)
+                if (csharpType is null)
                 {
                     continue;
                 }
 
                 bool isExplicitlyOptional = associatedFieldDef.ValueOptional.GetValueOrDefault(
-                    false
+                    defaultValue: false
                 );
                 bool typeIsInherentlyNullable = !isValueType || csharpType.EndsWith("?");
 
@@ -534,15 +536,13 @@ internal static partial class Emitter
                             StringComparison.Ordinal
                         );
                         isConsideredRequired = csharpType == "string" || isList || isObject;
-                        if (
-                            (isList || isObject)
-                            && csharpType.EndsWith("?", StringComparison.Ordinal)
-                        )
+                        if ((isList || isObject) && csharpType.EndsWith('?'))
                         {
-                            csharpType = csharpType.Substring(0, csharpType.Length - 1);
+                            csharpType = csharpType[..^1];
                         }
                     }
                 }
+
                 propertyNullableSuffix =
                     (!isConsideredRequired && !csharpType.EndsWith("?")) ? "?" : "";
             }
@@ -555,7 +555,7 @@ internal static partial class Emitter
                 associatedFieldDef = FindRepresentativeFieldDef(objectNode, reqDef, eventDef);
             }
 
-            if (csharpType == null)
+            if (csharpType is null)
             {
                 continue;
             }
@@ -586,7 +586,7 @@ internal static partial class Emitter
             propertyInfoMap.Add(originalName, propInfo); // Add to map for constructor lookup
 
             // --- Generate Property Definition ---
-            if (associatedFieldDef != null)
+            if (associatedFieldDef is not null)
             {
                 AppendXmlDocSummary(mainBuilder, associatedFieldDef.ValueDescription, 1);
                 if (recordTypeContext == "request")
@@ -619,6 +619,7 @@ internal static partial class Emitter
                     $"    [MessagePackFormatter(typeof({GeneratedEnumsNamespace}.{propertyStringEnum}MessagePackFormatter<,>))]"
                 );
             }
+
             mainBuilder.Append("    public ");
             if (isConsideredRequired)
             {
@@ -636,7 +637,7 @@ internal static partial class Emitter
         mainBuilder.AppendLine(
             "    /// <summary>Initializes a new instance for deserialization via <see cref=\"JsonConstructorAttribute\"/>.</summary>"
         );
-        mainBuilder.AppendLine($"    [JsonConstructor]");
+        mainBuilder.AppendLine("    [JsonConstructor]");
         mainBuilder.AppendLine($"    public {recordName}() {{ }}");
         mainBuilder.AppendLine();
 
@@ -656,6 +657,7 @@ internal static partial class Emitter
             {
                 mainBuilder.AppendLine("    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]");
             }
+
             mainBuilder.Append($"    public {recordName}(");
 
             List<string> constructorParams = [];
@@ -663,7 +665,7 @@ internal static partial class Emitter
             List<PropertyGenInfo> requiredParamsList = []; // To store required params in order
             List<PropertyGenInfo> optionalParamsList = []; // To store optional params in order
 
-            if (!isNestedType && originalFields != null)
+            if (!isNestedType && originalFields is not null)
             {
                 // --- Top-Level DTO: Order based on originalFields ---
                 foreach (FieldDefinition field in originalFields)
@@ -674,7 +676,7 @@ internal static partial class Emitter
                         out bool isRootOfNested
                     );
                     if (
-                        propInfo != null
+                        propInfo is not null
                         && !constructorPropOrder.Any(p => p.PropertyName == propInfo.PropertyName)
                     )
                     {
@@ -722,6 +724,7 @@ internal static partial class Emitter
                     $"        this.{propInfo.PropertyName} = {propInfo.ParamName};"
                 );
             }
+
             mainBuilder.AppendLine("    }");
             mainBuilder.AppendLine();
         }
@@ -769,17 +772,17 @@ internal static partial class Emitter
     )
     {
         List<FieldDefinition> potentialFields = [];
-        if (reqDef?.RequestFields != null)
+        if (reqDef?.RequestFields is not null)
         {
             potentialFields.AddRange(reqDef.RequestFields);
         }
 
-        if (reqDef?.ResponseFields != null)
+        if (reqDef?.ResponseFields is not null)
         {
             potentialFields.AddRange(reqDef.ResponseFields);
         }
 
-        if (eventDef?.DataFields != null)
+        if (eventDef?.DataFields is not null)
         {
             potentialFields.AddRange(eventDef.DataFields);
         }

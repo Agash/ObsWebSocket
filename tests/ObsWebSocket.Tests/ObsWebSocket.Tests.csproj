@@ -21,6 +21,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/ObsWebSocket.Core/ObsWebSocket.Core.csproj" />
+    <ProjectReference Include="../../src/ObsWebSocket.DependencyInjection/ObsWebSocket.DependencyInjection.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="testsettings.local.json">

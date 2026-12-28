@@ -5,55 +5,6 @@ using SerializerFoundation;
 
 namespace ObsWebSocket.Core.Serialization;
 
-/// <summary>Reads and writes a <see cref="JsonElement"/> as the MessagePack value it stands for.</summary>
-internal sealed partial class JsonElementFormatter<TWriteBuffer, TReadBuffer>
-    : IMessagePackFormatter<TWriteBuffer, TReadBuffer, JsonElement>
-{
-    public void Initialize(MessagePackFormatterResolver resolver) { }
-
-    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, JsonElement value) =>
-        MsgPackJson.Write(ref buffer, value);
-
-    public void Deserialize(
-        ref TReadBuffer buffer,
-        ref DeserializeState state,
-        ref JsonElement value
-    )
-    {
-        if (buffer.TryReadNil())
-        {
-            value = default;
-            return;
-        }
-
-        value = MsgPackJson.ReadElement(ref buffer, ref state);
-    }
-}
-
-/// <summary>Reads and writes a <see cref="JsonElement"/> that may be absent, as nil.</summary>
-internal sealed partial class NullableJsonElementFormatter<TWriteBuffer, TReadBuffer>
-    : IMessagePackFormatter<TWriteBuffer, TReadBuffer, JsonElement?>
-{
-    public void Initialize(MessagePackFormatterResolver resolver) { }
-
-    public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, JsonElement? value)
-    {
-        if (value is not { } element)
-        {
-            buffer.WriteNil();
-            return;
-        }
-
-        MsgPackJson.Write(ref buffer, element);
-    }
-
-    public void Deserialize(
-        ref TReadBuffer buffer,
-        ref DeserializeState state,
-        ref JsonElement? value
-    ) => value = buffer.TryReadNil() ? null : MsgPackJson.ReadElement(ref buffer, ref state);
-}
-
 /// <summary>
 /// Transcodes between JSON and MessagePack in the buffer being serialized, so a JSON value never
 /// leaves the resolver, the buffer or the depth tracking of the message it is part of.
@@ -83,7 +34,7 @@ internal static class MsgPackJson
 
                 break;
             case JsonValueKind.String:
-                buffer.WriteString(value.GetString()!);
+                buffer.WriteString(value.GetString());
                 break;
             case JsonValueKind.Number when value.TryGetInt64(out long signed):
                 buffer.WriteInt64(signed);
@@ -95,10 +46,10 @@ internal static class MsgPackJson
                 buffer.WriteDouble(value.GetDouble());
                 break;
             case JsonValueKind.True:
-                buffer.WriteBoolean(true);
+                buffer.WriteBoolean(value: true);
                 break;
             case JsonValueKind.False:
-                buffer.WriteBoolean(false);
+                buffer.WriteBoolean(value: false);
                 break;
             default:
                 buffer.WriteNil();
@@ -114,7 +65,7 @@ internal static class MsgPackJson
     {
         ArrayBufferWriter<byte> json = new();
         Read(ref buffer, ref state, json);
-        using JsonDocument document = JsonDocument.Parse(json.WrittenMemory);
+        using var document = JsonDocument.Parse(json.WrittenMemory);
         return document.RootElement.Clone();
     }
 
@@ -150,7 +101,10 @@ internal static class MsgPackJson
                 writer.WriteStartObject();
                 for (int i = 0; i < count; i++)
                 {
-                    writer.WritePropertyName(buffer.ReadString()!);
+                    writer.WritePropertyName(
+                        buffer.ReadString()
+                            ?? throw new MessagePackSerializationException("A field has no name.")
+                    );
                     Read(ref buffer, ref state, writer);
                 }
 

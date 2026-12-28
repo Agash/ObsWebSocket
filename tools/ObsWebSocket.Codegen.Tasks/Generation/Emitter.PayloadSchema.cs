@@ -47,7 +47,7 @@ internal static partial class Emitter
         builder.AppendLine("internal static class ObsWebSocketPayloadSchema");
         builder.AppendLine("{");
         builder.AppendLine(
-            "    private static readonly Dictionary<string, string[]> s_keys = new(StringComparer.Ordinal)"
+            "    private static readonly Dictionary<string, string[]> _keys = new(StringComparer.Ordinal)"
         );
         builder.AppendLine("    {");
 
@@ -60,12 +60,12 @@ internal static partial class Emitter
             }
 
             // Nested fields arrive as "parent.child"; only the outermost name is a map key.
-            HashSet<string> keys = new(StringComparer.Ordinal);
+            HashSet<string> keys = [with(StringComparer.Ordinal)];
             foreach (FieldDefinition field in fields)
             {
                 string name = field.ValueName;
                 int dot = name.IndexOf('.');
-                _ = keys.Add(dot >= 0 ? name.Substring(0, dot) : name);
+                _ = keys.Add(dot >= 0 ? name[..dot] : name);
             }
 
             string recordName = $"{SanitizeIdentifier(reqDef.RequestType)}ResponseData";
@@ -89,7 +89,7 @@ internal static partial class Emitter
         );
         builder.AppendLine("    public static string[] KnownKeys(string responseTypeName) =>");
         builder.AppendLine(
-            "        s_keys.TryGetValue(responseTypeName, out string[]? keys) ? keys : [];"
+            "        _keys.TryGetValue(responseTypeName, out string[]? keys) ? keys : [];"
         );
         builder.AppendLine("}");
 

@@ -30,7 +30,7 @@ public sealed class SettingsDefaultsTests(TestContext testContext)
             .. (await live.Client.Filters.GetSourceFilterKindListAsync(token)).SourceFilterKinds,
         ];
 
-        using JsonDocument schema = JsonDocument.Parse(
+        using var schema = JsonDocument.Parse(
             await File.ReadAllBytesAsync(
                 Path.Combine(AppContext.BaseDirectory, "obs-settings.json"),
                 token
@@ -130,13 +130,13 @@ public sealed class SettingsDefaultsTests(TestContext testContext)
             $"{typeof(ObsSettings).Namespace}.{typeName}",
             throwOnError: true
         )!;
-        ObsSettings settings = (ObsSettings)
+        var settings = (ObsSettings)
             JsonSerializer.Deserialize(
                 defaults,
                 ObsWebSocketSettingsJsonContext.Default.GetTypeInfo(settingsType)!
             )!;
         differences.AddRange(
-            (settings.ExtensionData ?? [])
+            (settings.ExtensionData ?? new Dictionary<string, JsonElement>())
                 .Where(unknown => !ignored.Contains(unknown.Key))
                 .Select(unknown =>
                     $"{kind}: OBS has {unknown.Key} = {unknown.Value}, which {typeName} does not"

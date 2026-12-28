@@ -17,13 +17,13 @@ namespace ObsWebSocket.Tests.Integration;
 /// </remarks>
 internal sealed class SerializationFailureSink : ILoggerProvider
 {
-    private static readonly ConcurrentQueue<string> s_failures = new();
+    private static readonly ConcurrentQueue<string> _failures = new();
 
-    /// <summary>Failures recorded since the last <see cref="Reset"/>.</summary>
-    public static IReadOnlyCollection<string> Failures => [.. s_failures];
+    /// <summary>Gets the failures recorded since the last <see cref="Reset"/>.</summary>
+    public static IReadOnlyCollection<string> Failures => [.. _failures];
 
     /// <summary>Clears the record, so each transport is judged on its own run.</summary>
-    public static void Reset() => s_failures.Clear();
+    public static void Reset() => _failures.Clear();
 
     public ILogger CreateLogger(string categoryName) =>
         categoryName.StartsWith("ObsWebSocket.Core.Serialization.", StringComparison.Ordinal)
@@ -53,7 +53,7 @@ internal sealed class SerializationFailureSink : ILoggerProvider
             }
 
             string reason = exception.InnerException?.Message ?? exception.Message;
-            s_failures.Enqueue($"{category.Split('.')[^1]}: {reason}");
+            _failures.Enqueue($"{category.Split('.')[^1]}: {reason}");
         }
     }
 }

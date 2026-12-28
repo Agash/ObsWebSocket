@@ -37,11 +37,11 @@ public readonly partial struct CanvasesGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Canvases</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CanvasCreatedEventArgs> CanvasCreatedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CanvasCreatedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CanvasCreatedEventArgs>(
             "CanvasCreated",
             handler => source.CanvasCreated += handler,
             handler => source.CanvasCreated -= handler,
@@ -69,11 +69,11 @@ public readonly partial struct CanvasesGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Canvases</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CanvasRemovedEventArgs> CanvasRemovedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CanvasRemovedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CanvasRemovedEventArgs>(
             "CanvasRemoved",
             handler => source.CanvasRemoved += handler,
             handler => source.CanvasRemoved -= handler,
@@ -101,11 +101,11 @@ public readonly partial struct CanvasesGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Canvases</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CanvasNameChangedEventArgs> CanvasNameChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CanvasNameChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CanvasNameChangedEventArgs>(
             "CanvasNameChanged",
             handler => source.CanvasNameChanged += handler,
             handler => source.CanvasNameChanged -= handler,
@@ -142,11 +142,11 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Config</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangingEventArgs> CurrentSceneCollectionChangingStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangingEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangingEventArgs>(
             "CurrentSceneCollectionChanging",
             handler => source.CurrentSceneCollectionChanging += handler,
             handler => source.CurrentSceneCollectionChanging -= handler,
@@ -174,11 +174,11 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Config</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangedEventArgs> CurrentSceneCollectionChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CurrentSceneCollectionChangedEventArgs>(
             "CurrentSceneCollectionChanged",
             handler => source.CurrentSceneCollectionChanged += handler,
             handler => source.CurrentSceneCollectionChanged -= handler,
@@ -206,11 +206,11 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Config</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneCollectionListChangedEventArgs> SceneCollectionListChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneCollectionListChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneCollectionListChangedEventArgs>(
             "SceneCollectionListChanged",
             handler => source.SceneCollectionListChanged += handler,
             handler => source.SceneCollectionListChanged -= handler,
@@ -238,11 +238,11 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Config</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CurrentProfileChangingEventArgs> CurrentProfileChangingStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentProfileChangingEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CurrentProfileChangingEventArgs>(
             "CurrentProfileChanging",
             handler => source.CurrentProfileChanging += handler,
             handler => source.CurrentProfileChanging -= handler,
@@ -270,11 +270,11 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Config</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CurrentProfileChangedEventArgs> CurrentProfileChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentProfileChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CurrentProfileChangedEventArgs>(
             "CurrentProfileChanged",
             handler => source.CurrentProfileChanged += handler,
             handler => source.CurrentProfileChanged -= handler,
@@ -302,11 +302,11 @@ public readonly partial struct ConfigGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Config</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.ProfileListChangedEventArgs> ProfileListChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.ProfileListChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.ProfileListChangedEventArgs>(
             "ProfileListChanged",
             handler => source.ProfileListChanged += handler,
             handler => source.ProfileListChanged -= handler,
@@ -343,11 +343,11 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Filters</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SourceFilterListReindexedEventArgs> SourceFilterListReindexedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterListReindexedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SourceFilterListReindexedEventArgs>(
             "SourceFilterListReindexed",
             handler => source.SourceFilterListReindexed += handler,
             handler => source.SourceFilterListReindexed -= handler,
@@ -375,11 +375,11 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Filters</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SourceFilterCreatedEventArgs> SourceFilterCreatedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterCreatedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SourceFilterCreatedEventArgs>(
             "SourceFilterCreated",
             handler => source.SourceFilterCreated += handler,
             handler => source.SourceFilterCreated -= handler,
@@ -407,11 +407,11 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Filters</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SourceFilterRemovedEventArgs> SourceFilterRemovedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterRemovedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SourceFilterRemovedEventArgs>(
             "SourceFilterRemoved",
             handler => source.SourceFilterRemoved += handler,
             handler => source.SourceFilterRemoved -= handler,
@@ -439,11 +439,11 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Filters</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SourceFilterNameChangedEventArgs> SourceFilterNameChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterNameChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SourceFilterNameChangedEventArgs>(
             "SourceFilterNameChanged",
             handler => source.SourceFilterNameChanged += handler,
             handler => source.SourceFilterNameChanged -= handler,
@@ -471,11 +471,11 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Filters</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SourceFilterSettingsChangedEventArgs> SourceFilterSettingsChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterSettingsChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SourceFilterSettingsChangedEventArgs>(
             "SourceFilterSettingsChanged",
             handler => source.SourceFilterSettingsChanged += handler,
             handler => source.SourceFilterSettingsChanged -= handler,
@@ -503,11 +503,11 @@ public readonly partial struct FiltersGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Filters</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SourceFilterEnableStateChangedEventArgs> SourceFilterEnableStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SourceFilterEnableStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SourceFilterEnableStateChangedEventArgs>(
             "SourceFilterEnableStateChanged",
             handler => source.SourceFilterEnableStateChanged += handler,
             handler => source.SourceFilterEnableStateChanged -= handler,
@@ -544,11 +544,11 @@ public readonly partial struct GeneralGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>General</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.ExitStartedEventArgs> ExitStartedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.ExitStartedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.ExitStartedEventArgs>(
             "ExitStarted",
             handler => source.ExitStarted += handler,
             handler => source.ExitStarted -= handler,
@@ -576,11 +576,11 @@ public readonly partial struct GeneralGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Vendors</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.VendorEventEventArgs> VendorEventStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.VendorEventEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.VendorEventEventArgs>(
             "VendorEvent",
             handler => source.VendorEvent += handler,
             handler => source.VendorEvent -= handler,
@@ -608,11 +608,11 @@ public readonly partial struct GeneralGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>General</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CustomEventEventArgs> CustomEventStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CustomEventEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CustomEventEventArgs>(
             "CustomEvent",
             handler => source.CustomEvent += handler,
             handler => source.CustomEvent -= handler,
@@ -649,11 +649,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputCreatedEventArgs> InputCreatedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputCreatedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputCreatedEventArgs>(
             "InputCreated",
             handler => source.InputCreated += handler,
             handler => source.InputCreated -= handler,
@@ -681,11 +681,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputRemovedEventArgs> InputRemovedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputRemovedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputRemovedEventArgs>(
             "InputRemoved",
             handler => source.InputRemoved += handler,
             handler => source.InputRemoved -= handler,
@@ -713,11 +713,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputNameChangedEventArgs> InputNameChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputNameChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputNameChangedEventArgs>(
             "InputNameChanged",
             handler => source.InputNameChanged += handler,
             handler => source.InputNameChanged -= handler,
@@ -745,11 +745,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputSettingsChangedEventArgs> InputSettingsChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputSettingsChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputSettingsChangedEventArgs>(
             "InputSettingsChanged",
             handler => source.InputSettingsChanged += handler,
             handler => source.InputSettingsChanged -= handler,
@@ -777,11 +777,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>InputActiveStateChanged</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputActiveStateChangedEventArgs> InputActiveStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputActiveStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputActiveStateChangedEventArgs>(
             "InputActiveStateChanged",
             handler => source.InputActiveStateChanged += handler,
             handler => source.InputActiveStateChanged -= handler,
@@ -809,11 +809,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>InputShowStateChanged</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputShowStateChangedEventArgs> InputShowStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputShowStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputShowStateChangedEventArgs>(
             "InputShowStateChanged",
             handler => source.InputShowStateChanged += handler,
             handler => source.InputShowStateChanged -= handler,
@@ -841,11 +841,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputMuteStateChangedEventArgs> InputMuteStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputMuteStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputMuteStateChangedEventArgs>(
             "InputMuteStateChanged",
             handler => source.InputMuteStateChanged += handler,
             handler => source.InputMuteStateChanged -= handler,
@@ -873,11 +873,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputVolumeChangedEventArgs> InputVolumeChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputVolumeChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputVolumeChangedEventArgs>(
             "InputVolumeChanged",
             handler => source.InputVolumeChanged += handler,
             handler => source.InputVolumeChanged -= handler,
@@ -905,11 +905,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputAudioBalanceChangedEventArgs> InputAudioBalanceChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputAudioBalanceChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputAudioBalanceChangedEventArgs>(
             "InputAudioBalanceChanged",
             handler => source.InputAudioBalanceChanged += handler,
             handler => source.InputAudioBalanceChanged -= handler,
@@ -937,11 +937,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputAudioSyncOffsetChangedEventArgs> InputAudioSyncOffsetChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputAudioSyncOffsetChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputAudioSyncOffsetChangedEventArgs>(
             "InputAudioSyncOffsetChanged",
             handler => source.InputAudioSyncOffsetChanged += handler,
             handler => source.InputAudioSyncOffsetChanged -= handler,
@@ -969,11 +969,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputAudioTracksChangedEventArgs> InputAudioTracksChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputAudioTracksChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputAudioTracksChangedEventArgs>(
             "InputAudioTracksChanged",
             handler => source.InputAudioTracksChanged += handler,
             handler => source.InputAudioTracksChanged -= handler,
@@ -1001,11 +1001,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Inputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputAudioMonitorTypeChangedEventArgs> InputAudioMonitorTypeChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputAudioMonitorTypeChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputAudioMonitorTypeChangedEventArgs>(
             "InputAudioMonitorTypeChanged",
             handler => source.InputAudioMonitorTypeChanged += handler,
             handler => source.InputAudioMonitorTypeChanged -= handler,
@@ -1033,11 +1033,11 @@ public readonly partial struct InputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>InputVolumeMeters</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.InputVolumeMetersEventArgs> InputVolumeMetersStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.InputVolumeMetersEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.InputVolumeMetersEventArgs>(
             "InputVolumeMeters",
             handler => source.InputVolumeMeters += handler,
             handler => source.InputVolumeMeters -= handler,
@@ -1074,11 +1074,11 @@ public readonly partial struct MediaInputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>MediaInputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.MediaInputPlaybackStartedEventArgs> MediaInputPlaybackStartedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.MediaInputPlaybackStartedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.MediaInputPlaybackStartedEventArgs>(
             "MediaInputPlaybackStarted",
             handler => source.MediaInputPlaybackStarted += handler,
             handler => source.MediaInputPlaybackStarted -= handler,
@@ -1106,11 +1106,11 @@ public readonly partial struct MediaInputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>MediaInputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.MediaInputPlaybackEndedEventArgs> MediaInputPlaybackEndedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.MediaInputPlaybackEndedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.MediaInputPlaybackEndedEventArgs>(
             "MediaInputPlaybackEnded",
             handler => source.MediaInputPlaybackEnded += handler,
             handler => source.MediaInputPlaybackEnded -= handler,
@@ -1138,11 +1138,11 @@ public readonly partial struct MediaInputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>MediaInputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.MediaInputActionTriggeredEventArgs> MediaInputActionTriggeredStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.MediaInputActionTriggeredEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.MediaInputActionTriggeredEventArgs>(
             "MediaInputActionTriggered",
             handler => source.MediaInputActionTriggered += handler,
             handler => source.MediaInputActionTriggered -= handler,
@@ -1179,11 +1179,11 @@ public readonly partial struct OutputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Outputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.StreamStateChangedEventArgs> StreamStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.StreamStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.StreamStateChangedEventArgs>(
             "StreamStateChanged",
             handler => source.StreamStateChanged += handler,
             handler => source.StreamStateChanged -= handler,
@@ -1211,11 +1211,11 @@ public readonly partial struct OutputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Outputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.RecordStateChangedEventArgs> RecordStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.RecordStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.RecordStateChangedEventArgs>(
             "RecordStateChanged",
             handler => source.RecordStateChanged += handler,
             handler => source.RecordStateChanged -= handler,
@@ -1243,11 +1243,11 @@ public readonly partial struct OutputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Outputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.RecordFileChangedEventArgs> RecordFileChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.RecordFileChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.RecordFileChangedEventArgs>(
             "RecordFileChanged",
             handler => source.RecordFileChanged += handler,
             handler => source.RecordFileChanged -= handler,
@@ -1275,11 +1275,11 @@ public readonly partial struct OutputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Outputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.ReplayBufferStateChangedEventArgs> ReplayBufferStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.ReplayBufferStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.ReplayBufferStateChangedEventArgs>(
             "ReplayBufferStateChanged",
             handler => source.ReplayBufferStateChanged += handler,
             handler => source.ReplayBufferStateChanged -= handler,
@@ -1307,11 +1307,11 @@ public readonly partial struct OutputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Outputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.VirtualcamStateChangedEventArgs> VirtualcamStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.VirtualcamStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.VirtualcamStateChangedEventArgs>(
             "VirtualcamStateChanged",
             handler => source.VirtualcamStateChanged += handler,
             handler => source.VirtualcamStateChanged -= handler,
@@ -1339,11 +1339,11 @@ public readonly partial struct OutputsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Outputs</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.ReplayBufferSavedEventArgs> ReplayBufferSavedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.ReplayBufferSavedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.ReplayBufferSavedEventArgs>(
             "ReplayBufferSaved",
             handler => source.ReplayBufferSaved += handler,
             handler => source.ReplayBufferSaved -= handler,
@@ -1380,11 +1380,11 @@ public readonly partial struct SceneItemsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>SceneItems</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneItemCreatedEventArgs> SceneItemCreatedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemCreatedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneItemCreatedEventArgs>(
             "SceneItemCreated",
             handler => source.SceneItemCreated += handler,
             handler => source.SceneItemCreated -= handler,
@@ -1412,11 +1412,11 @@ public readonly partial struct SceneItemsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>SceneItems</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneItemRemovedEventArgs> SceneItemRemovedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemRemovedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneItemRemovedEventArgs>(
             "SceneItemRemoved",
             handler => source.SceneItemRemoved += handler,
             handler => source.SceneItemRemoved -= handler,
@@ -1444,11 +1444,11 @@ public readonly partial struct SceneItemsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>SceneItems</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneItemListReindexedEventArgs> SceneItemListReindexedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemListReindexedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneItemListReindexedEventArgs>(
             "SceneItemListReindexed",
             handler => source.SceneItemListReindexed += handler,
             handler => source.SceneItemListReindexed -= handler,
@@ -1476,11 +1476,11 @@ public readonly partial struct SceneItemsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>SceneItems</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneItemEnableStateChangedEventArgs> SceneItemEnableStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemEnableStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneItemEnableStateChangedEventArgs>(
             "SceneItemEnableStateChanged",
             handler => source.SceneItemEnableStateChanged += handler,
             handler => source.SceneItemEnableStateChanged -= handler,
@@ -1508,11 +1508,11 @@ public readonly partial struct SceneItemsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>SceneItems</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneItemLockStateChangedEventArgs> SceneItemLockStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemLockStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneItemLockStateChangedEventArgs>(
             "SceneItemLockStateChanged",
             handler => source.SceneItemLockStateChanged += handler,
             handler => source.SceneItemLockStateChanged -= handler,
@@ -1540,11 +1540,11 @@ public readonly partial struct SceneItemsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>SceneItems</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneItemSelectedEventArgs> SceneItemSelectedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemSelectedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneItemSelectedEventArgs>(
             "SceneItemSelected",
             handler => source.SceneItemSelected += handler,
             handler => source.SceneItemSelected -= handler,
@@ -1572,11 +1572,11 @@ public readonly partial struct SceneItemsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>SceneItemTransformChanged</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneItemTransformChangedEventArgs> SceneItemTransformChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneItemTransformChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneItemTransformChangedEventArgs>(
             "SceneItemTransformChanged",
             handler => source.SceneItemTransformChanged += handler,
             handler => source.SceneItemTransformChanged -= handler,
@@ -1613,11 +1613,11 @@ public readonly partial struct ScenesGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Scenes</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneCreatedEventArgs> SceneCreatedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneCreatedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneCreatedEventArgs>(
             "SceneCreated",
             handler => source.SceneCreated += handler,
             handler => source.SceneCreated -= handler,
@@ -1645,11 +1645,11 @@ public readonly partial struct ScenesGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Scenes</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneRemovedEventArgs> SceneRemovedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneRemovedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneRemovedEventArgs>(
             "SceneRemoved",
             handler => source.SceneRemoved += handler,
             handler => source.SceneRemoved -= handler,
@@ -1677,11 +1677,11 @@ public readonly partial struct ScenesGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Scenes</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneNameChangedEventArgs> SceneNameChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneNameChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneNameChangedEventArgs>(
             "SceneNameChanged",
             handler => source.SceneNameChanged += handler,
             handler => source.SceneNameChanged -= handler,
@@ -1709,11 +1709,11 @@ public readonly partial struct ScenesGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Scenes</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CurrentProgramSceneChangedEventArgs> CurrentProgramSceneChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentProgramSceneChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CurrentProgramSceneChangedEventArgs>(
             "CurrentProgramSceneChanged",
             handler => source.CurrentProgramSceneChanged += handler,
             handler => source.CurrentProgramSceneChanged -= handler,
@@ -1741,11 +1741,11 @@ public readonly partial struct ScenesGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Scenes</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CurrentPreviewSceneChangedEventArgs> CurrentPreviewSceneChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentPreviewSceneChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CurrentPreviewSceneChangedEventArgs>(
             "CurrentPreviewSceneChanged",
             handler => source.CurrentPreviewSceneChanged += handler,
             handler => source.CurrentPreviewSceneChanged -= handler,
@@ -1773,11 +1773,11 @@ public readonly partial struct ScenesGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Scenes</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneListChangedEventArgs> SceneListChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneListChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneListChangedEventArgs>(
             "SceneListChanged",
             handler => source.SceneListChanged += handler,
             handler => source.SceneListChanged -= handler,
@@ -1814,11 +1814,11 @@ public readonly partial struct TransitionsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Transitions</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionChangedEventArgs> CurrentSceneTransitionChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionChangedEventArgs>(
             "CurrentSceneTransitionChanged",
             handler => source.CurrentSceneTransitionChanged += handler,
             handler => source.CurrentSceneTransitionChanged -= handler,
@@ -1846,11 +1846,11 @@ public readonly partial struct TransitionsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Transitions</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionDurationChangedEventArgs> CurrentSceneTransitionDurationChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionDurationChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.CurrentSceneTransitionDurationChangedEventArgs>(
             "CurrentSceneTransitionDurationChanged",
             handler => source.CurrentSceneTransitionDurationChanged += handler,
             handler => source.CurrentSceneTransitionDurationChanged -= handler,
@@ -1878,11 +1878,11 @@ public readonly partial struct TransitionsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Transitions</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneTransitionStartedEventArgs> SceneTransitionStartedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneTransitionStartedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneTransitionStartedEventArgs>(
             "SceneTransitionStarted",
             handler => source.SceneTransitionStarted += handler,
             handler => source.SceneTransitionStarted -= handler,
@@ -1910,11 +1910,11 @@ public readonly partial struct TransitionsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Transitions</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneTransitionEndedEventArgs> SceneTransitionEndedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneTransitionEndedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneTransitionEndedEventArgs>(
             "SceneTransitionEnded",
             handler => source.SceneTransitionEnded += handler,
             handler => source.SceneTransitionEnded -= handler,
@@ -1942,11 +1942,11 @@ public readonly partial struct TransitionsGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Transitions</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.SceneTransitionVideoEndedEventArgs> SceneTransitionVideoEndedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.SceneTransitionVideoEndedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.SceneTransitionVideoEndedEventArgs>(
             "SceneTransitionVideoEnded",
             handler => source.SceneTransitionVideoEnded += handler,
             handler => source.SceneTransitionVideoEnded -= handler,
@@ -1983,11 +1983,11 @@ public readonly partial struct UiGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Ui</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.StudioModeStateChangedEventArgs> StudioModeStateChangedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.StudioModeStateChangedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.StudioModeStateChangedEventArgs>(
             "StudioModeStateChanged",
             handler => source.StudioModeStateChanged += handler,
             handler => source.StudioModeStateChanged -= handler,
@@ -2015,11 +2015,11 @@ public readonly partial struct UiGroup
     /// <param name="cancellationToken">Ends the enumeration and unsubscribes.</param>
     /// <remarks>Requires the <c>Ui</c> subscription.</remarks>
     public IAsyncEnumerable<ObsWebSocket.Core.Events.Generated.ScreenshotSavedEventArgs> ScreenshotSavedStream(
-        int capacity = EventStream.DefaultCapacity,
+        int capacity = EventSequence.DefaultCapacity,
         CancellationToken cancellationToken = default)
     {
         ObsWebSocketClient source = client;
-        return EventStream.Create<ObsWebSocket.Core.Events.Generated.ScreenshotSavedEventArgs>(
+        return EventSequence.ReadAsync<ObsWebSocket.Core.Events.Generated.ScreenshotSavedEventArgs>(
             "ScreenshotSaved",
             handler => source.ScreenshotSaved += handler,
             handler => source.ScreenshotSaved -= handler,

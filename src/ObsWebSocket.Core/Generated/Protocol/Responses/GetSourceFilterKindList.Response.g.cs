@@ -33,7 +33,7 @@ public sealed partial record GetSourceFilterKindListResponseData
     /// </summary>
     [JsonPropertyName("sourceFilterKinds")]
     [Key("sourceFilterKinds")]
-    public required System.Collections.Generic.List<string> SourceFilterKinds { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<string> SourceFilterKinds { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -44,7 +44,7 @@ public sealed partial record GetSourceFilterKindListResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetSourceFilterKindListResponseData(System.Collections.Generic.List<string> sourceFilterKinds)
+    public GetSourceFilterKindListResponseData(System.Collections.Generic.IReadOnlyList<string> sourceFilterKinds)
     {
         this.SourceFilterKinds = sourceFilterKinds;
     }

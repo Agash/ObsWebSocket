@@ -38,7 +38,7 @@ public sealed partial record GetProfileListResponseData
     /// </summary>
     [JsonPropertyName("profiles")]
     [Key("profiles")]
-    public required System.Collections.Generic.List<string> Profiles { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<string> Profiles { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -49,7 +49,7 @@ public sealed partial record GetProfileListResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetProfileListResponseData(string currentProfileName, System.Collections.Generic.List<string> profiles)
+    public GetProfileListResponseData(string currentProfileName, System.Collections.Generic.IReadOnlyList<string> profiles)
     {
         this.CurrentProfileName = currentProfileName;
         this.Profiles = profiles;

@@ -18,7 +18,7 @@ public sealed class TransportValidationTests
 {
     private const int CycleTimeoutMs = 600_000;
 
-    /// <summary>The context MSTest assigns, used for cancellation.</summary>
+    /// <summary>Gets or sets the context MSTest assigns, used for cancellation.</summary>
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]

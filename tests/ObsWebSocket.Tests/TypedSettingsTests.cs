@@ -4,7 +4,6 @@ using System.Text.Json.Serialization.Metadata;
 using MessagePack;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol.Responses;
-using ObsWebSocket.Core.Serialization;
 using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Core.Wire;
 using ObsWebSocket.Tests.Fakes;
@@ -24,7 +23,7 @@ internal sealed record TestConsumerSettings(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault
 )]
-internal sealed partial class TestConsumerSettingsJsonContext : JsonSerializerContext { }
+internal sealed partial class TestConsumerSettingsJsonContext : JsonSerializerContext;
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -97,7 +96,7 @@ public sealed class TypedSettingsTests
         JsonElement element = JsonSerializer.SerializeToElement(settings, typeInfo);
 
         Assert.AreEqual(-6.0, element.GetProperty("db").GetDouble(), 0.0001d);
-        Assert.AreEqual(1, element.EnumerateObject().Count(), "Only 'db' key should be present");
+        Assert.HasCount(1, element.EnumerateObject(), "Only 'db' key should be present");
     }
 
     [TestMethod]
@@ -131,8 +130,8 @@ public sealed class TypedSettingsTests
 
         JsonElement settingsElement = JsonSerializer.SerializeToElement(original, typeInfo);
         GetInputSettingsResponseData response = new(
-            inputSettings: settingsElement,
-            inputKind: "browser_source"
+            inputKind: "browser_source",
+            inputSettings: settingsElement
         );
 
         byte[] bytes = MessagePackSerializer.Serialize(response, MessagePackWireFormat.Options);
@@ -163,10 +162,10 @@ public sealed class TypedSettingsTests
 
         JsonElement settingsElement = JsonSerializer.SerializeToElement(original, typeInfo);
         GetSourceFilterResponseData response = new(
-            filterSettings: settingsElement,
             filterEnabled: true,
             filterIndex: 0,
-            filterKind: "gain_filter"
+            filterKind: "gain_filter",
+            filterSettings: settingsElement
         );
 
         byte[] bytes = MessagePackSerializer.Serialize(response, MessagePackWireFormat.Options);
@@ -185,8 +184,8 @@ public sealed class TypedSettingsTests
 
     // ── Section 2: The helpers that send and read settings ────────────────────
 
-    private static readonly TestConsumerSettings s_own = new(CustomKey: "abc", CustomCount: 99);
-    private static readonly JsonTypeInfo<TestConsumerSettings> s_ownInfo =
+    private static readonly TestConsumerSettings _own = new(CustomKey: "abc", CustomCount: 99);
+    private static readonly JsonTypeInfo<TestConsumerSettings> _ownInfo =
         TestConsumerSettingsJsonContext.Default.TestConsumerSettings;
 
     [TestMethod]
@@ -200,43 +199,83 @@ public sealed class TypedSettingsTests
             "CreateInput",
             """{"inputUuid":"u","sceneItemId":7}"""
         );
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server, options =>
-            options.Format = format
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            options => options.Format = format,
+            cancellationToken: TestContext.CancellationToken
         );
         ObsWebSocketClient client = fake.Client;
         BrowserSourceSettings browser = new() { Url = "https://test.com", Width = 1280 };
         const string OwnJson = """{"custom_key":"abc","custom_count":99}""";
         const string BrowserJson = """{"url":"https://test.com","width":1280}""";
 
-        await client.Inputs.SetInputSettingsAsync("Input", browser, overlay: true);
+        await client.Inputs.SetInputSettingsAsync(
+            "Input",
+            browser,
+            overlay: true,
+            TestContext.CancellationToken
+        );
         AssertSent("SetInputSettings", "inputSettings", BrowserJson);
-        await client.Inputs.SetInputSettingsAsync("Input", s_own, s_ownInfo, overlay: true);
+        await client.Inputs.SetInputSettingsAsync(
+            "Input",
+            _own,
+            _ownInfo,
+            overlay: true,
+            TestContext.CancellationToken
+        );
         AssertSent("SetInputSettings", "inputSettings", OwnJson);
 
         CreateInputResponseData created = await client.Inputs.CreateInputAsync(
             "Scene",
             "New",
-            browser
+            browser,
+            cancellationToken: TestContext.CancellationToken
         );
         Assert.AreEqual(7, created.SceneItemId);
         AssertSent("CreateInput", "inputSettings", BrowserJson);
-        _ = await client.Inputs.CreateInputAsync("Scene", "Own", "custom", s_own, s_ownInfo);
+        _ = await client.Inputs.CreateInputAsync(
+            "Scene",
+            "Own",
+            "custom",
+            _own,
+            _ownInfo,
+            cancellationToken: TestContext.CancellationToken
+        );
         AssertSent("CreateInput", "inputSettings", OwnJson);
 
         GainFilterSettings gain = new() { Db = -12.5 };
-        await client.Filters.SetSourceFilterSettingsAsync("Source", "Gain", gain, overlay: true);
+        await client.Filters.SetSourceFilterSettingsAsync(
+            "Source",
+            "Gain",
+            gain,
+            overlay: true,
+            TestContext.CancellationToken
+        );
         AssertSent("SetSourceFilterSettings", "filterSettings", """{"db":-12.5}""");
         await client.Filters.SetSourceFilterSettingsAsync(
             "Source",
             "Own",
-            s_own,
-            s_ownInfo,
-            overlay: true
+            _own,
+            _ownInfo,
+            overlay: true,
+            TestContext.CancellationToken
         );
         AssertSent("SetSourceFilterSettings", "filterSettings", OwnJson);
-        await client.Filters.CreateSourceFilterAsync("Source", "Gain", gain);
+        await client.Filters.CreateSourceFilterAsync(
+            "Source",
+            "Gain",
+            gain,
+            TestContext.CancellationToken
+        );
         AssertSent("CreateSourceFilter", "filterSettings", """{"db":-12.5}""");
-        await client.Filters.CreateSourceFilterAsync("Source", "Own", "own", s_own, s_ownInfo);
+        await client.Filters.CreateSourceFilterAsync(
+            "Source",
+            "Own",
+            "own",
+            _own,
+            _ownInfo,
+            TestContext.CancellationToken
+        );
         AssertSent("CreateSourceFilter", "filterSettings", OwnJson);
 
         void AssertSent(string request, string field, string expected) =>
@@ -256,23 +295,46 @@ public sealed class TypedSettingsTests
                 "GetSourceFilter",
                 $$"""{"filterEnabled":true,"filterIndex":0,"filterKind":"any","filterSettings":{{Settings}}}"""
             );
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server, options =>
-            options.Format = format
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            options => options.Format = format,
+            cancellationToken: TestContext.CancellationToken
         );
         ObsWebSocketClient client = fake.Client;
 
         BrowserSourceSettings browser =
-            await client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("Input");
+            await client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>(
+                "Input",
+                TestContext.CancellationToken
+            );
         Assert.AreEqual("https://obs.test", browser.Url);
         Assert.IsNull(browser.FpsCustom);
-        Assert.AreEqual(s_own, await client.Inputs.GetInputSettingsAsync("Input", s_ownInfo));
+        Assert.AreEqual(
+            _own,
+            await client.Inputs.GetInputSettingsAsync(
+                "Input",
+                _ownInfo,
+                TestContext.CancellationToken
+            )
+        );
 
         GainFilterSettings gain =
-            await client.Filters.GetSourceFilterSettingsAsync<GainFilterSettings>("Source", "Gain");
+            await client.Filters.GetSourceFilterSettingsAsync<GainFilterSettings>(
+                "Source",
+                "Gain",
+                TestContext.CancellationToken
+            );
         Assert.AreEqual(-6.5, gain.Db);
         Assert.AreEqual(
-            s_own,
-            await client.Filters.GetSourceFilterSettingsAsync("Source", "Own", s_ownInfo)
+            _own,
+            await client.Filters.GetSourceFilterSettingsAsync(
+                "Source",
+                "Own",
+                _ownInfo,
+                TestContext.CancellationToken
+            )
         );
     }
+
+    public TestContext TestContext { get; set; }
 }

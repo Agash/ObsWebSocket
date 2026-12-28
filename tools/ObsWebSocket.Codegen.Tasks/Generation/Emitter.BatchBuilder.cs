@@ -183,7 +183,7 @@ internal static partial class Emitter
                 .Select(part =>
                     part.Length == 0
                         ? part
-                        : char.ToUpperInvariant(part[0]) + part.Substring(1).ToLowerInvariant()
+                        : char.ToUpperInvariant(part[0]) + part[1..].ToLowerInvariant()
                 )
         );
 

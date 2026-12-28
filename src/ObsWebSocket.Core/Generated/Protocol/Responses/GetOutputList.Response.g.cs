@@ -31,7 +31,7 @@ public sealed partial record GetOutputListResponseData
     /// </summary>
     [JsonPropertyName("outputs")]
     [Key("outputs")]
-    public required System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsOutput> Outputs { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<ObsWebSocket.Core.Protocol.Common.ObsOutput> Outputs { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -42,7 +42,7 @@ public sealed partial record GetOutputListResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetOutputListResponseData(System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsOutput> outputs)
+    public GetOutputListResponseData(System.Collections.Generic.IReadOnlyList<ObsWebSocket.Core.Protocol.Common.ObsOutput> outputs)
     {
         this.Outputs = outputs;
     }

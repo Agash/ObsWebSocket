@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MessagePack;
@@ -6,22 +7,31 @@ using ObsWebSocket.Core.Wire;
 namespace ObsWebSocket.Core.Protocol.Common;
 
 /// <summary>An object of the protocol that keeps the fields this version of the library does not know.</summary>
-public abstract partial class ObsObject
+public abstract class ObsObject
 {
     /// <summary>
-    /// Fields OBS sent that this type does not declare, by name. They are written back when the object is sent.
+    /// Gets or sets the fields OBS sent that this type does not declare, by name. They are sent back with the object.
     /// </summary>
+    [SuppressMessage(
+        "Usage",
+        "CA2227:Collection properties should be read only",
+        Justification = "The serializers set it."
+    )]
     [IgnoreMember]
     [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+    public IDictionary<string, JsonElement>? ExtensionData { get; set; }
 
-    /// <summary>The same fields for the MessagePack formatters, which read and write them through this member.</summary>
+    /// <summary>
+    /// Gets or sets the same fields for the MessagePack formatters, which read and write them through this member.
+    /// </summary>
     [JsonIgnore]
     internal MessagePackUnknownMembers? UnknownMembers
     {
         get =>
             ExtensionData is { Count: > 0 } data
-                ? Convert<Dictionary<string, JsonElement>, UnknownMemberMap>(data).Members
+                ? Convert<Dictionary<string, JsonElement>, UnknownMemberMap>(
+                    new(data, StringComparer.Ordinal)
+                ).Members
                 : null;
         set =>
             ExtensionData = value is { Count: > 0 }

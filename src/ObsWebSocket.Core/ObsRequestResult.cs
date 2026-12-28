@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization.Metadata;
 using ObsWebSocket.Core.Protocol;
+using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Serialization;
 
 namespace ObsWebSocket.Core;
@@ -23,7 +24,7 @@ public sealed record ObsRequestResult(
     /// <exception cref="ObsWebSocketSerializationException">
     /// The data does not have this shape, or has none of its fields and so belongs to another request.
     /// </exception>
-    public T? GetData<T>()
+    public T? Read<T>()
         where T : class
     {
         // Under parallel execution OBS labels results with other requests' types. Most fields of a response are
@@ -43,18 +44,18 @@ public sealed record ObsRequestResult(
     /// <param name="typeInfo">Its metadata, usually from your own <c>JsonSerializerContext</c>.</param>
     /// <returns>The value, or the default of <typeparamref name="T"/> when OBS sent no data.</returns>
     /// <exception cref="ObsWebSocketSerializationException">The data does not have this shape.</exception>
-    public T? GetData<T>(JsonTypeInfo<T> typeInfo) => Data.Read(typeInfo);
+    public T? Read<T>(JsonTypeInfo<T> typeInfo) => Data.Read(typeInfo);
 
     /// <summary>Reads the response data of a request that has to have succeeded.</summary>
     /// <typeparam name="T">The response data type.</typeparam>
     /// <returns>The value.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS reported a failure.</exception>
     /// <exception cref="ObsWebSocketSerializationException">There is no data, or it has another shape.</exception>
-    public T GetRequiredData<T>()
+    public T ReadRequired<T>()
         where T : class
     {
         EnsureSuccess();
-        return GetData<T>()
+        return Read<T>()
             ?? throw new ObsWebSocketSerializationException(
                 $"OBS reported success for '{RequestType}' but sent no {typeof(T).Name}."
             );
@@ -64,12 +65,12 @@ public sealed record ObsRequestResult(
     /// <typeparam name="T">The response data type.</typeparam>
     /// <param name="data">The value.</param>
     /// <returns>Whether there is a value.</returns>
-    public bool TryGetData<T>([NotNullWhen(true)] out T? data)
+    public bool TryRead<T>([NotNullWhen(true)] out T? data)
         where T : class
     {
         try
         {
-            data = Status.Result ? GetData<T>() : null;
+            data = Status.Result ? Read<T>() : null;
         }
         catch (ObsWebSocketSerializationException)
         {
@@ -87,7 +88,7 @@ public sealed record ObsRequestResult(
         if (!Status.Result)
         {
             throw new ObsWebSocketRequestException(
-                $"OBS request '{RequestType}' ({RequestId}) failed with code {Status.Code}: {Status.Comment ?? "no comment"}",
+                $"OBS request '{RequestType}' ({RequestId}) failed with {(RequestStatusCode)Status.Code}: {Status.Comment ?? "no comment"}",
                 RequestType,
                 RequestId,
                 Status,

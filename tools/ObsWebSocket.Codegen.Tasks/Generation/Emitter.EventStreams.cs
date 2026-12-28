@@ -27,7 +27,7 @@ internal static partial class Emitter
             return;
         }
 
-        HashSet<string> requestCategories = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> requestCategories = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (RequestDefinition request in protocol.Requests ?? [])
         {
             _ = requestCategories.Add(request.Category ?? "general");
@@ -152,11 +152,13 @@ internal static partial class Emitter
                     builder.AppendLine(
                         $"    public IAsyncEnumerable<{eventArgsTypeName}> {eventName}Stream("
                     );
-                    builder.AppendLine("        int capacity = EventStream.DefaultCapacity,");
+                    builder.AppendLine("        int capacity = EventSequence.DefaultCapacity,");
                     builder.AppendLine("        CancellationToken cancellationToken = default)");
                     builder.AppendLine("    {");
                     builder.AppendLine("        ObsWebSocketClient source = client;");
-                    builder.AppendLine($"        return EventStream.Create<{eventArgsTypeName}>(");
+                    builder.AppendLine(
+                        $"        return EventSequence.ReadAsync<{eventArgsTypeName}>("
+                    );
                     builder.AppendLine($"            \"{eventName}\",");
                     builder.AppendLine($"            handler => source.{eventName} += handler,");
                     builder.AppendLine($"            handler => source.{eventName} -= handler,");

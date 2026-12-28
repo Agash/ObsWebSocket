@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using ObsWebSocket.Core.Connection;
 
 namespace ObsWebSocket.Core;
@@ -5,6 +6,11 @@ namespace ObsWebSocket.Core;
 /// <summary>Waits that grow with each failed attempt, spread so that many clients do not return together.</summary>
 internal sealed class ReconnectDelays(ObsConnectionSettings settings) : IObsReconnectDelays
 {
+    [SuppressMessage(
+        "Security",
+        "CA5394:Do not use insecure randomness",
+        Justification = "It only spreads the attempts of several clients."
+    )]
     public ValueTask<TimeSpan> GetDelayAsync(
         int retryIndex,
         CancellationToken cancellationToken = default

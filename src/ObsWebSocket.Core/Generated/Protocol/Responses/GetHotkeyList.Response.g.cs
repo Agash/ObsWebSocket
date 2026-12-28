@@ -33,7 +33,7 @@ public sealed partial record GetHotkeyListResponseData
     /// </summary>
     [JsonPropertyName("hotkeys")]
     [Key("hotkeys")]
-    public required System.Collections.Generic.List<string> Hotkeys { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<string> Hotkeys { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -44,7 +44,7 @@ public sealed partial record GetHotkeyListResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetHotkeyListResponseData(System.Collections.Generic.List<string> hotkeys)
+    public GetHotkeyListResponseData(System.Collections.Generic.IReadOnlyList<string> hotkeys)
     {
         this.Hotkeys = hotkeys;
     }

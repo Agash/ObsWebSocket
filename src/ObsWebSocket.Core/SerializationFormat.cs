@@ -1,4 +1,4 @@
-﻿namespace ObsWebSocket.Core;
+namespace ObsWebSocket.Core;
 
 /// <summary>
 /// Specifies the serialization format to use for WebSocket communication.

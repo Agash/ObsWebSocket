@@ -39,7 +39,17 @@ reads is not parsed.
 | `transitionDurationMs` | `transitionDuration`, a `TimeSpan` |
 | `Set...ActiveAndWaitAsync` returning `null` without an answer | `ObsWebSocketTimeoutException` |
 | `GetSourceScreenshotOnCanvasBytesAsync` | `GetSourceScreenshotBytesAsync` |
+| `AddObsWebSocketClient` and the health check in `ObsWebSocket.Core` | the package `ObsWebSocket.DependencyInjection`, with `using ObsWebSocket.DependencyInjection;` |
 | `services.WithAutoConnect()` | `AddObsWebSocketClient().WithAutoConnect()` |
+| `AddHealthChecks().AddObsWebSocket()` | `AddObsWebSocketClient().WithHealthCheck()` |
+| `WithNotReadyPipeline`, a pipeline under `NotReadyPipelineKey` | `WithRequestPipeline(services => pipeline)`, for the client it is called on |
+| `new ObsWebSocketClient(..., pipelines)` | the parameter `requestPipeline`, a `ResiliencePipeline` |
+| `IOptions<ObsWebSocketClientOptions>` following the configuration | `IOptionsMonitor<ObsWebSocketClientOptions>` |
+| `result.GetData<T>()`, `GetRequiredData<T>()`, `TryGetData` | `Read<T>()`, `ReadRequired<T>()`, `TryRead` |
+| `results[batchRef]` | `results.Get(batchRef)` |
+| `ObsEventEventArgs<T>` | `ObsEventArgs<T>` |
+| `EventStream` | the stream methods of the events, such as `CurrentProgramSceneChangedStream()` |
+| `List<T>` and `Dictionary<TKey, TValue>` in answers, events and requests | `IReadOnlyList<T>` and `IReadOnlyDictionary<TKey, TValue>` |
 
 ### Added
 
@@ -58,7 +68,6 @@ reads is not parsed.
   what was running, which it refuses. When the request failed, they kept waiting.
 - `SourceExistsAsync` answered no when OBS refused to say, and did not know groups.
 - `SwitchProgramSceneAsync` ignored a duration given without a transition.
-
 - `ConnectAsync` had a hidden time limit over all attempts and gave up before `MaxReconnectAttempts` was reached.
 - `WithAutoConnect` held up the start of the host until OBS answered.
 - `ReidentifyAsync` without subscriptions forgot the ones in use.
@@ -66,6 +75,7 @@ reads is not parsed.
   `Disconnected` says whether the client reconnects.
 - Canceling a request while it was sent could end the connection.
 - After a change to invalid options every request failed. The last valid ones stay in use.
+- The retry of `NotReady` used the options of the unnamed client for every named one.
 - The metric `obsws.events.dropped` was not recorded on the meter factory of the application.
 - `ToPatch()` of a scene item without bounds gave a patch that OBS refused.
 - A request that OBS refuses is no longer also logged as an error; the exception says it.

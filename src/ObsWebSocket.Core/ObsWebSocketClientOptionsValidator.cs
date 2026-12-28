@@ -3,14 +3,13 @@ using Microsoft.Extensions.Options;
 namespace ObsWebSocket.Core;
 
 /// <summary>
-/// Validates <see cref="ObsWebSocketClientOptions"/> when the client is resolved.
+/// Validates <see cref="ObsWebSocketClientOptions"/>. The client does so itself before it connects.
 /// </summary>
 /// <remarks>
 /// Written out rather than using DataAnnotations, which reflects over the options type and is
 /// not trim or Native AOT safe.
 /// </remarks>
-internal sealed class ObsWebSocketClientOptionsValidator
-    : IValidateOptions<ObsWebSocketClientOptions>
+public sealed class ObsWebSocketClientOptionsValidator : IValidateOptions<ObsWebSocketClientOptions>
 {
     /// <inheritdoc/>
     public ValidateOptionsResult Validate(string? name, ObsWebSocketClientOptions options)

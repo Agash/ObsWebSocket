@@ -9,13 +9,15 @@ using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;
 using ObsWebSocket.Core.Settings;
+using ObsWebSocket.DependencyInjection;
+using Polly;
 
 namespace ObsWebSocket.Tests;
 
 [JsonSerializable(typeof(OverlaySettings))]
 [JsonSerializable(typeof(MyRequest))]
 [JsonSerializable(typeof(MyAnswer))]
-internal partial class MyContext : JsonSerializerContext { }
+internal partial class MyContext : JsonSerializerContext;
 
 /// <summary>A request payload the library does not model, described by the consumer's context.</summary>
 /// <param name="SomeField">An arbitrary field.</param>
@@ -46,7 +48,9 @@ internal static class ReadmeCompileCheck
 
     internal static async Task ReplayBufferAsync(ObsWebSocketClient client, CancellationToken ct)
     {
-        var status = await client.Outputs.GetReplayBufferStatusAsync(cancellationToken: ct);
+        GetReplayBufferStatusResponseData status = await client.Outputs.GetReplayBufferStatusAsync(
+            cancellationToken: ct
+        );
         if (status?.OutputActive == true)
         {
             await client.Outputs.SaveReplayBufferAsync(cancellationToken: ct);
@@ -55,10 +59,8 @@ internal static class ReadmeCompileCheck
 
     internal static async Task BrowserSourceAsync(ObsWebSocketClient client, CancellationToken ct)
     {
-        var current = await client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>(
-            "StreamOverlay",
-            ct
-        );
+        BrowserSourceSettings current =
+            await client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("StreamOverlay", ct);
         _ = current?.Url;
 
         await client.Inputs.SetInputSettingsAsync(
@@ -123,14 +125,14 @@ internal static class ReadmeCompileCheck
             ),
         ];
 
-        var results = await client.CallBatchAsync(
+        BatchResults results = await client.CallBatchAsync(
             items,
             executionType: RequestBatchExecutionType.SerialRealtime,
             haltOnFailure: false,
             cancellationToken: ct
         );
 
-        foreach (var result in results)
+        foreach (ObsRequestResult result in results)
         {
             _ = $"{result.RequestType}: {result.Status.Result}";
         }
@@ -154,7 +156,10 @@ internal static class ReadmeCompileCheck
         _ = await client.Config.EnsureProfileActiveAsync("Profile", ct);
         _ = await client.Config.EnsureSceneCollectionActiveAsync("Collection", ct);
         _ = await client.Outputs.IsVirtualCamActiveAsync(ct);
-        _ = await client.Outputs.SetVirtualCamActiveAndWaitAsync(true, cancellationToken: ct);
+        _ = await client.Outputs.SetVirtualCamActiveAndWaitAsync(
+            activate: true,
+            cancellationToken: ct
+        );
         await client.General.TriggerHotkeyAsync("OBSBasic.StartRecording", ct);
         await client.Inputs.CreateInputAsync(
             "Intro",
@@ -186,7 +191,9 @@ internal static class ReadmeCompileCheck
     internal static async Task EventStreamsAsync(ObsWebSocketClient client, CancellationToken ct)
     {
         await foreach (
-            var e in client.Scenes.CurrentProgramSceneChangedStream(cancellationToken: ct)
+            CurrentProgramSceneChangedEventArgs e in client.Scenes.CurrentProgramSceneChangedStream(
+                cancellationToken: ct
+            )
         )
         {
             _ = e.EventData.SceneName;
@@ -205,7 +212,7 @@ internal static class ReadmeCompileCheck
 
     internal static async Task TypedBatchAsync(ObsWebSocketClient client, CancellationToken ct)
     {
-        ObsBatchBuilder batch = new();
+        ObsBatchBuilder batch = [];
         BatchRef<GetVersionResponseData> version = batch.General.GetVersion();
         _ = batch.Scenes.SetCurrentProgramScene(new(sceneName: "Intro"));
         _ = batch.General.Sleep(new(sleepMillis: 100));
@@ -224,13 +231,13 @@ internal static class ReadmeCompileCheck
 
         if (!results.AllSucceeded())
         {
-            foreach (var failed in results.GetFailures())
+            foreach (ObsRequestResult failed in results.GetFailures())
             {
                 _ = $"{failed.RequestType}: {failed.Status.Comment}";
             }
         }
 
-        ObsBatchBuilder raw = new();
+        ObsBatchBuilder raw = [];
         _ = raw.Add("GetStats");
         _ = raw.Add("SetInputSettings", System.Text.Json.JsonDocument.Parse("{}").RootElement);
     }
@@ -258,8 +265,8 @@ internal static class ReadmeCompileCheck
         await client.MediaInputs.TriggerMediaActionAsync("Stinger", MediaInputAction.Restart, ct);
         _ = MediaInputAction.Play.ToWireValue();
 
-        _ = await client.Record.SetRecordActiveAndWaitAsync(true, cancellationToken: ct);
-        _ = await client.Stream.SetStreamActiveAndWaitAsync(false, cancellationToken: ct);
+        _ = await client.Record.SetRecordActiveAndWaitAsync(activate: true, cancellationToken: ct);
+        _ = await client.Stream.SetStreamActiveAndWaitAsync(activate: false, cancellationToken: ct);
         _ = await client.Record.IsRecordActiveAsync(ct);
         _ = await client.Stream.IsStreamActiveAsync(ct);
         _ = await client.Scenes.SceneExistsAsync("Scene", ct);
@@ -273,7 +280,7 @@ internal static class ReadmeCompileCheck
         CancellationToken ct
     )
     {
-        ObsBatchBuilder batch = new();
+        ObsBatchBuilder batch = [];
         BatchRef<GetSceneItemListResponseData> intro = batch.SceneItems.GetSceneItemList(
             new(sceneName: "Intro")
         );
@@ -293,7 +300,7 @@ internal static class ReadmeCompileCheck
     {
         try
         {
-            await client.Ui.SetStudioModeEnabledAsync(new(true), ct);
+            await client.Ui.SetStudioModeEnabledAsync(new(studioModeEnabled: true), ct);
         }
         catch (ObsWebSocketRequestException ex)
         {
@@ -370,7 +377,7 @@ internal static class ReadmeCompileCheck
                 continue;
             }
 
-            GetSceneItemListResponseData? data = row.GetData<GetSceneItemListResponseData>();
+            GetSceneItemListResponseData? data = row.Read<GetSceneItemListResponseData>();
             _ = data?.SceneItems?.Count;
         }
 
@@ -412,9 +419,7 @@ internal static class ReadmeCompileCheck
         );
         MyAnswer? read = typed.Read(MyContext.Default.MyAnswer);
 
-        using System.Text.Json.JsonDocument body = System.Text.Json.JsonDocument.Parse(
-            """{"someField":1}"""
-        );
+        using var body = System.Text.Json.JsonDocument.Parse("""{"someField":1}""");
         _ = await client.CallAsync(
             ObsRequest.Create("SomeNewRequest", body.RootElement),
             cancellationToken: ct
@@ -441,8 +446,8 @@ internal static class ReadmeCompileCheck
     {
         await client.Scene("Intro").SetCurrentProgramAsync(ct);
         await client.Scene(sceneGuid).SetNameAsync("Outro", ct);
-        await client.Input("Mic").SetMuteAsync(true, ct);
-        await client.Input("Mic").Filter("EQ").SetEnabledAsync(false, ct);
+        await client.Input("Mic").SetMuteAsync(inputMuted: true, ct);
+        await client.Input("Mic").Filter("EQ").SetEnabledAsync(filterEnabled: false, ct);
     }
 
     internal static async Task HandleResolveAsync(ObsWebSocketClient client, CancellationToken ct)
@@ -474,7 +479,7 @@ internal static class ReadmeCompileCheck
         SceneItemOperations logo = await client
             .Scene("Intro")
             .ItemAsync("Logo", cancellationToken: ct);
-        await logo.SetEnabledAsync(false, ct);
+        await logo.SetEnabledAsync(sceneItemEnabled: false, ct);
         await logo.Scene.GetItemListAsync(ct);
 
         await client.Scene("Intro").Item(3).SetIndexAsync(0, ct);
@@ -491,11 +496,13 @@ internal static class ReadmeCompileCheck
         await client.Scenes.GetSceneListAsync(new(), ct);
         await client.Scenes.SwitchProgramSceneAndWaitAsync("Intro", cancellationToken: ct);
         await client.Inputs.SetInputVolumeDbAsync("Mic", -6, ct);
-        await client.SceneItems.SetSceneItemEnabledAsync("Intro", "Logo", false, ct);
+        await client.SceneItems.SetSceneItemEnabledAsync("Intro", "Logo", isEnabled: false, ct);
 
         client.Scenes.CurrentProgramSceneChanged += (_, e) => { };
         await foreach (
-            var e in client.Scenes.CurrentProgramSceneChangedStream(cancellationToken: ct)
+            CurrentProgramSceneChangedEventArgs e in client.Scenes.CurrentProgramSceneChangedStream(
+                cancellationToken: ct
+            )
         )
         {
             break;
@@ -525,7 +532,13 @@ internal static class ReadmeCompileCheck
             .AddObsWebSocketClient("obs")
             .WithAutoConnect()
             .WithHealthCheck()
-            .WithNotReadyPipeline();
+            .WithRequestPipeline(_ =>
+                new ResiliencePipelineBuilder()
+                    .AddRetry(
+                        ObsWebSocketResilience.CreateNotReadyRetry(new() { MaxRetryAttempts = 10 })
+                    )
+                    .Build()
+            );
     }
 
     internal static void TelemetryAndKeyedRegistration(IServiceCollection services)
@@ -536,7 +549,6 @@ internal static class ReadmeCompileCheck
         _ = services.AddObsWebSocketClient("booth", o => o.ServerUri = new Uri("ws://booth:4455"));
         _ = ObsWebSocketDiagnostics.ActivitySourceName;
         _ = ObsWebSocketDiagnostics.MeterName;
-        _ = ObsWebSocketResilience.NotReadyPipelineKey;
     }
 
     internal static async Task ScreenshotsAsync(ObsWebSocketClient client, CancellationToken ct)
@@ -556,7 +568,9 @@ internal static class ReadmeCompileCheck
 
     internal static async Task ReplayBufferAsync2(ObsWebSocketClient client, CancellationToken ct)
     {
-        var status = await client.Outputs.GetReplayBufferStatusAsync(ct);
+        GetReplayBufferStatusResponseData status = await client.Outputs.GetReplayBufferStatusAsync(
+            ct
+        );
         if (status.OutputActive)
         {
             await client.Outputs.SaveReplayBufferAsync(ct);
@@ -567,7 +581,7 @@ internal static class ReadmeCompileCheck
     {
         try
         {
-            await client.Ui.SetStudioModeEnabledAsync(new(true), ct);
+            await client.Ui.SetStudioModeEnabledAsync(new(studioModeEnabled: true), ct);
         }
         catch (ObsWebSocketRequestException ex)
         {

@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 
 namespace ObsWebSocket.Core.Settings;
@@ -13,6 +14,7 @@ namespace ObsWebSocket.Core.Settings;
 /// <param name="Blue">The blue part.</param>
 /// <param name="Alpha">The opacity, from 0 to 255.</param>
 [JsonConverter(typeof(ObsColorConverter))]
+[StructLayout(LayoutKind.Auto)]
 public readonly record struct ObsColor(byte Red, byte Green, byte Blue, byte Alpha = 255)
 {
     /// <summary>Gets the number OBS stores.</summary>

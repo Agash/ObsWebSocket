@@ -24,8 +24,9 @@ namespace ObsWebSocket.Codegen.Tasks.Generation;
 internal static class NumericFieldTable
 {
     /// <summary>Whole-number fields whose values fit comfortably in 32 bits.</summary>
-    private static readonly HashSet<string> s_int32Fields = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> _int32Fields =
+    [
+        with(StringComparer.Ordinal),
         // Identity and ordering.
         "sceneItemIndex",
         "filterIndex",
@@ -48,7 +49,7 @@ internal static class NumericFieldTable
         "sleepMillis",
         // Protocol version.
         "rpcVersion",
-    };
+    ];
 
     /// <summary>
     /// Whole-number fields that can exceed 32 bits: byte counts, millisecond durations over a long
@@ -65,8 +66,9 @@ internal static class NumericFieldTable
     /// 414 days at 60fps, which a 24/7 instance reaches, and the whole response fails to
     /// deserialize when it does.
     /// </remarks>
-    private static readonly HashSet<string> s_int64Fields = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> _int64Fields =
+    [
+        with(StringComparer.Ordinal),
         "outputBytes",
         "outputDuration",
         "mediaCursor",
@@ -88,14 +90,15 @@ internal static class NumericFieldTable
         // Read back out of a scene's private settings with obs_data_get_int, which is int64_t and
         // is not revalidated on the way out. Only the write side is bounded to 50..20000.
         "transitionDuration",
-    };
+    ];
 
     /// <summary>
     /// Fields deliberately left fractional, listed so an unclassified field is distinguishable
     /// from one that was considered and left alone.
     /// </summary>
-    private static readonly HashSet<string> s_doubleFields = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> _doubleFields =
+    [
+        with(StringComparer.Ordinal),
         "inputVolumeMul",
         "inputVolumeDb",
         "inputAudioBalance",
@@ -108,7 +111,7 @@ internal static class NumericFieldTable
         "availableDiskSpace",
         "activeFps",
         "averageFrameRenderTime",
-    };
+    ];
 
     /// <summary>
     /// Returns the C# type for a protocol <c>Number</c> field.
@@ -120,19 +123,19 @@ internal static class NumericFieldTable
     /// </param>
     public static string MapNumber(string fieldName, out bool classified)
     {
-        if (s_int32Fields.Contains(fieldName))
+        if (_int32Fields.Contains(fieldName))
         {
             classified = true;
             return "int";
         }
 
-        if (s_int64Fields.Contains(fieldName))
+        if (_int64Fields.Contains(fieldName))
         {
             classified = true;
             return "long";
         }
 
-        classified = s_doubleFields.Contains(fieldName);
+        classified = _doubleFields.Contains(fieldName);
         return "double";
     }
 }

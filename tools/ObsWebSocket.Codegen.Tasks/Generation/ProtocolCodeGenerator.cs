@@ -7,7 +7,7 @@ namespace ObsWebSocket.Codegen.Tasks.Generation;
 
 internal static class ProtocolCodeGenerator
 {
-    private static readonly JsonSerializerOptions s_jsonOptions = new()
+    private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
         NumberHandling = JsonNumberHandling.AllowReadingFromString,
@@ -22,7 +22,7 @@ internal static class ProtocolCodeGenerator
 
         ProtocolDefinition? protocol = JsonSerializer.Deserialize<ProtocolDefinition>(
             protocolJson,
-            s_jsonOptions
+            _jsonOptions
         );
         if (protocol is null)
         {

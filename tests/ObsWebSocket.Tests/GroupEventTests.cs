@@ -16,7 +16,10 @@ public sealed class GroupEventTests
     public async Task GroupEvent_AddedAndRemovedThroughEither_SharesOneList()
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
         ObsWebSocketClient client = fake.Client;
         int raised = 0;
         void Handler(object? sender, CurrentProgramSceneChangedEventArgs e) => raised++;
@@ -38,7 +41,9 @@ public sealed class GroupEventTests
         async Task RaiseAsync()
         {
             Task<CurrentProgramSceneChangedEventArgs> arrived =
-                client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>();
+                client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>(
+                    TestContext.CancellationToken
+                );
             server.RaiseEvent(
                 "CurrentProgramSceneChanged",
                 """{"sceneName":"A","sceneUuid":"a"}"""
@@ -63,4 +68,6 @@ public sealed class GroupEventTests
             typeof(UiGroup).GetEvent(nameof(ObsWebSocketClient.StudioModeStateChanged))
         );
     }
+
+    public TestContext TestContext { get; set; }
 }

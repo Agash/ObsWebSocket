@@ -6,8 +6,8 @@ namespace ObsWebSocket.Core.Connection;
 internal sealed class ClientWebSocketConnector : IObsConnector
 {
     // A computer that goes to sleep or loses its network closes nothing. The pings find that out.
-    private static readonly TimeSpan s_pingInterval = TimeSpan.FromSeconds(15);
-    private static readonly TimeSpan s_pongTimeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan _pingInterval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan _pongTimeout = TimeSpan.FromSeconds(30);
 
     public async Task<WebSocket> ConnectAsync(
         Uri serverUri,
@@ -19,8 +19,8 @@ internal sealed class ClientWebSocketConnector : IObsConnector
         try
         {
             socket.Options.AddSubProtocol(subProtocol);
-            socket.Options.KeepAliveInterval = s_pingInterval;
-            socket.Options.KeepAliveTimeout = s_pongTimeout;
+            socket.Options.KeepAliveInterval = _pingInterval;
+            socket.Options.KeepAliveTimeout = _pongTimeout;
             await socket.ConnectAsync(serverUri, cancellationToken).ConfigureAwait(false);
             return socket;
         }

@@ -33,7 +33,7 @@ public sealed partial record SceneListChangedPayload
     /// </summary>
     [JsonPropertyName("scenes")]
     [Key("scenes")]
-    public required System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsScene> Scenes { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<ObsWebSocket.Core.Protocol.Common.ObsScene> Scenes { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -44,7 +44,7 @@ public sealed partial record SceneListChangedPayload
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public SceneListChangedPayload(System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsScene> scenes)
+    public SceneListChangedPayload(System.Collections.Generic.IReadOnlyList<ObsWebSocket.Core.Protocol.Common.ObsScene> scenes)
     {
         this.Scenes = scenes;
     }

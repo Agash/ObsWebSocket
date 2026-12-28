@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Net.WebSockets;
 using Microsoft.Extensions.Logging;
@@ -5,6 +6,11 @@ using Microsoft.Extensions.Logging;
 namespace ObsWebSocket.Core.Connection;
 
 /// <summary>Keeps a client connected from one connect call until it is stopped or gives up.</summary>
+[SuppressMessage(
+    "Design",
+    "CA1001:Types that own disposable fields should be disposable",
+    Justification = "The source has no timer and no wait handle, so there is nothing to release."
+)]
 internal sealed class ConnectionLoop
 {
     private readonly ObsConnectionSettings _settings;
@@ -73,6 +79,11 @@ internal sealed class ConnectionLoop
         await _running.Value.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Whoever waits for the connection gets the failure, whatever it is."
+    )]
     private async Task RunAsync()
     {
         Exception? reason;
@@ -101,7 +112,10 @@ internal sealed class ConnectionLoop
         }
         else
         {
-            _connected.Fail(reason);
+            _ = _connected.TrySetException(reason);
+
+            // Nobody has to be waiting, and an exception nobody read would count as unobserved.
+            _ = _connected.Task.Exception;
         }
     }
 
@@ -188,7 +202,10 @@ internal sealed class ConnectionLoop
                         attempt == 1
                             ? exception
                             : new ConnectionAttemptFailedException(
-                                $"Could not connect to OBS in {attempt} attempts: {exception.Message}",
+                                string.Create(
+                                    CultureInfo.InvariantCulture,
+                                    $"Could not connect to OBS in {attempt} attempts: {exception.Message}"
+                                ),
                                 exception
                             )
                     );

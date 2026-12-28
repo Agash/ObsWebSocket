@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ObsWebSocket.Core.Handles;
 
 /// <summary>
@@ -14,16 +16,32 @@ public sealed record SceneHandle : ObsHandle
         : base(name, uuid) => Canvas = canvas;
 
     /// <summary>
-    /// The canvas a name is looked up in. Meaningless once the handle is resolved, because OBS
-    /// does not read the canvas field when a uuid is present.
+    /// Gets the canvas a name is looked up in. It has no meaning for a resolved handle, because OBS does not read the
+    /// canvas next to a uuid.
     /// </summary>
     public CanvasHandle Canvas { get; }
+
+    /// <summary>Addresses a scene by name on the main canvas.</summary>
+    [SuppressMessage(
+        "Usage",
+        "CA2225:Operator overloads have named alternates",
+        Justification = "The alternates are FromName and FromUuid."
+    )]
+    public static implicit operator SceneHandle(string name) => FromName(name);
+
+    /// <summary>Addresses a scene by uuid.</summary>
+    [SuppressMessage(
+        "Usage",
+        "CA2225:Operator overloads have named alternates",
+        Justification = "The alternates are FromName and FromUuid."
+    )]
+    public static implicit operator SceneHandle(Guid uuid) => FromUuid(uuid);
 
     /// <summary>Addresses a scene by name, optionally on a canvas other than the main one.</summary>
     public static SceneHandle FromName(string name, CanvasHandle? canvas = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
-        return new SceneHandle(name, null, canvas ?? CanvasHandle.Main);
+        return new SceneHandle(name, uuid: null, canvas ?? CanvasHandle.Main);
     }
 
     /// <summary>Addresses a scene by uuid, with no lookup.</summary>
@@ -33,14 +51,8 @@ public sealed record SceneHandle : ObsHandle
     public static SceneHandle FromUuid(string uuid)
     {
         ArgumentException.ThrowIfNullOrEmpty(uuid);
-        return new SceneHandle(null, uuid, CanvasHandle.Main);
+        return new SceneHandle(name: null, uuid, CanvasHandle.Main);
     }
-
-    /// <summary>Addresses a scene by name on the main canvas.</summary>
-    public static implicit operator SceneHandle(string name) => FromName(name);
-
-    /// <summary>Addresses a scene by uuid.</summary>
-    public static implicit operator SceneHandle(Guid uuid) => FromUuid(uuid);
 
     /// <summary>
     /// A scene item in this scene, by the numeric id OBS assigned it.
@@ -56,7 +68,7 @@ public sealed record SceneHandle : ObsHandle
 
     /// <summary>This scene addressed as a source, for the requests that take any source.</summary>
     public SourceHandle AsSource() =>
-        IsResolved ? SourceHandle.FromUuid(Uuid) : SourceHandle.FromName(Name!, Canvas);
+        IsResolved ? SourceHandle.FromUuid(Uuid) : SourceHandle.FromName(RequiredName, Canvas);
 
     /// <inheritdoc cref="ToString()"/>
     public override string ToString() => IsResolved ? $"scene {Uuid}" : $"scene '{Name}'";

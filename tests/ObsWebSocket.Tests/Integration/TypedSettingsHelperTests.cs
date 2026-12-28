@@ -18,7 +18,7 @@ public sealed class TypedSettingsHelperTests
 {
     private const int TimeoutMs = 120_000;
 
-    /// <summary>The context MSTest assigns, used for cancellation.</summary>
+    /// <summary>Gets or sets the context MSTest assigns, used for cancellation.</summary>
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
@@ -37,7 +37,7 @@ public sealed class TypedSettingsHelperTests
         // Chosen by kind rather than taken from whichever is active: the built-in Cut and Fade
         // have no properties, and the record below models a swipe. obs-websocket cannot create a
         // transition, so one has to come from the scene collection, as the CI collection's does.
-        ObsTransition? swipe = transitions.Transitions.Find(t =>
+        ObsTransition? swipe = transitions.Transitions.FirstOrDefault(t =>
             t.TransitionKind == "swipe_transition"
         );
         if (swipe is null)
@@ -77,8 +77,8 @@ public sealed class TypedSettingsHelperTests
                     token
                 )
                 .ConfigureAwait(false);
-
-            Assert.AreEqual(changed.SwipeIn, after?.SwipeIn, "the written value must read back");
+            Assert.IsNotNull(after);
+            Assert.AreEqual(changed.SwipeIn, after.SwipeIn, "the written value must read back");
         }
         finally
         {
@@ -267,4 +267,4 @@ public sealed class TypedSettingsHelperTests
 internal sealed record SlotContent(string? Label = null, bool? Seen = null);
 
 [JsonSerializable(typeof(SlotContent))]
-internal sealed partial class SlotContentContext : JsonSerializerContext { }
+internal sealed partial class SlotContentContext : JsonSerializerContext;

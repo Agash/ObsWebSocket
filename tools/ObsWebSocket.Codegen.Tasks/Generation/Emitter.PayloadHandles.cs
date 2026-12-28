@@ -1,5 +1,4 @@
 using System.Text;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
 namespace ObsWebSocket.Codegen.Tasks.Generation;
@@ -108,7 +107,7 @@ internal static partial class Emitter
             return 0;
         }
 
-        Dictionary<string, FieldDefinition> byName = new(StringComparer.Ordinal);
+        Dictionary<string, FieldDefinition> byName = [with(StringComparer.Ordinal)];
         foreach (FieldDefinition field in fields)
         {
             byName[field.ValueName] = field;
@@ -130,7 +129,7 @@ internal static partial class Emitter
                 continue;
             }
 
-            string role = name.Substring(0, name.Length - "Uuid".Length);
+            string role = name[..^"Uuid".Length];
             string? handleType = HandleTypeForRole(role);
             if (handleType is null)
             {

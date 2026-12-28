@@ -2,7 +2,7 @@ using System.Text.Json;
 using MessagePack;
 using ObsWebSocket.Core.Wire;
 
-namespace ObsWebSocket.Core;
+namespace ObsWebSocket.Core.Requests;
 
 /// <summary>Request data given as JSON.</summary>
 internal sealed class JsonRequestData(JsonElement value) : ObsRequestData

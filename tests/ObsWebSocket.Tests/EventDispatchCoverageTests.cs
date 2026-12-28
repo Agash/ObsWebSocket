@@ -17,10 +17,10 @@ public sealed class EventDispatchCoverageTests
 {
     private const int TestTimeout = 30_000;
 
-    private static readonly JsonElement[] s_events = ReadEvents();
+    private static readonly JsonElement[] _events = ReadEvents();
 
     /// <summary>String fields the client reads as enums, so a placeholder would not parse.</summary>
-    private static readonly Dictionary<string, string> s_enumSamples = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> _enumSamples = new(StringComparer.Ordinal)
     {
         ["outputState"] = "OBS_WEBSOCKET_OUTPUT_STARTED",
         ["mediaAction"] = "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY",
@@ -28,24 +28,27 @@ public sealed class EventDispatchCoverageTests
     };
 
     /// <summary>Object fields the client models as a typed record with required members.</summary>
-    private static readonly Dictionary<string, string> s_objectSamples = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> _objectSamples = new(StringComparer.Ordinal)
     {
         ["sceneItemTransform"] =
             """{"positionX":0,"positionY":0,"rotation":0,"scaleX":1,"scaleY":1,"width":0,"height":0,"sourceWidth":0,"sourceHeight":0,"alignment":5,"boundsType":"OBS_BOUNDS_NONE","boundsAlignment":0,"boundsWidth":0,"boundsHeight":0,"cropLeft":0,"cropTop":0,"cropRight":0,"cropBottom":0}""",
     };
 
     public static IEnumerable<object[]> EventTypes =>
-        s_events.Select(e => new object[] { e.GetProperty("eventType").GetString()! });
+        _events.Select(e => new object[] { e.GetProperty("eventType").GetString()! });
 
     [TestMethod]
-    public void Protocol_Loaded_DefinesEvents() => Assert.IsGreaterThan(50, s_events.Length);
+    public void Protocol_Loaded_DefinesEvents() => Assert.IsGreaterThan(50, _events.Length);
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     [DynamicData(nameof(EventTypes))]
     public async Task EventDispatch_EveryProtocolEvent_RaisesPublicEvent(string eventType)
     {
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(new FakeObsServer());
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            new FakeObsServer(),
+            cancellationToken: TestContext.CancellationToken
+        );
 
         EventInfo publicEvent = typeof(ObsWebSocketClient).GetEvent(eventType)
             ?? throw new AssertFailedException($"No public event is declared for {eventType}.");
@@ -53,7 +56,7 @@ public sealed class EventDispatchCoverageTests
         TaskCompletionSource<object> raised = new(
             TaskCreationOptions.RunContinuationsAsynchronously
         );
-        Delegate handler = Delegate.CreateDelegate(
+        var handler = Delegate.CreateDelegate(
             publicEvent.EventHandlerType!,
             raised,
             typeof(EventDispatchCoverageTests)
@@ -64,16 +67,22 @@ public sealed class EventDispatchCoverageTests
 
         fake.Server.RaiseEvent(eventType, SamplePayload(eventType).ToJsonString());
 
-        object args = await raised.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        object args = await raised.Task.WaitAsync(
+            TimeSpan.FromSeconds(10),
+            TestContext.CancellationToken
+        );
         Assert.IsInstanceOfType(args, publicEvent.EventHandlerType.GetGenericArguments()[0]);
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     [DynamicData(nameof(EventTypes))]
     public async Task EventReceived_EveryProtocolEvent_CarriesTypedArgsAndWireJson(string eventType)
     {
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(new FakeObsServer());
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            new FakeObsServer(),
+            cancellationToken: TestContext.CancellationToken
+        );
 
         TaskCompletionSource<ObsEventReceivedEventArgs> raised = new(
             TaskCreationOptions.RunContinuationsAsynchronously
@@ -89,7 +98,10 @@ public sealed class EventDispatchCoverageTests
         JsonObject sample = SamplePayload(eventType);
         fake.Server.RaiseEvent(eventType, sample.ToJsonString());
 
-        ObsEventReceivedEventArgs received = await raised.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        ObsEventReceivedEventArgs received = await raised.Task.WaitAsync(
+            TimeSpan.FromSeconds(10),
+            TestContext.CancellationToken
+        );
         Assert.IsInstanceOfType(
             received.EventArgs,
             typeof(ObsWebSocketClient).GetEvent(eventType)!.EventHandlerType!.GetGenericArguments()[
@@ -99,7 +111,7 @@ public sealed class EventDispatchCoverageTests
 
         // CustomEvent relays the broadcast object as its data; every other event's JSON names
         // the fields the protocol lists, as OBS sent them.
-        JsonElement json = received.EventArgs.ToJsonElement();
+        var json = received.EventArgs.ToJsonElement();
         Assert.AreEqual(JsonValueKind.Object, json.ValueKind);
         if (eventType != "CustomEvent")
         {
@@ -119,7 +131,7 @@ public sealed class EventDispatchCoverageTests
     /// <summary>Builds an event payload that satisfies every field the protocol lists.</summary>
     private static JsonObject SamplePayload(string eventType)
     {
-        JsonElement definition = s_events.Single(e =>
+        JsonElement definition = _events.Single(e =>
             e.GetProperty("eventType").GetString() == eventType
         );
         JsonObject payload = [];
@@ -149,11 +161,11 @@ public sealed class EventDispatchCoverageTests
             {
                 "Number" => 1,
                 "Boolean" => true,
-                "Object" => s_objectSamples.TryGetValue(leaf, out string? shape)
+                "Object" => _objectSamples.TryGetValue(leaf, out string? shape)
                     ? JsonNode.Parse(shape)
                     : new JsonObject(),
                 _ when type.StartsWith("Array", StringComparison.Ordinal) => new JsonArray(),
-                _ => s_enumSamples.TryGetValue(leaf, out string? sample) ? sample : "sample",
+                _ => _enumSamples.TryGetValue(leaf, out string? sample) ? sample : "sample",
             };
         }
 
@@ -163,7 +175,7 @@ public sealed class EventDispatchCoverageTests
     private static JsonElement[] ReadEvents()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "protocol.json");
-        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
         return
         [
             .. document
@@ -173,4 +185,6 @@ public sealed class EventDispatchCoverageTests
                 .OrderBy(e => e.GetProperty("eventType").GetString(), StringComparer.Ordinal),
         ];
     }
+
+    public TestContext TestContext { get; set; }
 }

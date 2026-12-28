@@ -1,5 +1,4 @@
 using ObsWebSocket.Core.Handles;
-using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
@@ -154,7 +153,7 @@ public readonly partial struct SceneItemsGroup
                         cancellationToken
                     )
                     .ConfigureAwait(false);
-                present = items.SceneItems.ConvertAll(i => i.SourceName);
+                present = [.. items.SceneItems.Select(i => i.SourceName)];
             }
             catch (ObsWebSocketRequestException)
             {

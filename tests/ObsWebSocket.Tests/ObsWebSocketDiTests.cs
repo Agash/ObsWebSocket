@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.DependencyInjection;
 
 namespace ObsWebSocket.Tests;
 
@@ -62,15 +63,16 @@ public class ObsWebSocketDiTests
         // Arrange
         ServiceCollection services = CreateServiceCollectionWithLogging();
         Uri testUri = new("ws://test-server:1234");
-        string testPassword = "test-password";
-        EventSubscription testSubs = EventSubscription.General | EventSubscription.Transitions; // Example: General | Transitions
-        TimeSpan testHandshakeTimeout = TimeSpan.FromSeconds(9);
-        TimeSpan testRequestTimeout = TimeSpan.FromSeconds(8);
-        bool testAutoReconnect = false;
-        TimeSpan testReconnectDelay = TimeSpan.FromSeconds(1);
-        int testMaxAttempts = 99;
-        double testBackoff = 1.5;
-        TimeSpan testMaxDelay = TimeSpan.FromSeconds(7);
+        const string testPassword = "test-password";
+        const EventSubscription testSubs =
+            EventSubscription.General | EventSubscription.Transitions; // Example: General | Transitions
+        var testHandshakeTimeout = TimeSpan.FromSeconds(9);
+        var testRequestTimeout = TimeSpan.FromSeconds(8);
+        const bool testAutoReconnect = false;
+        var testReconnectDelay = TimeSpan.FromSeconds(1);
+        const int testMaxAttempts = 99;
+        const double testBackoff = 1.5;
+        var testMaxDelay = TimeSpan.FromSeconds(7);
 
         // Act
         // Configure all options via the action
@@ -138,7 +140,7 @@ public class ObsWebSocketDiTests
         Assert.AreEqual(TimeSpan.FromSeconds(5), optionsValue.HandshakeTimeout);
         Assert.AreEqual(TimeSpan.FromSeconds(10), optionsValue.RequestTimeout);
         Assert.AreEqual(SerializationFormat.Json, optionsValue.Format); // Default format
-        Assert.AreEqual(true, optionsValue.AutoReconnectEnabled); // Default auto-reconnect
+        Assert.IsTrue(optionsValue.AutoReconnectEnabled); // Default auto-reconnect
         Assert.AreEqual(TimeSpan.FromSeconds(5), optionsValue.InitialReconnectDelay);
         Assert.AreEqual(5, optionsValue.MaxReconnectAttempts);
         Assert.AreEqual(2.0, optionsValue.ReconnectBackoffMultiplier);
@@ -161,12 +163,13 @@ public class ObsWebSocketDiTests
         });
         using ServiceProvider provider = services.BuildServiceProvider();
 
-        OptionsValidationException ex = Assert.ThrowsExactly<OptionsValidationException>(() =>
-            provider.GetRequiredService<ObsWebSocketClient>()
+        OptionsValidationException ex = Assert.ThrowsExactly<OptionsValidationException>(
+            provider.GetRequiredService<ObsWebSocketClient>
         );
 
-        Assert.IsTrue(
-            ex.Failures.Any(f => f.Contains("ServerUri", StringComparison.Ordinal)),
+        Assert.Contains(
+            f => f.Contains("ServerUri", StringComparison.Ordinal),
+            ex.Failures,
             "validation should name the missing option"
         );
     }

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core;
+using ObsWebSocket.DependencyInjection;
 
 namespace ObsWebSocket.Tests;
 
@@ -15,47 +16,28 @@ namespace ObsWebSocket.Tests;
 public sealed class HostingTests
 {
     [TestMethod]
-    public void ApplyConnectionString_EndpointOnly_SetsServerUri()
-    {
-        ObsWebSocketClientOptions options = new();
-        ObsWebSocketHostingExtensions.ApplyConnectionString(options, "ws://localhost:4455");
-
-        Assert.AreEqual(new Uri("ws://localhost:4455"), options.ServerUri);
-        Assert.IsNull(options.Password);
-    }
-
-    [TestMethod]
-    public void ApplyConnectionString_WithPassword_SplitsItOutOfTheUri()
-    {
-        ObsWebSocketClientOptions options = new();
-        ObsWebSocketHostingExtensions.ApplyConnectionString(
-            options,
-            "ws://obs.local:4455?password=hunter%202"
-        );
-
-        Assert.AreEqual(new Uri("ws://obs.local:4455"), options.ServerUri);
-        Assert.AreEqual("hunter 2", options.Password, "the value should be unescaped");
-        Assert.IsTrue(
-            string.IsNullOrEmpty(options.ServerUri!.Query),
-            "the password must not remain on the endpoint"
-        );
-    }
-
-    [TestMethod]
-    public void AddObsWebSocketClient_FromConnectionString_ResolvesAConfiguredClient()
+    [DataRow("ws://localhost:4455", "ws://localhost:4455", null)]
+    [DataRow("ws://obs.local:4455?password=hunter%202", "ws://obs.local:4455", "hunter 2")]
+    public void AddObsWebSocketClient_ConnectionString_SetsAddressAndPassword(
+        string connectionString,
+        string address,
+        string? password
+    )
     {
         HostApplicationBuilder builder = Host.CreateApplicationBuilder();
-        builder.Configuration.AddInMemoryCollection(
-            new Dictionary<string, string?> { ["ConnectionStrings:obs"] = "ws://localhost:4455" }
-        );
+        _ = builder.Configuration.AddInMemoryCollection([
+            new("ConnectionStrings:obs", connectionString),
+        ]);
 
         _ = builder.AddObsWebSocketClient("obs");
 
         using IHost host = builder.Build();
-        ObsWebSocketClient client = host.Services.GetRequiredService<ObsWebSocketClient>();
-
-        Assert.IsNotNull(client);
-        Assert.IsFalse(client.IsConnected);
+        ObsWebSocketClientOptions options = host
+            .Services.GetRequiredService<IOptions<ObsWebSocketClientOptions>>()
+            .Value;
+        Assert.AreEqual(new Uri(address), options.ServerUri);
+        Assert.AreEqual(password, options.Password);
+        Assert.IsFalse(host.Services.GetRequiredService<ObsWebSocketClient>().IsConnected);
     }
 
     [TestMethod]
@@ -67,7 +49,7 @@ public sealed class HostingTests
             builder.AddObsWebSocketClient("obs")
         );
 
-        StringAssert.Contains(ex.Message, "ConnectionStrings:obs");
+        Assert.Contains("ConnectionStrings:obs", ex.Message);
     }
 
     [TestMethod]
@@ -75,8 +57,9 @@ public sealed class HostingTests
     {
         ServiceCollection services = new();
         _ = services.AddLogging(b => b.SetMinimumLevel(LogLevel.Warning));
-        _ = services.AddObsWebSocketClient(o => o.ServerUri = new Uri("ws://localhost:4455"));
-        _ = services.AddHealthChecks().AddObsWebSocket();
+        _ = services
+            .AddObsWebSocketClient(o => o.ServerUri = new Uri("ws://localhost:4455"))
+            .WithHealthCheck();
 
         await using ServiceProvider provider = services.BuildServiceProvider();
         HealthCheckService checks = provider.GetRequiredService<HealthCheckService>();
@@ -150,28 +133,6 @@ public sealed class HostingTests
             .GetRequiredService<IOptionsMonitor<ObsWebSocketClientOptions>>()
             .Get(key ?? Microsoft.Extensions.Options.Options.DefaultName);
         Assert.AreEqual(new Uri("ws://configured:4455"), options.ServerUri);
-    }
-
-    [TestMethod]
-    public void Options_ResolveThroughTheMonitor_SoChangesAreSeen()
-    {
-        ServiceCollection services = new();
-        _ = services.AddLogging(b => b.SetMinimumLevel(LogLevel.Warning));
-        _ = services.AddObsWebSocketClient(o => o.ServerUri = new Uri("ws://localhost:4455"));
-
-        using ServiceProvider provider = services.BuildServiceProvider();
-        IOptions<ObsWebSocketClientOptions> options = provider.GetRequiredService<
-            IOptions<ObsWebSocketClientOptions>
-        >();
-        IOptionsMonitor<ObsWebSocketClientOptions> monitor = provider.GetRequiredService<
-            IOptionsMonitor<ObsWebSocketClientOptions>
-        >();
-
-        Assert.AreSame(
-            monitor.CurrentValue,
-            options.Value,
-            "IOptions must report what the monitor currently holds"
-        );
     }
 
     public TestContext TestContext { get; set; } = null!;

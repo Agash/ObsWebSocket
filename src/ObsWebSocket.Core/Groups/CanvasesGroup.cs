@@ -1,6 +1,5 @@
 using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 
 namespace ObsWebSocket.Core;
@@ -34,7 +33,7 @@ public readonly partial struct CanvasesGroup
         GetCanvasListResponseData canvases = await this.GetCanvasListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        ObsCanvas? match = canvases.Canvases.Find(c =>
+        ObsCanvas? match = canvases.Canvases.FirstOrDefault(c =>
             string.Equals(c.CanvasName, canvas.Name, StringComparison.Ordinal)
         );
 
@@ -42,9 +41,9 @@ public readonly partial struct CanvasesGroup
             ? CanvasHandle.FromUuid(match.CanvasUuid)
             : throw ObsWebSocketResourceNotFoundException.For(
                 "canvas",
-                canvas.Name,
-                canvases.Canvases.ConvertAll(c => c.CanvasName),
-                null
+                canvas.RequiredName,
+                [.. canvases.Canvases.Select(c => c.CanvasName)],
+                canvas: null
             );
     }
 }

@@ -2,7 +2,7 @@ using System.Text.Json;
 using MessagePack;
 using ObsWebSocket.Core.Wire;
 
-namespace ObsWebSocket.Core;
+namespace ObsWebSocket.Core.Requests;
 
 /// <summary>Request data of a generated type, which both formats write directly.</summary>
 internal sealed class ProtocolRequestData<T>(T value) : ObsRequestData

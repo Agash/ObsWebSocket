@@ -8,7 +8,7 @@ namespace ObsWebSocket.Core;
 /// </summary>
 public class ObsWebSocketRequestException : ObsWebSocketException
 {
-    /// <summary>Initializes a new instance.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ObsWebSocketRequestException"/> class.</summary>
     /// <param name="message">The error message.</param>
     /// <param name="requestType">The request type OBS rejected.</param>
     /// <param name="requestId">The identifier of the rejected request.</param>
@@ -29,33 +29,32 @@ public class ObsWebSocketRequestException : ObsWebSocketException
         Comment = comment;
     }
 
-    /// <summary>Initializes a new instance.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ObsWebSocketRequestException"/> class.</summary>
     public ObsWebSocketRequestException() { }
 
-    /// <summary>Initializes a new instance.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ObsWebSocketRequestException"/> class.</summary>
     /// <param name="message">The error message.</param>
     public ObsWebSocketRequestException(string message)
         : base(message) { }
 
-    /// <summary>Initializes a new instance.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ObsWebSocketRequestException"/> class.</summary>
     /// <param name="message">The error message.</param>
     /// <param name="innerException">The underlying cause.</param>
     public ObsWebSocketRequestException(string message, Exception innerException)
         : base(message, innerException) { }
 
-    /// <summary>The request type OBS rejected.</summary>
+    /// <summary>Gets the name of the request.</summary>
     public string RequestType { get; } = string.Empty;
 
-    /// <summary>The identifier of the rejected request.</summary>
+    /// <summary>Gets the ID of the request.</summary>
     public string RequestId { get; } = string.Empty;
 
-    /// <summary>The comment OBS attached, if any.</summary>
+    /// <summary>Gets the comment of OBS, if it gave one.</summary>
     public string? Comment { get; }
 
     /// <summary>
-    /// The reason OBS gave for rejecting the request, so a handler matches on the reason rather
-    /// than on the text of <see cref="Exception.Message"/>. A code this build does not know still
-    /// round trips, since the enum carries the number: cast it back to <see cref="int"/>.
+    /// Gets the reason OBS gave. A code this version does not know keeps its number, which a cast to <see
+    /// cref="int"/> gives back.
     /// </summary>
     /// <example>
     /// <code>
@@ -64,44 +63,4 @@ public class ObsWebSocketRequestException : ObsWebSocketException
     /// </code>
     /// </example>
     public RequestStatusCode? StatusCode { get; }
-}
-
-/// <summary>
-/// Thrown when a request or an awaited event does not complete within its timeout.
-/// </summary>
-public class ObsWebSocketTimeoutException : ObsWebSocketException
-{
-    /// <summary>Initializes a new instance.</summary>
-    public ObsWebSocketTimeoutException() { }
-
-    /// <summary>Initializes a new instance.</summary>
-    /// <param name="message">The error message.</param>
-    public ObsWebSocketTimeoutException(string message)
-        : base(message) { }
-
-    /// <summary>Initializes a new instance.</summary>
-    /// <param name="message">The error message.</param>
-    /// <param name="innerException">The underlying cause.</param>
-    public ObsWebSocketTimeoutException(string message, Exception innerException)
-        : base(message, innerException) { }
-}
-
-/// <summary>
-/// Thrown when a payload cannot be serialized for sending or deserialized on receipt.
-/// </summary>
-public class ObsWebSocketSerializationException : ObsWebSocketException
-{
-    /// <summary>Initializes a new instance.</summary>
-    public ObsWebSocketSerializationException() { }
-
-    /// <summary>Initializes a new instance.</summary>
-    /// <param name="message">The error message.</param>
-    public ObsWebSocketSerializationException(string message)
-        : base(message) { }
-
-    /// <summary>Initializes a new instance.</summary>
-    /// <param name="message">The error message.</param>
-    /// <param name="innerException">The underlying cause.</param>
-    public ObsWebSocketSerializationException(string message, Exception innerException)
-        : base(message, innerException) { }
 }

@@ -1,23 +1,25 @@
-﻿using System.Text.Json;
+using System.Text.Json;
+using ObsWebSocket.Core.Wire;
 
 namespace ObsWebSocket.Core.Events;
 
-/// <summary>
-/// Base class for OBS WebSocket event arguments.
-/// </summary>
+/// <summary>An event of OBS.</summary>
 public abstract class ObsEventArgs : EventArgs
 {
-    private static readonly JsonElement s_emptyObject = CreateEmptyObject();
+    /// <summary>Gets the event's data as JSON, whichever format the connection uses.</summary>
+    /// <returns>The data, or an empty object for an event that has none.</returns>
+    public virtual JsonElement ToJsonElement() => JsonElement.Parse("{}");
+}
 
-    /// <summary>
-    /// The event's data in the protocol's JSON form, as OBS sends it.
-    /// </summary>
-    /// <returns>The event data object; an empty object for an event that carries none.</returns>
-    public virtual JsonElement ToJsonElement() => s_emptyObject;
+/// <summary>An event of OBS that carries data.</summary>
+/// <typeparam name="TData">The type of the data.</typeparam>
+/// <param name="eventData">The data.</param>
+public class ObsEventArgs<TData>(TData eventData) : ObsEventArgs
+{
+    /// <summary>Gets the data of this event.</summary>
+    public TData EventData { get; } = eventData;
 
-    private static JsonElement CreateEmptyObject()
-    {
-        using JsonDocument document = JsonDocument.Parse("{}");
-        return document.RootElement.Clone();
-    }
+    /// <inheritdoc/>
+    public override JsonElement ToJsonElement() =>
+        JsonSerializer.SerializeToElement(EventData, JsonWireFormat.TypeInfoOf<TData>());
 }

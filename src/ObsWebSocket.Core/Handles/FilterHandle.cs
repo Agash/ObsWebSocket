@@ -15,10 +15,10 @@ public sealed record FilterHandle
         FilterName = filterName;
     }
 
-    /// <summary>The source the filter is on.</summary>
+    /// <summary>Gets the source the filter is on.</summary>
     public SourceHandle Source { get; }
 
-    /// <summary>The filter's name, which is its identity.</summary>
+    /// <summary>Gets the filter's name, which is its identity.</summary>
     public string FilterName { get; }
 
     /// <summary>Builds a handle for a filter on a source.</summary>

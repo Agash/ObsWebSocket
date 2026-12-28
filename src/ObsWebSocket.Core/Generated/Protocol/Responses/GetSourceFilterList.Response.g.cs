@@ -31,7 +31,7 @@ public sealed partial record GetSourceFilterListResponseData
     /// </summary>
     [JsonPropertyName("filters")]
     [Key("filters")]
-    public required System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsFilter> Filters { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<ObsWebSocket.Core.Protocol.Common.ObsFilter> Filters { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -42,7 +42,7 @@ public sealed partial record GetSourceFilterListResponseData
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public GetSourceFilterListResponseData(System.Collections.Generic.List<ObsWebSocket.Core.Protocol.Common.ObsFilter> filters)
+    public GetSourceFilterListResponseData(System.Collections.Generic.IReadOnlyList<ObsWebSocket.Core.Protocol.Common.ObsFilter> filters)
     {
         this.Filters = filters;
     }

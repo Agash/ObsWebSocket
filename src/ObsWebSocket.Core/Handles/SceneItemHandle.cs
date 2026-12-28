@@ -15,10 +15,10 @@ public sealed record SceneItemHandle
         SceneItemId = sceneItemId;
     }
 
-    /// <summary>The scene the item lives in.</summary>
+    /// <summary>Gets the scene the item lives in.</summary>
     public SceneHandle Scene { get; }
 
-    /// <summary>The numeric id OBS assigned the item.</summary>
+    /// <summary>Gets the numeric id OBS assigned the item.</summary>
     public long SceneItemId { get; }
 
     /// <summary>Builds a handle for an id already known.</summary>

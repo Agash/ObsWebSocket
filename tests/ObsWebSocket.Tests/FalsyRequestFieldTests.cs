@@ -1,7 +1,5 @@
 using System.Text.Json;
 using MessagePack;
-using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Serialization;
 using ObsWebSocket.Core.Wire;
@@ -28,7 +26,7 @@ public sealed class FalsyRequestFieldTests
     [TestMethod]
     public void Serialize_RequiredFalseBool_KeepsField()
     {
-        string json = Json(new SetStudioModeEnabledRequestData(false));
+        string json = Json(new SetStudioModeEnabledRequestData(studioModeEnabled: false));
         Assert.AreEqual("{\"studioModeEnabled\":false}", json);
     }
 
@@ -43,8 +41,8 @@ public sealed class FalsyRequestFieldTests
                 SceneItemEnabled = false,
             }
         );
-        StringAssert.Contains(json, "\"sceneItemId\":0");
-        StringAssert.Contains(json, "\"sceneItemEnabled\":false");
+        Assert.Contains("\"sceneItemId\":0", json);
+        Assert.Contains("\"sceneItemEnabled\":false", json);
     }
 
     [TestMethod]
@@ -62,7 +60,7 @@ public sealed class FalsyRequestFieldTests
     public void SerializeMsgPack_RequiredFalseBool_KeepsField()
     {
         byte[] bytes = MessagePackSerializer.Serialize(
-            new SetStudioModeEnabledRequestData(false),
+            new SetStudioModeEnabledRequestData(studioModeEnabled: false),
             MessagePackWireFormat.Options
         );
 
@@ -82,9 +80,9 @@ public sealed class FalsyRequestFieldTests
             {
                 Realm = "OBS_WEBSOCKET_DATA_REALM_PROFILE",
                 SlotName = "slot",
-                SlotValue = JsonSerializer.SerializeToElement<object?>(null),
+                SlotValue = JsonSerializer.SerializeToElement<object?>(value: null),
             }
         );
-        StringAssert.Contains(json, "\"slotValue\":null");
+        Assert.Contains("\"slotValue\":null", json);
     }
 }

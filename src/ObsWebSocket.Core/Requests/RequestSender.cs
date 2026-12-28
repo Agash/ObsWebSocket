@@ -1,30 +1,28 @@
 using System.Diagnostics;
-using Microsoft.Extensions.Logging;
+using System.Globalization;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core.Connection;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Wire;
 using Polly;
-using Polly.Registry;
 
-namespace ObsWebSocket.Core;
+namespace ObsWebSocket.Core.Requests;
 
 /// <summary>Sends requests and batches: IDs, timeouts, the retry while OBS is not ready, metrics and traces.</summary>
 internal sealed class RequestSender(
     Func<ObsConnection> connection,
     IOptions<ObsWebSocketClientOptions> options,
-    ResiliencePipelineProvider<string>? pipelines,
+    ResiliencePipeline? pipeline,
     ConnectionServices services
 )
 {
     private const string BatchRequestType = "RequestBatch";
 
-    private readonly Lazy<ResiliencePipeline> _ownPipeline = new(() =>
-        ObsWebSocketResilience.CreateNotReadyPipeline(
-            options.Value.NotReadyRetry,
-            services.TimeProvider
-        )
+    // The options are read with the first request, as they may not be valid before.
+    private readonly Lazy<ResiliencePipeline> _pipeline = new(() =>
+        pipeline
+        ?? ObsWebSocketResilience.CreatePipeline(options.Value.NotReadyRetry, services.TimeProvider)
     );
 
     private TimeSpan RequestTimeout => options.Value.RequestTimeout;
@@ -36,8 +34,8 @@ internal sealed class RequestSender(
     )
     {
         // OBS pairs an answer with the ID it was sent with, so each attempt is a request of its own.
-        ObsRequestResult result = await Pipeline
-            .ExecuteAsync(
+        ObsRequestResult result = await _pipeline
+            .Value.ExecuteAsync(
                 async token =>
                     await ObservedAsync(request.RequestType, async id =>
                         {
@@ -75,15 +73,22 @@ internal sealed class RequestSender(
 
         // One round trip, but OBS carries the requests out one after another.
         TimeSpan limit = timeout ?? (RequestTimeout * (2 + (requests.Count / 2d)));
-        IReadOnlyList<ObsRequestResult> results = await Pipeline
-            .ExecuteAsync(
+        IReadOnlyList<ObsRequestResult> results = await _pipeline
+            .Value.ExecuteAsync(
                 async token =>
                     await ObservedAsync(BatchRequestType, async id =>
                         {
                             RequestMessage[] messages =
                             [
                                 .. requests.Select(
-                                    (request, index) => new RequestMessage($"{id}_{index}", request)
+                                    (request, index) =>
+                                        new RequestMessage(
+                                            string.Create(
+                                                CultureInfo.InvariantCulture,
+                                                $"{id}_{index}"
+                                            ),
+                                            request
+                                        )
                                 ),
                             ];
                             IReadOnlyList<ObsRequestResult> answers = await connection()
@@ -102,18 +107,6 @@ internal sealed class RequestSender(
             .ConfigureAwait(false);
         return new BatchResults(results, paired);
     }
-
-    /// <summary>
-    /// Gets the pipeline the application registered, or one from this client's options, which for a named client are its
-    /// own.
-    /// </summary>
-    private ResiliencePipeline Pipeline =>
-        pipelines?.TryGetPipeline(
-            ObsWebSocketResilience.NotReadyPipelineKey,
-            out ResiliencePipeline? registered
-        ) == true
-            ? registered
-            : _ownPipeline.Value;
 
     /// <summary>
     /// Puts results into the order of the requests: under parallel execution OBS returns them as they finish. Results
@@ -153,7 +146,7 @@ internal sealed class RequestSender(
                 "OBS is not ready to carry out the batch.",
                 BatchRequestType,
                 string.Empty,
-                new RequestStatus(false, (int)RequestStatusCode.NotReady),
+                new RequestStatus(Result: false, (int)RequestStatusCode.NotReady),
                 comment: null
             );
         }

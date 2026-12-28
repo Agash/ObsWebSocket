@@ -14,26 +14,26 @@ namespace ObsWebSocket.Core.Wire;
 /// </remarks>
 internal closed class ObsWireFormat
 {
-    private static readonly byte[][] s_messageFields =
+    private static readonly byte[][] _messageFields =
     [
         [.. "op"u8],
         [.. "d"u8],
     ];
-    private static readonly byte[][] s_identifiedFields =
+    private static readonly byte[][] _identifiedFields =
     [
         [.. "negotiatedRpcVersion"u8],
     ];
-    private static readonly byte[][] s_eventFields =
+    private static readonly byte[][] _eventFields =
     [
         [.. "eventType"u8],
         [.. "eventData"u8],
     ];
-    private static readonly byte[][] s_batchFields =
+    private static readonly byte[][] _batchFields =
     [
         [.. "requestId"u8],
         [.. "results"u8],
     ];
-    private static readonly byte[][] s_responseFields =
+    private static readonly byte[][] _responseFields =
     [
         [.. "requestType"u8],
         [.. "requestId"u8],
@@ -65,6 +65,19 @@ internal closed class ObsWireFormat
                 or FormatException
                 or OverflowException;
 
+    protected static int IndexOf(ReadOnlySpan<byte[]> names, scoped ReadOnlySpan<byte> name)
+    {
+        for (int index = 0; index < names.Length; index++)
+        {
+            if (name.SequenceEqual(names[index]))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
     /// <summary>Takes a message from OBS apart. The parts point into <paramref name="message"/>.</summary>
     /// <exception cref="ObsWebSocketSerializationException">The message is damaged.</exception>
     public ServerMessage Read(ReadOnlyMemory<byte> message)
@@ -72,8 +85,8 @@ internal closed class ObsWireFormat
         try
         {
             Span<ReadOnlyMemory<byte>> fields = [default, default];
-            ReadFields(message, s_messageFields, fields);
-            WebSocketOpCode opCode = (WebSocketOpCode)ReadInt32(Require(fields[0], "op"));
+            ReadFields(message, _messageFields, fields);
+            var opCode = (WebSocketOpCode)ReadInt32(Require(fields[0], "op"));
             return opCode switch
             {
                 WebSocketOpCode.Hello => new HelloMessage(
@@ -126,40 +139,27 @@ internal closed class ObsWireFormat
 
     protected abstract IReadOnlyList<ReadOnlyMemory<byte>> ReadItems(ReadOnlyMemory<byte> raw);
 
-    protected static int IndexOf(ReadOnlySpan<byte[]> names, scoped ReadOnlySpan<byte> name)
-    {
-        for (int index = 0; index < names.Length; index++)
-        {
-            if (name.SequenceEqual(names[index]))
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
     private static ReadOnlyMemory<byte> Require(ReadOnlyMemory<byte> value, string field) =>
         value.IsEmpty ? throw new JsonException($"The field '{field}' is missing.") : value;
 
     private IdentifiedMessage ReadIdentified(ReadOnlyMemory<byte> raw)
     {
         Span<ReadOnlyMemory<byte>> fields = [default];
-        ReadFields(raw, s_identifiedFields, fields);
+        ReadFields(raw, _identifiedFields, fields);
         return new(ReadInt32(Require(fields[0], "negotiatedRpcVersion")));
     }
 
     private EventMessage ReadEvent(ReadOnlyMemory<byte> raw)
     {
         Span<ReadOnlyMemory<byte>> fields = [default, default];
-        ReadFields(raw, s_eventFields, fields);
+        ReadFields(raw, _eventFields, fields);
         return new(RequireString(fields[0], "eventType"), PayloadOf(fields[1]));
     }
 
     private BatchResponseMessage ReadBatch(ReadOnlyMemory<byte> raw)
     {
         Span<ReadOnlyMemory<byte>> fields = [default, default];
-        ReadFields(raw, s_batchFields, fields);
+        ReadFields(raw, _batchFields, fields);
         IReadOnlyList<ReadOnlyMemory<byte>> items =
             fields[1].IsEmpty || IsNull(fields[1]) ? [] : ReadItems(fields[1]);
         return new(RequireString(fields[0], "requestId"), [.. items.Select(ReadResult)]);
@@ -168,7 +168,7 @@ internal closed class ObsWireFormat
     private ObsRequestResult ReadResult(ReadOnlyMemory<byte> raw)
     {
         Span<ReadOnlyMemory<byte>> fields = [default, default, default, default];
-        ReadFields(raw, s_responseFields, fields);
+        ReadFields(raw, _responseFields, fields);
 
         // A request without an ID inside a batch comes back without one.
         string requestId = fields[1].IsEmpty ? string.Empty : ReadString(fields[1]) ?? string.Empty;

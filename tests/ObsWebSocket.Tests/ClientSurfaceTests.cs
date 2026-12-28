@@ -27,12 +27,12 @@ public sealed class ClientSurfaceTests
         ObsWebSocketClientOptions options = new() { ServerUri = uri is null ? null : new Uri(uri) };
 
         ValidateOptionsResult result = new ObsWebSocketClientOptionsValidator().Validate(
-            null,
+            name: null,
             options
         );
 
         Assert.IsTrue(result.Failed);
-        Assert.Contains(expected, result.FailureMessage!);
+        Assert.Contains(expected, result.FailureMessage);
     }
 
     [TestMethod]
@@ -51,7 +51,7 @@ public sealed class ClientSurfaceTests
         );
 
         ValidateOptionsResult result = new ObsWebSocketClientOptionsValidator().Validate(
-            null,
+            name: null,
             options
         );
 
@@ -69,7 +69,7 @@ public sealed class ClientSurfaceTests
         };
 
         ValidateOptionsResult result = new ObsWebSocketClientOptionsValidator().Validate(
-            null,
+            name: null,
             options
         );
 
@@ -80,7 +80,7 @@ public sealed class ClientSurfaceTests
     public void Validate_DefaultsWithEndpoint_Succeeds()
     {
         ValidateOptionsResult result = new ObsWebSocketClientOptionsValidator().Validate(
-            null,
+            name: null,
             new ObsWebSocketClientOptions { ServerUri = new Uri("ws://localhost:4455") }
         );
 
@@ -92,21 +92,30 @@ public sealed class ClientSurfaceTests
     #region Event and batch conveniences
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task WaitForEventAsync_EachOverload_ReturnsArrivingEvent()
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
         ObsWebSocketClient client = fake.Client;
         const string payload = """{"sceneName":"Live","sceneUuid":"p"}""";
 
         Task<CurrentProgramSceneChangedEventArgs> untimed =
-            client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>();
+            client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>(
+                TestContext.CancellationToken
+            );
         Task<CurrentProgramSceneChangedEventArgs> timed =
-            client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>(TimeSpan.FromSeconds(10));
+            client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>(
+                TimeSpan.FromSeconds(10),
+                TestContext.CancellationToken
+            );
         Task<CurrentProgramSceneChangedEventArgs> filtered =
-            client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>(e =>
-                e.EventData.SceneName == "Live"
+            client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>(
+                e => e.EventData.SceneName == "Live",
+                TestContext.CancellationToken
             );
 
         server.RaiseEvent("CurrentProgramSceneChanged", payload);
@@ -117,16 +126,21 @@ public sealed class ClientSurfaceTests
         {
             Assert.AreEqual(
                 "Live",
-                (await wait.WaitAsync(TimeSpan.FromSeconds(10))).EventData.SceneName
+                (await wait.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken))
+                    .EventData
+                    .SceneName
             );
         }
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task WaitForEventAsync_UntimedAndCancelled_ThrowsOperationCanceled()
     {
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(new FakeObsServer());
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            new FakeObsServer(),
+            cancellationToken: TestContext.CancellationToken
+        );
         using CancellationTokenSource cancel = new();
 
         Task<CurrentProgramSceneChangedEventArgs> wait =
@@ -137,16 +151,20 @@ public sealed class ClientSurfaceTests
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task CallBatchAsync_BuiltInline_ResultsAddressableByReference()
     {
         FakeObsServer server = new();
         _ = server.Returns("GetStudioModeEnabled", """{"studioModeEnabled":true}""");
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         BatchRef<GetStudioModeEnabledResponseData>? studio = null;
-        BatchResults results = await fake.Client.CallBatchAsync(batch =>
-            studio = batch.Ui.GetStudioModeEnabled()
+        BatchResults results = await fake.Client.CallBatchAsync(
+            batch => studio = batch.Ui.GetStudioModeEnabled(),
+            cancellationToken: TestContext.CancellationToken
         );
 
         Assert.IsTrue(results.Get(studio!.Value).StudioModeEnabled);
@@ -155,19 +173,23 @@ public sealed class ClientSurfaceTests
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task CallBatchAsync_Parallel_RefusesTypedReads()
     {
         FakeObsServer server = new();
         _ = server.Returns("GetStudioModeEnabled", """{"studioModeEnabled":true}""");
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        ObsBatchBuilder builder = new();
+        ObsBatchBuilder builder = [];
         BatchRef<GetStudioModeEnabledResponseData> studio = builder.Ui.GetStudioModeEnabled();
 
         BatchResults results = await fake.Client.CallBatchAsync(
             builder,
-            executionType: RequestBatchExecutionType.Parallel
+            executionType: RequestBatchExecutionType.Parallel,
+            cancellationToken: TestContext.CancellationToken
         );
 
         // OBS mis-pairs payloads under parallel execution, so reading one is refused.
@@ -176,16 +198,25 @@ public sealed class ClientSurfaceTests
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task CallBatchAsync_NullBatch_Throws()
     {
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(new FakeObsServer());
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            new FakeObsServer(),
+            cancellationToken: TestContext.CancellationToken
+        );
 
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-            fake.Client.CallBatchAsync((ObsBatchBuilder)null!)
+            fake.Client.CallBatchAsync(
+                (ObsBatchBuilder)null!,
+                cancellationToken: TestContext.CancellationToken
+            )
         );
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-            fake.Client.CallBatchAsync((Action<ObsBatchBuilder>)null!)
+            fake.Client.CallBatchAsync(
+                (Action<ObsBatchBuilder>)null!,
+                cancellationToken: TestContext.CancellationToken
+            )
         );
     }
 
@@ -214,15 +245,17 @@ public sealed class ClientSurfaceTests
             Assert.IsNotNull(withCause, $"{type.Name} lacks a message and cause constructor");
             Assert.IsNotNull(empty, $"{type.Name} lacks a parameterless constructor");
 
-            Exception fromMessage = (Exception)withMessage.Invoke(["broke"]);
+            var fromMessage = (Exception)withMessage.Invoke(["broke"]);
             Assert.AreEqual("broke", fromMessage.Message, type.Name);
 
-            Exception fromCause = (Exception)withCause.Invoke(["broke", cause]);
+            var fromCause = (Exception)withCause.Invoke(["broke", cause]);
             Assert.AreSame(cause, fromCause.InnerException, type.Name);
 
             _ = (Exception)empty.Invoke([]);
         }
     }
+
+    public TestContext TestContext { get; set; }
 
     #endregion
 }

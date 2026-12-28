@@ -15,6 +15,6 @@ namespace ObsWebSocket.Core.Events.Generated;
 /// <para>RPC Version: 1 | Initial Version: 5.0.0</para>
 /// Generated from obs-websocket protocol definition.</remarks>
 /// <param name="payload">The strongly-typed data payload (<see cref="InputVolumeMetersPayload"/>) for this event.</param>
-public sealed partial class InputVolumeMetersEventArgs(InputVolumeMetersPayload payload) : ObsEventEventArgs<ObsWebSocket.Core.Protocol.Events.InputVolumeMetersPayload>(payload)
+public sealed partial class InputVolumeMetersEventArgs(InputVolumeMetersPayload payload) : ObsEventArgs<ObsWebSocket.Core.Protocol.Events.InputVolumeMetersPayload>(payload)
 {
 }

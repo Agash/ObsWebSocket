@@ -17,13 +17,13 @@ internal sealed class FakeObsSocket(string subProtocol, Action<string> received)
     private WebSocketCloseStatus? _closeStatus;
     private string? _closeDescription;
 
-    /// <summary>Whether the socket fails when the client sends.</summary>
+    /// <summary>Gets or sets a value indicating whether the socket fails when the client sends.</summary>
     public bool BreakSends { get; set; }
 
-    /// <summary>Whether the other side leaves the client's close unanswered.</summary>
+    /// <summary>Gets a value indicating whether the other side leaves the client's close unanswered.</summary>
     public bool IgnoreClose { get; set; }
 
-    /// <summary>What the client closed with.</summary>
+    /// <summary>Gets what the client closed with.</summary>
     public (WebSocketCloseStatus Status, string? Description)? ClosedWith { get; private set; }
 
     public bool IsDisposed { get; private set; }
@@ -60,7 +60,7 @@ internal sealed class FakeObsSocket(string subProtocol, Action<string> received)
     {
         _closeStatus = status;
         _closeDescription = description;
-        _ = _incoming.Writer.TryWrite(null);
+        _ = _incoming.Writer.TryWrite(item: null);
     }
 
     /// <summary>Ends the connection without a goodbye.</summary>
@@ -101,7 +101,7 @@ internal sealed class FakeObsSocket(string subProtocol, Action<string> received)
     {
         if (_rest.IsEmpty)
         {
-            using CancellationTokenSource ended = CancellationTokenSource.CreateLinkedTokenSource(
+            using var ended = CancellationTokenSource.CreateLinkedTokenSource(
                 cancellationToken,
                 _aborted.Token
             );

@@ -18,37 +18,42 @@ namespace ObsWebSocket.Tests.Fakes;
 /// </remarks>
 internal sealed class FakeObsServer : IObsConnector
 {
-    private readonly Dictionary<string, Func<JsonElement?, RequestOutcome>> _handlers = new(
-        StringComparer.Ordinal
-    );
+    private readonly Dictionary<string, Func<JsonElement?, RequestOutcome>> _handlers =
+    [
+        with(StringComparer.Ordinal),
+    ];
     private readonly List<string> _requests = [];
     private readonly List<Uri> _connectedTo = [];
     private readonly List<Uri> _refusedTo = [];
     private readonly Lock _gate = new();
     private readonly List<(int OpCode, JsonElement Data)> _messages = [];
 
-    /// <summary>Password the identify payload has to authenticate against, if any.</summary>
+    /// <summary>Gets or initializes the password the identify payload has to authenticate against, if any.</summary>
     public string? Password { get; init; }
 
-    /// <summary>Close code sent instead of Identified, when the handshake is meant to fail.</summary>
+    /// <summary>
+    /// Gets or initializes the close code sent instead of Identified, when the handshake is meant to fail.
+    /// </summary>
     public int? RejectIdentifyWith { get; init; }
 
-    /// <summary>Leaves a re-identify unanswered, as a stalled OBS would.</summary>
+    /// <summary>Gets or sets a value indicating whether a re-identify stays unanswered, as a stalled OBS would.</summary>
     public bool IgnoreReidentify { get; set; }
 
-    /// <summary>Refuses every request without a handler.</summary>
+    /// <summary>Gets or sets a value indicating whether requests without a handler are refused.</summary>
     public bool RefuseRequests { get; set; }
 
-    /// <summary>Leaves batches unanswered.</summary>
+    /// <summary>Gets or sets a value indicating whether batches stay unanswered.</summary>
     public bool IgnoreBatches { get; set; }
 
-    /// <summary>Returns the results of a batch out of order, as OBS does under parallel execution.</summary>
+    /// <summary>
+    /// Gets or sets a value indicating whether the results of a batch come out of order, as OBS does under parallel execution.
+    /// </summary>
     public bool ShuffleBatches { get; set; }
 
-    /// <summary>Refuses every connection, as when OBS is not running.</summary>
+    /// <summary>Gets or sets a value indicating whether connections are refused, as when OBS is not running.</summary>
     public bool RefuseConnections { get; set; }
 
-    /// <summary>The endpoints a connection was refused to, in order.</summary>
+    /// <summary>Gets the endpoints a connection was refused to, in order.</summary>
     public IReadOnlyList<Uri> RefusedTo
     {
         get
@@ -60,7 +65,7 @@ internal sealed class FakeObsServer : IObsConnector
         }
     }
 
-    /// <summary>The endpoints connected to, in order.</summary>
+    /// <summary>Gets the endpoints connected to, in order.</summary>
     public IReadOnlyList<Uri> ConnectedTo
     {
         get
@@ -72,7 +77,7 @@ internal sealed class FakeObsServer : IObsConnector
         }
     }
 
-    /// <summary>Request types received, in order.</summary>
+    /// <summary>Gets the request types received, in order.</summary>
     public IReadOnlyList<string> Requests
     {
         get
@@ -84,7 +89,7 @@ internal sealed class FakeObsServer : IObsConnector
         }
     }
 
-    /// <summary>What arrived, in order: the kind of message and its content.</summary>
+    /// <summary>Gets what arrived, in order: the kind of message and its content.</summary>
     public IReadOnlyList<(int OpCode, JsonElement Data)> Messages
     {
         get
@@ -104,10 +109,12 @@ internal sealed class FakeObsServer : IObsConnector
             )
             .Data.GetProperty("requestData");
 
-    /// <summary>The connection of now, or the last one.</summary>
+    /// <summary>Gets the connection of now, or the last one.</summary>
     public FakeObsSocket Socket { get; private set; } = new("obswebsocket.json", _ => { });
 
-    /// <summary>Accepts a connection and then says nothing, as something else than OBS would.</summary>
+    /// <summary>
+    /// Gets or sets a value indicating whether a connection is accepted and then nothing is said, as something else than OBS would.
+    /// </summary>
     public bool StaySilent { get; set; }
 
     /// <summary>Answers <paramref name="requestType"/> with <paramref name="handler"/>.</summary>
@@ -190,7 +197,7 @@ internal sealed class FakeObsServer : IObsConnector
 
     private void Receive(string message)
     {
-        JsonElement root = JsonElement.Parse(message);
+        var root = JsonElement.Parse(message);
         int op = root.GetProperty("op").GetInt32();
         JsonElement data = root.GetProperty("d");
         using (_gate.EnterScope())
@@ -336,11 +343,11 @@ internal sealed class FakeObsServer : IObsConnector
         /// <param name="responseJson">The response data as JSON.</param>
         public static RequestOutcome Success(string? responseJson = "{}") => new(100, responseJson);
 
-        /// <summary>No response at all, as when OBS goes quiet mid-request.</summary>
-        public static RequestOutcome NoReply { get; } = new(0, null);
+        /// <summary>Gets the outcome without any response, as when OBS goes quiet mid-request.</summary>
+        public static RequestOutcome NoReply { get; } = new(0, ResponseJson: null);
 
         /// <summary>A failed response carrying <paramref name="code"/>.</summary>
         /// <param name="code">The OBS request status code.</param>
-        public static RequestOutcome Failure(int code) => new(code, null);
+        public static RequestOutcome Failure(int code) => new(code, ResponseJson: null);
     }
 }

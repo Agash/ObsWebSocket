@@ -28,11 +28,11 @@ public sealed class ConnectTests(TestContext testContext)
     [TestMethod]
     [DataRow(SerializationFormat.Json)]
     [DataRow(SerializationFormat.MsgPack)]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_WithPassword_AnswersTheChallenge(SerializationFormat format)
     {
         FakeObsServer server = new() { Password = "secret" };
-        await using FakeObsClient fake = FakeObsClient.Build(server, options =>
+        await using var fake = FakeObsClient.Build(server, options =>
         {
             options.Password = "secret";
             options.Format = format;
@@ -54,11 +54,11 @@ public sealed class ConnectTests(TestContext testContext)
     [TestMethod]
     [DataRow(null, DisplayName = "No password")]
     [DataRow("wrong", DisplayName = "Wrong password")]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_PasswordNotAccepted_FailsWithoutRetry(string? password)
     {
         FakeObsServer server = new() { Password = "secret" };
-        await using FakeObsClient fake = FakeObsClient.Build(server, options =>
+        await using var fake = FakeObsClient.Build(server, options =>
         {
             Reconnecting()(options);
             options.Password = password;
@@ -76,11 +76,11 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_ClosedDuringTheHandshake_SaysWhy()
     {
         FakeObsServer server = new() { RejectIdentifyWith = 4010 };
-        await using FakeObsClient fake = FakeObsClient.Build(server);
+        await using var fake = FakeObsClient.Build(server);
 
         ConnectionAttemptFailedException error =
             await Assert.ThrowsExactlyAsync<ConnectionAttemptFailedException>(() =>
@@ -91,11 +91,11 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_NoGreeting_FailsAfterTheTimeout()
     {
         FakeTimeProvider time = new();
-        await using FakeObsClient fake = FakeObsClient.Build(
+        await using var fake = FakeObsClient.Build(
             new FakeObsServer { StaySilent = true },
             timeProvider: time
         );
@@ -113,7 +113,7 @@ public sealed class ConnectTests(TestContext testContext)
     [DataRow(false, 3, 1, DisplayName = "Reconnecting off")]
     [DataRow(true, 0, 1, DisplayName = "No attempts allowed")]
     [DataRow(true, 3, 3, DisplayName = "Three attempts")]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_Unreachable_TriesAsOftenAsAllowed(
         bool reconnect,
         int maxAttempts,
@@ -122,7 +122,7 @@ public sealed class ConnectTests(TestContext testContext)
     {
         using RecordingLogs logs = new();
         FakeObsServer server = new() { RefuseConnections = true };
-        await using FakeObsClient fake = FakeObsClient.Build(
+        await using var fake = FakeObsClient.Build(
             server,
             options =>
             {
@@ -148,11 +148,11 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_ObsStartsLater_Connects()
     {
         FakeObsServer server = new() { RefuseConnections = true };
-        await using FakeObsClient fake = FakeObsClient.Build(server, Reconnecting(-1));
+        await using var fake = FakeObsClient.Build(server, Reconnecting(-1));
         fake.Client.Connecting += (_, e) => server.RefuseConnections = e.AttemptNumber < 4;
 
         await fake.Client.ConnectAsync(Cancellation);
@@ -162,11 +162,11 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_Cancelled_StopsTheAttempts()
     {
         FakeObsServer server = new() { StaySilent = true };
-        await using FakeObsClient fake = FakeObsClient.Build(server, Reconnecting(-1));
+        await using var fake = FakeObsClient.Build(server, Reconnecting(-1));
         ConnectionEvents events = new(fake.Client);
         using CancellationTokenSource cancel = new();
 
@@ -184,7 +184,7 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_TokenCancelledAfterwards_StaysConnected()
     {
         using CancellationTokenSource cancel = new();
@@ -203,10 +203,13 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_Twice_Refused()
     {
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(new FakeObsServer());
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            new FakeObsServer(),
+            cancellationToken: testContext.CancellationToken
+        );
 
         _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
             fake.Client.ConnectAsync(Cancellation)
@@ -225,7 +228,7 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ConnectAsync_OptionsChangedInBetween_UsesTheNewFormat()
     {
         FakeObsServer server = new();
@@ -249,11 +252,11 @@ public sealed class ConnectTests(TestContext testContext)
     [TestMethod]
     [DataRow(true, DisplayName = "OBS closes")]
     [DataRow(false, DisplayName = "The network breaks")]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Connection_Lost_Reconnects(bool closes)
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = FakeObsClient.Build(server, Reconnecting());
+        await using var fake = FakeObsClient.Build(server, Reconnecting());
         ConnectionEvents events = new(fake.Client);
         await fake.Client.ConnectAsync(Cancellation);
         await events.WaitForAsync("connected", Cancellation);
@@ -274,11 +277,14 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Connection_LostWithReconnectingOff_StaysDisconnectedAndSaysWhy()
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: testContext.CancellationToken
+        );
         ConnectionEvents events = new(fake.Client);
 
         server.CloseFromServer(1001, "OBS is going away");
@@ -290,11 +296,11 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Connection_PasswordChangedWhileConnected_StopsReconnecting()
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = FakeObsClient.Build(server, Reconnecting(-1));
+        await using var fake = FakeObsClient.Build(server, Reconnecting(-1));
         ConnectionEvents events = new(fake.Client);
         await fake.Client.ConnectAsync(Cancellation);
 
@@ -305,11 +311,14 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Disconnected_HandlerConnectsAgain_Connects()
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: testContext.CancellationToken
+        );
         TaskCompletionSource<Task> again = new(TaskCreationOptions.RunContinuationsAsynchronously);
         fake.Client.Disconnected += (_, _) =>
             again.TrySetResult(fake.Client.ConnectAsync(Cancellation));
@@ -321,7 +330,7 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task DisconnectAsync_Connected_SaysGoodbyeWithoutAReason()
     {
         using RecordingLogs logs = new();
@@ -329,7 +338,8 @@ public sealed class ConnectTests(TestContext testContext)
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
             server,
             Reconnecting(),
-            logs
+            logs,
+            testContext.CancellationToken
         );
         ConnectionEvents events = new(fake.Client);
 
@@ -353,19 +363,19 @@ public sealed class ConnectTests(TestContext testContext)
             (WebSocketCloseStatus.EndpointUnavailable, "Closing down"),
             server.Socket.ClosedWith
         );
-        Assert.IsFalse(logs.Entries.Any(entry => entry.Level >= LogLevel.Warning));
+        Assert.DoesNotContain(entry => entry.Level >= LogLevel.Warning, logs.Entries);
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketNotConnectedException>(() =>
             fake.Client.General.GetVersionAsync(Cancellation)
         );
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task DisconnectAsync_ObsDoesNotAnswer_EndsAnyway()
     {
         FakeTimeProvider time = new();
         FakeObsServer server = new();
-        await using FakeObsClient fake = FakeObsClient.Build(server, timeProvider: time);
+        await using var fake = FakeObsClient.Build(server, timeProvider: time);
         await fake.Client.ConnectAsync(Cancellation);
         server.Socket.IgnoreClose = true;
 
@@ -377,11 +387,11 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task DisconnectAsync_WhileWaitingToReconnect_StopsAtOnce()
     {
         FakeObsServer server = new() { RefuseConnections = true };
-        await using FakeObsClient fake = FakeObsClient.Build(server, options =>
+        await using var fake = FakeObsClient.Build(server, options =>
         {
             Reconnecting(-1)(options);
             options.InitialReconnectDelay = TimeSpan.FromHours(1);
@@ -413,7 +423,7 @@ public sealed class ConnectTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task ReconnectDelays_Registered_AreAskedWithTheNumberOfTheRetry()
     {
         RecordingDelays delays = new();
@@ -433,7 +443,7 @@ public sealed class ConnectTests(TestContext testContext)
             client.ConnectAsync(Cancellation)
         );
 
-        CollectionAssert.AreEqual(new[] { 0, 1 }, delays.Asked);
+        Assert.AreSequenceEqual(new[] { 0, 1 }, delays.Asked);
     }
 
     [TestMethod]

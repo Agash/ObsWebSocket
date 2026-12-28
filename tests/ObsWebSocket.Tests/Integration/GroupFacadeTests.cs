@@ -15,7 +15,7 @@ public sealed class GroupFacadeTests
 {
     private const int TimeoutMs = 120_000;
 
-    /// <summary>The context MSTest assigns, used for cancellation.</summary>
+    /// <summary>Gets or sets the context MSTest assigns, used for cancellation.</summary>
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
@@ -67,7 +67,7 @@ public sealed class GroupFacadeTests
 
         Assert.IsTrue(
             await live
-                .Client.Config.EnsureProfileActiveAsync(profiles.CurrentProfileName!, token)
+                .Client.Config.EnsureProfileActiveAsync(profiles.CurrentProfileName, token)
                 .ConfigureAwait(false)
         );
         Assert.IsFalse(
@@ -78,7 +78,7 @@ public sealed class GroupFacadeTests
         Assert.IsTrue(
             await live
                 .Client.Config.EnsureSceneCollectionActiveAsync(
-                    collections.CurrentSceneCollectionName!,
+                    collections.CurrentSceneCollectionName,
                     token
                 )
                 .ConfigureAwait(false)

@@ -48,7 +48,7 @@ public sealed class EventStreamTests
         int capacity,
         CancellationToken cancellationToken
     ) =>
-        EventStream.Create<CurrentProgramSceneChangedEventArgs>(
+        EventSequence.ReadAsync<CurrentProgramSceneChangedEventArgs>(
             "CurrentProgramSceneChanged",
             source.Subscribe,
             source.Unsubscribe,
@@ -77,18 +77,18 @@ public sealed class EventStreamTests
             ValueTask<bool> pending = enumerator.MoveNextAsync();
             source.Raise("One");
             Assert.IsTrue(await pending);
-            seen.Add(enumerator.Current.EventData.SceneName!);
+            seen.Add(enumerator.Current.EventData.SceneName);
 
             source.Raise("Two");
             Assert.IsTrue(await enumerator.MoveNextAsync());
-            seen.Add(enumerator.Current.EventData.SceneName!);
+            seen.Add(enumerator.Current.EventData.SceneName);
         }
         finally
         {
             await enumerator.DisposeAsync();
         }
 
-        CollectionAssert.AreEqual(new[] { "One", "Two" }, seen);
+        Assert.AreSequenceEqual(new[] { "One", "Two" }, seen);
     }
 
     [TestMethod]

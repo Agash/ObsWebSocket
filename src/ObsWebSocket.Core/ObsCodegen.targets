@@ -63,9 +63,8 @@
       OutputDirectory="$(ObsCodegenOutputPath)"
     />
   </Target>
-  <!-- Fetches a new upstream revision, re-pins protocol.lock.json and regenerates. The only
-       target that goes to the network, and must be asked for by name:
-         dotnet build src/ObsWebSocket.Core -t:RefreshObsProtocol -p:ObsProtocolCommit=<sha> -->
+  <!-- The only target that goes to the network. It fetches the revision named by ObsProtocolCommit, pins it in
+       protocol.lock.json and generates again. CONTRIBUTING.md shows the call. -->
   <Target Name="RefreshObsProtocol" DependsOnTargets="BuildObsCodegenTask">
     <Error
       Condition="'$(ObsProtocolCommit)' == ''"

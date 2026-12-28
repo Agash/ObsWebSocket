@@ -24,13 +24,13 @@ namespace ObsWebSocket.Codegen.Tasks.Generation;
 /// </remarks>
 internal sealed partial class ProtocolEnums
 {
-    private readonly Dictionary<string, string> _fieldToEnum = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _fieldToEnum = [with(StringComparer.Ordinal)];
     private readonly List<EnumDefinition> _described = [];
     private readonly List<string> _unlinkedDeclared = [];
     private readonly List<(string Field, string First, string Second)> _conflicts = [];
     private readonly List<string> _unplacedVocabularies = [];
 
-    /// <summary>Reads the vocabularies and their fields from <paramref name="protocol"/>.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ProtocolEnums"/> class.</summary>
     public ProtocolEnums(ProtocolDefinition protocol)
     {
         ArgumentNullException.ThrowIfNull(protocol);
@@ -38,16 +38,18 @@ internal sealed partial class ProtocolEnums
         CollectDescribed(protocol);
     }
 
-    /// <summary>The vocabularies listed in descriptions, as enum definitions whose values are the wire strings.</summary>
+    /// <summary>
+    /// Gets the vocabularies listed in descriptions, as enum definitions whose values are the wire strings.
+    /// </summary>
     public IReadOnlyList<EnumDefinition> Described => _described;
 
-    /// <summary>Declared string enums no field carries; every field of theirs would stay a string.</summary>
+    /// <summary>Gets the string enums that are declared but that no field carries; every field of theirs would stay a string.</summary>
     public IReadOnlyList<string> UnlinkedDeclared => _unlinkedDeclared;
 
-    /// <summary>Field names two vocabularies claim.</summary>
+    /// <summary>Gets the field names two vocabularies claim.</summary>
     public IReadOnlyList<(string Field, string First, string Second)> Conflicts => _conflicts;
 
-    /// <summary>Requests and events listing a vocabulary with no field to carry it.</summary>
+    /// <summary>Gets the requests and events listing a vocabulary with no field to carry it.</summary>
     public IReadOnlyList<string> UnplacedVocabularies => _unplacedVocabularies;
 
     /// <summary>The generated enum a <c>String</c> field carries, or <see langword="null"/> for a plain string.</summary>
@@ -124,7 +126,7 @@ internal sealed partial class ProtocolEnums
             ),
         ];
 
-        Dictionary<string, EnumDefinition> byName = new(StringComparer.Ordinal);
+        Dictionary<string, EnumDefinition> byName = [with(StringComparer.Ordinal)];
         foreach (
             (
                 string owner,
@@ -172,7 +174,7 @@ internal sealed partial class ProtocolEnums
                             value,
                             $"Maps to {value}.",
                             1,
-                            false,
+                            Deprecated: false,
                             "",
                             JsonSerializer.SerializeToElement(value)
                         )),

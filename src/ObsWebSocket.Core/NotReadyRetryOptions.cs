@@ -9,10 +9,10 @@ namespace ObsWebSocket.Core;
 /// </remarks>
 public sealed class NotReadyRetryOptions
 {
-    /// <summary>Whether to retry. Defaults to <see langword="false"/>.</summary>
+    /// <summary>Gets or sets a value indicating whether to retry. Off by default.</summary>
     public bool Enabled { get; set; }
 
-    /// <summary>Retries after the first refusal. Defaults to 3.</summary>
+    /// <summary>Gets or sets the number of retries after the first refusal. By default 3.</summary>
     public int MaxRetryAttempts { get; set; } = 3;
 
     /// <summary>Gets or sets the wait before the first retry. By default 250 milliseconds.</summary>

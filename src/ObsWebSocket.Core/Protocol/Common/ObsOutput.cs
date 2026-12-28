@@ -7,22 +7,22 @@ namespace ObsWebSocket.Core.Protocol.Common;
 [MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class ObsOutput : ObsObject
 {
-    /// <summary>Output name.</summary>
+    /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("outputName")]
     [Key("outputName")]
     public required string OutputName { get; init; }
 
-    /// <summary>Output kind.</summary>
+    /// <summary>Gets or initializes the kind.</summary>
     [JsonPropertyName("outputKind")]
     [Key("outputKind")]
     public required string OutputKind { get; init; }
 
-    /// <summary>Whether the output is active.</summary>
+    /// <summary>Gets or initializes a value indicating whether the output is active.</summary>
     [JsonPropertyName("outputActive")]
     [Key("outputActive")]
     public required bool OutputActive { get; init; }
 
-    /// <summary>Output width in pixels, which an output that has never started may report as garbage.</summary>
+    /// <summary>Gets or initializes the width in pixels. An output that never started may report garbage.</summary>
     /// <remarks>
     /// Wider than a pixel count needs to be, because the wire value is wider. OBS fills this from
     /// <c>obs_output_get_width</c>, which returns <c>uint32_t</c> and is passed through unclamped,
@@ -36,18 +36,18 @@ public sealed partial class ObsOutput : ObsObject
     public required long OutputWidth { get; init; }
 
     /// <summary>
-    /// Output height in pixels, which an output that has never started may report as garbage. See
-    /// <see cref="OutputWidth"/> for why this is 64 bits wide.
+    /// Gets or initializes the height in pixels. An output that never started may report garbage. <see
+    /// cref="OutputWidth"/> says why it has 64 bits.
     /// </summary>
     [JsonPropertyName("outputHeight")]
     [Key("outputHeight")]
     public required long OutputHeight { get; init; }
 
-    /// <summary>Capability flags for the output, keyed by <c>OBS_OUTPUT_*</c> name.</summary>
+    /// <summary>Gets or initializes what the output can do, by the name of the <c>OBS_OUTPUT_*</c> flag.</summary>
     /// <remarks>
     /// The settings come from <c>GetOutputSettings</c>, one output at a time.
     /// </remarks>
     [JsonPropertyName("outputFlags")]
     [Key("outputFlags")]
-    public Dictionary<string, bool>? OutputFlags { get; init; }
+    public IReadOnlyDictionary<string, bool>? OutputFlags { get; init; }
 }

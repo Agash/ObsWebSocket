@@ -1,7 +1,5 @@
 using System.Text.Json;
 using MessagePack;
-using ObsWebSocket.Core.Protocol.Common;
-using SerializerFoundation;
 
 namespace ObsWebSocket.Core.Serialization;
 
@@ -16,17 +14,15 @@ internal sealed partial class MsgPackFormatterFactory : MessagePackFormatterFact
     private MsgPackFormatterFactory() { }
 
     /// <inheritdoc/>
-    public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type) =>
-        type == typeof(JsonElement) ? new JsonElementFormatter<TWriteBuffer, TReadBuffer>()
-        : type == typeof(JsonElement?)
-            ? new NullableJsonElementFormatter<TWriteBuffer, TReadBuffer>()
-        : null;
-}
+    public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
+    {
+        if (type == typeof(JsonElement))
+        {
+            return new JsonElementFormatter<TWriteBuffer, TReadBuffer>();
+        }
 
-/// <summary>
-/// A collection the protocol hands over whole, outside any generated record, so the source
-/// generator would not otherwise build its formatter for the AOT chain.
-/// </summary>
-[MessagePackSerializable(typeof(Dictionary<string, JsonElement>))]
-[MessagePackSerializable(typeof(List<JsonElement>))]
-internal sealed partial class MsgPackRoots;
+        return type == typeof(JsonElement?)
+            ? new NullableJsonElementFormatter<TWriteBuffer, TReadBuffer>()
+            : null;
+    }
+}

@@ -15,6 +15,6 @@ namespace ObsWebSocket.Core.Events.Generated;
 /// <para>RPC Version: 1 | Initial Version: 5.0.0</para>
 /// Generated from obs-websocket protocol definition.</remarks>
 /// <param name="payload">The strongly-typed data payload (<see cref="ReplayBufferStateChangedPayload"/>) for this event.</param>
-public sealed partial class ReplayBufferStateChangedEventArgs(ReplayBufferStateChangedPayload payload) : ObsEventEventArgs<ObsWebSocket.Core.Protocol.Events.ReplayBufferStateChangedPayload>(payload)
+public sealed partial class ReplayBufferStateChangedEventArgs(ReplayBufferStateChangedPayload payload) : ObsEventArgs<ObsWebSocket.Core.Protocol.Events.ReplayBufferStateChangedPayload>(payload)
 {
 }

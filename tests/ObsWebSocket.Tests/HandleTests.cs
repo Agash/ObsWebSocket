@@ -14,13 +14,13 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class HandleTests
 {
-    private static readonly Guid s_uuid = new("5d5db648-93a5-4985-bff8-45f4c9fe15f7");
+    private static readonly Guid _uuid = new("5d5db648-93a5-4985-bff8-45f4c9fe15f7");
 
     [TestMethod]
     public void Handle_StringOrGuid_BecomesNameOrUuid()
     {
         SceneHandle byName = "Intro";
-        SceneHandle byUuid = s_uuid;
+        SceneHandle byUuid = _uuid;
 
         Assert.AreEqual("Intro", byName.Name);
         Assert.IsNull(byName.Uuid);
@@ -38,10 +38,10 @@ public sealed class HandleTests
     [TestMethod]
     public void Handle_FromGuid_FormatsLikeObs()
     {
-        Assert.AreEqual("5d5db648-93a5-4985-bff8-45f4c9fe15f7", SceneHandle.FromUuid(s_uuid).Uuid);
+        Assert.AreEqual("5d5db648-93a5-4985-bff8-45f4c9fe15f7", SceneHandle.FromUuid(_uuid).Uuid);
         Assert.AreEqual(
             SceneHandle.FromUuid("5d5db648-93a5-4985-bff8-45f4c9fe15f7"),
-            SceneHandle.FromUuid(s_uuid)
+            SceneHandle.FromUuid(_uuid)
         );
     }
 
@@ -62,10 +62,10 @@ public sealed class HandleTests
     [TestMethod]
     public void Handle_WithCanvas_ScopesNameButNotUuid()
     {
-        CanvasHandle vertical = CanvasHandle.FromUuid(s_uuid);
+        var vertical = CanvasHandle.FromUuid(_uuid);
 
         Assert.AreEqual(vertical, SceneHandle.FromName("Intro", vertical).Canvas);
-        Assert.AreEqual(CanvasHandle.Main, SceneHandle.FromUuid(s_uuid).Canvas);
+        Assert.AreEqual(CanvasHandle.Main, SceneHandle.FromUuid(_uuid).Canvas);
         Assert.AreEqual(vertical, vertical.Scene("Intro").Canvas);
     }
 
@@ -86,12 +86,12 @@ public sealed class HandleTests
         Assert.AreEqual("Intro", SceneHandle.FromName("Intro").AsSource().Name);
         Assert.AreEqual(
             "5d5db648-93a5-4985-bff8-45f4c9fe15f7",
-            SceneHandle.FromUuid(s_uuid).AsSource().Uuid
+            SceneHandle.FromUuid(_uuid).AsSource().Uuid
         );
         Assert.AreEqual("Mic", InputHandle.FromName("Mic").AsSource().Name);
         Assert.AreEqual(
             "5d5db648-93a5-4985-bff8-45f4c9fe15f7",
-            InputHandle.FromUuid(s_uuid).AsSource().Uuid
+            InputHandle.FromUuid(_uuid).AsSource().Uuid
         );
     }
 
@@ -150,12 +150,12 @@ public sealed class HandleTests
     public void Handle_SameTarget_AreEqual()
     {
         Assert.AreEqual(SceneHandle.FromName("Intro"), (SceneHandle)"Intro");
-        Assert.AreEqual(SceneHandle.FromUuid(s_uuid), (SceneHandle)s_uuid);
+        Assert.AreEqual(SceneHandle.FromUuid(_uuid), (SceneHandle)_uuid);
         Assert.AreNotEqual(SceneHandle.FromName("Intro"), SceneHandle.FromName("Outro"));
 
         // A name and a uuid are different addresses even when they point at one scene, because
         // nothing here has asked OBS which scene that is.
-        Assert.AreNotEqual(SceneHandle.FromName("Intro"), SceneHandle.FromUuid(s_uuid));
+        Assert.AreNotEqual(SceneHandle.FromName("Intro"), SceneHandle.FromUuid(_uuid));
     }
 
     [TestMethod]

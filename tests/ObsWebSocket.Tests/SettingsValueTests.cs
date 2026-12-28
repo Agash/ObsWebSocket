@@ -26,9 +26,9 @@ public sealed class SettingsValueTests
     [TestMethod]
     public void ObsColor_SystemColor_ConvertsBothWays()
     {
-        Color orange = Color.FromArgb(200, 255, 128, 0);
+        var orange = Color.FromArgb(200, 255, 128, 0);
 
-        ObsColor color = ObsColor.FromColor(orange);
+        var color = ObsColor.FromColor(orange);
 
         Assert.AreEqual(new ObsColor(255, 128, 0, 200), color);
         Assert.AreEqual(orange, color.ToColor());
@@ -108,7 +108,7 @@ public sealed class SettingsValueTests
     }
 
     [TestMethod]
-    [Timeout(30_000)]
+    [Timeout(30_000, CooperativeCancellation = true)]
     public async Task OwnSettingsType_ImplementsTheInterface_IsTakenLikeOneOfTheLibrary()
     {
         FakeObsServer server = new FakeObsServer()
@@ -117,14 +117,21 @@ public sealed class SettingsValueTests
                 "GetInputSettings",
                 """{"inputKind":"clock_source","inputSettings":{"zone":"UTC"}}"""
             );
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         _ = await fake.Client.Inputs.CreateInputAsync(
             "Live",
             "Clock",
-            new ClockSettings { Zone = "Europe/Berlin" }
+            new ClockSettings { Zone = "Europe/Berlin" },
+            cancellationToken: TestContext.CancellationToken
         );
-        ClockSettings read = await fake.Client.Inputs.GetInputSettingsAsync<ClockSettings>("Clock");
+        ClockSettings read = await fake.Client.Inputs.GetInputSettingsAsync<ClockSettings>(
+            "Clock",
+            TestContext.CancellationToken
+        );
 
         Assert.AreEqual(
             "clock_source",
@@ -142,6 +149,8 @@ public sealed class SettingsValueTests
 
     private static string Write<T>(T settings)
         where T : class, IObsSettings<T> => JsonSerializer.Serialize(settings, T.TypeInfo);
+
+    public TestContext TestContext { get; set; }
 }
 
 /// <summary>The settings of a plug-in's input.</summary>
@@ -157,4 +166,4 @@ internal sealed record ClockSettings : ObsSettings, IObsInputSettings<ClockSetti
 }
 
 [JsonSerializable(typeof(ClockSettings))]
-internal sealed partial class ClockSettingsContext : JsonSerializerContext { }
+internal sealed partial class ClockSettingsContext : JsonSerializerContext;

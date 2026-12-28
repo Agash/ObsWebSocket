@@ -1,6 +1,4 @@
 using ObsWebSocket.Core.Events;
-using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Generated;
 
 namespace ObsWebSocket.Core;
 
@@ -76,9 +74,7 @@ public static class ObsWebSocketClientOperations
             where TEventArgs : ObsEventArgs
         {
             ArgumentNullException.ThrowIfNull(send);
-            using CancellationTokenSource waiting = CancellationTokenSource.CreateLinkedTokenSource(
-                cancellationToken
-            );
+            using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             Task<TEventArgs> occurrence = client.WaitForEventAsync(
                 predicate,
                 timeout,
@@ -127,13 +123,13 @@ public static class ObsWebSocketClientOperations
             try
             {
                 return await occurrence
-                    .Task.WaitAsync(timeout, client._timeProvider, cancellationToken)
+                    .Task.WaitAsync(timeout, client.TimeProvider, cancellationToken)
                     .ConfigureAwait(false);
             }
             catch (TimeoutException exception)
             {
                 throw new ObsWebSocketTimeoutException(
-                    $"No matching {typeof(TEventArgs).Name} arrived within {timeout.TotalSeconds:0.#} s.",
+                    $"No matching {typeof(TEventArgs).Name} arrived within {timeout.InSeconds()}.",
                     exception
                 );
             }
@@ -151,7 +147,9 @@ public static class ObsWebSocketClientOperations
                         _ = occurrence.TrySetResult(args);
                     }
                 }
+#pragma warning disable CA1031 // Whoever waits gets the failure of its predicate, whatever it is.
                 catch (Exception exception)
+#pragma warning restore CA1031
                 {
                     // Deliberately not logged: whoever waits gets the failure of its predicate.
                     _ = occurrence.TrySetException(exception);

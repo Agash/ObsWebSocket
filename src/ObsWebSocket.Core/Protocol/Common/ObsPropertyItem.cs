@@ -8,17 +8,17 @@ namespace ObsWebSocket.Core.Protocol.Common;
 [MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class ObsPropertyItem : ObsObject
 {
-    /// <summary>Item name.</summary>
+    /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("itemName")]
     [Key("itemName")]
     public string? ItemName { get; init; }
 
-    /// <summary>Item value (can be any JSON type).</summary>
+    /// <summary>Gets or initializes the value the setting takes for this item.</summary>
     [JsonPropertyName("itemValue")]
     [Key("itemValue")]
     public JsonElement? ItemValue { get; init; }
 
-    /// <summary>Whether the item is enabled.</summary>
+    /// <summary>Gets or initializes a value indicating whether the item is enabled.</summary>
     [JsonPropertyName("itemEnabled")]
     [Key("itemEnabled")]
     public bool? ItemEnabled { get; init; }

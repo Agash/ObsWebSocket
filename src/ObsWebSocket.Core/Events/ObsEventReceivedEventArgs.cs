@@ -1,4 +1,4 @@
-﻿namespace ObsWebSocket.Core.Events;
+namespace ObsWebSocket.Core.Events;
 
 /// <summary>
 /// Any event received from OBS, raised alongside the event's own typed handler.

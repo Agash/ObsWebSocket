@@ -3,6 +3,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.DependencyInjection;
 
 namespace ObsWebSocket.Tests.Integration;
 
@@ -11,7 +12,7 @@ namespace ObsWebSocket.Tests.Integration;
 /// </summary>
 internal sealed class LiveClient : IAsyncDisposable
 {
-    private static readonly SemaphoreSlim s_outputsGate = new(1, 1);
+    private static readonly SemaphoreSlim _outputsGate = new(1, 1);
     private static GetOutputListResponseData? s_outputs;
 
     private readonly ServiceProvider _provider;
@@ -29,20 +30,20 @@ internal sealed class LiveClient : IAsyncDisposable
         Outputs = outputs;
     }
 
-    /// <summary>The connected client.</summary>
+    /// <summary>Gets the connected client.</summary>
     public ObsWebSocketClient Client { get; }
 
-    /// <summary>The input and filter kinds this OBS offers.</summary>
+    /// <summary>Gets the input and filter kinds this OBS offers.</summary>
     public ObsSourceKinds Kinds { get; }
 
     /// <summary>
-    /// The outputs, read once per test run before anything changes OBS: enumerating them after
-    /// the write sweep has reset video reads a freed encoder and takes OBS down (#25). Every later
-    /// client, whatever its wire format, reuses that first read.
+    /// Gets the outputs, read once per test run before anything changes OBS: enumerating them after the write sweep
+    /// has reset video reads a freed encoder and takes OBS down (#25). Every later client, whatever its wire format,
+    /// reuses that first read.
     /// </summary>
     public GetOutputListResponseData Outputs { get; }
 
-    /// <summary>The health check service, for the checks that exercise it.</summary>
+    /// <summary>Gets the health check service, for the checks that exercise it.</summary>
     public HealthCheckService HealthChecks => _provider.GetRequiredService<HealthCheckService>();
 
     /// <summary>Connects to the configured OBS using <paramref name="format"/>.</summary>
@@ -89,7 +90,7 @@ internal sealed class LiveClient : IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
-        await s_outputsGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        await _outputsGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             return s_outputs ??= await client
@@ -98,7 +99,7 @@ internal sealed class LiveClient : IAsyncDisposable
         }
         finally
         {
-            _ = s_outputsGate.Release();
+            _ = _outputsGate.Release();
         }
     }
 

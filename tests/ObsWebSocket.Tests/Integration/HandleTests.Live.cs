@@ -1,5 +1,4 @@
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 
 namespace ObsWebSocket.Tests.Integration;
@@ -15,7 +14,7 @@ public sealed class LiveHandleTests
 {
     private const int TimeoutMs = 120_000;
 
-    /// <summary>The context MSTest assigns, used for cancellation.</summary>
+    /// <summary>Gets or sets the context MSTest assigns, used for cancellation.</summary>
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]

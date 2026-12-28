@@ -31,7 +31,7 @@ public sealed partial record SceneCollectionListChangedPayload
     /// </summary>
     [JsonPropertyName("sceneCollections")]
     [Key("sceneCollections")]
-    public required System.Collections.Generic.List<string> SceneCollections { get; init; }
+    public required System.Collections.Generic.IReadOnlyList<string> SceneCollections { get; init; }
 
     /// <summary>Initializes a new instance for deserialization via <see cref="JsonConstructorAttribute"/>.</summary>
     [JsonConstructor]
@@ -42,7 +42,7 @@ public sealed partial record SceneCollectionListChangedPayload
     /// <para>Parameters are ordered with required properties first, then optional properties (with defaults). Follows protocol definition order where possible.</para>
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public SceneCollectionListChangedPayload(System.Collections.Generic.List<string> sceneCollections)
+    public SceneCollectionListChangedPayload(System.Collections.Generic.IReadOnlyList<string> sceneCollections)
     {
         this.SceneCollections = sceneCollections;
     }

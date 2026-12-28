@@ -35,7 +35,7 @@ internal static partial class Emitter
         Dictionary<
             string,
             List<(RequestDefinition Request, IReadOnlyList<EntityReference> Refs)>
-        > byKind = new(StringComparer.Ordinal);
+        > byKind = [with(StringComparer.Ordinal)];
 
         foreach (RequestDefinition request in protocol.Requests)
         {
@@ -48,7 +48,12 @@ internal static partial class Emitter
             }
 
             string kind = references[0].Kind;
-            if (!byKind.TryGetValue(kind, out var list))
+            if (
+                !byKind.TryGetValue(
+                    kind,
+                    out List<(RequestDefinition Request, IReadOnlyList<EntityReference> Refs)>? list
+                )
+            )
             {
                 list = [];
                 byKind[kind] = list;
@@ -186,8 +191,8 @@ internal static partial class Emitter
             _ => [],
         };
 
-        Dictionary<string, string> shortened = new(StringComparer.Ordinal);
-        Dictionary<string, int> counts = new(StringComparer.Ordinal);
+        Dictionary<string, string> shortened = [with(StringComparer.Ordinal)];
+        Dictionary<string, int> counts = [with(StringComparer.Ordinal)];
 
         foreach (string requestType in requestTypes)
         {
@@ -270,7 +275,7 @@ internal static partial class Emitter
             : "Task";
         string groupName = ToGroupName(request.Category ?? "general");
 
-        HashSet<string> consumed = new(StringComparer.Ordinal);
+        HashSet<string> consumed = [with(StringComparer.Ordinal)];
         foreach (EntityReference reference in references)
         {
             foreach (string field in reference.Fields)
@@ -326,7 +331,7 @@ internal static partial class Emitter
 
             if (field.ValueOptional == true)
             {
-                string suffix = csharpType.EndsWith("?", StringComparison.Ordinal) ? "" : "?";
+                string suffix = csharpType.EndsWith('?') ? "" : "?";
                 optional.Add($"{csharpType}{suffix} {paramName} = null");
             }
             else
@@ -393,5 +398,5 @@ internal static partial class Emitter
     private static string FirstLine(string? text) =>
         string.IsNullOrWhiteSpace(text)
             ? "The value to send."
-            : text!.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries)[0].Trim();
+            : text.Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries)[0].Trim();
 }

@@ -47,47 +47,59 @@ public sealed class OutputSwitchTests
         }.Select(output => new TestDataRow<Output>(output) { DisplayName = output.Name });
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     [DynamicData(nameof(Outputs))]
     public async Task SetActive_On_WaitsUntilItHasStarted(Output output)
     {
         FakeObsServer server = ServerWith(output, "STARTING", "STARTED");
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         Assert.AreEqual(OutputState.Started, await output.SetAsync(fake.Client, true, null));
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     [DynamicData(nameof(Outputs))]
     public async Task SetActive_StartFails_ReturnsStopped(Output output)
     {
         FakeObsServer server = ServerWith(output, "STARTING", "STOPPED");
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         Assert.AreEqual(OutputState.Stopped, await output.SetAsync(fake.Client, true, null));
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     [DynamicData(nameof(Outputs))]
     public async Task SetActive_Off_WaitsUntilItHasStopped(Output output)
     {
         FakeObsServer server = ServerWith(output, "STOPPING", "STOPPED")
             .Returns(StatusRequest(output), Active(output));
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         Assert.AreEqual(OutputState.Stopped, await output.SetAsync(fake.Client, false, null));
         CollectionAssert.Contains(server.Requests.ToList(), $"Stop{output.Name}");
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     [DynamicData(nameof(Outputs))]
     public async Task SetActive_AlreadyThere_SendsNothing(Output output)
     {
         FakeObsServer server = ServerWith(output);
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         Assert.AreEqual(OutputState.Stopped, await output.SetAsync(fake.Client, false, null));
         _ = server.Returns(StatusRequest(output), Active(output));
@@ -98,11 +110,14 @@ public sealed class OutputSwitchTests
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     [DynamicData(nameof(Outputs))]
     public async Task SetActive_NoConfirmation_ThrowsTimeout(Output output)
     {
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(ServerWith(output));
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            ServerWith(output),
+            cancellationToken: TestContext.CancellationToken
+        );
 
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketTimeoutException>(() =>
             output.SetAsync(fake.Client, true, TimeSpan.FromMilliseconds(200))
@@ -110,13 +125,16 @@ public sealed class OutputSwitchTests
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     [DynamicData(nameof(Outputs))]
     public async Task SetActive_ObsRefuses_ThrowsAtOnce(Output output)
     {
         FakeObsServer server = ServerWith(output)
             .Fails($"Start{output.Name}", (int)RequestStatusCode.OutputRunning);
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         ObsWebSocketRequestException refusal =
             await Assert.ThrowsExactlyAsync<ObsWebSocketRequestException>(() =>
@@ -156,4 +174,6 @@ public sealed class OutputSwitchTests
             );
         }
     }
+
+    public TestContext TestContext { get; set; }
 }

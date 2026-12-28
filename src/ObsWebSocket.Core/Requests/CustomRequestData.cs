@@ -3,7 +3,7 @@ using System.Text.Json.Serialization.Metadata;
 using MessagePack;
 using ObsWebSocket.Core.Wire;
 
-namespace ObsWebSocket.Core;
+namespace ObsWebSocket.Core.Requests;
 
 /// <summary>Request data of a caller's type. It only has a JSON contract, so MessagePack writes its JSON.</summary>
 internal sealed class CustomRequestData<T>(T value, JsonTypeInfo<T> typeInfo) : ObsRequestData

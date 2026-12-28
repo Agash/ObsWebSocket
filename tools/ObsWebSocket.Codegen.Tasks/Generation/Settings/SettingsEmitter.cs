@@ -24,7 +24,7 @@ internal sealed class SettingsEmitter(GenerationContext context, SettingsSchema 
 
         """;
 
-    private static readonly string s_generated = GeneratedAttribute();
+    private static readonly string _generated = GeneratedAttribute();
 
     /// <summary>Writes the sources.</summary>
     public void Emit()
@@ -62,7 +62,7 @@ internal sealed class SettingsEmitter(GenerationContext context, SettingsSchema 
         return $$"""
             /// <summary>{{Xml(values.Description)}}</summary>
             /// <remarks>OBS stores the number. One that has no name here is kept.</remarks>
-            {{s_generated}}
+            {{_generated}}
             [JsonConverter(typeof(ObsNumberValueConverter<{{values.Name}}>))]
             public enum {{values.Name}}
             {
@@ -81,7 +81,7 @@ internal sealed class SettingsEmitter(GenerationContext context, SettingsSchema 
         return $$"""
             /// <summary>{{Xml(values.Description)}}</summary>
             /// <remarks>OBS stores the text. One that has no name here is kept.</remarks>
-            {{s_generated}}
+            {{_generated}}
             [JsonConverter(typeof(ObsTextValueConverter<{{values.Name}}>))]
             public readonly record struct {{values.Name}} : IObsTextValue<{{values.Name}}>
             {
@@ -177,7 +177,7 @@ internal sealed class SettingsEmitter(GenerationContext context, SettingsSchema 
         return $$"""
             /// <summary>The settings of {{Xml(settings.Description)}}.</summary>
             /// <remarks>{{remarks}}</remarks>
-            {{s_generated}}
+            {{_generated}}
             public sealed record {{settings.Name}} : ObsSettings, {{category}}<{{settings.Name}}>
             {
             {{members}}

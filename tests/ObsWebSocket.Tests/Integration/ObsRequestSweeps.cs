@@ -1,14 +1,11 @@
 using System.Buffers;
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Events.Generated;
 using ObsWebSocket.Core.Handles;
-using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Common.NestedTypes;
 using ObsWebSocket.Core.Protocol.Generated;
@@ -94,8 +91,8 @@ internal static class ObsRequestSweeps
             await client
                 .Filters.CreateSourceFilterAsync(
                     new CreateSourceFilterRequestData(
-                        filterKind: kinds.GainFilter,
                         filterName: FixtureFilter,
+                        filterKind: kinds.GainFilter,
                         sourceName: FixtureInputName
                     ),
                     cancellationToken
@@ -240,7 +237,7 @@ internal static class ObsRequestSweeps
                             .SceneItems.SetSceneItemEnabledAsync(
                                 sceneName,
                                 inputName,
-                                false,
+                                isEnabled: false,
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
@@ -308,12 +305,13 @@ internal static class ObsRequestSweeps
             results.Add(
                 await TrySettingsCheckAsync("Event stream (await foreach)", async () =>
                     {
-                        using CancellationTokenSource streamCts =
-                            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(
+                            cancellationToken
+                        );
                         streamCts.CancelAfter(TimeSpan.FromSeconds(10));
 
                         List<string> observed = [];
-                        Task consume = Task.Run(
+                        var consume = Task.Run(
                             async () =>
                             {
                                 try
@@ -382,7 +380,7 @@ internal static class ObsRequestSweeps
                             .SceneItems.SetSceneItemEnabledAsync(
                                 sceneName,
                                 inputName,
-                                false,
+                                isEnabled: false,
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
@@ -403,7 +401,7 @@ internal static class ObsRequestSweeps
             results.Add(
                 await TrySettingsCheckAsync("Typed batch builder", async () =>
                     {
-                        ObsBatchBuilder batch = new();
+                        ObsBatchBuilder batch = [];
                         BatchRef<GetVersionResponseData> versionRef = batch.General.GetVersion();
                         _ = batch.General.Sleep(new SleepRequestData(sleepMillis: 25));
                         BatchRef<GetSceneListResponseData> scenesRef = batch.Scenes.GetSceneList(
@@ -456,7 +454,7 @@ internal static class ObsRequestSweeps
 
                         // The same request type appears three times with two different payloads, so a
                         // result can only be matched to its request through the reference it returned.
-                        ObsBatchBuilder mixedBatch = new();
+                        ObsBatchBuilder mixedBatch = [];
                         BatchRef<GetSceneItemListResponseData> firstRef =
                             mixedBatch.SceneItems.GetSceneItemList(
                                 new GetSceneItemListRequestData(sceneName: sceneName)
@@ -516,7 +514,7 @@ internal static class ObsRequestSweeps
                 await TrySettingsCheckAsync("Batch partial failure", async () =>
                     {
                         // haltOnFailure false, so the good requests either side of a bad one still run.
-                        ObsBatchBuilder partialBatch = new();
+                        ObsBatchBuilder partialBatch = [];
                         BatchRef<GetVersionResponseData> goodRef =
                             partialBatch.General.GetVersion();
                         BatchRef<GetSceneItemListResponseData> badRef =
@@ -543,7 +541,7 @@ internal static class ObsRequestSweeps
                             );
                         }
 
-                        // GetRequiredData surfaces the OBS status rather than a null payload.
+                        // ReadRequired surfaces the OBS status rather than a null payload.
                         string caught;
                         try
                         {
@@ -573,8 +571,9 @@ internal static class ObsRequestSweeps
                     {
                         // A stream keeps the newest events when a consumer falls behind rather than
                         // stalling the receive loop, so a small capacity drops the oldest.
-                        using CancellationTokenSource cts =
-                            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        using var cts = CancellationTokenSource.CreateLinkedTokenSource(
+                            cancellationToken
+                        );
                         cts.CancelAfter(TimeSpan.FromSeconds(10));
 
                         IAsyncEnumerator<SceneItemEnableStateChangedEventArgs> enumerator = client
@@ -651,7 +650,7 @@ internal static class ObsRequestSweeps
                         // OBS pairs each result with another request's response data under parallel
                         // execution, so reading by reference must refuse rather than return the wrong
                         // request's payload.
-                        ObsBatchBuilder par = new();
+                        ObsBatchBuilder par = [];
                         BatchRef<GetVersionResponseData> v = par.General.GetVersion();
                         _ = par.SceneItems.GetSceneItemList(
                             new GetSceneItemListRequestData(sceneName: sceneName)
@@ -692,7 +691,7 @@ internal static class ObsRequestSweeps
             results.Add(
                 await TrySettingsCheckAsync("Batch halt on failure", async () =>
                     {
-                        ObsBatchBuilder halt = new();
+                        ObsBatchBuilder halt = [];
                         BatchRef<GetVersionResponseData> first = halt.General.GetVersion();
                         BatchRef<GetSceneItemListResponseData> bad =
                             halt.SceneItems.GetSceneItemList(
@@ -1124,7 +1123,10 @@ internal static class ObsRequestSweeps
                         if (!studio.StudioModeEnabled)
                         {
                             await client
-                                .Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
+                                .Ui.SetStudioModeEnabledAsync(
+                                    new(studioModeEnabled: true),
+                                    cancellationToken
+                                )
                                 .ConfigureAwait(false);
                         }
 
@@ -1188,7 +1190,10 @@ internal static class ObsRequestSweeps
                             if (!studio.StudioModeEnabled)
                             {
                                 await client
-                                    .Ui.SetStudioModeEnabledAsync(new(false), cancellationToken)
+                                    .Ui.SetStudioModeEnabledAsync(
+                                        new(studioModeEnabled: false),
+                                        cancellationToken
+                                    )
                                     .ConfigureAwait(false);
                             }
                         }
@@ -1305,12 +1310,12 @@ internal static class ObsRequestSweeps
                             // A parallel batch of writes is the case Parallel is actually good
                             // for: OBS mispairs the rows, but a verdict over all of them does not
                             // depend on which row is which.
-                            ObsBatchBuilder par = new();
+                            ObsBatchBuilder par = [];
                             _ = par.Inputs.SetInputMute(
-                                new SetInputMuteRequestData(inputName: inputName, inputMuted: true)
+                                new SetInputMuteRequestData(inputMuted: true, inputName: inputName)
                             );
                             _ = par.Inputs.SetInputMute(
-                                new SetInputMuteRequestData(inputName: inputName, inputMuted: false)
+                                new SetInputMuteRequestData(inputMuted: false, inputName: inputName)
                             );
 
                             BatchResults ok = await client
@@ -1324,14 +1329,14 @@ internal static class ObsRequestSweeps
 
                             // Same again with one request that cannot succeed, so the count of
                             // failures is checked as well as the all-succeeded verdict.
-                            ObsBatchBuilder mixed = new();
+                            ObsBatchBuilder mixed = [];
                             _ = mixed.Inputs.SetInputMute(
-                                new SetInputMuteRequestData(inputName: inputName, inputMuted: false)
+                                new SetInputMuteRequestData(inputMuted: false, inputName: inputName)
                             );
                             _ = mixed.Inputs.SetInputMute(
                                 new SetInputMuteRequestData(
-                                    inputName: "__absent__",
-                                    inputMuted: true
+                                    inputMuted: true,
+                                    inputName: "__absent__"
                                 )
                             );
 
@@ -1419,7 +1424,7 @@ internal static class ObsRequestSweeps
                     {
                         // Hand rolled batch: Add covers anything the generated methods do not,
                         // and the raw payload helpers read it back.
-                        ObsBatchBuilder raw = new();
+                        ObsBatchBuilder raw = [];
                         _ = raw.Add("GetVersion");
                         _ = raw.Add("GetStats");
 
@@ -1431,7 +1436,7 @@ internal static class ObsRequestSweeps
                             )
                             .ConfigureAwait(false);
 
-                        GetVersionResponseData? v = rawResults[0].GetData<GetVersionResponseData>();
+                        GetVersionResponseData? v = rawResults[0].Read<GetVersionResponseData>();
 
                         // And the same request without any batch at all.
                         GetVersionResponseData? direct = await client
@@ -1499,7 +1504,7 @@ internal static class ObsRequestSweeps
                             false
                         );
 
-                        ObsSceneItemOrder? moved = args.EventData.SceneItems.Find(i =>
+                        ObsSceneItemOrder? moved = args.EventData.SceneItems.FirstOrDefault(i =>
                             i.SceneItemId == id
                         );
 
@@ -1529,7 +1534,7 @@ internal static class ObsRequestSweeps
                             .ConfigureAwait(false);
                         string? seeded = null;
                         if (
-                            !present.Inputs.Exists(i =>
+                            !present.Inputs.Any(i =>
                                 i.InputKind.Contains("wasapi", StringComparison.Ordinal)
                             )
                         )
@@ -1577,8 +1582,8 @@ internal static class ObsRequestSweeps
 
                             // An input with no audio channels reports an empty level list, so
                             // the levels are checked where they exist rather than required.
-                            bool levelsWellFormed = meters.EventData.Inputs.TrueForAll(i =>
-                                i.InputLevelsMul.TrueForAll(channel => channel.Count == 3)
+                            bool levelsWellFormed = meters.EventData.Inputs.All(i =>
+                                i.InputLevelsMul.All(channel => channel.Count == 3)
                             );
                             int channels = meters.EventData.Inputs.Sum(i => i.InputLevelsMul.Count);
 
@@ -1687,7 +1692,7 @@ internal static class ObsRequestSweeps
                                 && uuidStillWorks
                                 && nameNowMisses,
                             $"resolved to {byUuid.Uuid}, both read {viaUuid.SceneItems.Count} "
-                                + $"item(s); after a rename the uuid still resolves "
+                                + "item(s); after a rename the uuid still resolves "
                                 + $"({uuidStillWorks}) and the name does not ({nameNowMisses})"
                         );
                     })
@@ -1763,7 +1768,7 @@ internal static class ObsRequestSweeps
                             .Canvases.GetCanvasListAsync(cancellationToken)
                             .ConfigureAwait(false);
 
-                        ObsCanvas? main = canvases.Canvases.Find(c => c.CanvasFlags.Main);
+                        ObsCanvas? main = canvases.Canvases.FirstOrDefault(c => c.CanvasFlags.Main);
                         bool ok =
                             canvases.Canvases.Count > 0
                             && main is not null
@@ -1796,7 +1801,10 @@ internal static class ObsRequestSweeps
                         if (!studio.StudioModeEnabled)
                         {
                             await client
-                                .Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
+                                .Ui.SetStudioModeEnabledAsync(
+                                    new(studioModeEnabled: true),
+                                    cancellationToken
+                                )
                                 .ConfigureAwait(false);
                         }
 
@@ -1836,7 +1844,10 @@ internal static class ObsRequestSweeps
                             if (!studio.StudioModeEnabled)
                             {
                                 await client
-                                    .Ui.SetStudioModeEnabledAsync(new(false), cancellationToken)
+                                    .Ui.SetStudioModeEnabledAsync(
+                                        new(studioModeEnabled: false),
+                                        cancellationToken
+                                    )
                                     .ConfigureAwait(false);
                             }
                         }
@@ -1855,10 +1866,10 @@ internal static class ObsRequestSweeps
                                 new TriggerHotkeyByKeySequenceRequestData(
                                     keyId: "OBS_KEY_F13",
                                     keyModifiers: new TriggerHotkeyByKeySequenceRequestData_KeyModifiers(
-                                        shift: false,
-                                        control: true,
                                         alt: false,
-                                        command: false
+                                        command: false,
+                                        control: true,
+                                        shift: false
                                     )
                                 ),
                                 cancellationToken
@@ -1980,7 +1991,7 @@ internal static class ObsRequestSweeps
                             .GetString();
 
                         // 4. A hand built JsonElement as the request payload.
-                        using JsonDocument requestBody = JsonDocument.Parse(
+                        using var requestBody = JsonDocument.Parse(
                             $$"""{"sceneName":"{{sceneName}}"}"""
                         );
                         ObsPayload viaJsonBody = await client
@@ -1996,7 +2007,7 @@ internal static class ObsRequestSweeps
                             ?? -1;
 
                         // 5. The typed batch builder.
-                        ObsBatchBuilder builder = new();
+                        ObsBatchBuilder builder = [];
                         BatchRef<GetVersionResponseData> batched = builder.General.GetVersion();
                         BatchResults built = await client
                             .CallBatchAsync(
@@ -2008,7 +2019,7 @@ internal static class ObsRequestSweeps
                         string viaBatch = built.Get(batched).ObsVersion;
 
                         // 6. A hand rolled batch, with a JsonElement payload.
-                        using JsonDocument batchBody = JsonDocument.Parse(
+                        using var batchBody = JsonDocument.Parse(
                             $$"""{"sceneName":"{{sceneName}}"}"""
                         );
                         BatchResults viaRawBatch = await client
@@ -2022,7 +2033,7 @@ internal static class ObsRequestSweeps
                             )
                             .ConfigureAwait(false);
                         string? viaRawBatchVersion = viaRawBatch[0]
-                            .GetData<GetVersionResponseData>()
+                            .Read<GetVersionResponseData>()
                             ?.ObsVersion;
 
                         // 7. A consumer's own JsonSerializerContext, so a type this library
@@ -2257,13 +2268,13 @@ internal static class ObsRequestSweeps
                 "local_file",
                 Path.Combine(AppContext.BaseDirectory, "fixtures", "media-fixture.mp4")
             );
-            writer.WriteBoolean("is_local_file", true);
-            writer.WriteBoolean("looping", true);
+            writer.WriteBoolean("is_local_file", value: true);
+            writer.WriteBoolean("looping", value: true);
             writer.WriteEndObject();
             writer.Flush();
         }
 
-        using JsonDocument document = JsonDocument.Parse(buffer.WrittenMemory);
+        using var document = JsonDocument.Parse(buffer.WrittenMemory);
         return document.RootElement.Clone();
     }
 
@@ -2278,7 +2289,7 @@ internal static class ObsRequestSweeps
     {
         List<string> unreadable = [];
         List<string> untested = [];
-        HashSet<string> read = new(StringComparer.Ordinal);
+        HashSet<string> read = [with(StringComparer.Ordinal)];
 
         async Task Probe(string name, Func<Task> call)
         {
@@ -2366,8 +2377,8 @@ internal static class ObsRequestSweeps
                 new(
                     inputName: mediaInput,
                     inputKind: "ffmpeg_source",
-                    inputSettings: MediaFixtureSettings(),
-                    sceneName: readScene
+                    sceneName: readScene,
+                    inputSettings: MediaFixtureSettings()
                 ),
                 cancellationToken
             )
@@ -2385,7 +2396,7 @@ internal static class ObsRequestSweeps
         if (!studioBefore.StudioModeEnabled)
         {
             await client
-                .Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
+                .Ui.SetStudioModeEnabledAsync(new(studioModeEnabled: true), cancellationToken)
                 .ConfigureAwait(false);
         }
 
@@ -2731,7 +2742,10 @@ internal static class ObsRequestSweeps
             if (!studioBefore.StudioModeEnabled)
             {
                 await client
-                    .Ui.SetStudioModeEnabledAsync(new(false), CancellationToken.None)
+                    .Ui.SetStudioModeEnabledAsync(
+                        new(studioModeEnabled: false),
+                        CancellationToken.None
+                    )
                     .ConfigureAwait(false);
             }
 
@@ -2818,7 +2832,7 @@ internal static class ObsRequestSweeps
         string renamedScene = $"{sceneName}_r";
         string inputName = $"__obsws_wsweep_in_{suffix}";
         string renamedInput = $"{inputName}_r";
-        string filterName = "__obsws_wsweep_filter";
+        const string filterName = "__obsws_wsweep_filter";
         string renamedFilter = $"{filterName}_r";
 
         GetSceneListResponseData scenesBefore = await client
@@ -2861,8 +2875,8 @@ internal static class ObsRequestSweeps
                     new(
                         inputName: mediaInput,
                         inputKind: "ffmpeg_source",
-                        inputSettings: MediaFixtureSettings(),
-                        sceneName: sceneName
+                        sceneName: sceneName,
+                        inputSettings: MediaFixtureSettings()
                     ),
                     cancellationToken
                 )
@@ -3075,6 +3089,7 @@ internal static class ObsRequestSweeps
                 // Deliberately not logged: the write below is probed either way and reports what
                 // OBS said about it.
             }
+
             await Probe("SetInputAudioTracks", () =>
                     client.Inputs.SetInputAudioTracksAsync(
                         new(
@@ -3225,7 +3240,7 @@ internal static class ObsRequestSweeps
                 .ConfigureAwait(false);
 
             // ── General ──────────────────────────────────────────────────────
-            using JsonDocument custom = JsonDocument.Parse("""{"obswsSweep":true}""");
+            using var custom = JsonDocument.Parse("""{"obswsSweep":true}""");
             await Probe("BroadcastCustomEvent", () =>
                     client.General.BroadcastCustomEventAsync(
                         new(eventData: custom.RootElement.Clone()),
@@ -3238,10 +3253,10 @@ internal static class ObsRequestSweeps
                         new(
                             keyId: "OBS_KEY_F13",
                             keyModifiers: new TriggerHotkeyByKeySequenceRequestData_KeyModifiers(
-                                shift: false,
-                                control: false,
                                 alt: false,
-                                command: false
+                                command: false,
+                                control: false,
+                                shift: false
                             )
                         ),
                         cancellationToken
@@ -3450,7 +3465,10 @@ internal static class ObsRequestSweeps
                 .Ui.GetStudioModeEnabledAsync(cancellationToken)
                 .ConfigureAwait(false);
             await Probe("SetStudioModeEnabled", () =>
-                    client.Ui.SetStudioModeEnabledAsync(new(true), cancellationToken)
+                    client.Ui.SetStudioModeEnabledAsync(
+                        new(studioModeEnabled: true),
+                        cancellationToken
+                    )
                 )
                 .ConfigureAwait(false);
             await Probe("SetCurrentPreviewScene", () =>
@@ -3474,7 +3492,10 @@ internal static class ObsRequestSweeps
             if (!studio.StudioModeEnabled)
             {
                 await client
-                    .Ui.SetStudioModeEnabledAsync(new(false), CancellationToken.None)
+                    .Ui.SetStudioModeEnabledAsync(
+                        new(studioModeEnabled: false),
+                        CancellationToken.None
+                    )
                     .ConfigureAwait(false);
             }
 
@@ -3566,6 +3587,7 @@ internal static class ObsRequestSweeps
                     )
                     .ConfigureAwait(false);
             }
+
             await Probe("RemoveScene", () =>
                     client.Scenes.RemoveSceneAsync(
                         new(sceneName: sceneName),
@@ -3845,4 +3867,4 @@ internal sealed record WorkerGainDbSettings([property: JsonPropertyName("db")] d
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault
 )]
-internal sealed partial class WorkerSettingsJsonContext : JsonSerializerContext { }
+internal sealed partial class WorkerSettingsJsonContext : JsonSerializerContext;

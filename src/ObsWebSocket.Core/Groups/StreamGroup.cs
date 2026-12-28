@@ -1,4 +1,5 @@
 using ObsWebSocket.Core.Events.Generated;
+using ObsWebSocket.Core.Groups;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Responses;
 

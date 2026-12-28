@@ -1,8 +1,6 @@
 using System.Reflection;
 using MessagePack;
-using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Responses;
-using ObsWebSocket.Core.Serialization;
 using ObsWebSocket.Core.Wire;
 using SerializerFoundation;
 
@@ -17,7 +15,7 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class FormatterCoverageTests
 {
-    private static readonly string[] s_generatedNamespaces =
+    private static readonly string[] _generatedNamespaces =
     [
         "ObsWebSocket.Core.Protocol.Requests",
         "ObsWebSocket.Core.Protocol.Responses",
@@ -30,7 +28,7 @@ public sealed class FormatterCoverageTests
     {
         List<string> missing = [];
 
-        foreach (Type generated in GeneratedTypes(s_generatedNamespaces))
+        foreach (Type generated in GeneratedTypes(_generatedNamespaces))
         {
             foreach (
                 PropertyInfo property in generated.GetProperties(
@@ -59,8 +57,8 @@ public sealed class FormatterCoverageTests
             }
         }
 
-        Assert.IsTrue(
-            missing.Count == 0,
+        Assert.IsEmpty(
+            missing,
             $"No MessagePack formatter for: {string.Join(", ", missing.Distinct())}"
         );
     }
@@ -82,10 +80,7 @@ public sealed class FormatterCoverageTests
             }
         }
 
-        Assert.IsTrue(
-            missing.Count == 0,
-            $"No MessagePack formatter for: {string.Join(", ", missing)}"
-        );
+        Assert.IsEmpty(missing, $"No MessagePack formatter for: {string.Join(", ", missing)}");
     }
 
     private static IEnumerable<Type> GeneratedTypes(string[] namespaces) =>
@@ -99,7 +94,7 @@ public sealed class FormatterCoverageTests
                 && namespaces.Contains(t.Namespace, StringComparer.Ordinal)
             );
 
-    private static readonly MethodInfo s_createFormatter = typeof(MessagePackFormatterFactory)
+    private static readonly MethodInfo _createFormatter = typeof(MessagePackFormatterFactory)
         .GetMethods()
         .Single(m =>
             m.Name == nameof(MessagePackFormatterFactory.CreateFormatter) && m.IsGenericMethod
@@ -112,7 +107,7 @@ public sealed class FormatterCoverageTests
     /// formatter that throws on use for a type no factory serves.
     /// </summary>
     internal static bool Serves(Type type) =>
-        s_createFormatter.Invoke(MessagePackWireFormat.Formatters, [type]) is not null;
+        _createFormatter.Invoke(MessagePackWireFormat.Formatters, [type]) is not null;
 
     private static string Describe(Type type) =>
         $"{type.Name}<{string.Join(", ", type.GetGenericArguments().Select(a => a.Name))}>";

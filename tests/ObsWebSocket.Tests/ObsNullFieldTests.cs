@@ -8,7 +8,7 @@ namespace ObsWebSocket.Tests;
 /// <summary>
 /// Payloads as obs-websocket writes them on the branches protocol.json does not describe: a
 /// <c>nullptr</c> it assigns, a NaN or infinite double that nlohmann::json serializes as
-/// <c>null</c>, and a response key its doc comment never tags.
+/// <see langword="null"/>, and a response key its doc comment never tags.
 /// </summary>
 [TestClass]
 public sealed class ObsNullFieldTests
@@ -18,9 +18,9 @@ public sealed class ObsNullFieldTests
         new ObsRequestResult(
             requestType,
             "id",
-            new RequestStatus(true, 100),
+            new RequestStatus(Result: true, 100),
             Wire.Payload(SerializationFormat.Json, json)
-        ).GetData<T>();
+        ).Read<T>();
 
     [TestMethod]
     public void GetStats_OutsideASession_ReadsNullCounters()

@@ -14,11 +14,11 @@ public enum ObsFontEffects
     Bold = 1,
 
     /// <summary>Italic.</summary>
-    Italic = 2,
+    Italic = 1 << 1,
 
     /// <summary>Underlined.</summary>
-    Underline = 4,
+    Underline = 1 << 2,
 
     /// <summary>Struck through.</summary>
-    Strikeout = 8,
+    Strikeout = 1 << 3,
 }

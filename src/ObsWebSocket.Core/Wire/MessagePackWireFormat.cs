@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net.WebSockets;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -31,6 +32,11 @@ internal sealed class MessagePackWireFormat : ObsWireFormat
 
     public override WebSocketMessageType MessageType => WebSocketMessageType.Binary;
 
+    [SuppressMessage(
+        "StyleCop.CSharp.ReadabilityRules",
+        "SA1129:Do not use default value type constructor",
+        Justification = "The constructor rents the buffer."
+    )]
     public override ReadOnlyMemory<byte> Write(ClientMessage message)
     {
         MessagePackWriter writer = new();

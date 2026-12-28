@@ -1,6 +1,3 @@
-#nullable enable
-
-using System.Net.WebSockets;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Protocol.Generated;
 
@@ -215,25 +212,4 @@ internal static partial class ObsWebSocketClientLog
         int code,
         string comment
     );
-
-    [LoggerMessage(
-        EventId = 115,
-        Level = LogLevel.Warning,
-        Message = "Could not reach OBS during startup. The client will keep trying."
-    )]
-    public static partial void LogObsUnreachableAtStartup(this ILogger logger, Exception exception);
-
-    [LoggerMessage(
-        EventId = 116,
-        Level = LogLevel.Information,
-        Message = "OBS connection settings changed, reconnecting to {ServerUri}."
-    )]
-    public static partial void LogConnectionSettingsChanged(this ILogger logger, Uri serverUri);
-
-    [LoggerMessage(
-        EventId = 117,
-        Level = LogLevel.Warning,
-        Message = "The changed options are not valid. The previous ones stay in use."
-    )]
-    public static partial void LogInvalidOptionsIgnored(this ILogger logger, Exception exception);
 }

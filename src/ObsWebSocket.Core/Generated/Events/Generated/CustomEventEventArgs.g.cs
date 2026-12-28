@@ -15,6 +15,6 @@ namespace ObsWebSocket.Core.Events.Generated;
 /// <para>RPC Version: 1 | Initial Version: 5.0.0</para>
 /// Generated from obs-websocket protocol definition.</remarks>
 /// <param name="payload">The strongly-typed data payload (<see cref="CustomEventPayload"/>) for this event.</param>
-public sealed partial class CustomEventEventArgs(CustomEventPayload payload) : ObsEventEventArgs<ObsWebSocket.Core.Protocol.Events.CustomEventPayload>(payload)
+public sealed partial class CustomEventEventArgs(CustomEventPayload payload) : ObsEventArgs<ObsWebSocket.Core.Protocol.Events.CustomEventPayload>(payload)
 {
 }

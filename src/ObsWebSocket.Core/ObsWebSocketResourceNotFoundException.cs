@@ -13,15 +13,22 @@ namespace ObsWebSocket.Core;
 /// </remarks>
 public sealed class ObsWebSocketResourceNotFoundException : ObsWebSocketException
 {
-    /// <summary>Initializes a new instance.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ObsWebSocketResourceNotFoundException"/> class.
+    /// </summary>
     public ObsWebSocketResourceNotFoundException() { }
 
-    /// <summary>Initializes a new instance with a message.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ObsWebSocketResourceNotFoundException"/> class with a message.
+    /// </summary>
     /// <param name="message">The message.</param>
     public ObsWebSocketResourceNotFoundException(string message)
         : base(message) { }
 
-    /// <summary>Initializes a new instance with a message and an inner exception.</summary>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ObsWebSocketResourceNotFoundException"/> class with a message and
+    /// an inner exception.
+    /// </summary>
     /// <param name="message">The message.</param>
     /// <param name="innerException">The underlying failure.</param>
     public ObsWebSocketResourceNotFoundException(string message, Exception innerException)
@@ -34,20 +41,20 @@ public sealed class ObsWebSocketResourceNotFoundException : ObsWebSocketExceptio
         IReadOnlyList<string> available,
         Exception? innerException
     )
-        : base(message, innerException!)
+        : base(message, innerException)
     {
         Kind = kind;
         RequestedName = requestedName;
         Available = available;
     }
 
-    /// <summary>What was being looked for, such as <c>scene</c> or <c>input</c>.</summary>
+    /// <summary>Gets what was looked for, such as <c>scene</c> or <c>input</c>.</summary>
     public string? Kind { get; }
 
-    /// <summary>The name that did not match.</summary>
+    /// <summary>Gets the name that did not match.</summary>
     public string? RequestedName { get; }
 
-    /// <summary>The names that did exist when the lookup ran.</summary>
+    /// <summary>Gets the names that did exist when the lookup ran.</summary>
     public IReadOnlyList<string> Available { get; } = [];
 
     /// <summary>Builds the exception, including the available names in the message.</summary>

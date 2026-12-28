@@ -1,6 +1,6 @@
-using System.Buffers;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Net.WebSockets;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core.Protocol;
@@ -14,23 +14,21 @@ namespace ObsWebSocket.Core.Connection;
 /// Whoever waits for an answer also waits for <see cref="Completion"/>, so the end of the connection reaches every
 /// caller without a list of them.
 /// </remarks>
+[SuppressMessage(
+    "Usage",
+    "CA2213:Disposable fields should be disposed",
+    Justification = "A caller may still be leaving the gate, and it holds no handle."
+)]
 internal sealed class ObsConnection : IAsyncDisposable
 {
     /// <summary>The version of the remote procedure calls this library is written for.</summary>
     private const int RpcVersion = 1;
 
-    private const int InitialBufferSize = 8 * 1024;
-    private const int LargestKeptBuffer = 1024 * 1024;
-    private static readonly TimeSpan s_closeTimeout = TimeSpan.FromSeconds(2);
-
-    private readonly WebSocket _socket;
+    private readonly ObsSocket _socket;
     private readonly ObsWireFormat _format;
-    private readonly int _maxMessageBytes;
     private readonly ConnectionServices _services;
     private readonly ILogger _logger;
     private readonly Action<EventMessage> _onEvent;
-    private readonly CancellationTokenSource _closed = new();
-    private readonly SemaphoreSlim _sendGate = new(1, 1);
     private readonly SemaphoreSlim _reidentifyGate = new(1, 1);
     private readonly ConcurrentDictionary<string, TaskCompletionSource<ServerMessage>> _pending =
         new(StringComparer.Ordinal);
@@ -42,7 +40,7 @@ internal sealed class ObsConnection : IAsyncDisposable
     private int _disposed;
 
     private ObsConnection(
-        WebSocket socket,
+        ObsSocket socket,
         ObsConnectionSettings settings,
         ConnectionServices services,
         Action<EventMessage> onEvent
@@ -50,7 +48,6 @@ internal sealed class ObsConnection : IAsyncDisposable
     {
         _socket = socket;
         _format = ObsWireFormat.Of(settings.Format);
-        _maxMessageBytes = settings.MaxIncomingMessageBytes;
         _services = services;
         _logger = services.Logger;
         _onEvent = onEvent;
@@ -60,7 +57,7 @@ internal sealed class ObsConnection : IAsyncDisposable
     /// <summary>Gets a task that ends with the connection, with the reason unless this side closed it.</summary>
     public Task<Exception?> Completion => _completion.Task;
 
-    public bool IsOpen => !Completion.IsCompleted && _socket.State == WebSocketState.Open;
+    public bool IsOpen => !Completion.IsCompleted && _socket.IsOpen;
 
     public int NegotiatedRpcVersion { get; private set; }
 
@@ -76,9 +73,9 @@ internal sealed class ObsConnection : IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
-        WebSocket socket = await OpenSocketAsync(settings, services, cancellationToken)
+        ObsSocket socket = await ObsSocket
+            .OpenAsync(settings, services, cancellationToken)
             .ConfigureAwait(false);
-        services.Logger.LogSocketOpened(socket.SubProtocol ?? "(none)");
         ObsConnection connection = new(socket, settings, services, onEvent);
         try
         {
@@ -178,28 +175,18 @@ internal sealed class ObsConnection : IAsyncDisposable
     public async Task CloseAsync(WebSocketCloseStatus status, string description)
     {
         _ = Interlocked.Exchange(ref _closing, 1);
-        using (CancellationTokenSource timeout = new(s_closeTimeout, _services.TimeProvider))
+        using (
+            CancellationTokenSource timeout = new(ObsSocket.CloseTimeout, _services.TimeProvider)
+        )
         {
             try
             {
-                await _sendGate.WaitAsync(timeout.Token).ConfigureAwait(false);
-                try
-                {
-                    if (_socket.State is WebSocketState.Open or WebSocketState.CloseReceived)
-                    {
-                        await _socket
-                            .CloseOutputAsync(status, description, timeout.Token)
-                            .ConfigureAwait(false);
-                    }
-                }
-                finally
-                {
-                    _ = _sendGate.Release();
-                }
-
+                await _socket
+                    .SayGoodbyeAsync(status, description, timeout.Token)
+                    .ConfigureAwait(false);
                 await _receiving.WaitAsync(timeout.Token).ConfigureAwait(false);
             }
-            catch (Exception exception) when (IsSocketFailure(exception))
+            catch (Exception exception) when (ObsSocket.IsFailure(exception))
             {
                 _logger.LogCloseUnanswered(exception);
             }
@@ -216,60 +203,21 @@ internal sealed class ObsConnection : IAsyncDisposable
         }
 
         _ = Interlocked.Exchange(ref _closing, 1);
-        await _closed.CancelAsync().ConfigureAwait(false);
-        _socket.Abort();
+        await _socket.AbortAsync().ConfigureAwait(false);
         await _receiving.ConfigureAwait(false);
         _socket.Dispose();
-        _closed.Dispose();
-
-        // The gates stay undisposed: a caller may still be leaving one, and neither holds a handle.
     }
 
     private static TaskCompletionSource<T> NewReply<T>() =>
         new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    private static bool IsSocketFailure(Exception exception) =>
-        exception
-            is WebSocketException
-                or OperationCanceledException
-                or ObjectDisposedException
-                or InvalidOperationException
-                or IOException;
-
-    private static async Task<WebSocket> OpenSocketAsync(
-        ObsConnectionSettings settings,
-        ConnectionServices services,
-        CancellationToken cancellationToken
-    )
-    {
-        using CancellationTokenSource timeout = new(
-            settings.HandshakeTimeout,
-            services.TimeProvider
+    private static ObsWebSocketNotConnectedException Ended(Exception? reason) =>
+        new(
+            reason is null
+                ? "The client disconnected from OBS before the answer arrived."
+                : $"The connection to OBS ended before the answer arrived: {reason.Message}",
+            reason
         );
-        using CancellationTokenSource either = CancellationTokenSource.CreateLinkedTokenSource(
-            cancellationToken,
-            timeout.Token
-        );
-        try
-        {
-            return await services
-                .Connector.ConnectAsync(
-                    settings.ServerUri,
-                    ObsWireFormat.Of(settings.Format).SubProtocol,
-                    either.Token
-                )
-                .ConfigureAwait(false);
-        }
-        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
-        {
-            throw new ConnectionAttemptFailedException(
-                timeout.IsCancellationRequested
-                    ? $"OBS at {settings.ServerUri} did not answer within {settings.HandshakeTimeout.TotalSeconds:0.#} s."
-                    : $"Could not connect to OBS at {settings.ServerUri}: {exception.Message}",
-                exception
-            );
-        }
-    }
 
     private async Task IdentifyAsync(
         ObsConnectionSettings settings,
@@ -364,7 +312,7 @@ internal sealed class ObsConnection : IAsyncDisposable
     )
     {
         using CancellationTokenSource limit = new(timeout, _services.TimeProvider);
-        using CancellationTokenSource either = CancellationTokenSource.CreateLinkedTokenSource(
+        using var either = CancellationTokenSource.CreateLinkedTokenSource(
             cancellationToken,
             limit.Token
         );
@@ -376,7 +324,7 @@ internal sealed class ObsConnection : IAsyncDisposable
         {
             cancellationToken.ThrowIfCancellationRequested();
             throw new ObsWebSocketTimeoutException(
-                $"{description} was not answered within {timeout.TotalSeconds:0.#} s.",
+                $"{description} was not answered within {timeout.InSeconds()}.",
                 exception
             );
         }
@@ -393,42 +341,18 @@ internal sealed class ObsConnection : IAsyncDisposable
             : throw Ended(await Completion.ConfigureAwait(false));
     }
 
-    private static ObsWebSocketNotConnectedException Ended(Exception? reason) =>
-        new(
-            reason is null
-                ? "The client disconnected from OBS before the answer arrived."
-                : $"The connection to OBS ended before the answer arrived: {reason.Message}",
-            reason
-        );
-
     private async Task SendAsync(ClientMessage message, CancellationToken cancellationToken)
     {
         ReadOnlyMemory<byte> bytes = Encode(message);
-        await _sendGate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
+        if (Completion.IsCompleted)
         {
-            if (Completion.IsCompleted)
-            {
-                throw Ended(await Completion.ConfigureAwait(false));
-            }
+            throw Ended(await Completion.ConfigureAwait(false));
+        }
 
-            // Cancelling a send aborts the whole WebSocket, so the token of one caller stays out of it.
-            await _socket
-                .SendAsync(bytes, _format.MessageType, endOfMessage: true, _closed.Token)
-                .ConfigureAwait(false);
-            _logger.LogMessageSent(message.OpCode);
-        }
-        catch (Exception exception) when (IsSocketFailure(exception))
-        {
-            throw new ObsWebSocketNotConnectedException(
-                $"Could not send to OBS: {exception.Message}",
-                exception
-            );
-        }
-        finally
-        {
-            _ = _sendGate.Release();
-        }
+        await _socket
+            .SendAsync(bytes, _format.MessageType, cancellationToken)
+            .ConfigureAwait(false);
+        _logger.LogMessageSent(message.OpCode);
     }
 
     private ReadOnlyMemory<byte> Encode(ClientMessage message)
@@ -449,45 +373,19 @@ internal sealed class ObsConnection : IAsyncDisposable
         }
     }
 
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Whatever ends the receiving ends the connection, and is its reason."
+    )]
     private async Task ReceiveAsync()
     {
         Exception? reason;
-        byte[] buffer = ArrayPool<byte>.Shared.Rent(InitialBufferSize);
         try
         {
             while (true)
             {
-                int length = 0;
-                ValueWebSocketReceiveResult part;
-                do
-                {
-                    if (length == buffer.Length)
-                    {
-                        buffer = Resize(buffer, length, length * 2);
-                    }
-
-                    part = await _socket
-                        .ReceiveAsync(buffer.AsMemory(length), _closed.Token)
-                        .ConfigureAwait(false);
-                    length += part.Count;
-                    if (length > _maxMessageBytes)
-                    {
-                        throw new ObsWebSocketMessageTooLargeException(_maxMessageBytes, length);
-                    }
-                } while (!part.EndOfMessage);
-
-                if (part.MessageType == WebSocketMessageType.Close)
-                {
-                    reason = await AcceptCloseAsync().ConfigureAwait(false);
-                    break;
-                }
-
-                // Payloads are read after the buffer has moved on, so each message owns its bytes.
-                Handle(buffer.AsSpan(0, length).ToArray());
-                if (buffer.Length > LargestKeptBuffer)
-                {
-                    buffer = Resize(buffer, 0, InitialBufferSize);
-                }
+                Handle(await _socket.ReceiveAsync().ConfigureAwait(false));
             }
         }
         catch (Exception exception)
@@ -495,7 +393,6 @@ internal sealed class ObsConnection : IAsyncDisposable
             reason = exception;
         }
 
-        ArrayPool<byte>.Shared.Return(buffer);
         if (Volatile.Read(ref _closing) != 0)
         {
             _logger.LogConnectionClosed();
@@ -507,14 +404,6 @@ internal sealed class ObsConnection : IAsyncDisposable
         }
 
         _ = _completion.TrySetResult(reason);
-    }
-
-    private static byte[] Resize(byte[] buffer, int length, int size)
-    {
-        byte[] resized = ArrayPool<byte>.Shared.Rent(size);
-        buffer.AsSpan(0, length).CopyTo(resized);
-        ArrayPool<byte>.Shared.Return(buffer);
-        return resized;
     }
 
     private void Handle(ReadOnlyMemory<byte> bytes)
@@ -567,36 +456,5 @@ internal sealed class ObsConnection : IAsyncDisposable
         {
             _logger.LogAnswerUnexpected(id);
         }
-    }
-
-    private async Task<Exception> AcceptCloseAsync()
-    {
-        WebSocketCloseStatus? status = _socket.CloseStatus;
-        string message =
-            $"OBS closed the connection with status {(int?)status} ({(WebSocketCloseCode?)(int?)status}): "
-            + (_socket.CloseStatusDescription is { Length: > 0 } text ? text : "no reason given");
-        if (_socket.State == WebSocketState.CloseReceived)
-        {
-            using CancellationTokenSource timeout = new(s_closeTimeout, _services.TimeProvider);
-            try
-            {
-                await _socket
-                    .CloseOutputAsync(
-                        WebSocketCloseStatus.NormalClosure,
-                        statusDescription: null,
-                        timeout.Token
-                    )
-                    .ConfigureAwait(false);
-            }
-            catch (Exception exception) when (IsSocketFailure(exception))
-            {
-                _logger.LogCloseUnanswered(exception);
-            }
-        }
-
-        // Wrong credentials stay wrong, so this one must not be retried.
-        return (int?)status == (int)WebSocketCloseCode.AuthenticationFailed
-            ? new AuthenticationFailureException(message)
-            : new ObsWebSocketException(message);
     }
 }

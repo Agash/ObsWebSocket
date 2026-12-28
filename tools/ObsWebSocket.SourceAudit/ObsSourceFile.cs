@@ -6,23 +6,23 @@ namespace ObsWebSocket.SourceAudit;
 /// <summary>The settings one source file of a plug-in reads, with their defaults and ranges.</summary>
 internal sealed partial class ObsSourceFile
 {
-    private readonly Dictionary<string, string> _constants = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _constants = [with(StringComparer.Ordinal)];
     private readonly string _code;
 
     private ObsSourceFile(string code) => _code = code;
 
     /// <summary>Gets the keys the file uses, each with the types it reads or defaults it as.</summary>
-    public Dictionary<string, HashSet<string>> Keys { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, HashSet<string>> Keys { get; } = [with(StringComparer.Ordinal)];
 
     /// <summary>Gets the defaults that could be read, by key.</summary>
-    public Dictionary<string, HashSet<string>> Defaults { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, HashSet<string>> Defaults { get; } = [with(StringComparer.Ordinal)];
 
     /// <summary>Gets the ranges the settings window offers, by key.</summary>
     public Dictionary<string, HashSet<(double Minimum, double Maximum)>> Ranges { get; } =
-        new(StringComparer.Ordinal);
+    [with(StringComparer.Ordinal)];
 
     /// <summary>Gets the kinds the file registers.</summary>
-    public HashSet<string> Kinds { get; } = new(StringComparer.Ordinal);
+    public HashSet<string> Kinds { get; } = [with(StringComparer.Ordinal)];
 
     /// <summary>Reads a file.</summary>
     /// <param name="path">Its path.</param>
@@ -133,7 +133,7 @@ internal sealed partial class ObsSourceFile
             }
         }
 
-        Dictionary<string, string> variables = new(StringComparer.Ordinal);
+        Dictionary<string, string> variables = [with(StringComparer.Ordinal)];
         foreach (Match match in VariableId().Matches(_code))
         {
             if (Text(match.Groups["id"].Value) is { } kind)

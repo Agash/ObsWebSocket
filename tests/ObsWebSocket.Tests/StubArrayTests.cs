@@ -4,7 +4,6 @@ using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Events;
 using ObsWebSocket.Core.Protocol.Responses;
-using ObsWebSocket.Core.Serialization;
 using ObsWebSocket.Core.Wire;
 using ObsWebSocket.Tests.Fakes;
 
@@ -46,10 +45,13 @@ public sealed class StubArrayTests
         ObsSceneItemTransformPatch patch = new()
         {
             PositionX = 12.5,
-            ExtensionData = new() { ["custom"] = JsonElement.Parse("true") },
+            ExtensionData = new Dictionary<string, JsonElement>
+            {
+                ["custom"] = JsonElement.Parse("true"),
+            },
         };
 
-        JsonElement written = JsonElement.Parse(
+        var written = JsonElement.Parse(
             MessagePackSerializer.ConvertToJson(
                 MessagePackSerializer.Serialize(patch, MessagePackWireFormat.Options)
             )
@@ -98,7 +100,7 @@ public sealed class StubArrayTests
                 MessagePackWireFormat.Options
             );
 
-        Assert.AreEqual(1, read.Canvases.Count);
+        Assert.HasCount(1, read.Canvases);
         Assert.AreEqual("Main", read.Canvases[0].CanvasName);
         Assert.IsTrue(read.Canvases[0].CanvasFlags.Main);
         Assert.IsFalse(read.Canvases[0].CanvasFlags.Ephemeral);
@@ -171,9 +173,9 @@ public sealed class StubArrayTests
         InputVolumeMetersPayload? read = Read<InputVolumeMetersPayload>(payload);
 
         Assert.IsNotNull(read);
-        Assert.AreEqual(1, read.Inputs.Count);
+        Assert.HasCount(1, read.Inputs);
         Assert.AreEqual("Mic/Aux", read.Inputs[0].InputName);
-        Assert.AreEqual(2, read.Inputs[0].InputLevelsMul.Count);
+        Assert.HasCount(2, read.Inputs[0].InputLevelsMul);
         Assert.AreEqual(0.75, read.Inputs[0].InputLevelsMul[0][2]);
     }
 
@@ -231,7 +233,7 @@ public sealed class StubArrayTests
         SceneItemListReindexedPayload? read = Read<SceneItemListReindexedPayload>(payload);
 
         Assert.IsNotNull(read);
-        Assert.AreEqual(2, read.SceneItems.Count);
+        Assert.HasCount(2, read.SceneItems);
         Assert.AreEqual(4, read.SceneItems[1].SceneItemId);
         Assert.AreEqual(1, read.SceneItems[1].SceneItemIndex);
     }
@@ -280,7 +282,7 @@ public sealed class StubArrayTests
         ObsWebSocketSerializationException ex =
             Assert.ThrowsExactly<ObsWebSocketSerializationException>(() => Read<ObsInput>(item));
 
-        StringAssert.Contains(ex.InnerException!.Message, "inputKind");
+        Assert.Contains("inputKind", ex.InnerException!.Message);
     }
 
     /// <summary>
@@ -315,7 +317,7 @@ public sealed class StubArrayTests
         GetOutputListResponseData? read = Read<GetOutputListResponseData>(payload);
 
         Assert.IsNotNull(read);
-        Assert.AreEqual(1, read.Outputs.Count);
+        Assert.HasCount(1, read.Outputs);
         Assert.AreEqual(2586032160L, read.Outputs[0].OutputHeight);
     }
 
@@ -409,7 +411,7 @@ public sealed class StubArrayTests
         GetSceneListResponseData? read = Read<GetSceneListResponseData>(payload);
 
         Assert.IsNotNull(read);
-        Assert.AreEqual(1, read.Scenes.Count);
+        Assert.HasCount(1, read.Scenes);
         Assert.IsNull(read.Scenes[0].SceneIndex);
     }
 
@@ -456,7 +458,7 @@ public sealed class StubArrayTests
     [TestMethod]
     public void JsonElementList_MsgPack_HasFormatter()
     {
-        using JsonDocument doc = JsonDocument.Parse("""{"a":1}""");
+        using var doc = JsonDocument.Parse("""{"a":1}""");
         List<JsonElement> original = [doc.RootElement.Clone()];
 
         byte[] packed = MessagePackSerializer.Serialize(original, MessagePackWireFormat.Options);
@@ -465,7 +467,7 @@ public sealed class StubArrayTests
             MessagePackWireFormat.Options
         );
 
-        Assert.AreEqual(1, read.Count);
+        Assert.HasCount(1, read);
         Assert.AreEqual(1, read[0].GetProperty("a").GetInt32());
     }
 

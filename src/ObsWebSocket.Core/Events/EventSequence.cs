@@ -6,7 +6,7 @@ namespace ObsWebSocket.Core.Events;
 
 /// <summary>Turns an event of the client into a sequence for <c>await foreach</c>.</summary>
 /// <remarks>Several streams may run over the same event at once, next to its handlers.</remarks>
-public static class EventStream
+internal static class EventSequence
 {
     /// <summary>
     /// Default number of events buffered per stream before the oldest is dropped.
@@ -31,7 +31,7 @@ public static class EventStream
     /// The subscription is attached before the first item is awaited, so a caller can start
     /// enumerating and then trigger the action that produces the event without racing it.
     /// </remarks>
-    internal static IAsyncEnumerable<TEventArgs> Create<TEventArgs>(
+    public static IAsyncEnumerable<TEventArgs> ReadAsync<TEventArgs>(
         string eventType,
         Action<EventHandler<TEventArgs>> subscribe,
         Action<EventHandler<TEventArgs>> unsubscribe,
@@ -44,10 +44,17 @@ public static class EventStream
         // Checked here because the iterator would only throw once the caller enumerates.
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
 
-        return Iterate(eventType, subscribe, unsubscribe, capacity, metrics, cancellationToken);
+        return IterateAsync(
+            eventType,
+            subscribe,
+            unsubscribe,
+            capacity,
+            metrics,
+            cancellationToken
+        );
     }
 
-    private static async IAsyncEnumerable<TEventArgs> Iterate<TEventArgs>(
+    private static async IAsyncEnumerable<TEventArgs> IterateAsync<TEventArgs>(
         string eventType,
         Action<EventHandler<TEventArgs>> subscribe,
         Action<EventHandler<TEventArgs>> unsubscribe,
@@ -58,7 +65,7 @@ public static class EventStream
         where TEventArgs : ObsEventArgs
     {
         TagList tags = new() { { "obsws.event_type", eventType } };
-        Channel<TEventArgs> channel = Channel.CreateBounded<TEventArgs>(
+        var channel = Channel.CreateBounded<TEventArgs>(
             new BoundedChannelOptions(capacity)
             {
                 FullMode = BoundedChannelFullMode.DropOldest,

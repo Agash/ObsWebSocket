@@ -29,32 +29,43 @@ public sealed class GroupHelperTests
     #region Scenes
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SceneExistsAsync_Name_AnswersFromSceneList()
     {
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(ServerWithScenes());
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            ServerWithScenes(),
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        Assert.IsTrue(await fake.Client.Scenes.SceneExistsAsync("Standby"));
-        Assert.IsFalse(await fake.Client.Scenes.SceneExistsAsync("Absent"));
+        Assert.IsTrue(
+            await fake.Client.Scenes.SceneExistsAsync("Standby", TestContext.CancellationToken)
+        );
+        Assert.IsFalse(
+            await fake.Client.Scenes.SceneExistsAsync("Absent", TestContext.CancellationToken)
+        );
         _ = await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-            fake.Client.Scenes.SceneExistsAsync("")
+            fake.Client.Scenes.SceneExistsAsync("", TestContext.CancellationToken)
         );
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SwitchProgramSceneAsync_WithTransition_SetsTransitionFirst()
     {
         FakeObsServer server = ServerWithScenes();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         await fake.Client.Scenes.SwitchProgramSceneAsync(
             "Standby",
             "Fade",
-            TimeSpan.FromMilliseconds(300)
+            TimeSpan.FromMilliseconds(300),
+            TestContext.CancellationToken
         );
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new[]
             {
                 "SetCurrentSceneTransition",
@@ -66,19 +77,22 @@ public sealed class GroupHelperTests
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SwitchPreviewSceneAsync_Scene_SendsPreviewRequest()
     {
         FakeObsServer server = ServerWithScenes();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        await fake.Client.Scenes.SwitchPreviewSceneAsync("Standby");
+        await fake.Client.Scenes.SwitchPreviewSceneAsync("Standby", TestContext.CancellationToken);
 
         CollectionAssert.Contains(server.Requests.ToList(), "SetCurrentPreviewScene");
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SwitchProgramSceneAndWaitAsync_Confirmed_Returns()
     {
         FakeObsServer server = ServerWithScenes();
@@ -91,13 +105,19 @@ public sealed class GroupHelperTests
             return FakeObsServer.RequestOutcome.Success();
         });
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        await fake.Client.Scenes.SwitchProgramSceneAndWaitAsync("Standby");
+        await fake.Client.Scenes.SwitchProgramSceneAndWaitAsync(
+            "Standby",
+            cancellationToken: TestContext.CancellationToken
+        );
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SwitchPreviewSceneAndWaitAsync_Confirmed_Returns()
     {
         FakeObsServer server = ServerWithScenes();
@@ -110,35 +130,51 @@ public sealed class GroupHelperTests
             return FakeObsServer.RequestOutcome.Success();
         });
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        await fake.Client.Scenes.SwitchPreviewSceneAndWaitAsync("Standby");
+        await fake.Client.Scenes.SwitchPreviewSceneAndWaitAsync(
+            "Standby",
+            cancellationToken: TestContext.CancellationToken
+        );
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SwitchProgramSceneAndWaitAsync_AlreadyActive_SendsNothing()
     {
         FakeObsServer server = ServerWithScenes();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         // OBS raises no event for a switch that changes nothing, so the wait would hang.
-        await fake.Client.Scenes.SwitchProgramSceneAndWaitAsync("Live");
+        await fake.Client.Scenes.SwitchProgramSceneAndWaitAsync(
+            "Live",
+            cancellationToken: TestContext.CancellationToken
+        );
 
         Assert.DoesNotContain("SetCurrentProgramScene", server.Requests.ToList());
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SwitchProgramSceneAndWaitAsync_NoConfirmation_ThrowsTimeout()
     {
         FakeObsServer server = ServerWithScenes();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketTimeoutException>(() =>
             fake.Client.Scenes.SwitchProgramSceneAndWaitAsync(
                 "Standby",
-                timeout: TimeSpan.FromMilliseconds(200)
+                timeout: TimeSpan.FromMilliseconds(200),
+                cancellationToken: TestContext.CancellationToken
             )
         );
     }
@@ -148,19 +184,24 @@ public sealed class GroupHelperTests
     #region Outputs, record and stream
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task IsVirtualCamActiveAsync_Active_ReturnsTrue()
     {
         FakeObsServer server = new();
         _ = server.Returns("GetVirtualCamStatus", """{"outputActive":true}""");
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        Assert.IsTrue(await fake.Client.Outputs.IsVirtualCamActiveAsync());
+        Assert.IsTrue(
+            await fake.Client.Outputs.IsVirtualCamActiveAsync(TestContext.CancellationToken)
+        );
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task OutputSettingsAsync_TypedHelpers_RoundTrip()
     {
         FakeObsServer server = new();
@@ -175,17 +216,25 @@ public sealed class GroupHelperTests
             return FakeObsServer.RequestOutcome.Success();
         });
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         FileOutputSettings read =
-            await fake.Client.Outputs.GetOutputSettingsAsync<FileOutputSettings>("adv_file_output");
+            await fake.Client.Outputs.GetOutputSettingsAsync<FileOutputSettings>(
+                "adv_file_output",
+                TestContext.CancellationToken
+            );
         Assert.AreEqual("C:/clips", read.Path);
 
         await fake.Client.Outputs.SetOutputSettingsAsync(
             "adv_file_output",
-            new FileOutputSettings { Path = "D:/clips" }
+            new FileOutputSettings { Path = "D:/clips" },
+            TestContext.CancellationToken
         );
-        Assert.AreEqual("D:/clips", sent?.GetProperty("path").GetString());
+        Assert.IsNotNull(sent);
+        Assert.AreEqual("D:/clips", sent.Value.GetProperty("path").GetString());
     }
 
     #endregion
@@ -193,7 +242,7 @@ public sealed class GroupHelperTests
     #region Inputs and filters
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SetInputTextAsync_Text_SendsTextSettings()
     {
         FakeObsServer server = new();
@@ -204,15 +253,22 @@ public sealed class GroupHelperTests
             return FakeObsServer.RequestOutcome.Success();
         });
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        await fake.Client.Inputs.SetInputTextAsync("Caption", "on air");
-
-        Assert.AreEqual("on air", sent?.GetProperty("text").GetString());
+        await fake.Client.Inputs.SetInputTextAsync(
+            "Caption",
+            "on air",
+            TestContext.CancellationToken
+        );
+        Assert.IsNotNull(sent);
+        Assert.AreEqual("on air", sent.Value.GetProperty("text").GetString());
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SetInputMutesAsync_Several_ReturnsOneResultEach()
     {
         FakeObsServer server = new();
@@ -223,13 +279,15 @@ public sealed class GroupHelperTests
                 : FakeObsServer.RequestOutcome.Success()
         );
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        BatchResults results = await fake.Client.Inputs.SetInputMutesAsync([
-            ("Mic", true),
-            ("Desktop", false),
-            ("Music", true),
-        ]);
+        BatchResults results = await fake.Client.Inputs.SetInputMutesAsync(
+            [("Mic", true), ("Desktop", false), ("Music", true)],
+            TestContext.CancellationToken
+        );
 
         Assert.HasCount(3, results);
         Assert.IsTrue(results[0].Status.Result);
@@ -238,20 +296,26 @@ public sealed class GroupHelperTests
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SetInputMutesAsync_Empty_SendsNothing()
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        BatchResults results = await fake.Client.Inputs.SetInputMutesAsync([]);
+        BatchResults results = await fake.Client.Inputs.SetInputMutesAsync(
+            [],
+            TestContext.CancellationToken
+        );
 
         Assert.IsEmpty(results);
         Assert.IsEmpty(server.Requests);
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task InputSettingsAsync_TypedHelpers_RoundTrip()
     {
         FakeObsServer server = new();
@@ -274,32 +338,43 @@ public sealed class GroupHelperTests
             """{"inputUuid":"00000000-0000-0000-0000-0000000000ff","sceneItemId":3}"""
         );
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         BrowserSourceSettings read =
-            await fake.Client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>("Web");
+            await fake.Client.Inputs.GetInputSettingsAsync<BrowserSourceSettings>(
+                "Web",
+                TestContext.CancellationToken
+            );
         Assert.AreEqual("https://example.com", read.Url);
 
         BrowserSourceSettings defaults =
-            await fake.Client.Inputs.GetInputDefaultSettingsAsync<BrowserSourceSettings>();
+            await fake.Client.Inputs.GetInputDefaultSettingsAsync<BrowserSourceSettings>(
+                cancellationToken: TestContext.CancellationToken
+            );
         Assert.AreEqual("https://obsproject.com", defaults.Url);
 
         await fake.Client.Inputs.SetInputSettingsAsync(
             "Web",
-            new BrowserSourceSettings { Url = "https://example.net" }
+            new BrowserSourceSettings { Url = "https://example.net" },
+            cancellationToken: TestContext.CancellationToken
         );
-        Assert.AreEqual("https://example.net", sent?.GetProperty("url").GetString());
+        Assert.IsNotNull(sent);
+        Assert.AreEqual("https://example.net", sent.Value.GetProperty("url").GetString());
 
         CreateInputResponseData created = await fake.Client.Inputs.CreateInputAsync(
             "Live",
             "Web 2",
-            new BrowserSourceSettings { Url = "https://example.org" }
+            new BrowserSourceSettings { Url = "https://example.org" },
+            cancellationToken: TestContext.CancellationToken
         );
         Assert.AreEqual(3, created.SceneItemId);
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task FilterSettingsAsync_TypedHelpers_RoundTrip()
     {
         FakeObsServer server = new();
@@ -324,32 +399,42 @@ public sealed class GroupHelperTests
             return FakeObsServer.RequestOutcome.Success();
         });
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         ColorCorrectionFilterSettings read =
             await fake.Client.Filters.GetSourceFilterSettingsAsync<ColorCorrectionFilterSettings>(
                 "Cam",
-                "Grade"
+                "Grade",
+                TestContext.CancellationToken
             );
         Assert.AreEqual(0.5, read.Opacity);
 
         ColorCorrectionFilterSettings defaults =
-            await fake.Client.Filters.GetSourceFilterDefaultSettingsAsync<ColorCorrectionFilterSettings>();
+            await fake.Client.Filters.GetSourceFilterDefaultSettingsAsync<ColorCorrectionFilterSettings>(
+                cancellationToken: TestContext.CancellationToken
+            );
         Assert.AreEqual(1.0, defaults.Opacity);
 
         await fake.Client.Filters.SetSourceFilterSettingsAsync(
             "Cam",
             "Grade",
-            new ColorCorrectionFilterSettings { Opacity = 0.25 }
+            new ColorCorrectionFilterSettings { Opacity = 0.25 },
+            cancellationToken: TestContext.CancellationToken
         );
-        Assert.AreEqual(0.25, sentSettings?.GetProperty("opacity").GetDouble());
+        Assert.IsNotNull(sentSettings);
+        Assert.AreEqual(0.25, sentSettings.Value.GetProperty("opacity").GetDouble());
 
         await fake.Client.Filters.CreateSourceFilterAsync(
             "Cam",
             "Grade 2",
-            new ColorCorrectionFilterSettings { Opacity = 0.75 }
+            new ColorCorrectionFilterSettings { Opacity = 0.75 },
+            TestContext.CancellationToken
         );
-        Assert.AreEqual(0.75, createdSettings?.GetProperty("opacity").GetDouble());
+        Assert.IsNotNull(createdSettings);
+        Assert.AreEqual(0.75, createdSettings.Value.GetProperty("opacity").GetDouble());
     }
 
     #endregion
@@ -357,7 +442,7 @@ public sealed class GroupHelperTests
     #region Config, transitions, general and sources
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task EnsureActiveAsync_AlreadyActive_SwitchesOnlyWhenNeeded()
     {
         FakeObsServer server = new();
@@ -370,21 +455,44 @@ public sealed class GroupHelperTests
             """{"currentProfileName":"Stream","profiles":["Stream","Local"]}"""
         );
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        Assert.IsTrue(await fake.Client.Config.EnsureSceneCollectionActiveAsync("Show"));
-        Assert.IsTrue(await fake.Client.Config.EnsureProfileActiveAsync("Stream"));
+        Assert.IsTrue(
+            await fake.Client.Config.EnsureSceneCollectionActiveAsync(
+                "Show",
+                TestContext.CancellationToken
+            )
+        );
+        Assert.IsTrue(
+            await fake.Client.Config.EnsureProfileActiveAsync(
+                "Stream",
+                TestContext.CancellationToken
+            )
+        );
         Assert.DoesNotContain("SetCurrentSceneCollection", server.Requests.ToList());
         Assert.DoesNotContain("SetCurrentProfile", server.Requests.ToList());
 
-        Assert.IsTrue(await fake.Client.Config.EnsureSceneCollectionActiveAsync("Other"));
-        Assert.IsTrue(await fake.Client.Config.EnsureProfileActiveAsync("Local"));
+        Assert.IsTrue(
+            await fake.Client.Config.EnsureSceneCollectionActiveAsync(
+                "Other",
+                TestContext.CancellationToken
+            )
+        );
+        Assert.IsTrue(
+            await fake.Client.Config.EnsureProfileActiveAsync(
+                "Local",
+                TestContext.CancellationToken
+            )
+        );
         CollectionAssert.Contains(server.Requests.ToList(), "SetCurrentSceneCollection");
         CollectionAssert.Contains(server.Requests.ToList(), "SetCurrentProfile");
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task EnsureActiveAsync_UnknownName_ReturnsFalse()
     {
         FakeObsServer server = new();
@@ -397,16 +505,29 @@ public sealed class GroupHelperTests
             """{"currentProfileName":"Stream","profiles":["Stream"]}"""
         );
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        Assert.IsFalse(await fake.Client.Config.EnsureSceneCollectionActiveAsync("Absent"));
-        Assert.IsFalse(await fake.Client.Config.EnsureProfileActiveAsync("Absent"));
+        Assert.IsFalse(
+            await fake.Client.Config.EnsureSceneCollectionActiveAsync(
+                "Absent",
+                TestContext.CancellationToken
+            )
+        );
+        Assert.IsFalse(
+            await fake.Client.Config.EnsureProfileActiveAsync(
+                "Absent",
+                TestContext.CancellationToken
+            )
+        );
         Assert.DoesNotContain("SetCurrentSceneCollection", server.Requests.ToList());
         Assert.DoesNotContain("SetCurrentProfile", server.Requests.ToList());
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task StreamServiceSettingsAsync_TypedHelpers_RoundTrip()
     {
         FakeObsServer server = new();
@@ -421,20 +542,27 @@ public sealed class GroupHelperTests
             return FakeObsServer.RequestOutcome.Success();
         });
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         RtmpCommonStreamServiceSettings read =
-            await fake.Client.Config.GetStreamServiceSettingsAsync<RtmpCommonStreamServiceSettings>();
+            await fake.Client.Config.GetStreamServiceSettingsAsync<RtmpCommonStreamServiceSettings>(
+                TestContext.CancellationToken
+            );
         Assert.AreEqual("live_1", read.Key);
 
         await fake.Client.Config.SetStreamServiceSettingsAsync(
-            new RtmpCommonStreamServiceSettings { Server = "auto", Key = "live_2" }
+            new RtmpCommonStreamServiceSettings { Server = "auto", Key = "live_2" },
+            TestContext.CancellationToken
         );
-        Assert.AreEqual("live_2", sent?.GetProperty("key").GetString());
+        Assert.IsNotNull(sent);
+        Assert.AreEqual("live_2", sent.Value.GetProperty("key").GetString());
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task TransitionSettingsAsync_TypedHelpers_RoundTrip()
     {
         FakeObsServer server = new();
@@ -449,20 +577,28 @@ public sealed class GroupHelperTests
             return FakeObsServer.RequestOutcome.Success();
         });
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         SwipeTransitionSettings? read =
-            await fake.Client.Transitions.GetCurrentSceneTransitionSettingsAsync<SwipeTransitionSettings>();
-        Assert.AreEqual(TransitionDirection.Left, read?.Direction);
+            await fake.Client.Transitions.GetCurrentSceneTransitionSettingsAsync<SwipeTransitionSettings>(
+                TestContext.CancellationToken
+            );
+        Assert.IsNotNull(read);
+        Assert.AreEqual(TransitionDirection.Left, read.Direction);
 
         await fake.Client.Transitions.SetCurrentSceneTransitionSettingsAsync(
-            new SwipeTransitionSettings { Direction = TransitionDirection.Right }
+            new SwipeTransitionSettings { Direction = TransitionDirection.Right },
+            cancellationToken: TestContext.CancellationToken
         );
-        Assert.AreEqual("right", sent?.GetProperty("direction").GetString());
+        Assert.IsNotNull(sent);
+        Assert.AreEqual("right", sent.Value.GetProperty("direction").GetString());
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task TriggerHotkeyAsync_Name_SendsCanonicalName()
     {
         FakeObsServer server = new();
@@ -473,18 +609,24 @@ public sealed class GroupHelperTests
             return FakeObsServer.RequestOutcome.Success();
         });
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        await fake.Client.General.TriggerHotkeyAsync("OBSBasic.StartStreaming");
+        await fake.Client.General.TriggerHotkeyAsync(
+            "OBSBasic.StartStreaming",
+            TestContext.CancellationToken
+        );
 
         Assert.AreEqual("OBSBasic.StartStreaming", name);
         _ = await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-            fake.Client.General.TriggerHotkeyAsync("")
+            fake.Client.General.TriggerHotkeyAsync("", TestContext.CancellationToken)
         );
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SourceExistsAsync_Name_ChecksInputsScenesAndGroups()
     {
         FakeObsServer server = ServerWithScenes();
@@ -494,16 +636,30 @@ public sealed class GroupHelperTests
         );
         _ = server.Returns("GetGroupList", """{"groups":["Band"]}""");
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        Assert.IsTrue(await fake.Client.Sources.SourceExistsAsync("Mic"), "an input counts");
-        Assert.IsTrue(await fake.Client.Sources.SourceExistsAsync("Live"), "a scene counts too");
-        Assert.IsTrue(await fake.Client.Sources.SourceExistsAsync("Band"), "and so does a group");
-        Assert.IsFalse(await fake.Client.Sources.SourceExistsAsync("Absent"));
+        Assert.IsTrue(
+            await fake.Client.Sources.SourceExistsAsync("Mic", TestContext.CancellationToken),
+            "an input counts"
+        );
+        Assert.IsTrue(
+            await fake.Client.Sources.SourceExistsAsync("Live", TestContext.CancellationToken),
+            "a scene counts too"
+        );
+        Assert.IsTrue(
+            await fake.Client.Sources.SourceExistsAsync("Band", TestContext.CancellationToken),
+            "and so does a group"
+        );
+        Assert.IsFalse(
+            await fake.Client.Sources.SourceExistsAsync("Absent", TestContext.CancellationToken)
+        );
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task GetSourceScreenshotBytesAsync_DataUri_ReturnsDecodedBytes()
     {
         byte[] image = [1, 2, 3, 4];
@@ -511,30 +667,42 @@ public sealed class GroupHelperTests
         FakeObsServer server = new();
         _ = server.Returns("GetSourceScreenshot", $$"""{"imageData":"{{encoded}}"}""");
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             image,
-            await fake.Client.Sources.GetSourceScreenshotBytesAsync("Cam")
+            await fake.Client.Sources.GetSourceScreenshotBytesAsync(
+                "Cam",
+                cancellationToken: TestContext.CancellationToken
+            )
         );
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task GetSourceScreenshotBytesAsync_UnknownSource_Throws()
     {
         FakeObsServer server = new();
         _ = server.Fails("GetSourceScreenshot", (int)RequestStatusCode.ResourceNotFound);
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketRequestException>(() =>
-            fake.Client.Sources.GetSourceScreenshotBytesAsync("Absent")
+            fake.Client.Sources.GetSourceScreenshotBytesAsync(
+                "Absent",
+                cancellationToken: TestContext.CancellationToken
+            )
         );
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SaveSourceScreenshotToFileAsync_Path_SendsPath()
     {
         string path = Path.Combine(Path.GetTempPath(), $"obsws-{Guid.NewGuid():N}.png");
@@ -546,9 +714,16 @@ public sealed class GroupHelperTests
             return FakeObsServer.RequestOutcome.Success();
         });
 
-        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(server);
+        await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
+            server,
+            cancellationToken: TestContext.CancellationToken
+        );
 
-        await fake.Client.Sources.SaveSourceScreenshotToFileAsync("Cam", path);
+        await fake.Client.Sources.SaveSourceScreenshotToFileAsync(
+            "Cam",
+            path,
+            cancellationToken: TestContext.CancellationToken
+        );
 
         Assert.AreEqual(path, requestedPath);
     }
@@ -558,29 +733,57 @@ public sealed class GroupHelperTests
     #region Not connected
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Helpers_NotConnected_Throw()
     {
-        await using FakeObsClient fake = FakeObsClient.Build(new FakeObsServer());
+        await using var fake = FakeObsClient.Build(new FakeObsServer());
         ObsWebSocketClient client = fake.Client;
 
-        await AssertRefusedAsync(() => client.Scenes.SceneExistsAsync("Live"));
-        await AssertRefusedAsync(() => client.Scenes.SwitchProgramSceneAsync("Live"));
-        await AssertRefusedAsync(() => client.Sources.SourceExistsAsync("Cam"));
-        await AssertRefusedAsync(() => client.Inputs.SetInputTextAsync("Caption", "x"));
-        await AssertRefusedAsync(() => client.Inputs.SetInputMutesAsync([("Mic", true)]));
         await AssertRefusedAsync(() =>
-            client.General.TriggerHotkeyAsync("OBSBasic.StartStreaming")
+            client.Scenes.SceneExistsAsync("Live", TestContext.CancellationToken)
         );
-        await AssertRefusedAsync(() => client.Record.IsRecordActiveAsync());
-        await AssertRefusedAsync(() => client.Stream.IsStreamActiveAsync());
-        await AssertRefusedAsync(() => client.Outputs.IsVirtualCamActiveAsync());
-        await AssertRefusedAsync(() => client.Config.EnsureProfileActiveAsync("Stream"));
-        await AssertRefusedAsync(() => client.Config.EnsureSceneCollectionActiveAsync("Show"));
+        await AssertRefusedAsync(() =>
+            client.Scenes.SwitchProgramSceneAsync(
+                "Live",
+                cancellationToken: TestContext.CancellationToken
+            )
+        );
+        await AssertRefusedAsync(() =>
+            client.Sources.SourceExistsAsync("Cam", TestContext.CancellationToken)
+        );
+        await AssertRefusedAsync(() =>
+            client.Inputs.SetInputTextAsync("Caption", "x", TestContext.CancellationToken)
+        );
+        await AssertRefusedAsync(() =>
+            client.Inputs.SetInputMutesAsync([("Mic", true)], TestContext.CancellationToken)
+        );
+        await AssertRefusedAsync(() =>
+            client.General.TriggerHotkeyAsync(
+                "OBSBasic.StartStreaming",
+                TestContext.CancellationToken
+            )
+        );
+        await AssertRefusedAsync(() =>
+            client.Record.IsRecordActiveAsync(TestContext.CancellationToken)
+        );
+        await AssertRefusedAsync(() =>
+            client.Stream.IsStreamActiveAsync(TestContext.CancellationToken)
+        );
+        await AssertRefusedAsync(() =>
+            client.Outputs.IsVirtualCamActiveAsync(TestContext.CancellationToken)
+        );
+        await AssertRefusedAsync(() =>
+            client.Config.EnsureProfileActiveAsync("Stream", TestContext.CancellationToken)
+        );
+        await AssertRefusedAsync(() =>
+            client.Config.EnsureSceneCollectionActiveAsync("Show", TestContext.CancellationToken)
+        );
     }
 
     private static async Task AssertRefusedAsync(Func<Task> call) =>
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketNotConnectedException>(call);
+
+    public TestContext TestContext { get; set; }
 
     #endregion
 }

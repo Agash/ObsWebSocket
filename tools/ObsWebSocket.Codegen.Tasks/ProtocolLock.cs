@@ -16,9 +16,7 @@ internal sealed record ProtocolLock(string Repository, string Path, string Commi
     /// <summary>The lock file's name, alongside <c>protocol.json</c>.</summary>
     public const string FileName = "protocol.lock.json";
 
-    /// <summary>
-    /// Builds the immutable raw URL for the pinned revision.
-    /// </summary>
+    /// <summary>Gets the raw URL for the pinned revision.</summary>
     /// <remarks>
     /// Addressed by commit rather than by branch, so a refresh fetches a revision that cannot
     /// change afterwards.
@@ -43,7 +41,7 @@ internal sealed record ProtocolLock(string Repository, string Path, string Commi
             );
         }
 
-        using JsonDocument document = JsonDocument.Parse(File.ReadAllBytes(lockPath));
+        using var document = JsonDocument.Parse(File.ReadAllBytes(lockPath));
         JsonElement root = document.RootElement;
 
         return new ProtocolLock(
@@ -61,7 +59,7 @@ internal sealed record ProtocolLock(string Repository, string Path, string Commi
     public void Write(string protocolPath, string commit, string sha256)
     {
         string lockPath = LockPathFor(protocolPath);
-        using JsonDocument existing = JsonDocument.Parse(File.ReadAllBytes(lockPath));
+        using var existing = JsonDocument.Parse(File.ReadAllBytes(lockPath));
 
         using MemoryStream buffer = new();
         // Relaxed escaping keeps the refresh command in $comment readable, and the file is
@@ -100,7 +98,7 @@ internal sealed record ProtocolLock(string Repository, string Path, string Commi
         File.WriteAllText(
             lockPath,
             Encoding.UTF8.GetString(buffer.ToArray()).Replace("\r\n", "\n") + "\n",
-            new UTF8Encoding(false)
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
         );
     }
 

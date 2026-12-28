@@ -7,32 +7,32 @@ namespace ObsWebSocket.Core.Protocol.Common;
 [MessagePackObject(AllowPrivate = true, OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 public sealed partial class ObsMonitor : ObsObject
 {
-    /// <summary>Monitor name.</summary>
+    /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("monitorName")]
     [Key("monitorName")]
     public required string MonitorName { get; init; }
 
-    /// <summary>Monitor index.</summary>
+    /// <summary>Gets or initializes the number OBS knows the monitor by.</summary>
     [JsonPropertyName("monitorIndex")]
     [Key("monitorIndex")]
     public required int MonitorIndex { get; init; }
 
-    /// <summary>Monitor width.</summary>
+    /// <summary>Gets or initializes the width in pixels.</summary>
     [JsonPropertyName("monitorWidth")]
     [Key("monitorWidth")]
     public required int MonitorWidth { get; init; }
 
-    /// <summary>Monitor height.</summary>
+    /// <summary>Gets or initializes the height in pixels.</summary>
     [JsonPropertyName("monitorHeight")]
     [Key("monitorHeight")]
     public required int MonitorHeight { get; init; }
 
-    /// <summary>Monitor position X.</summary>
+    /// <summary>Gets or initializes the left edge on the desktop, in pixels.</summary>
     [JsonPropertyName("monitorPositionX")]
     [Key("monitorPositionX")]
     public required int MonitorPositionX { get; init; }
 
-    /// <summary>Monitor position Y.</summary>
+    /// <summary>Gets or initializes the upper edge on the desktop, in pixels.</summary>
     [JsonPropertyName("monitorPositionY")]
     [Key("monitorPositionY")]
     public required int MonitorPositionY { get; init; }

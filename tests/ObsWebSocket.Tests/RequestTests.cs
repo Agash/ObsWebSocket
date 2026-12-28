@@ -5,12 +5,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using ObsWebSocket.Core;
+using ObsWebSocket.Core.Connection;
 using ObsWebSocket.Core.Events.Generated;
 using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
+using ObsWebSocket.DependencyInjection;
 using ObsWebSocket.Tests.Fakes;
-using Polly.Registry;
+using Polly;
 
 namespace ObsWebSocket.Tests;
 
@@ -46,7 +48,7 @@ public sealed partial class RequestTests(TestContext testContext)
     [TestMethod]
     [DataRow(SerializationFormat.Json)]
     [DataRow(SerializationFormat.MsgPack)]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_ProtocolTypes_SentAndRead(SerializationFormat format)
     {
         FakeObsServer server = new FakeObsServer()
@@ -76,7 +78,7 @@ public sealed partial class RequestTests(TestContext testContext)
     [TestMethod]
     [DataRow(SerializationFormat.Json)]
     [DataRow(SerializationFormat.MsgPack)]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_OwnTypesAndJson_SentAndRead(SerializationFormat format)
     {
         FakeObsServer server = new();
@@ -100,7 +102,7 @@ public sealed partial class RequestTests(TestContext testContext)
 
         Point read = typed.Read(RequestTestJson.Default.Point)!;
         Assert.AreEqual(point.Name, read.Name);
-        CollectionAssert.AreEqual(point.Values, read.Values);
+        Assert.AreSequenceEqual(point.Values, read.Values);
         Assert.AreEqual(
             """{"number":3,"name":null,"nested":{"deep":[true,{}]}}""",
             json.ToString()
@@ -108,7 +110,7 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_NoDataInTheAnswer_EmptyOrAnError()
     {
         FakeObsServer server = new();
@@ -128,7 +130,7 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_ObsRefuses_ThrowsWithTheStatus()
     {
         FakeObsServer server = new FakeObsServer().Fails("GetSceneItemId", 600);
@@ -147,13 +149,13 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_NoAnswer_TimesOutAndTheConnectionGoesOn()
     {
         FakeTimeProvider time = new();
         FakeObsServer server = new();
         _ = server.OnRequest("GetStats", _ => FakeObsServer.RequestOutcome.NoReply);
-        await using FakeObsClient fake = FakeObsClient.Build(server, timeProvider: time);
+        await using var fake = FakeObsClient.Build(server, timeProvider: time);
         await fake.Client.ConnectAsync(Cancellation);
 
         Task call = fake.Client.CallAsync(
@@ -173,7 +175,7 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_Cancelled_ThrowsAndTheConnectionGoesOn()
     {
         FakeObsServer server = new();
@@ -197,7 +199,7 @@ public sealed partial class RequestTests(TestContext testContext)
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_ConnectionEnds_SaysSoInsteadOfCancelled(bool lost)
     {
         FakeObsServer server = new();
@@ -223,7 +225,7 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_SendFails_ThrowsNotConnected()
     {
         FakeObsServer server = new();
@@ -239,7 +241,7 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_UnknownType_NamesIt()
     {
         await using FakeObsClient fake = await ConnectAsync(new FakeObsServer());
@@ -259,7 +261,7 @@ public sealed partial class RequestTests(TestContext testContext)
     [DataRow(true, RequestStatusCode.NotReady, 2, DisplayName = "Not ready, retries on")]
     [DataRow(false, RequestStatusCode.NotReady, 1, DisplayName = "Not ready, retries off")]
     [DataRow(true, RequestStatusCode.ResourceNotFound, 1, DisplayName = "Another failure")]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task CallAndBatch_FailsOnce_RetriedOnlyWhenNotReady(
         bool enabled,
         RequestStatusCode code,
@@ -306,7 +308,7 @@ public sealed partial class RequestTests(TestContext testContext)
     [TestMethod]
     [DataRow(SerializationFormat.Json)]
     [DataRow(SerializationFormat.MsgPack)]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Batch_MixedResults_InTheOrderOfTheRequests(SerializationFormat format)
     {
         FakeObsServer server = new FakeObsServer { ShuffleBatches = true }
@@ -327,7 +329,7 @@ public sealed partial class RequestTests(TestContext testContext)
             cancellationToken: Cancellation
         );
 
-        CollectionAssert.AreEqual(
+        Assert.AreSequenceEqual(
             new[] { "GetVersion", "GetSceneItemId", "SetCurrentProgramScene" },
             results.Select(result => result.RequestType).ToArray()
         );
@@ -346,7 +348,7 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Batch_HaltedByAFailure_HasNoResultForTheRest()
     {
         FakeObsServer server = new FakeObsServer().Fails("GetSceneItemId", 600);
@@ -372,11 +374,11 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Call_NotConnected_Refused()
     {
         FakeObsServer server = new();
-        await using FakeObsClient fake = FakeObsClient.Build(server);
+        await using var fake = FakeObsClient.Build(server);
         await fake.Client.DisconnectAsync(cancellationToken: Cancellation);
         await RefusedAsync();
 
@@ -403,7 +405,7 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Batch_Empty_SendsNothing()
     {
         FakeObsServer server = new();
@@ -414,12 +416,12 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Batch_NoAnswer_WaitsLongerForMoreRequests()
     {
         FakeTimeProvider time = new();
         FakeObsServer server = new() { IgnoreBatches = true };
-        await using FakeObsClient fake = FakeObsClient.Build(server, timeProvider: time);
+        await using var fake = FakeObsClient.Build(server, timeProvider: time);
         await fake.Client.ConnectAsync(Cancellation);
 
         Task call = fake.Client.CallBatchAsync(
@@ -434,7 +436,7 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Reidentify_Concurrent_BothAnswered()
     {
         FakeObsServer server = new();
@@ -451,12 +453,12 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Reidentify_NoAnswer_TimesOutAndKeepsTheSubscriptions()
     {
         FakeTimeProvider time = new();
         FakeObsServer server = new() { IgnoreReidentify = true };
-        await using FakeObsClient fake = FakeObsClient.Build(server, timeProvider: time);
+        await using var fake = FakeObsClient.Build(server, timeProvider: time);
         _ = await Assert.ThrowsAsync<ObsWebSocketNotConnectedException>(() =>
             fake.Client.ReidentifyAsync(EventSubscription.None, cancellationToken: Cancellation)
         );
@@ -475,7 +477,7 @@ public sealed partial class RequestTests(TestContext testContext)
     [TestMethod]
     [DataRow(SerializationFormat.Json)]
     [DataRow(SerializationFormat.MsgPack)]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Events_UnusableMessagesAndThrowingHandlers_NextEventStillArrives(
         SerializationFormat format
     )
@@ -516,7 +518,7 @@ public sealed partial class RequestTests(TestContext testContext)
     [TestMethod]
     [DataRow(SerializationFormat.Json)]
     [DataRow(SerializationFormat.MsgPack)]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task CustomEvent_AnyObject_IsTheEventData(SerializationFormat format)
     {
         FakeObsServer server = new();
@@ -539,7 +541,7 @@ public sealed partial class RequestTests(TestContext testContext)
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Receive_LargeMessage_ArrivesUpToTheLimit(bool overLimit)
     {
         const int Size = 300_000;
@@ -568,24 +570,47 @@ public sealed partial class RequestTests(TestContext testContext)
     }
 
     [TestMethod]
-    public void NotReadyPipeline_Registered_IsResolvable()
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
+    public async Task WithRequestPipeline_NamedClients_EachUsesItsOwn()
     {
+        FakeObsServer server = new FakeObsServer().Fails("GetStats", 207);
         ServiceCollection services = new();
-        _ = services.AddLogging();
+        _ = services.AddSingleton<IObsConnector>(server);
         _ = services
-            .AddObsWebSocketClient(o => o.ServerUri = new Uri("ws://localhost:4455"))
-            .WithNotReadyPipeline();
-        using ServiceProvider provider = services.BuildServiceProvider();
-
-        Assert.IsNotNull(
-            provider
-                .GetRequiredService<ResiliencePipelineProvider<string>>()
-                .GetPipeline(ObsWebSocketResilience.NotReadyPipelineKey)
+            .AddObsWebSocketClient("retrying", static o =>
+                o.ServerUri = new Uri("ws://localhost:4455")
+            )
+            .WithRequestPipeline(static _ =>
+                new ResiliencePipelineBuilder()
+                    .AddRetry(
+                        ObsWebSocketResilience.CreateNotReadyRetry(
+                            new() { MaxRetryAttempts = 2, InitialDelay = TimeSpan.Zero }
+                        )
+                    )
+                    .Build()
+            );
+        _ = services.AddObsWebSocketClient("plain", static o =>
+            o.ServerUri = new Uri("ws://localhost:4455")
         );
+        await using ServiceProvider provider = services.BuildServiceProvider();
+
+        Assert.AreEqual(3, await CountAsync("retrying"));
+        Assert.AreEqual(1, await CountAsync("plain"));
+
+        async Task<int> CountAsync(string name)
+        {
+            ObsWebSocketClient client = provider.GetRequiredKeyedService<ObsWebSocketClient>(name);
+            await client.ConnectAsync(Cancellation);
+            int before = server.Messages.Count(static message => message.OpCode == 6);
+            _ = await Assert.ThrowsExactlyAsync<ObsWebSocketRequestException>(() =>
+                client.CallAsync(new ObsRequest("GetStats"), cancellationToken: Cancellation)
+            );
+            return server.Messages.Count(static message => message.OpCode == 6) - before;
+        }
     }
 
     [TestMethod]
-    [Timeout(TestTimeout)]
+    [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Metrics_RequestsAndEvents_AreCounted()
     {
         await using FakeObsClient fake = await ConnectAsync(
