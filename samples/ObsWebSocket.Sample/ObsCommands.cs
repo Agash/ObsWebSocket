@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events;
@@ -34,7 +35,7 @@ internal sealed class ObsCommands(ObsWebSocketClient client)
     {
         Task? command = (name, arguments) switch
         {
-            ("help", _) => Console.Out.WriteLineAsync(Help),
+            ("help", _) => Console.Out.WriteLineAsync(Help.AsMemory(), cancellationToken),
             ("scenes", _) => ListScenesAsync(cancellationToken),
             ("scene", [_, ..]) => SwitchSceneAsync(string.Join(' ', arguments), cancellationToken),
             ("mute", [_, ..]) => ToggleMuteAsync(string.Join(' ', arguments), cancellationToken),
@@ -144,14 +145,22 @@ internal sealed class ObsCommands(ObsWebSocketClient client)
         );
 
         Console.WriteLine($"OBS {results.Get(version).ObsVersion}");
-        Console.WriteLine($"{results.Get(stats).ActiveFps:0} frames per second");
+        Console.WriteLine(
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"{results.Get(stats).ActiveFps:0} frames per second"
+            )
+        );
         Console.WriteLine(results.Get(stream).OutputActive ? "Live" : "Not live");
     }
 
     private async Task WatchScenesAsync(CancellationToken cancellationToken)
     {
-        using var minute = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        minute.CancelAfter(TimeSpan.FromMinutes(1));
+        using CancellationTokenSource limit = new(TimeSpan.FromMinutes(1), TimeProvider.System);
+        using var minute = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationToken,
+            limit.Token
+        );
         try
         {
             await foreach (
@@ -174,7 +183,7 @@ internal sealed class ObsCommands(ObsWebSocketClient client)
         client.EventReceived += Print;
         try
         {
-            await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+            await Task.Delay(TimeSpan.FromSeconds(10), TimeProvider.System, cancellationToken);
         }
         finally
         {

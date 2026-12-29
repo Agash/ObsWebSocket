@@ -20,6 +20,12 @@ internal static class Names
         string.Concat(
             words
                 .Split([' ', '_'], StringSplitOptions.RemoveEmptyEntries)
-                .Select(word => Pascal(word.ToLowerInvariant()))
+                .Select(word => string.Create(word.Length, word, WriteWord))
         );
+
+    private static void WriteWord(Span<char> name, string word)
+    {
+        _ = word.AsSpan().ToLowerInvariant(name);
+        name[0] = char.ToUpperInvariant(name[0]);
+    }
 }

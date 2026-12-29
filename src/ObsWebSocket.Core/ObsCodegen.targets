@@ -42,9 +42,9 @@
       OutputDirectory="$(ObsCodegenOutputPath)"
     />
     <!-- The project was read before, so it does not know files that are new or gone. -->
-    <ItemGroup Condition="'$(IsCrossTargetingBuild)' != 'true'">
-      <Compile Remove="Generated\**\*.cs" />
-      <Compile Include="Generated\**\*.cs" />
+    <ItemGroup Label="Generated sources" Condition="'$(IsCrossTargetingBuild)' != 'true'">
+      <Compile Remove="Generated/**/*.cs" />
+      <Compile Include="Generated/**/*.cs" />
     </ItemGroup>
   </Target>
   <!-- The only target that goes to the network. It fetches the revision named by ObsProtocolCommit, pins it in

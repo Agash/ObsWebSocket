@@ -25,7 +25,7 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
         SettingsType[] ofObs =
         [
             .. schema.Settings.Where(settings =>
-                settings.Sources.All(source => source.Contains('/'))
+                settings.Sources.All(source => source.Contains('/', StringComparison.Ordinal))
             ),
         ];
         foreach (SettingsType settings in ofObs)
@@ -104,7 +104,11 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
             return;
         }
 
-        HashSet<string> types = [.. readers.SelectMany(reader => reader.Keys[property.Key])];
+        HashSet<string> types =
+        [
+            with(StringComparer.Ordinal),
+            .. readers.SelectMany(reader => reader.Keys[property.Key]),
+        ];
         string expected = TypeInObs(property, values);
         if (
             !types.Contains(expected)
@@ -130,9 +134,11 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
                 other != settings && other.Sources.Any(settings.Sources.Contains)
             )
             .SelectMany(other => other.Properties)
-            .Where(other => other.Key == property.Key && other.Default is not null)
-            .Select(other => Stored(other.Default!.Value, schema.ValuesOf(other)))
-            .Any(defaults.Contains);
+            .Any(other =>
+                other.Key == property.Key
+                && other.Default is { } value
+                && defaults.Contains(Stored(value, schema.ValuesOf(other)))
+            );
 
     private void CompareDefault(
         SettingsType settings,
@@ -144,14 +150,17 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
     {
         HashSet<string> defaults =
         [
+            with(StringComparer.Ordinal),
             .. readers
-                .SelectMany(reader => reader.Defaults.GetValueOrDefault(property.Key) ?? [])
+                .Where(reader => reader.Defaults.ContainsKey(property.Key))
+                .SelectMany(reader => reader.Defaults[property.Key])
                 .Where(value => value.Length > 0),
         ];
         if (property.Type is SettingsPropertyTypes.Flag)
         {
             defaults =
             [
+                with(StringComparer.Ordinal),
                 .. defaults.Select(value =>
                     value switch
                     {
@@ -193,10 +202,18 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
         )
         {
             _ranges.Add(
-                $"{name}: {property.Minimum}..{property.Maximum}, but OBS offers "
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"{name}: {property.Minimum}..{property.Maximum}, but OBS offers "
+                )
                     + string.Join(
                         " or ",
-                        ranges.Select(range => $"{range.Minimum}..{range.Maximum}")
+                        ranges.Select(range =>
+                            string.Create(
+                                CultureInfo.InvariantCulture,
+                                $"{range.Minimum}..{range.Maximum}"
+                            )
+                        )
                     )
             );
         }
@@ -208,8 +225,9 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
         {
             HashSet<string> known =
             [
+                with(StringComparer.Ordinal),
                 .. ofObs
-                    .Where(settings => settings.Sources.Contains(source))
+                    .Where(settings => settings.Sources.Contains(source, StringComparer.Ordinal))
                     .SelectMany(settings => settings.Properties)
                     .Select(property => property.Key),
                 .. schema
@@ -241,14 +259,23 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
 
         HashSet<string> known =
         [
+            with(StringComparer.Ordinal),
             .. ofObs
                 .Where(settings => settings.Category is not SettingsCategory.Output)
                 .SelectMany(settings => settings.Kinds),
         ];
         report.Add(
             "Kinds OBS registers that the schema does not have",
-            registered.Except([.. known, .. schema.Unmodeled.Select(unmodeled => unmodeled.Kind)])
+            registered
+                .Except(known, StringComparer.Ordinal)
+                .Except(
+                    schema.Unmodeled.Select(unmodeled => unmodeled.Kind),
+                    StringComparer.Ordinal
+                )
         );
-        report.Add("Kinds the schema has that OBS does not register", known.Except(registered));
+        report.Add(
+            "Kinds the schema has that OBS does not register",
+            known.Except(registered, StringComparer.Ordinal)
+        );
     }
 }

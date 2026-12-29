@@ -6,7 +6,7 @@ namespace ObsWebSocket.Codegen.Tasks.Model;
 /// <remarks>
 /// The protocol says so only in some descriptions. The fields listed here were read from the handlers of obs-websocket at
 /// the commit in protocol.lock.json. A handler that writes <c>nullptr</c> sends <see langword="null"/>, and so does one that
-/// writes a <c>double</c> that is infinite or not a number. A required number would make the whole message unreadable then.
+/// writes a <see langword="double"/> that is infinite or not a number. A required number would make the whole message unreadable then.
 /// Check the handlers again when the commit moves.
 /// </remarks>
 internal static class NullableFields

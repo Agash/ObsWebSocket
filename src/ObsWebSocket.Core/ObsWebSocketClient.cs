@@ -273,8 +273,6 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
         await DisconnectAsync(statusDescription: "Client disposing").ConfigureAwait(false);
     }
 
-    internal void EnsureConnected() => _ = RequireConnection();
-
     void IConnectionObserver.OnConnecting(Uri serverUri, int attempt) =>
         Raise(nameof(Connecting), () => Connecting?.Invoke(this, new(serverUri, attempt)));
 
@@ -311,6 +309,8 @@ public sealed partial class ObsWebSocketClient : IAsyncDisposable, IConnectionOb
     }
 
     void IConnectionObserver.OnEvent(EventMessage message) => _events.Dispatch(message);
+
+    internal void EnsureConnected() => _ = RequireConnection();
 
     private ObsConnection RequireConnection() =>
         _loop?.Connection is { IsOpen: true } connection

@@ -24,19 +24,106 @@ internal sealed partial class ObsSourceFile
     /// <summary>Gets the kinds the file registers.</summary>
     public HashSet<string> Kinds { get; } = [with(StringComparer.Ordinal)];
 
+    [GeneratedRegex(
+        @"/\*.*?\*/|(?<![:""])//[^\n]*",
+        RegexOptions.Singleline,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex Comment { get; }
+
+    [GeneratedRegex(
+        """(?:\#define\s+(?<name>\w+)[ \t]+(?<value>"[^"]*"|\w[\w.]*|-[\d.]+f?)[ \t]*(?:\r?\n|$))|(?:const(?:expr)?\s+(?:char|auto)\s*\*?\s*(?<name>\w+)(?:\[\])?\s*=\s*(?<value>"[^"]*"))""",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex Constant { get; }
+
+    [GeneratedRegex(
+        """UIProperty\s+(?<name>\w+)\s*=\s*\{\s*(?<value>"[^"]*")""",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex AjaProperty { get; }
+
+    [GeneratedRegex(
+        """obs_data_(?<verb>get|set_default)_(?<type>\w+)\(\s*[\w.>-]+\s*,\s*(?<key>"[^"]*"|[\w.]+)\s*(?:,\s*(?<value>"[^"]*"|[^;]*?)\s*)?\)""",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex Access { get; }
+
+    [GeneratedRegex(
+        """(?:withSetting:@|copy_string_from_json_if_available\(\w+, settings, )"(?<key>\w+)""",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex TextAccess { get; }
+
+    [GeneratedRegex(
+        """obs_properties_add_(?:int|float)(?:_slider)?\(\s*\w+\s*,\s*(?<key>"[^"]*"|[\w.]+)\s*,\s*(?:[^,()]|\([^()]*\))+,\s*(?<minimum>[^,]+),\s*(?<maximum>[^,]+),""",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex Range { get; }
+
+    [GeneratedRegex(
+        @"obs_(?:source|service)_info\s+\w+\s*=\s*\{(?<body>.*?)\};",
+        RegexOptions.Singleline,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex StaticSource { get; }
+
+    [GeneratedRegex(
+        """\.id\s*=\s*(?<id>"[^"]*"|\w+)""",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex Id { get; }
+
+    [GeneratedRegex(
+        @"\.version\s*=\s*(?<version>\d+)",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex Version { get; }
+
+    [GeneratedRegex(
+        """obs_(?:source|service)_info\s+(?<variable>\w+)\s*(?:=\s*\{\s*\})?;(?:(?!obs_(?:source|service)_info).)*?\k<variable>\.id\s*=\s*(?<id>"[^"]*"|[\w.]+)\s*;""",
+        RegexOptions.Singleline,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex VariableId { get; }
+
+    [GeneratedRegex(
+        @"(?<variable>\w+)\.version\s*=\s*(?<version>\d+)\s*;",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex VariableVersion { get; }
+
+    [GeneratedRegex(
+        @"obs_source_info\s+(?<variable>\w+)\s*=\s*(?<from>\w+)\s*;(?=.*?\k<variable>\.version\s*=\s*(?<version>\d+))",
+        RegexOptions.Singleline,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex VariableCopy { get; }
+
     /// <summary>Reads a file.</summary>
     /// <param name="path">Its path.</param>
     /// <returns>What it says about settings.</returns>
     public static ObsSourceFile Read(string path)
     {
         ObsSourceFile file = new(WithoutComments(File.ReadAllText(path)));
-        foreach (string header in Directory.EnumerateFiles(Path.GetDirectoryName(path)!, "*.h*"))
+        foreach (
+            string header in Directory.EnumerateFiles(Path.GetDirectoryName(path) ?? ".", "*.h*")
+        )
         {
             file.ReadConstants(WithoutComments(File.ReadAllText(header)));
         }
 
         file.ReadConstants(
-            file._code.Replace("\\\r\n", string.Empty).Replace("\\\n", string.Empty)
+            file._code.Replace("\\\r\n", string.Empty, StringComparison.Ordinal)
+                .Replace("\\\n", string.Empty, StringComparison.Ordinal)
         );
         file.ReadKeys();
         file.ReadRanges();
@@ -51,7 +138,7 @@ internal sealed partial class ObsSourceFile
         key.Split('.') is [string first, _, ..]
         && _code.Contains($"\"{first}", StringComparison.Ordinal);
 
-    private static string WithoutComments(string code) => Comment().Replace(code, " ");
+    private static string WithoutComments(string code) => Comment.Replace(code, " ");
 
     private static void Add<T>(Dictionary<string, HashSet<T>> to, string key, T value)
     {
@@ -65,12 +152,12 @@ internal sealed partial class ObsSourceFile
 
     private void ReadConstants(string code)
     {
-        foreach (Match match in Constant().Matches(code))
+        foreach (Match match in Constant.Matches(code))
         {
             _constants[match.Groups["name"].Value] = match.Groups["value"].Value.Trim();
         }
 
-        foreach (Match match in AjaProperty().Matches(code))
+        foreach (Match match in AjaProperty.Matches(code))
         {
             _constants[$"{match.Groups["name"].Value}.id"] = match.Groups["value"].Value;
         }
@@ -78,7 +165,7 @@ internal sealed partial class ObsSourceFile
 
     private void ReadKeys()
     {
-        foreach (Match match in Access().Matches(_code))
+        foreach (Match match in Access.Matches(_code))
         {
             if (Text(match.Groups["key"].Value) is not { } key)
             {
@@ -101,7 +188,7 @@ internal sealed partial class ObsSourceFile
             }
         }
 
-        foreach (Match match in TextAccess().Matches(_code))
+        foreach (Match match in TextAccess.Matches(_code))
         {
             Add(Keys, match.Groups["key"].Value, "string");
         }
@@ -109,7 +196,7 @@ internal sealed partial class ObsSourceFile
 
     private void ReadRanges()
     {
-        foreach (Match match in Range().Matches(_code))
+        foreach (Match match in Range.Matches(_code))
         {
             if (
                 Text(match.Groups["key"].Value) is { } key
@@ -124,17 +211,17 @@ internal sealed partial class ObsSourceFile
 
     private void ReadKinds()
     {
-        foreach (Match match in StaticSource().Matches(_code))
+        foreach (Match match in StaticSource.Matches(_code))
         {
             string body = match.Groups["body"].Value;
-            if (Id().Match(body) is { Success: true } id && Text(id.Groups["id"].Value) is { } kind)
+            if (Id.Match(body) is { Success: true } id && Text(id.Groups["id"].Value) is { } kind)
             {
-                AddKind(kind, Version().Match(body).Groups["version"].Value);
+                AddKind(kind, Version.Match(body).Groups["version"].Value);
             }
         }
 
         Dictionary<string, string> variables = [with(StringComparer.Ordinal)];
-        foreach (Match match in VariableId().Matches(_code))
+        foreach (Match match in VariableId.Matches(_code))
         {
             if (Text(match.Groups["id"].Value) is { } kind)
             {
@@ -143,7 +230,7 @@ internal sealed partial class ObsSourceFile
             }
         }
 
-        foreach (Match match in VariableVersion().Matches(_code))
+        foreach (Match match in VariableVersion.Matches(_code))
         {
             if (variables.TryGetValue(match.Groups["variable"].Value, out string? kind))
             {
@@ -151,7 +238,7 @@ internal sealed partial class ObsSourceFile
             }
         }
 
-        foreach (Match match in VariableCopy().Matches(_code))
+        foreach (Match match in VariableCopy.Matches(_code))
         {
             if (variables.TryGetValue(match.Groups["from"].Value, out string? kind))
             {
@@ -205,57 +292,4 @@ internal sealed partial class ObsSourceFile
 
         return value;
     }
-
-    [GeneratedRegex(@"/\*.*?\*/|(?<![:""])//[^\n]*", RegexOptions.Singleline)]
-    private static partial Regex Comment();
-
-    [GeneratedRegex(
-        """(?:\#define\s+(?<name>\w+)[ \t]+(?<value>"[^"]*"|\w[\w.]*|-[\d.]+f?)[ \t]*(?:\r?\n|$))|(?:const(?:expr)?\s+(?:char|auto)\s*\*?\s*(?<name>\w+)(?:\[\])?\s*=\s*(?<value>"[^"]*"))"""
-    )]
-    private static partial Regex Constant();
-
-    [GeneratedRegex("""UIProperty\s+(?<name>\w+)\s*=\s*\{\s*(?<value>"[^"]*")""")]
-    private static partial Regex AjaProperty();
-
-    [GeneratedRegex(
-        """obs_data_(?<verb>get|set_default)_(?<type>\w+)\(\s*[\w.>-]+\s*,\s*(?<key>"[^"]*"|[\w.]+)\s*(?:,\s*(?<value>"[^"]*"|[^;]*?)\s*)?\)"""
-    )]
-    private static partial Regex Access();
-
-    [GeneratedRegex(
-        """(?:withSetting:@|copy_string_from_json_if_available\(\w+, settings, )"(?<key>\w+)"""
-    )]
-    private static partial Regex TextAccess();
-
-    [GeneratedRegex(
-        """obs_properties_add_(?:int|float)(?:_slider)?\(\s*\w+\s*,\s*(?<key>"[^"]*"|[\w.]+)\s*,\s*(?:[^,()]|\([^()]*\))+,\s*(?<minimum>[^,]+),\s*(?<maximum>[^,]+),"""
-    )]
-    private static partial Regex Range();
-
-    [GeneratedRegex(
-        @"obs_(?:source|service)_info\s+\w+\s*=\s*\{(?<body>.*?)\};",
-        RegexOptions.Singleline
-    )]
-    private static partial Regex StaticSource();
-
-    [GeneratedRegex("""\.id\s*=\s*(?<id>"[^"]*"|\w+)""")]
-    private static partial Regex Id();
-
-    [GeneratedRegex(@"\.version\s*=\s*(?<version>\d+)")]
-    private static partial Regex Version();
-
-    [GeneratedRegex(
-        """obs_(?:source|service)_info\s+(?<variable>\w+)\s*(?:=\s*\{\s*\})?;(?:(?!obs_(?:source|service)_info).)*?\k<variable>\.id\s*=\s*(?<id>"[^"]*"|[\w.]+)\s*;""",
-        RegexOptions.Singleline
-    )]
-    private static partial Regex VariableId();
-
-    [GeneratedRegex(@"(?<variable>\w+)\.version\s*=\s*(?<version>\d+)\s*;")]
-    private static partial Regex VariableVersion();
-
-    [GeneratedRegex(
-        @"obs_source_info\s+(?<variable>\w+)\s*=\s*(?<from>\w+)\s*;(?=.*?\k<variable>\.version\s*=\s*(?<version>\d+))",
-        RegexOptions.Singleline
-    )]
-    private static partial Regex VariableCopy();
 }

@@ -7,8 +7,8 @@ namespace ObsWebSocket.Codegen.Tasks.Model;
 /// that guesses wrong would cut off a volume, so every number is listed here, and one that is not stops generation.
 /// </para>
 /// <para>
-/// A whole number is an <c>int</c> when obs-websocket limits it with <c>ValidateNumber</c>. One that is copied out of
-/// OBS is as wide as its C type, often <c>uint32_t</c> or <c>int64_t</c>, and a <c>long</c>: a value that does not fit
+/// A whole number is an <see langword="int"/> when obs-websocket limits it with <c>ValidateNumber</c>. One that is copied out of
+/// OBS is as wide as its C type, often <c>uint32_t</c> or <c>int64_t</c>, and a <see langword="long"/>: a value that does not fit
 /// would make the whole message unreadable. Check the request handler before adding a field.
 /// </para>
 /// </remarks>
@@ -95,9 +95,18 @@ internal static class NumberFields
     /// <summary>Finds the C# type of a number.</summary>
     /// <param name="fieldName">The name of the field.</param>
     /// <returns>The type, or <see langword="null"/> when the field is not listed.</returns>
-    public static string? TypeOf(string fieldName) =>
-        _int32Fields.Contains(fieldName) ? "int"
-        : _int64Fields.Contains(fieldName) ? "long"
-        : _doubleFields.Contains(fieldName) ? "double"
-        : null;
+    public static string? TypeOf(string fieldName)
+    {
+        if (_int32Fields.Contains(fieldName))
+        {
+            return "int";
+        }
+
+        if (_int64Fields.Contains(fieldName))
+        {
+            return "long";
+        }
+
+        return _doubleFields.Contains(fieldName) ? "double" : null;
+    }
 }

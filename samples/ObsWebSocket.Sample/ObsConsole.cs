@@ -53,6 +53,12 @@ internal sealed class ObsConsole(
         }
     }
 
+    private static void Fail(string message)
+    {
+        Environment.ExitCode = 1;
+        Console.Error.WriteLine(message);
+    }
+
     private async Task ReadCommandsAsync(CancellationToken cancellationToken)
     {
         Console.WriteLine("Connected. Type 'help' for the commands and 'exit' to leave.");
@@ -91,11 +97,5 @@ internal sealed class ObsConsole(
             // Not connected, no answer in time, or data of another shape. The next command may work.
             Fail(exception.Message);
         }
-    }
-
-    private static void Fail(string message)
-    {
-        Environment.ExitCode = 1;
-        Console.Error.WriteLine(message);
     }
 }

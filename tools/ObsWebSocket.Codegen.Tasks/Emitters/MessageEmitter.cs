@@ -7,6 +7,13 @@ namespace ObsWebSocket.Codegen.Tasks.Emitters;
 /// <param name="output">Takes the files.</param>
 internal sealed class MessageEmitter(SourceWriter output)
 {
+    /// <summary>Writes the attribute of something that should not be used.</summary>
+    /// <param name="reason">Why, or <see langword="null"/> when it can be used.</param>
+    /// <param name="indent">What stands before the line.</param>
+    /// <returns>The line, or nothing.</returns>
+    public static string Obsolete(string? reason, string indent) =>
+        reason is null ? string.Empty : $"{indent}[Obsolete(\"{reason}\")]\n";
+
     /// <summary>Writes a record.</summary>
     /// <param name="message">The record.</param>
     public void Emit(Message message)
@@ -37,13 +44,6 @@ internal sealed class MessageEmitter(SourceWriter output)
             """
         );
     }
-
-    /// <summary>Writes the attribute of something that should not be used.</summary>
-    /// <param name="reason">Why, or <see langword="null"/> when it can be used.</param>
-    /// <param name="indent">What stands before the line.</param>
-    /// <returns>The line, or nothing.</returns>
-    public static string Obsolete(string? reason, string indent) =>
-        reason is null ? string.Empty : $"{indent}[Obsolete(\"{reason}\")]\n";
 
     private static string Constructors(Message message)
     {

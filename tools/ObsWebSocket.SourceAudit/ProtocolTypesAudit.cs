@@ -20,6 +20,27 @@ internal static partial class ProtocolTypesAudit
         "src/requesthandler/RequestHandler_Ui.cpp",
     ];
 
+    [GeneratedRegex(
+        """\w+\s*\[\s*"(?<field>[A-Za-z0-9_]+)"\s*\]\s*=\s*(?<value>[^;]+);""",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex Assignment { get; }
+
+    [GeneratedRegex(
+        @"EXPORT\s+(?<type>[A-Za-z_][A-Za-z0-9_ \*]*?)\s+(?<name>obs_[A-Za-z0-9_]+)\s*\(",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex Export { get; }
+
+    [GeneratedRegex(
+        @"\b(?<name>obs_[A-Za-z0-9_]+)\s*\(",
+        RegexOptions.None,
+        matchTimeoutMilliseconds: 10_000
+    )]
+    private static partial Regex Accessor { get; }
+
     /// <summary>Compares the two.</summary>
     /// <param name="obsWebSocket">A clone of obs-websocket.</param>
     /// <param name="obsStudio">A clone of OBS.</param>
@@ -49,7 +70,7 @@ internal static partial class ProtocolTypesAudit
         report.Add(
             "Fields our types have that obs-websocket never writes",
             ours.Where(field => !written.ContainsKey(field.Key))
-                .Select(field => $"{field.Value.DeclaringType!.Name}.{field.Key}"),
+                .Select(field => $"{field.Value.DeclaringType?.Name}.{field.Key}"),
             fails: false
         );
         report.Add(
@@ -67,7 +88,7 @@ internal static partial class ProtocolTypesAudit
         foreach (string source in _sources)
         {
             string code = File.ReadAllText(Path.Combine(obsWebSocket, source));
-            foreach (Match match in Assignment().Matches(code))
+            foreach (Match match in Assignment.Matches(code))
             {
                 string field = match.Groups["field"].Value;
                 if (!field.StartsWith("OBS_", StringComparison.Ordinal))
@@ -91,7 +112,7 @@ internal static partial class ProtocolTypesAudit
             )
         )
         {
-            foreach (Match match in Export().Matches(File.ReadAllText(header)))
+            foreach (Match match in Export.Matches(File.ReadAllText(header)))
             {
                 _ = types.TryAdd(match.Groups["name"].Value, match.Groups["type"].Value.Trim());
             }
@@ -105,12 +126,18 @@ internal static partial class ProtocolTypesAudit
             .Assembly.GetExportedTypes()
             .Where(types)
             .SelectMany(type => type.GetProperties())
-            .Where(property =>
-                property.GetCustomAttribute<JsonPropertyNameAttribute>() is not null
-                && property.GetCustomAttribute<JsonExtensionDataAttribute>() is null
+            .Where(property => !Attribute.IsDefined(property, typeof(JsonExtensionDataAttribute)))
+            .SelectMany(property =>
+                property
+                    .GetCustomAttributes<JsonPropertyNameAttribute>()
+                    .Select(name => (name.Name, Property: property))
             )
-            .GroupBy(property => property.GetCustomAttribute<JsonPropertyNameAttribute>()!.Name)
-            .ToDictionary(group => group.Key, group => group.Last(), StringComparer.Ordinal);
+            .GroupBy(field => field.Name, StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Last().Property,
+                StringComparer.Ordinal
+            );
 
     private static string? TooNarrow(
         PropertyInfo property,
@@ -122,8 +149,8 @@ internal static partial class ProtocolTypesAudit
         // After a cast or a calculation the type of the accessor is not what is written.
         if (
             value.Contains("(double)", StringComparison.Ordinal)
-            || value.Contains('/')
-            || Accessor().Match(value) is not { Success: true } accessor
+            || value.Contains('/', StringComparison.Ordinal)
+            || Accessor.Match(value) is not { Success: true } accessor
             || !accessors.TryGetValue(accessor.Groups["name"].Value, out string? written)
         )
         {
@@ -142,17 +169,6 @@ internal static partial class ProtocolTypesAudit
         };
         return fits
             ? null
-            : $"{property.DeclaringType!.Name}.{field}: {written} from {accessor.Groups["name"].Value}";
+            : $"{property.DeclaringType?.Name}.{field}: {written} from {accessor.Groups["name"].Value}";
     }
-
-    [GeneratedRegex("""\w+\s*\[\s*"(?<field>[A-Za-z0-9_]+)"\s*\]\s*=\s*(?<value>[^;]+);""")]
-    private static partial Regex Assignment();
-
-    [GeneratedRegex(
-        @"EXPORT\s+(?<type>[A-Za-z_][A-Za-z0-9_ \*]*?)\s+(?<name>obs_[A-Za-z0-9_]+)\s*\("
-    )]
-    private static partial Regex Export();
-
-    [GeneratedRegex(@"\b(?<name>obs_[A-Za-z0-9_]+)\s*\(")]
-    private static partial Regex Accessor();
 }

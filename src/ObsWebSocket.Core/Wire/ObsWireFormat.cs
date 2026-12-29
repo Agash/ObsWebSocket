@@ -64,19 +64,6 @@ internal closed class ObsWireFormat
                 or FormatException
                 or OverflowException;
 
-    protected static int IndexOf(ReadOnlySpan<byte[]> names, scoped ReadOnlySpan<byte> name)
-    {
-        for (int index = 0; index < names.Length; index++)
-        {
-            if (name.SequenceEqual(names[index]))
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
     /// <summary>Takes a message from OBS apart. The parts point into <paramref name="message"/>.</summary>
     /// <exception cref="ObsWebSocketSerializationException">The message is damaged.</exception>
     public ServerMessage Read(ReadOnlyMemory<byte> message)
@@ -124,6 +111,19 @@ internal closed class ObsWireFormat
 
     /// <summary>Whether a value has one of these fields, no fields at all, or is no object.</summary>
     public abstract bool HasAnyField(ReadOnlyMemory<byte> raw, string[] names);
+
+    protected static int IndexOf(ReadOnlySpan<byte[]> names, scoped ReadOnlySpan<byte> name)
+    {
+        for (int index = 0; index < names.Length; index++)
+        {
+            if (name.SequenceEqual(names[index]))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
 
     protected abstract string? ReadString(ReadOnlyMemory<byte> raw);
 

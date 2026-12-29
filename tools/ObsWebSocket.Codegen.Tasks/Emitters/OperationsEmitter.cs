@@ -53,7 +53,10 @@ internal sealed class OperationsEmitter(SourceWriter output)
 
     private static string Request(GroupModel group, RequestModel request, string shortName)
     {
-        Message data = request.Data!;
+        Message data = request.Data
+            ?? throw new InvalidOperationException(
+                $"{request.Name} refers to something and has no data."
+            );
         Dictionary<string, string> arguments = [with(StringComparer.Ordinal)];
         foreach ((string field, string member) in request.Entities[0].Members)
         {

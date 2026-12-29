@@ -5,6 +5,10 @@ using System.Text.Json.Serialization;
 namespace ObsWebSocket.Codegen.Tasks.Protocol;
 
 /// <summary>Reads and writes <see cref="ProtocolLock"/>.</summary>
+[JsonSourceGenerationOptions(
+    RespectNullableAnnotations = true,
+    RespectRequiredConstructorParameters = true
+)]
 [JsonSerializable(typeof(ProtocolLock))]
 internal sealed partial class ProtocolLockJsonContext : JsonSerializerContext
 {

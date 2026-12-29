@@ -68,6 +68,12 @@ internal sealed partial class Vocabularies
     /// <summary>Gets the enums.</summary>
     public IReadOnlyCollection<TextEnum> Enums => _byName.Values;
 
+    [GeneratedRegex(
+        "`(OBS_[A-Z0-9_]+)`",
+        RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking
+    )]
+    private static partial Regex ListedValue { get; }
+
     /// <summary>Tells whether the values of an enum are texts.</summary>
     /// <param name="definition">The enum.</param>
     /// <returns>Whether they are.</returns>
@@ -130,22 +136,19 @@ internal sealed partial class Vocabularies
         string lastWord = CommonPrefix(values).Split('_', StringSplitOptions.RemoveEmptyEntries)[
             ^1
         ];
-        return candidates is [var only] ? only
-            : candidates
-                .Where(field =>
-                    field.ValueName.EndsWith(lastWord, StringComparison.OrdinalIgnoreCase)
-                )
-                .ToArray()
-                is [var named]
-                ? named
-            : null;
-    }
+        if (candidates is [var only])
+        {
+            return only;
+        }
 
-    [GeneratedRegex(
-        "`(OBS_[A-Z0-9_]+)`",
-        RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking
-    )]
-    private static partial Regex ListedValue();
+        FieldDefinition[] named =
+        [
+            .. candidates.Where(field =>
+                field.ValueName.EndsWith(lastWord, StringComparison.OrdinalIgnoreCase)
+            ),
+        ];
+        return named is [var match] ? match : null;
+    }
 
     private void AddDeclared(EnumDefinition definition, FieldDefinition[] texts)
     {
@@ -189,7 +192,7 @@ internal sealed partial class Vocabularies
     {
         string[] values =
         [
-            .. ListedValue()
+            .. ListedValue
                 .Matches(description)
                 .Select(match => match.Value.Trim('`'))
                 .Distinct(StringComparer.Ordinal),

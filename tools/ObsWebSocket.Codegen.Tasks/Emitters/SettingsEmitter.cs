@@ -196,17 +196,26 @@ internal sealed class SettingsEmitter(SourceWriter output, SettingsSchema schema
         return string.Join(' ', parts);
     }
 
-    private string DefaultText(SettingsProperty property, JsonElement value) =>
-        property.Type is SettingsPropertyTypes.Color ? $"<c>{Color((uint)value.GetInt64())}</c>"
-        : schema.ValuesOf(property) is { } values
-            ? $"<see cref=\"{values.Name}.{value.GetString()}\"/>"
-        : value.ValueKind switch
+    private string DefaultText(SettingsProperty property, JsonElement value)
+    {
+        if (property.Type is SettingsPropertyTypes.Color)
+        {
+            return $"<c>{Color((uint)value.GetInt64())}</c>";
+        }
+
+        if (schema.ValuesOf(property) is { } values)
+        {
+            return $"<see cref=\"{values.Name}.{value.GetString()}\"/>";
+        }
+
+        return value.ValueKind switch
         {
             JsonValueKind.True => "<see langword=\"true\"/>",
             JsonValueKind.False => "<see langword=\"false\"/>",
-            JsonValueKind.String => $"<c>{Xml(value.GetString()!)}</c>",
+            JsonValueKind.String => $"<c>{Xml(value.ToString())}</c>",
             _ => value.ToString(),
         };
+    }
 
     private void Add(string name, string source) => output.Add(Namespace, name, source);
 

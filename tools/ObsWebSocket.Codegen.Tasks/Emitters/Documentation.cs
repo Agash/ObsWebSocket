@@ -38,6 +38,12 @@ internal sealed partial class Documentation
             .Replace("`", string.Empty, StringComparison.Ordinal)
         ?? "OBS deprecated this.";
 
+    [GeneratedRegex(
+        "`(?<name>[^`]+)`",
+        RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking
+    )]
+    private static partial Regex Code { get; }
+
     /// <summary>Writes text so that it can stand in documentation.</summary>
     /// <param name="text">The text.</param>
     /// <returns>The text as XML.</returns>
@@ -50,7 +56,7 @@ internal sealed partial class Documentation
     /// <param name="markdown">The line.</param>
     /// <returns>The XML.</returns>
     public static string Line(string markdown) =>
-        Code().Replace(Xml(markdown), "<c>${name}</c>").Trim();
+        Code.Replace(Xml(markdown), "<c>${name}</c>").Trim();
 
     /// <summary>Adds a paragraph to the remarks.</summary>
     /// <param name="xml">The paragraph.</param>
@@ -68,12 +74,6 @@ internal sealed partial class Documentation
                 $"\n{indent}/// <remarks>{only}</remarks>",
             _ => $"\n{indent}/// <remarks>\n{Lines(indent, Remarks)}\n{indent}/// </remarks>",
         };
-
-    [GeneratedRegex(
-        "`(?<name>[^`]+)`",
-        RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking
-    )]
-    private static partial Regex Code();
 
     private static int Count(string markdown) => new Documentation(markdown).Remarks.Count;
 

@@ -63,10 +63,13 @@ internal sealed record EntityReference(
     private EntityReference Complete(IReadOnlyList<FieldDefinition> fields)
     {
         EntityReference scoped = Has("canvasUuid") ? With("canvasUuid", "Canvas.Uuid") : this;
-        return Entity == Entity.Scene && Has("sceneItemId")
-                ? scoped.Inside(Entity.SceneItem, "sceneItemId")
-            : Entity == Entity.Source && Has("filterName")
-                ? scoped.Inside(Entity.Filter, "filterName")
+        if (Entity == Entity.Scene && Has("sceneItemId"))
+        {
+            return scoped.Inside(Entity.SceneItem, "sceneItemId");
+        }
+
+        return Entity == Entity.Source && Has("filterName")
+            ? scoped.Inside(Entity.Filter, "filterName")
             : scoped;
 
         bool Has(string name) => fields.Any(field => field.ValueName == name);
