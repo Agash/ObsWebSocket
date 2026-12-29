@@ -28,11 +28,14 @@ public sealed class SettingsRoundTripTests
 
     [TestMethod]
     [DynamicData(nameof(SettingsTypes))]
-    public void Settings_EveryPropertySet_SurvivesBothFormats(Type settingsType) =>
+    public void Settings_EveryPropertySet_SurvivesBothFormats(Type settingsType)
+    {
+        // ! RoundTrip is a method of this class.
         _ = typeof(SettingsRoundTripTests)
             .GetMethod(nameof(RoundTrip), BindingFlags.NonPublic | BindingFlags.Static)!
             .MakeGenericMethod(settingsType)
             .Invoke(null, parameters: null);
+    }
 
     private static void RoundTrip<T>()
         where T : class, IObsSettings<T>, new()
@@ -50,16 +53,17 @@ public sealed class SettingsRoundTripTests
             property.SetValue(settings, SampleOf(property.PropertyType));
         }
 
-        JsonNode written = JsonSerializer.SerializeToNode(settings, T.TypeInfo)!;
+        JsonNode? written = JsonSerializer.SerializeToNode(settings, T.TypeInfo);
+        Assert.IsNotNull(written);
         Assert.AreSequenceEqual(
             properties
-                .Select(property => property.GetCustomAttribute<JsonPropertyNameAttribute>()!.Name)
+                .Select(property => property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name)
                 .ToList(),
-            written.AsObject().Select(member => member.Key).ToList(),
+            [.. written.AsObject().Select(member => member.Key)],
             Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
         );
 
-        AssertSame(written, JsonSerializer.Deserialize(written, T.TypeInfo)!, T.TypeInfo);
+        AssertSame(written, written.Deserialize(T.TypeInfo), T.TypeInfo);
 
         byte[] packed = MessagePackSerializer.Serialize(
             new GetInputSettingsResponseData(
@@ -68,17 +72,21 @@ public sealed class SettingsRoundTripTests
             ),
             MessagePackWireFormat.Options
         );
-        T unpacked = new ObsPayload(MessagePackWireFormat.Instance, packed)
-            .Read<GetInputSettingsResponseData>()!
-            .GetInputSettings(T.TypeInfo)!;
+        T? unpacked = new ObsPayload(MessagePackWireFormat.Instance, packed)
+            .Read<GetInputSettingsResponseData>()
+            ?.GetInputSettings(T.TypeInfo);
         AssertSame(written, unpacked, T.TypeInfo);
     }
 
-    private static void AssertSame<T>(JsonNode expected, T actual, JsonTypeInfo<T> typeInfo) =>
+    private static void AssertSame<T>(JsonNode expected, T? actual, JsonTypeInfo<T> typeInfo)
+        where T : class
+    {
+        Assert.IsNotNull(actual);
         Assert.IsTrue(
             JsonNode.DeepEquals(expected, JsonSerializer.SerializeToNode(actual, typeInfo)),
             typeof(T).Name
         );
+    }
 
     private static object SampleOf(Type type)
     {
@@ -99,8 +107,7 @@ public sealed class SettingsRoundTripTests
                 Size = 256,
                 Effects = ObsFontEffects.Bold | ObsFontEffects.Underline,
             },
-            _ when value.IsEnum => Enum.GetValues(value)
-                .GetValue(Enum.GetValues(value).Length - 1)!,
+            _ when value.IsEnum => Enum.GetValues(value).Cast<object>().Last(),
             _ when value.IsAssignableFrom(typeof(List<ObsListFile>)) => new List<ObsListFile>
             {
                 "a.png",
@@ -109,7 +116,8 @@ public sealed class SettingsRoundTripTests
             _ => value
                 .GetProperties(BindingFlags.Public | BindingFlags.Static)
                 .First(property => property.PropertyType == value)
-                .GetValue(null)!,
+                .GetValue(null)
+                ?? throw new AssertFailedException($"{value.Name} has no sample."),
         };
     }
 }

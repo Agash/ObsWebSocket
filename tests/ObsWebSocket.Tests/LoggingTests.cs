@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core;
@@ -38,7 +39,10 @@ public sealed class LoggingTests
             .. ids.GroupBy(static i => i.Id)
                 .Where(static g => g.Count() > 1)
                 .Select(static g =>
-                    $"{g.Key}: {string.Join(", ", g.Select(static i => i.Method))}"
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"{g.Key}: {string.Join(", ", g.Select(static i => i.Method))}"
+                    )
                 ),
         ];
         Assert.IsEmpty(duplicates, string.Join("; ", duplicates));

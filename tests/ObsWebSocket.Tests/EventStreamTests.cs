@@ -12,55 +12,11 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class EventStreamTests
 {
-    private sealed class Source
-    {
-        public event EventHandler<CurrentProgramSceneChangedEventArgs>? Fired;
-
-        public int HandlerCount { get; private set; }
-
-        public void Subscribe(EventHandler<CurrentProgramSceneChangedEventArgs> handler)
-        {
-            Fired += handler;
-            HandlerCount++;
-        }
-
-        public void Unsubscribe(EventHandler<CurrentProgramSceneChangedEventArgs> handler)
-        {
-            Fired -= handler;
-            HandlerCount--;
-        }
-
-        public void Raise(string sceneName) =>
-            Fired?.Invoke(
-                this,
-                new CurrentProgramSceneChangedEventArgs(
-                    new CurrentProgramSceneChangedPayload(
-                        sceneName: sceneName,
-                        sceneUuid: Guid.NewGuid().ToString()
-                    )
-                )
-            );
-    }
-
-    private static IAsyncEnumerable<CurrentProgramSceneChangedEventArgs> StreamOf(
-        Source source,
-        int capacity,
-        CancellationToken cancellationToken
-    ) =>
-        EventSequence.ReadAsync<CurrentProgramSceneChangedEventArgs>(
-            "CurrentProgramSceneChanged",
-            source.Subscribe,
-            source.Unsubscribe,
-            capacity,
-            ObsWebSocketMetrics.Shared,
-            cancellationToken
-        );
-
     [TestMethod]
     public async Task Create_RaisedEvents_AreYieldedInOrder()
     {
         Source source = new();
-        using CancellationTokenSource cts = new(TimeSpan.FromSeconds(10));
+        using CancellationTokenSource cts = new(TimeSpan.FromSeconds(10), TimeProvider.System);
         List<string> seen = [];
 
         IAsyncEnumerator<CurrentProgramSceneChangedEventArgs> enumerator = StreamOf(
@@ -87,14 +43,14 @@ public sealed class EventStreamTests
             await enumerator.DisposeAsync();
         }
 
-        Assert.AreSequenceEqual(new[] { "One", "Two" }, seen);
+        Assert.AreSequenceEqual(["One", "Two"], seen);
     }
 
     [TestMethod]
     public async Task Create_WhenEnumerationEnds_Unsubscribes()
     {
         Source source = new();
-        using CancellationTokenSource cts = new(TimeSpan.FromSeconds(10));
+        using CancellationTokenSource cts = new(TimeSpan.FromSeconds(10), TimeProvider.System);
 
         IAsyncEnumerator<CurrentProgramSceneChangedEventArgs> enumerator = StreamOf(
                 source,
@@ -116,7 +72,7 @@ public sealed class EventStreamTests
     public async Task Create_WhenConsumerFallsBehind_DropsOldest()
     {
         Source source = new();
-        using CancellationTokenSource cts = new(TimeSpan.FromSeconds(10));
+        using CancellationTokenSource cts = new(TimeSpan.FromSeconds(10), TimeProvider.System);
 
         IAsyncEnumerator<CurrentProgramSceneChangedEventArgs> enumerator = StreamOf(
                 source,
@@ -176,4 +132,48 @@ public sealed class EventStreamTests
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             StreamOf(new Source(), capacity: 0, CancellationToken.None)
         );
+
+    private static IAsyncEnumerable<CurrentProgramSceneChangedEventArgs> StreamOf(
+        Source source,
+        int capacity,
+        CancellationToken cancellationToken
+    ) =>
+        EventSequence.ReadAsync<CurrentProgramSceneChangedEventArgs>(
+            "CurrentProgramSceneChanged",
+            source.Subscribe,
+            source.Unsubscribe,
+            capacity,
+            ObsWebSocketMetrics.Shared,
+            cancellationToken
+        );
+
+    private sealed class Source
+    {
+        public event EventHandler<CurrentProgramSceneChangedEventArgs>? Fired;
+
+        public int HandlerCount { get; private set; }
+
+        public void Subscribe(EventHandler<CurrentProgramSceneChangedEventArgs> handler)
+        {
+            Fired += handler;
+            HandlerCount++;
+        }
+
+        public void Unsubscribe(EventHandler<CurrentProgramSceneChangedEventArgs> handler)
+        {
+            Fired -= handler;
+            HandlerCount--;
+        }
+
+        public void Raise(string sceneName) =>
+            Fired?.Invoke(
+                this,
+                new CurrentProgramSceneChangedEventArgs(
+                    new CurrentProgramSceneChangedPayload(
+                        sceneName: sceneName,
+                        sceneUuid: Guid.NewGuid().ToString()
+                    )
+                )
+            );
+    }
 }

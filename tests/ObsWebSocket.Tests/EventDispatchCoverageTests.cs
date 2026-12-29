@@ -34,8 +34,9 @@ public sealed class EventDispatchCoverageTests
             """{"positionX":0,"positionY":0,"rotation":0,"scaleX":1,"scaleY":1,"width":0,"height":0,"sourceWidth":0,"sourceHeight":0,"alignment":5,"boundsType":"OBS_BOUNDS_NONE","boundsAlignment":0,"boundsWidth":0,"boundsHeight":0,"cropLeft":0,"cropTop":0,"cropRight":0,"cropBottom":0}""",
     };
 
-    public static IEnumerable<object[]> EventTypes =>
-        _events.Select(e => new object[] { e.GetProperty("eventType").GetString()! });
+    public static IEnumerable<string> EventTypes => _events.Select(e => e.Text("eventType"));
+
+    public TestContext TestContext { get; set; }
 
     [TestMethod]
     public void Protocol_Loaded_DefinesEvents() => Assert.IsGreaterThan(50, _events.Length);
@@ -50,18 +51,21 @@ public sealed class EventDispatchCoverageTests
             cancellationToken: TestContext.CancellationToken
         );
 
-        EventInfo publicEvent = typeof(ObsWebSocketClient).GetEvent(eventType)
-            ?? throw new AssertFailedException($"No public event is declared for {eventType}.");
+        (EventInfo publicEvent, Type handlerType) = PublicEvent(eventType);
+        Type argsType = handlerType.GetGenericArguments()[0];
+        // ! Capture is a method of this class.
+        MethodInfo capture = typeof(EventDispatchCoverageTests).GetMethod(
+            nameof(Capture),
+            BindingFlags.NonPublic | BindingFlags.Static
+        )!;
 
         TaskCompletionSource<object> raised = new(
             TaskCreationOptions.RunContinuationsAsynchronously
         );
         var handler = Delegate.CreateDelegate(
-            publicEvent.EventHandlerType!,
+            handlerType,
             raised,
-            typeof(EventDispatchCoverageTests)
-                .GetMethod(nameof(Capture), BindingFlags.NonPublic | BindingFlags.Static)!
-                .MakeGenericMethod(publicEvent.EventHandlerType!.GetGenericArguments()[0])
+            capture.MakeGenericMethod(argsType)
         );
         publicEvent.AddEventHandler(fake.Client, handler);
 
@@ -69,9 +73,10 @@ public sealed class EventDispatchCoverageTests
 
         object args = await raised.Task.WaitAsync(
             TimeSpan.FromSeconds(10),
+            TimeProvider.System,
             TestContext.CancellationToken
         );
-        Assert.IsInstanceOfType(args, publicEvent.EventHandlerType.GetGenericArguments()[0]);
+        Assert.IsInstanceOfType(args, argsType);
     }
 
     [TestMethod]
@@ -100,13 +105,12 @@ public sealed class EventDispatchCoverageTests
 
         ObsEventReceivedEventArgs received = await raised.Task.WaitAsync(
             TimeSpan.FromSeconds(10),
+            TimeProvider.System,
             TestContext.CancellationToken
         );
         Assert.IsInstanceOfType(
             received.EventArgs,
-            typeof(ObsWebSocketClient).GetEvent(eventType)!.EventHandlerType!.GetGenericArguments()[
-                0
-            ]
+            PublicEvent(eventType).HandlerType.GetGenericArguments()[0]
         );
 
         // CustomEvent relays the broadcast object as its data; every other event's JSON names
@@ -124,6 +128,12 @@ public sealed class EventDispatchCoverageTests
             }
         }
     }
+
+    private static (EventInfo Event, Type HandlerType) PublicEvent(string eventType) =>
+        typeof(ObsWebSocketClient).GetEvent(eventType)
+            is { EventHandlerType: { } handlerType } found
+            ? (found, handlerType)
+            : throw new AssertFailedException($"No public event is declared for {eventType}.");
 
     private static void Capture<TArgs>(TaskCompletionSource<object> raised, object? _, TArgs e)
         where TArgs : notnull => raised.TrySetResult(e);
@@ -143,8 +153,8 @@ public sealed class EventDispatchCoverageTests
 
         foreach (JsonElement field in fields.EnumerateArray())
         {
-            string name = field.GetProperty("valueName").GetString()!;
-            string type = field.GetProperty("valueType").GetString()!;
+            string name = field.Text("valueName");
+            string type = field.Text("valueType");
 
             // Dotted names describe a nested object.
             JsonObject target = payload;
@@ -185,6 +195,4 @@ public sealed class EventDispatchCoverageTests
                 .OrderBy(e => e.GetProperty("eventType").GetString(), StringComparer.Ordinal),
         ];
     }
-
-    public TestContext TestContext { get; set; }
 }

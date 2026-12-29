@@ -17,14 +17,17 @@ public sealed class ClientSurfaceTests
 {
     private const int TestTimeout = 30_000;
 
-    #region Options validation
+    public TestContext TestContext { get; set; }
 
     [TestMethod]
     [DataRow(null, "ServerUri is required")]
-    [DataRow("http://localhost:4455", "scheme must be ws or wss")]
-    public void Validate_EndpointNotWebSocket_Fails(string? uri, string expected)
+    [DataRow("http", "scheme must be ws or wss")]
+    public void Validate_EndpointNotWebSocket_Fails(string? scheme, string expected)
     {
-        ObsWebSocketClientOptions options = new() { ServerUri = uri is null ? null : new Uri(uri) };
+        ObsWebSocketClientOptions options = new()
+        {
+            ServerUri = scheme is null ? null : new Uri(scheme + "://localhost:4455"),
+        };
 
         ValidateOptionsResult result = new ObsWebSocketClientOptionsValidator().Validate(
             name: null,
@@ -44,11 +47,24 @@ public sealed class ClientSurfaceTests
     public void Validate_NumberOutOfRange_Fails(string expected, int value)
     {
         ObsWebSocketClientOptions options = new() { ServerUri = new Uri("ws://localhost:4455") };
-        PropertyInfo property = typeof(ObsWebSocketClientOptions).GetProperty(expected)!;
-        property.SetValue(
-            options,
-            property.PropertyType == typeof(TimeSpan) ? TimeSpan.FromSeconds(value) : value
-        );
+        switch (expected)
+        {
+            case nameof(options.HandshakeTimeout):
+                options.HandshakeTimeout = TimeSpan.FromSeconds(value);
+                break;
+            case nameof(options.RequestTimeout):
+                options.RequestTimeout = TimeSpan.FromSeconds(value);
+                break;
+            case nameof(options.InitialReconnectDelay):
+                options.InitialReconnectDelay = TimeSpan.FromSeconds(value);
+                break;
+            case nameof(options.MaxReconnectDelay):
+                options.MaxReconnectDelay = TimeSpan.FromSeconds(value);
+                break;
+            default:
+                options.MaxIncomingMessageBytes = value;
+                break;
+        }
 
         ValidateOptionsResult result = new ObsWebSocketClientOptionsValidator().Validate(
             name: null,
@@ -56,7 +72,7 @@ public sealed class ClientSurfaceTests
         );
 
         Assert.IsTrue(result.Failed);
-        Assert.Contains(expected, result.FailureMessage!);
+        Assert.Contains(expected, result.FailureMessage);
     }
 
     [TestMethod]
@@ -73,7 +89,8 @@ public sealed class ClientSurfaceTests
             options
         );
 
-        Assert.Contains("ReconnectBackoffMultiplier", result.FailureMessage!);
+        Assert.IsTrue(result.Failed);
+        Assert.Contains("ReconnectBackoffMultiplier", result.FailureMessage);
     }
 
     [TestMethod]
@@ -87,10 +104,6 @@ public sealed class ClientSurfaceTests
         Assert.IsTrue(result.Succeeded);
     }
 
-    #endregion
-
-    #region Event and batch conveniences
-
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task WaitForEventAsync_EachOverload_ReturnsArrivingEvent()
@@ -101,7 +114,7 @@ public sealed class ClientSurfaceTests
             cancellationToken: TestContext.CancellationToken
         );
         ObsWebSocketClient client = fake.Client;
-        const string payload = """{"sceneName":"Live","sceneUuid":"p"}""";
+        const string Payload = """{"sceneName":"Live","sceneUuid":"p"}""";
 
         Task<CurrentProgramSceneChangedEventArgs> untimed =
             client.WaitForEventAsync<CurrentProgramSceneChangedEventArgs>(
@@ -118,7 +131,7 @@ public sealed class ClientSurfaceTests
                 TestContext.CancellationToken
             );
 
-        server.RaiseEvent("CurrentProgramSceneChanged", payload);
+        server.RaiseEvent("CurrentProgramSceneChanged", Payload);
 
         foreach (
             Task<CurrentProgramSceneChangedEventArgs> wait in new[] { untimed, timed, filtered }
@@ -126,7 +139,13 @@ public sealed class ClientSurfaceTests
         {
             Assert.AreEqual(
                 "Live",
-                (await wait.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken))
+                (
+                    await wait.WaitAsync(
+                        TimeSpan.FromSeconds(10),
+                        TimeProvider.System,
+                        TestContext.CancellationToken
+                    )
+                )
                     .EventData
                     .SceneName
             );
@@ -167,9 +186,10 @@ public sealed class ClientSurfaceTests
             cancellationToken: TestContext.CancellationToken
         );
 
-        Assert.IsTrue(results.Get(studio!.Value).StudioModeEnabled);
+        Assert.IsNotNull(studio);
+        Assert.IsTrue(results.Get(studio.Value).StudioModeEnabled);
         Assert.IsTrue(results.TryGet(studio.Value, out GetStudioModeEnabledResponseData? read));
-        Assert.IsTrue(read!.StudioModeEnabled);
+        Assert.IsTrue(read.StudioModeEnabled);
     }
 
     [TestMethod]
@@ -206,12 +226,14 @@ public sealed class ClientSurfaceTests
             cancellationToken: TestContext.CancellationToken
         );
 
+        // ! The missing argument is what the test is about.
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
             fake.Client.CallBatchAsync(
                 (ObsBatchBuilder)null!,
                 cancellationToken: TestContext.CancellationToken
             )
         );
+        // ! The missing argument is what the test is about.
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
             fake.Client.CallBatchAsync(
                 (Action<ObsBatchBuilder>)null!,
@@ -219,15 +241,6 @@ public sealed class ClientSurfaceTests
             )
         );
     }
-
-    #endregion
-
-    #region Exception types
-
-    private static IEnumerable<Type> PublicExceptions() =>
-        typeof(ObsWebSocketException)
-            .Assembly.GetExportedTypes()
-            .Where(t => typeof(Exception).IsAssignableFrom(t) && !t.IsAbstract);
 
     [TestMethod]
     public void PublicExceptions_StandardConstructors_CarryMessageAndCause()
@@ -237,8 +250,7 @@ public sealed class ClientSurfaceTests
         foreach (Type type in PublicExceptions())
         {
             ConstructorInfo? withMessage = type.GetConstructor([typeof(string)]);
-            ConstructorInfo? withCause = type.GetConstructor([typeof(string), typeof(Exception)])
-                ?? type.GetConstructor([typeof(string), typeof(Exception)]);
+            ConstructorInfo? withCause = type.GetConstructor([typeof(string), typeof(Exception)]);
             ConstructorInfo? empty = type.GetConstructor(Type.EmptyTypes);
 
             Assert.IsNotNull(withMessage, $"{type.Name} lacks a message constructor");
@@ -255,7 +267,8 @@ public sealed class ClientSurfaceTests
         }
     }
 
-    public TestContext TestContext { get; set; }
-
-    #endregion
+    private static IEnumerable<Type> PublicExceptions() =>
+        typeof(ObsWebSocketException)
+            .Assembly.GetExportedTypes()
+            .Where(t => typeof(Exception).IsAssignableFrom(t) && !t.IsAbstract);
 }

@@ -1,12 +1,12 @@
 using System.Reflection;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Events;
 using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Tests.Fakes;
+using ObsWebSocket.Tests.Samples;
 
 namespace ObsWebSocket.Tests;
 
@@ -19,19 +19,7 @@ public sealed class FreeFormFieldTests
 {
     private const int TestTimeout = 30_000;
 
-    private static IEnumerable<(Type Payload, PropertyInfo Field)> FreeFormFields() =>
-        typeof(ObsWebSocketClient)
-            .Assembly.GetExportedTypes()
-            .Where(t =>
-                t.Namespace
-                    is "ObsWebSocket.Core.Protocol.Responses"
-                        or "ObsWebSocket.Core.Protocol.Events"
-            )
-            .SelectMany(t =>
-                t.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                    .Where(p => p.PropertyType == typeof(JsonElement?))
-                    .Select(p => (t, p))
-            );
+    public TestContext TestContext { get; set; }
 
     [TestMethod]
     public void Readers_EveryInboundFreeFormField_HasItsOverloads()
@@ -80,6 +68,7 @@ public sealed class FreeFormFieldTests
 
         InputSettingsChangedPayload payload = await changed.Task.WaitAsync(
             TimeSpan.FromSeconds(10),
+            TimeProvider.System,
             TestContext.CancellationToken
         );
         BrowserSourceSettings? browser = payload.GetInputSettings<BrowserSourceSettings>();
@@ -106,7 +95,7 @@ public sealed class FreeFormFieldTests
             (
                 payload with
                 {
-                    InputSettings = JsonDocument.Parse("null").RootElement.Clone(),
+                    InputSettings = JsonElement.Parse("null"),
                 }
             ).GetInputSettings<BrowserSourceSettings>()
         );
@@ -124,7 +113,9 @@ public sealed class FreeFormFieldTests
             FilterSettings = JsonElement.Parse("""{"db":3.5}"""),
         };
 
-        Assert.AreEqual(3.5, filter.GetFilterSettings<GainFilterSettings>()?.Db);
+        GainFilterSettings? gain = filter.GetFilterSettings<GainFilterSettings>();
+        Assert.IsNotNull(gain);
+        Assert.AreEqual(3.5, gain.Db);
     }
 
     [TestMethod]
@@ -134,7 +125,7 @@ public sealed class FreeFormFieldTests
         {
             InputName = "Web",
             InputUuid = "u",
-            InputSettings = JsonDocument.Parse("""{"url":42}""").RootElement.Clone(),
+            InputSettings = JsonElement.Parse("""{"url":42}"""),
         };
 
         ObsWebSocketSerializationException error =
@@ -162,11 +153,11 @@ public sealed class FreeFormFieldTests
             server,
             cancellationToken: TestContext.CancellationToken
         );
-        const string realm = "OBS_WEBSOCKET_DATA_REALM_GLOBAL";
+        const string Realm = "OBS_WEBSOCKET_DATA_REALM_GLOBAL";
 
         Assert.IsNull(
             await fake.Client.Config.GetPersistentDataAsync(
-                realm,
+                Realm,
                 "cue",
                 FreeFormContext.Default.OverlayCue,
                 TestContext.CancellationToken
@@ -175,14 +166,14 @@ public sealed class FreeFormFieldTests
         );
 
         await fake.Client.Config.SetPersistentDataAsync(
-            realm,
+            Realm,
             "cue",
             new OverlayCue("lights", "body{}"),
             FreeFormContext.Default.OverlayCue,
             TestContext.CancellationToken
         );
         OverlayCue? read = await fake.Client.Config.GetPersistentDataAsync(
-            realm,
+            Realm,
             "cue",
             FreeFormContext.Default.OverlayCue,
             TestContext.CancellationToken
@@ -231,7 +222,10 @@ public sealed class FreeFormFieldTests
         _ = server.OnRequest("BroadcastCustomEvent", data =>
         {
             // OBS echoes the broadcast to every subscribed client, the sender included.
-            server.RaiseEvent("CustomEvent", data!.Value.GetProperty("eventData").GetRawText());
+            server.RaiseEvent(
+                "CustomEvent",
+                Wire.Required(data).GetProperty("eventData").GetRawText()
+            );
             return FakeObsServer.RequestOutcome.Success(responseJson: null);
         });
         await using FakeObsClient fake = await FakeObsClient.ConnectAsync(
@@ -252,6 +246,7 @@ public sealed class FreeFormFieldTests
         );
         OverlayCue? cue = await received.Task.WaitAsync(
             TimeSpan.FromSeconds(10),
+            TimeProvider.System,
             TestContext.CancellationToken
         );
         Assert.IsNotNull(cue);
@@ -326,16 +321,17 @@ public sealed class FreeFormFieldTests
         );
     }
 
-    public TestContext TestContext { get; set; }
+    private static IEnumerable<(Type Payload, PropertyInfo Field)> FreeFormFields() =>
+        typeof(ObsWebSocketClient)
+            .Assembly.GetExportedTypes()
+            .Where(t =>
+                t.Namespace
+                    is "ObsWebSocket.Core.Protocol.Responses"
+                        or "ObsWebSocket.Core.Protocol.Events"
+            )
+            .SelectMany(t =>
+                t.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                    .Where(p => p.PropertyType == typeof(JsonElement?))
+                    .Select(p => (t, p))
+            );
 }
-
-/// <summary>A payload shape a consumer would define.</summary>
-/// <param name="Name">What the cue is called.</param>
-/// <param name="Css">Styling to apply.</param>
-internal sealed record OverlayCue(
-    [property: JsonPropertyName("name")] string? Name = null,
-    [property: JsonPropertyName("css")] string? Css = null
-);
-
-[JsonSerializable(typeof(OverlayCue))]
-internal sealed partial class FreeFormContext : JsonSerializerContext;

@@ -20,71 +20,6 @@ public sealed class HostedReconfigurationTests(TestContext testContext)
 {
     private const int TestTimeout = 30_000;
 
-    private sealed class Harness : IAsyncDisposable
-    {
-        public required ServiceProvider Provider { get; init; }
-        public required IConfigurationRoot Configuration { get; init; }
-        public required FakeObsServer Server { get; init; }
-        public required IHostedService Service { get; init; }
-        public required ObsWebSocketClient Client { get; init; }
-
-        public void Change(string key, string value)
-        {
-            Configuration[$"Obs:{key}"] = value;
-            Configuration.Reload();
-        }
-
-        public async ValueTask DisposeAsync() => await Provider.DisposeAsync();
-    }
-
-    private static Harness Build(
-        FakeObsServer server,
-        string? name = null,
-        RecordingLogs? logs = null
-    )
-    {
-        IConfigurationRoot configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["Obs:ServerUri"] = "ws://first:4455",
-                    ["Obs:AutoReconnectEnabled"] = "false",
-                    ["Obs:RequestTimeout"] = "00:00:05",
-                }
-            )
-            .Build();
-
-        ServiceCollection services = new();
-        _ = services.AddLogging(builder =>
-        {
-            if (logs is not null)
-            {
-                _ = builder.AddProvider(logs);
-            }
-        });
-        IObsWebSocketClientBuilder client = name is null
-            ? services.AddObsWebSocketClient()
-            : services.AddObsWebSocketClient(name);
-        _ = services.Configure<ObsWebSocketClientOptions>(
-            name ?? Options.DefaultName,
-            configuration.GetSection("Obs")
-        );
-        _ = client.WithAutoConnect();
-        _ = services.AddSingleton<IObsConnector>(server);
-
-        ServiceProvider provider = services.BuildServiceProvider();
-        return new Harness
-        {
-            Provider = provider,
-            Configuration = configuration,
-            Server = server,
-            Service = provider.GetServices<IHostedService>().Single(),
-            Client = name is null
-                ? provider.GetRequiredService<ObsWebSocketClient>()
-                : provider.GetRequiredKeyedService<ObsWebSocketClient>(name),
-        };
-    }
-
     private CancellationToken Cancellation => testContext.CancellationToken;
 
     [TestMethod]
@@ -295,8 +230,8 @@ public sealed class HostedReconfigurationTests(TestContext testContext)
             .ConnectAsync(Cancellation);
         Assert.AreEqual("obswebsocket.msgpack", server.Socket.SubProtocol);
         Assert.AreSequenceEqual(
-            new[] { new Uri("ws://json:4455"), new Uri("ws://pack:4455") },
-            server.ConnectedTo.ToArray()
+            [new Uri("ws://json:4455"), new Uri("ws://pack:4455")],
+            [.. server.ConnectedTo]
         );
     }
 
@@ -309,5 +244,70 @@ public sealed class HostedReconfigurationTests(TestContext testContext)
         await harness.Service.StopAsync(Cancellation);
 
         Assert.IsFalse(harness.Client.IsConnected);
+    }
+
+    private static Harness Build(
+        FakeObsServer server,
+        string? name = null,
+        RecordingLogs? logs = null
+    )
+    {
+        IConfigurationRoot configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["Obs:ServerUri"] = "ws://first:4455",
+                    ["Obs:AutoReconnectEnabled"] = "false",
+                    ["Obs:RequestTimeout"] = "00:00:05",
+                }
+            )
+            .Build();
+
+        ServiceCollection services = new();
+        _ = services.AddLogging(builder =>
+        {
+            if (logs is not null)
+            {
+                _ = builder.AddProvider(logs);
+            }
+        });
+        IObsWebSocketClientBuilder client = name is null
+            ? services.AddObsWebSocketClient()
+            : services.AddObsWebSocketClient(name);
+        _ = services.Configure<ObsWebSocketClientOptions>(
+            name ?? Options.DefaultName,
+            configuration.GetSection("Obs")
+        );
+        _ = client.WithAutoConnect();
+        _ = services.AddSingleton<IObsConnector>(server);
+
+        ServiceProvider provider = services.BuildServiceProvider();
+        return new Harness
+        {
+            Provider = provider,
+            Configuration = configuration,
+            Server = server,
+            Service = provider.GetServices<IHostedService>().Single(),
+            Client = name is null
+                ? provider.GetRequiredService<ObsWebSocketClient>()
+                : provider.GetRequiredKeyedService<ObsWebSocketClient>(name),
+        };
+    }
+
+    private sealed class Harness : IAsyncDisposable
+    {
+        public required ServiceProvider Provider { get; init; }
+        public required IConfigurationRoot Configuration { get; init; }
+        public required FakeObsServer Server { get; init; }
+        public required IHostedService Service { get; init; }
+        public required ObsWebSocketClient Client { get; init; }
+
+        public void Change(string key, string value)
+        {
+            Configuration[$"Obs:{key}"] = value;
+            Configuration.Reload();
+        }
+
+        public async ValueTask DisposeAsync() => await Provider.DisposeAsync();
     }
 }

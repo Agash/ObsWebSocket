@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Threading.Channels;
 using ObsWebSocket.Core;
 
@@ -11,10 +12,10 @@ internal sealed class ConnectionEvents
 
     public ConnectionEvents(ObsWebSocketClient client)
     {
-        client.Connecting += (_, e) => Add($"connecting {e.AttemptNumber}");
+        client.Connecting += (_, e) => Add("connecting", e.AttemptNumber);
         client.Connected += (_, _) => Add("connected");
-        client.ConnectionFailed += (_, e) => Add($"failed {e.AttemptNumber}");
-        client.AuthenticationFailure += (_, e) => Add($"refused {e.AttemptNumber}");
+        client.ConnectionFailed += (_, e) => Add("failed", e.AttemptNumber);
+        client.AuthenticationFailure += (_, e) => Add("refused", e.AttemptNumber);
         client.Disconnected += (_, e) =>
         {
             LastReason = e.ReasonException;
@@ -38,8 +39,15 @@ internal sealed class ConnectionEvents
     /// <summary>Waits for the next event with this text; the ones before it count as seen.</summary>
     public async Task WaitForAsync(string text, CancellationToken cancellationToken)
     {
-        while (await _unread.Reader.ReadAsync(cancellationToken) != text) { }
+        string seen;
+        do
+        {
+            seen = await _unread.Reader.ReadAsync(cancellationToken);
+        } while (seen != text);
     }
+
+    private void Add(string what, int attempt) =>
+        Add(string.Create(CultureInfo.InvariantCulture, $"{what} {attempt}"));
 
     private void Add(string text)
     {

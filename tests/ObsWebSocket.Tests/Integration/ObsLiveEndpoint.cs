@@ -90,7 +90,7 @@ internal static class ObsLiveEndpoint
             ? text
             : null;
 
-    private static (string?, string?, string?) ReadFallback()
+    private static (string? Uri, string? Password, string? Required) ReadFallback()
     {
         IConfigurationRoot configuration = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)

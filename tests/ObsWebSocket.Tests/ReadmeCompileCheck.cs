@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events;
@@ -6,28 +5,12 @@ using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
-using ObsWebSocket.Core.Serialization;
 using ObsWebSocket.Core.Settings;
 using ObsWebSocket.DependencyInjection;
+using ObsWebSocket.Tests.Samples;
 using Polly;
 
 namespace ObsWebSocket.Tests;
-
-[JsonSerializable(typeof(OverlaySettings))]
-[JsonSerializable(typeof(MyRequest))]
-[JsonSerializable(typeof(MyAnswer))]
-internal partial class MyContext : JsonSerializerContext;
-
-/// <summary>A request payload the library does not model, described by the consumer's context.</summary>
-/// <param name="SomeField">An arbitrary field.</param>
-internal sealed record MyRequest([property: JsonPropertyName("someField")] int SomeField);
-
-internal sealed record MyAnswer([property: JsonPropertyName("someValue")] int SomeValue);
-
-internal sealed record OverlaySettings(
-    [property: JsonPropertyName("url")] string? Url = null,
-    [property: JsonPropertyName("css")] string? Css = null
-);
 
 // Compile-only check that the call shapes printed in README.md are real.
 // Never executed; if this file compiles, the README examples compile.
@@ -238,7 +221,7 @@ internal static class ReadmeCompileCheck
 
         ObsBatchBuilder raw = [];
         _ = raw.Add("GetStats");
-        _ = raw.Add("SetInputSettings", System.Text.Json.JsonDocument.Parse("{}").RootElement);
+        _ = raw.Add("SetInputSettings", System.Text.Json.JsonElement.Parse("{}"));
     }
 
     internal static void TypedEnums(ObsWebSocketClient client)
@@ -303,7 +286,7 @@ internal static class ReadmeCompileCheck
         }
         catch (ObsWebSocketRequestException ex)
         {
-            _ = $"{ex.RequestType} failed with {(int?)ex.StatusCode}: {ex.Comment}";
+            _ = (ex.RequestType, (int?)ex.StatusCode, ex.Comment);
         }
         catch (ObsWebSocketTimeoutException)
         {
@@ -338,7 +321,7 @@ internal static class ReadmeCompileCheck
 
         long bytes = (await client.Stream.GetStreamStatusAsync(ct)).OutputBytes;
         double volume = (await client.Inputs.GetInputVolumeAsync(new("Mic"), ct)).InputVolumeMul;
-        _ = $"{bytes} {volume}";
+        _ = (bytes, volume);
     }
 
     internal static async Task DroppingToTheWireAsync(
@@ -372,7 +355,7 @@ internal static class ReadmeCompileCheck
         {
             if (!row.Status.Result)
             {
-                _ = $"one request failed with {row.Status.Code}";
+                _ = row.Status.Code;
                 continue;
             }
 
@@ -400,7 +383,7 @@ internal static class ReadmeCompileCheck
         ];
 
         await Task.WhenAll([version, stats, .. perScene.Cast<Task>()]);
-        _ = version.Result.ObsVersion;
+        _ = (await version).ObsVersion;
     }
 
     internal static async Task LowLevelAsync(ObsWebSocketClient client, CancellationToken ct)
@@ -455,10 +438,16 @@ internal static class ReadmeCompileCheck
         _ = intro.Handle.IsResolved;
     }
 
-    internal static void FreeSceneHandle(ObsWebSocketClient client)
+    internal static async Task FreeSceneHandleAsync(ObsWebSocketClient client, CancellationToken ct)
     {
-        client.Scenes.CurrentProgramSceneChanged += async (_, e) =>
-            await client.Scene(e.EventData.Scene).GetItemListAsync();
+        await foreach (
+            CurrentProgramSceneChangedEventArgs e in client.Scenes.CurrentProgramSceneChangedStream(
+                cancellationToken: ct
+            )
+        )
+        {
+            _ = await client.Scene(e.EventData.Scene).GetItemListAsync(ct);
+        }
     }
 
     internal static async Task FreeResponseHandleAsync(
@@ -584,7 +573,7 @@ internal static class ReadmeCompileCheck
         }
         catch (ObsWebSocketRequestException ex)
         {
-            _ = $"{ex.RequestType} failed with {(int?)ex.StatusCode}: {ex.Comment}";
+            _ = (ex.RequestType, (int?)ex.StatusCode, ex.Comment);
         }
         catch (ObsWebSocketTimeoutException) { }
         catch (ObsWebSocketNotConnectedException) { }

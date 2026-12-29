@@ -18,23 +18,7 @@ public sealed class HandleResolutionTests
     private const string InputUuid = "22222222-2222-2222-2222-222222222222";
     private const string CanvasUuid = "33333333-3333-3333-3333-333333333333";
 
-    private static FakeObsServer Server()
-    {
-        FakeObsServer server = new();
-        _ = server.Returns(
-            "GetSceneList",
-            $$"""{"currentProgramSceneName":"Live","currentProgramSceneUuid":"{{SceneUuid}}","scenes":[{"sceneName":"Live","sceneUuid":"{{SceneUuid}}","sceneIndex":0}]}"""
-        );
-        _ = server.Returns(
-            "GetInputList",
-            $$"""{"inputs":[{"inputName":"Mic","inputUuid":"{{InputUuid}}","inputKind":"wasapi_input_capture","unversionedInputKind":"wasapi_input_capture"}]}"""
-        );
-        _ = server.Returns(
-            "GetCanvasList",
-            $$$"""{"canvases":[{"canvasName":"Vertical","canvasUuid":"{{{CanvasUuid}}}","canvasFlags":{"MAIN":false,"ACTIVATE":true,"MIX_AUDIO":false,"SCENE_REF":false,"EPHEMERAL":false},"canvasVideoSettings":{"fpsNumerator":30,"fpsDenominator":1,"baseWidth":1080,"baseHeight":1920,"outputWidth":1080,"outputHeight":1920}}]}"""
-        );
-        return server;
-    }
+    public TestContext TestContext { get; set; }
 
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
@@ -100,7 +84,7 @@ public sealed class HandleResolutionTests
         );
 
         Assert.AreEqual(SceneUuid, resolved.Uuid);
-        Assert.AreSequenceEqual(new[] { "GetInputList", "GetSceneList" }, server.Requests.ToList());
+        Assert.AreSequenceEqual(["GetInputList", "GetSceneList"], server.Requests.ToList());
     }
 
     [TestMethod]
@@ -162,7 +146,7 @@ public sealed class HandleResolutionTests
             );
         Assert.AreEqual("scene", scene.Kind);
         Assert.AreEqual("Absent", scene.RequestedName);
-        Assert.AreSequenceEqual(new[] { "Live" }, scene.Available.ToList());
+        Assert.AreSequenceEqual(["Live"], scene.Available.ToList());
 
         ObsWebSocketResourceNotFoundException input =
             await Assert.ThrowsExactlyAsync<ObsWebSocketResourceNotFoundException>(async () =>
@@ -171,7 +155,7 @@ public sealed class HandleResolutionTests
                     TestContext.CancellationToken
                 )
             );
-        Assert.AreSequenceEqual(new[] { "Mic" }, input.Available.ToList());
+        Assert.AreSequenceEqual(["Mic"], input.Available.ToList());
 
         ObsWebSocketResourceNotFoundException canvas =
             await Assert.ThrowsExactlyAsync<ObsWebSocketResourceNotFoundException>(async () =>
@@ -180,7 +164,7 @@ public sealed class HandleResolutionTests
                     TestContext.CancellationToken
                 )
             );
-        Assert.AreSequenceEqual(new[] { "Vertical" }, canvas.Available.ToList());
+        Assert.AreSequenceEqual(["Vertical"], canvas.Available.ToList());
 
         ObsWebSocketResourceNotFoundException source =
             await Assert.ThrowsExactlyAsync<ObsWebSocketResourceNotFoundException>(async () =>
@@ -190,7 +174,7 @@ public sealed class HandleResolutionTests
                 )
             );
         Assert.AreSequenceEqual(
-            new[] { "Mic", "Live" },
+            ["Mic", "Live"],
             source.Available.ToList(),
             Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
         );
@@ -239,7 +223,7 @@ public sealed class HandleResolutionTests
             );
 
         Assert.AreEqual("Camera", error.RequestedName);
-        Assert.AreSequenceEqual(new[] { "Mic" }, error.Available.ToList());
+        Assert.AreSequenceEqual(["Mic"], error.Available.ToList());
         Assert.IsInstanceOfType<ObsWebSocketRequestException>(error.InnerException);
     }
 
@@ -299,18 +283,23 @@ public sealed class HandleResolutionTests
         );
         ObsWebSocketClient client = fake.Client;
 
+        // ! The missing argument is what the test is about.
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () =>
             await client.Scenes.ResolveAsync(null!, TestContext.CancellationToken)
         );
+        // ! The missing argument is what the test is about.
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () =>
             await client.Inputs.ResolveAsync(null!, TestContext.CancellationToken)
         );
+        // ! The missing argument is what the test is about.
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () =>
             await client.Canvases.ResolveAsync(null!, TestContext.CancellationToken)
         );
+        // ! The missing argument is what the test is about.
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () =>
             await client.Sources.ResolveAsync(null!, TestContext.CancellationToken)
         );
+        // ! The missing argument is what the test is about.
         _ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () =>
             await client.SceneItems.ResolveAsync(
                 null!,
@@ -319,5 +308,21 @@ public sealed class HandleResolutionTests
         );
     }
 
-    public TestContext TestContext { get; set; }
+    private static FakeObsServer Server()
+    {
+        FakeObsServer server = new();
+        _ = server.Returns(
+            "GetSceneList",
+            $$"""{"currentProgramSceneName":"Live","currentProgramSceneUuid":"{{SceneUuid}}","scenes":[{"sceneName":"Live","sceneUuid":"{{SceneUuid}}","sceneIndex":0}]}"""
+        );
+        _ = server.Returns(
+            "GetInputList",
+            $$"""{"inputs":[{"inputName":"Mic","inputUuid":"{{InputUuid}}","inputKind":"wasapi_input_capture","unversionedInputKind":"wasapi_input_capture"}]}"""
+        );
+        _ = server.Returns(
+            "GetCanvasList",
+            $$$"""{"canvases":[{"canvasName":"Vertical","canvasUuid":"{{{CanvasUuid}}}","canvasFlags":{"MAIN":false,"ACTIVATE":true,"MIX_AUDIO":false,"SCENE_REF":false,"EPHEMERAL":false},"canvasVideoSettings":{"fpsNumerator":30,"fpsDenominator":1,"baseWidth":1080,"baseHeight":1920,"outputWidth":1080,"outputHeight":1920}}]}"""
+        );
+        return server;
+    }
 }

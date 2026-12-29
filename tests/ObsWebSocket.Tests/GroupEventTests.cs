@@ -12,6 +12,8 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class GroupEventTests
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public async Task GroupEvent_AddedAndRemovedThroughEither_SharesOneList()
     {
@@ -68,6 +70,4 @@ public sealed class GroupEventTests
             typeof(UiGroup).GetEvent(nameof(ObsWebSocketClient.StudioModeStateChanged))
         );
     }
-
-    public TestContext TestContext { get; set; }
 }

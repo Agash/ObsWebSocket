@@ -115,29 +115,27 @@ public sealed class StubArrayTests
     [TestMethod]
     public void Canvases_NullVideoSettings_ReadOverJson()
     {
-        JsonElement payload = JsonDocument
-            .Parse(
-                """
+        var payload = JsonElement.Parse(
+            """
+            {
+              "canvases": [
                 {
-                  "canvases": [
-                    {
-                      "canvasName": "Vertical",
-                      "canvasUuid": "3d0e6c1a-9a5e-4a1a-9df0-2f0b1c9d7a22",
-                      "canvasFlags": {
-                        "MAIN": false, "ACTIVATE": true, "MIX_AUDIO": false,
-                        "SCENE_REF": true, "EPHEMERAL": false
-                      },
-                      "canvasVideoSettings": {
-                        "fpsNumerator": null, "fpsDenominator": null,
-                        "baseWidth": null, "baseHeight": null,
-                        "outputWidth": null, "outputHeight": null
-                      }
-                    }
-                  ]
+                  "canvasName": "Vertical",
+                  "canvasUuid": "3d0e6c1a-9a5e-4a1a-9df0-2f0b1c9d7a22",
+                  "canvasFlags": {
+                    "MAIN": false, "ACTIVATE": true, "MIX_AUDIO": false,
+                    "SCENE_REF": true, "EPHEMERAL": false
+                  },
+                  "canvasVideoSettings": {
+                    "fpsNumerator": null, "fpsDenominator": null,
+                    "baseWidth": null, "baseHeight": null,
+                    "outputWidth": null, "outputHeight": null
+                  }
                 }
-                """
-            )
-            .RootElement.Clone();
+              ]
+            }
+            """
+        );
 
         GetCanvasListResponseData? read = Read<GetCanvasListResponseData>(payload);
 
@@ -154,21 +152,19 @@ public sealed class StubArrayTests
     [TestMethod]
     public void InputVolumeMeters_ReadOverJson_KeepsPerChannelLevels()
     {
-        JsonElement payload = JsonDocument
-            .Parse(
-                """
+        var payload = JsonElement.Parse(
+            """
+            {
+              "inputs": [
                 {
-                  "inputs": [
-                    {
-                      "inputName": "Mic/Aux",
-                      "inputUuid": "8b7a1f2e-1c3d-4e5f-8a9b-0c1d2e3f4a5b",
-                      "inputLevelsMul": [[0.25, 0.5, 0.75], [0.2, 0.45, 0.7]]
-                    }
-                  ]
+                  "inputName": "Mic/Aux",
+                  "inputUuid": "8b7a1f2e-1c3d-4e5f-8a9b-0c1d2e3f4a5b",
+                  "inputLevelsMul": [[0.25, 0.5, 0.75], [0.2, 0.45, 0.7]]
                 }
-                """
-            )
-            .RootElement.Clone();
+              ]
+            }
+            """
+        );
 
         InputVolumeMetersPayload? read = Read<InputVolumeMetersPayload>(payload);
 
@@ -215,20 +211,18 @@ public sealed class StubArrayTests
     [TestMethod]
     public void SceneItemListReindexed_ReadOverJson_KeepsIdAndIndex()
     {
-        JsonElement payload = JsonDocument
-            .Parse(
-                """
-                {
-                  "sceneName": "Intro",
-                  "sceneUuid": "5d5db648-93a5-4985-bff8-45f4c9fe15f7",
-                  "sceneItems": [
-                    { "sceneItemId": 1, "sceneItemIndex": 0 },
-                    { "sceneItemId": 4, "sceneItemIndex": 1 }
-                  ]
-                }
-                """
-            )
-            .RootElement.Clone();
+        var payload = JsonElement.Parse(
+            """
+            {
+              "sceneName": "Intro",
+              "sceneUuid": "5d5db648-93a5-4985-bff8-45f4c9fe15f7",
+              "sceneItems": [
+                { "sceneItemId": 1, "sceneItemIndex": 0 },
+                { "sceneItemId": 4, "sceneItemIndex": 1 }
+              ]
+            }
+            """
+        );
 
         SceneItemListReindexedPayload? read = Read<SceneItemListReindexedPayload>(payload);
 
@@ -267,52 +261,49 @@ public sealed class StubArrayTests
     [TestMethod]
     public void MeterItem_ReadAsInputStub_FailsOnTheKindFieldsItNeverSends()
     {
-        JsonElement item = JsonDocument
-            .Parse(
-                """
-                {
-                  "inputName": "Mic/Aux",
-                  "inputUuid": "8b7a1f2e-1c3d-4e5f-8a9b-0c1d2e3f4a5b",
-                  "inputLevelsMul": [[0.25, 0.5, 0.75]]
-                }
-                """
-            )
-            .RootElement.Clone();
+        var item = JsonElement.Parse(
+            """
+            {
+              "inputName": "Mic/Aux",
+              "inputUuid": "8b7a1f2e-1c3d-4e5f-8a9b-0c1d2e3f4a5b",
+              "inputLevelsMul": [[0.25, 0.5, 0.75]]
+            }
+            """
+        );
 
         ObsWebSocketSerializationException ex =
             Assert.ThrowsExactly<ObsWebSocketSerializationException>(() => Read<ObsInput>(item));
 
-        Assert.Contains("inputKind", ex.InnerException!.Message);
+        Assert.IsNotNull(ex.InnerException);
+        Assert.Contains("inputKind", ex.InnerException.Message);
     }
 
     /// <summary>
     /// OBS copies the output dimensions straight out of <c>obs_output_get_width</c> and
     /// <c>obs_output_get_height</c>, which return <c>uint32_t</c> and are not clamped on the way
     /// out. An output that has never started can report a value past <see cref="int.MaxValue"/>; a
-    /// live OBS 32.2.2 sent 2586032160 for an idle virtual camera. As an <c>int</c> that
+    /// live OBS 32.2.2 sent 2586032160 for an idle virtual camera. As an <see langword="int"/> that
     /// took the whole GetOutputList response down, not just the one field.
     /// </summary>
     [TestMethod]
     public void OutputList_HeightAboveInt32Max_ReadsOverJson()
     {
-        JsonElement payload = JsonDocument
-            .Parse(
-                """
+        var payload = JsonElement.Parse(
+            """
+            {
+              "outputs": [
                 {
-                  "outputs": [
-                    {
-                      "outputName": "virtualcam_output",
-                      "outputKind": "virtualcam_output",
-                      "outputActive": false,
-                      "outputWidth": 0,
-                      "outputHeight": 2586032160,
-                      "outputFlags": { "OBS_OUTPUT_VIDEO": true }
-                    }
-                  ]
+                  "outputName": "virtualcam_output",
+                  "outputKind": "virtualcam_output",
+                  "outputActive": false,
+                  "outputWidth": 0,
+                  "outputHeight": 2586032160,
+                  "outputFlags": { "OBS_OUTPUT_VIDEO": true }
                 }
-                """
-            )
-            .RootElement.Clone();
+              ]
+            }
+            """
+        );
 
         GetOutputListResponseData? read = Read<GetOutputListResponseData>(payload);
 
@@ -357,25 +348,23 @@ public sealed class StubArrayTests
     [TestMethod]
     public void Stats_CountersAboveInt32Max_ReadOverJson()
     {
-        JsonElement payload = JsonDocument
-            .Parse(
-                """
-                {
-                  "cpuUsage": 1.5,
-                  "memoryUsage": 512.0,
-                  "availableDiskSpace": 1024.0,
-                  "activeFps": 60.0,
-                  "averageFrameRenderTime": 1.2,
-                  "renderSkippedFrames": 4294967295,
-                  "renderTotalFrames": 3000000000,
-                  "outputSkippedFrames": 2147483648,
-                  "outputTotalFrames": 4000000000,
-                  "webSocketSessionIncomingMessages": 5000000000,
-                  "webSocketSessionOutgoingMessages": 6000000000
-                }
-                """
-            )
-            .RootElement.Clone();
+        var payload = JsonElement.Parse(
+            """
+            {
+              "cpuUsage": 1.5,
+              "memoryUsage": 512.0,
+              "availableDiskSpace": 1024.0,
+              "activeFps": 60.0,
+              "averageFrameRenderTime": 1.2,
+              "renderSkippedFrames": 4294967295,
+              "renderTotalFrames": 3000000000,
+              "outputSkippedFrames": 2147483648,
+              "outputTotalFrames": 4000000000,
+              "webSocketSessionIncomingMessages": 5000000000,
+              "webSocketSessionOutgoingMessages": 6000000000
+            }
+            """
+        );
 
         GetStatsResponseData? read = Read<GetStatsResponseData>(payload);
 
@@ -392,21 +381,19 @@ public sealed class StubArrayTests
     [TestMethod]
     public void SceneList_NullSceneIndex_ReadsOverJson()
     {
-        JsonElement payload = JsonDocument
-            .Parse(
-                """
+        var payload = JsonElement.Parse(
+            """
+            {
+              "scenes": [
                 {
-                  "scenes": [
-                    {
-                      "sceneName": "Intro",
-                      "sceneUuid": "0e57ad4c-2b2d-4f5b-9d05-3f4b0f4f1f10",
-                      "sceneIndex": null
-                    }
-                  ]
+                  "sceneName": "Intro",
+                  "sceneUuid": "0e57ad4c-2b2d-4f5b-9d05-3f4b0f4f1f10",
+                  "sceneIndex": null
                 }
-                """
-            )
-            .RootElement.Clone();
+              ]
+            }
+            """
+        );
 
         GetSceneListResponseData? read = Read<GetSceneListResponseData>(payload);
 
@@ -423,25 +410,23 @@ public sealed class StubArrayTests
     [TestMethod]
     public void SceneItemTransform_AlignmentAboveInt32Max_ReadsOverJson()
     {
-        JsonElement payload = JsonDocument
-            .Parse(
-                """
-                {
-                  "sceneItemTransform": {
-                    "positionX": 0, "positionY": 0, "rotation": 0,
-                    "scaleX": 1, "scaleY": 1, "width": 100, "height": 100,
-                    "sourceWidth": 100, "sourceHeight": 100,
-                    "alignment": 4294967295,
-                    "boundsType": "OBS_BOUNDS_NONE",
-                    "boundsAlignment": 3000000000,
-                    "boundsWidth": 0, "boundsHeight": 0,
-                    "cropLeft": 0, "cropTop": 0, "cropRight": 0, "cropBottom": 0,
-                    "cropToBounds": false
-                  }
-                }
-                """
-            )
-            .RootElement.Clone();
+        var payload = JsonElement.Parse(
+            """
+            {
+              "sceneItemTransform": {
+                "positionX": 0, "positionY": 0, "rotation": 0,
+                "scaleX": 1, "scaleY": 1, "width": 100, "height": 100,
+                "sourceWidth": 100, "sourceHeight": 100,
+                "alignment": 4294967295,
+                "boundsType": "OBS_BOUNDS_NONE",
+                "boundsAlignment": 3000000000,
+                "boundsWidth": 0, "boundsHeight": 0,
+                "cropLeft": 0, "cropTop": 0, "cropRight": 0, "cropBottom": 0,
+                "cropToBounds": false
+              }
+            }
+            """
+        );
 
         GetSceneItemTransformResponseData? read = Read<GetSceneItemTransformResponseData>(payload);
 

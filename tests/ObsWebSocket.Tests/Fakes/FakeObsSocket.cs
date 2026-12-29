@@ -1,5 +1,6 @@
 using System.Net.WebSockets;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Channels;
 using MessagePack;
 
@@ -20,7 +21,7 @@ internal sealed class FakeObsSocket(string subProtocol, Action<string> received)
     /// <summary>Gets or sets a value indicating whether the socket fails when the client sends.</summary>
     public bool BreakSends { get; set; }
 
-    /// <summary>Gets a value indicating whether the other side leaves the client's close unanswered.</summary>
+    /// <summary>Gets or sets a value indicating whether the other side leaves the client's close unanswered.</summary>
     public bool IgnoreClose { get; set; }
 
     /// <summary>Gets what the client closed with.</summary>
@@ -48,7 +49,8 @@ internal sealed class FakeObsSocket(string subProtocol, Action<string> received)
                 ? Encoding.UTF8.GetBytes(json)
                 : MessagePackSerializer.ConvertFromJson(json);
         }
-        catch (Exception)
+        catch (Exception exception)
+            when (exception is JsonException or MessagePackSerializationException)
         {
             bytes = Encoding.UTF8.GetBytes(json);
         }

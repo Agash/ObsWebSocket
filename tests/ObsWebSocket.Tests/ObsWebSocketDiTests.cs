@@ -16,18 +16,6 @@ namespace ObsWebSocket.Tests;
 public class ObsWebSocketDiTests
 {
     /// <summary>
-    /// Creates a basic ServiceCollection with minimal required services (logging).
-    /// </summary>
-    private static ServiceCollection CreateServiceCollectionWithLogging()
-    {
-        ServiceCollection services = new();
-        // Add minimal logging provider (NullLogger) for tests not verifying log output
-        _ = services.AddSingleton<ILoggerFactory, NullLoggerFactory>();
-        _ = services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
-        return services;
-    }
-
-    /// <summary>
     /// Verifies that AddObsWebSocketClient registers all necessary services
     /// with the correct lifetimes (Singleton).
     /// </summary>
@@ -63,15 +51,15 @@ public class ObsWebSocketDiTests
         // Arrange
         ServiceCollection services = CreateServiceCollectionWithLogging();
         Uri testUri = new("ws://test-server:1234");
-        const string testPassword = "test-password";
-        const EventSubscription testSubs =
-            EventSubscription.General | EventSubscription.Transitions; // Example: General | Transitions
+        const string TestPassword = "test-password";
+        const EventSubscription TestSubs =
+            EventSubscription.General | EventSubscription.Transitions;
         var testHandshakeTimeout = TimeSpan.FromSeconds(9);
         var testRequestTimeout = TimeSpan.FromSeconds(8);
-        const bool testAutoReconnect = false;
+        const bool TestAutoReconnect = false;
         var testReconnectDelay = TimeSpan.FromSeconds(1);
-        const int testMaxAttempts = 99;
-        const double testBackoff = 1.5;
+        const int TestMaxAttempts = 99;
+        const double TestBackoff = 1.5;
         var testMaxDelay = TimeSpan.FromSeconds(7);
 
         // Act
@@ -79,15 +67,15 @@ public class ObsWebSocketDiTests
         _ = services.AddObsWebSocketClient(options =>
         {
             options.ServerUri = testUri;
-            options.Password = testPassword;
-            options.EventSubscriptions = testSubs;
+            options.Password = TestPassword;
+            options.EventSubscriptions = TestSubs;
             options.HandshakeTimeout = testHandshakeTimeout;
             options.RequestTimeout = testRequestTimeout;
             options.Format = SerializationFormat.MsgPack; // Test non-default format
-            options.AutoReconnectEnabled = testAutoReconnect;
+            options.AutoReconnectEnabled = TestAutoReconnect;
             options.InitialReconnectDelay = testReconnectDelay;
-            options.MaxReconnectAttempts = testMaxAttempts;
-            options.ReconnectBackoffMultiplier = testBackoff;
+            options.MaxReconnectAttempts = TestMaxAttempts;
+            options.ReconnectBackoffMultiplier = TestBackoff;
             options.MaxReconnectDelay = testMaxDelay;
         });
         ServiceProvider provider = services.BuildServiceProvider();
@@ -99,15 +87,15 @@ public class ObsWebSocketDiTests
         Assert.IsNotNull(resolvedOptions?.Value, "Options should be resolved.");
         ObsWebSocketClientOptions optionsValue = resolvedOptions.Value;
         Assert.AreEqual(testUri, optionsValue.ServerUri);
-        Assert.AreEqual(testPassword, optionsValue.Password);
-        Assert.AreEqual(testSubs, optionsValue.EventSubscriptions);
+        Assert.AreEqual(TestPassword, optionsValue.Password);
+        Assert.AreEqual(TestSubs, optionsValue.EventSubscriptions);
         Assert.AreEqual(testHandshakeTimeout, optionsValue.HandshakeTimeout);
         Assert.AreEqual(testRequestTimeout, optionsValue.RequestTimeout);
         Assert.AreEqual(SerializationFormat.MsgPack, optionsValue.Format);
-        Assert.AreEqual(testAutoReconnect, optionsValue.AutoReconnectEnabled);
+        Assert.AreEqual(TestAutoReconnect, optionsValue.AutoReconnectEnabled);
         Assert.AreEqual(testReconnectDelay, optionsValue.InitialReconnectDelay);
-        Assert.AreEqual(testMaxAttempts, optionsValue.MaxReconnectAttempts);
-        Assert.AreEqual(testBackoff, optionsValue.ReconnectBackoffMultiplier);
+        Assert.AreEqual(TestMaxAttempts, optionsValue.MaxReconnectAttempts);
+        Assert.AreEqual(TestBackoff, optionsValue.ReconnectBackoffMultiplier);
         Assert.AreEqual(testMaxDelay, optionsValue.MaxReconnectDelay);
     }
 
@@ -172,5 +160,17 @@ public class ObsWebSocketDiTests
             ex.Failures,
             "validation should name the missing option"
         );
+    }
+
+    /// <summary>
+    /// Creates a basic ServiceCollection with minimal required services (logging).
+    /// </summary>
+    private static ServiceCollection CreateServiceCollectionWithLogging()
+    {
+        ServiceCollection services = new();
+        // Add minimal logging provider (NullLogger) for tests not verifying log output
+        _ = services.AddSingleton<ILoggerFactory, NullLoggerFactory>();
+        _ = services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        return services;
     }
 }

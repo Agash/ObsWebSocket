@@ -156,8 +156,10 @@ ObsWebSocketResourceNotFoundException: No scene named 'Intor'. Available: 'Intro
 Events and responses that carry a uuid expose a handle for it, so acting on one costs no extra request:
 
 ```csharp
-client.Scenes.CurrentProgramSceneChanged += async (_, e) =>
-    await client.Scene(e.EventData.Scene).GetItemListAsync();
+await foreach (var e in client.Scenes.CurrentProgramSceneChangedStream(cancellationToken: ct))
+{
+    var items = await client.Scene(e.EventData.Scene).GetItemListAsync(ct);
+}
 
 CreateSceneResponseData created = await client.Scenes.CreateSceneAsync(new("Intro"), ct);
 await client.Scene(created.Scene).SetCurrentProgramAsync(ct);

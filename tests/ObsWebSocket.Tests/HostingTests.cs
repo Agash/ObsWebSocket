@@ -15,6 +15,8 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class HostingTests
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow("ws://localhost:4455", "ws://localhost:4455", null)]
     [DataRow("ws://obs.local:4455?password=hunter%202", "ws://obs.local:4455", "hunter 2")]
@@ -64,9 +66,7 @@ public sealed class HostingTests
         await using ServiceProvider provider = services.BuildServiceProvider();
         HealthCheckService checks = provider.GetRequiredService<HealthCheckService>();
 
-        HealthReport report = await checks.CheckHealthAsync(
-            TestContext.CancellationTokenSource.Token
-        );
+        HealthReport report = await checks.CheckHealthAsync(TestContext.CancellationToken);
 
         Assert.AreEqual(HealthStatus.Unhealthy, report.Status);
         Assert.IsTrue(report.Entries.ContainsKey("obs-websocket"));
@@ -90,8 +90,8 @@ public sealed class HostingTests
 
         using IHost host = builder.Build();
 
-        await host.StartAsync(TestContext.CancellationTokenSource.Token);
-        await host.StopAsync(TestContext.CancellationTokenSource.Token);
+        await host.StartAsync(TestContext.CancellationToken);
+        await host.StopAsync(TestContext.CancellationToken);
     }
 
     // A named client's check is named after it, so two clients' checks do not collide.
@@ -134,6 +134,4 @@ public sealed class HostingTests
             .Get(key ?? Microsoft.Extensions.Options.Options.DefaultName);
         Assert.AreEqual(new Uri("ws://configured:4455"), options.ServerUri);
     }
-
-    public TestContext TestContext { get; set; } = null!;
 }

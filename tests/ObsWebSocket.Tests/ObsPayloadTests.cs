@@ -29,14 +29,18 @@ public sealed class ObsPayloadTests
             """
         );
 
-        ObsSceneItem item = payload.Read<GetSceneItemListResponseData>()!.SceneItems![0];
+        ObsSceneItem? item = payload.Read<GetSceneItemListResponseData>()?.SceneItems?[0];
+        Assert.IsNotNull(item);
+        ObsSceneItemTransform transform = item.SceneItemTransform;
+        Assert.IsNotNull(transform.ExtensionData);
+        Assert.IsNotNull(item.ExtensionData);
 
         Assert.AreEqual("Camera", item.SourceName);
-        Assert.AreEqual(1.5, item.SceneItemTransform!.PositionX);
-        Assert.IsTrue(item.SceneItemTransform.ExtensionData!["customPart"].GetBoolean());
+        Assert.AreEqual(1.5, transform.PositionX);
+        Assert.IsTrue(transform.ExtensionData["customPart"].GetBoolean());
         Assert.AreEqual(
             """{"list":[1,"two",null]}""",
-            item.ExtensionData!["addedLater"].GetRawText()
+            item.ExtensionData["addedLater"].GetRawText()
         );
     }
 

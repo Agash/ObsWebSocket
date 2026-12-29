@@ -1,4 +1,5 @@
 using System.Diagnostics.Metrics;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,23 +28,6 @@ public sealed partial class RequestTests(TestContext testContext)
         """;
 
     private CancellationToken Cancellation => testContext.CancellationToken;
-
-    private Task<FakeObsClient> ConnectAsync(
-        FakeObsServer server,
-        SerializationFormat format = SerializationFormat.Json,
-        Action<ObsWebSocketClientOptions>? configure = null,
-        ILoggerProvider? logs = null
-    ) =>
-        FakeObsClient.ConnectAsync(
-            server,
-            options =>
-            {
-                options.Format = format;
-                configure?.Invoke(options);
-            },
-            logs,
-            Cancellation
-        );
 
     [TestMethod]
     [DataRow(SerializationFormat.Json)]
@@ -83,7 +67,7 @@ public sealed partial class RequestTests(TestContext testContext)
     {
         FakeObsServer server = new();
         _ = server.OnRequest("CallVendorRequest", data =>
-            FakeObsServer.RequestOutcome.Success(data!.Value.GetRawText())
+            FakeObsServer.RequestOutcome.Success(Wire.Required(data).GetRawText())
         );
         await using FakeObsClient fake = await ConnectAsync(server, format);
         Point point = new(3, "three", [1.5, -2]);
@@ -100,7 +84,8 @@ public sealed partial class RequestTests(TestContext testContext)
             cancellationToken: Cancellation
         );
 
-        Point read = typed.Read(RequestTestJson.Default.Point)!;
+        Point? read = typed.Read(RequestTestJson.Default.Point);
+        Assert.IsNotNull(read);
         Assert.AreEqual(point.Name, read.Name);
         Assert.AreSequenceEqual(point.Values, read.Values);
         Assert.AreEqual(
@@ -114,7 +99,9 @@ public sealed partial class RequestTests(TestContext testContext)
     public async Task Call_NoDataInTheAnswer_EmptyOrAnError()
     {
         FakeObsServer server = new();
-        _ = server.OnRequest("GetStats", _ => FakeObsServer.RequestOutcome.Success(null));
+        _ = server.OnRequest("GetStats", _ =>
+            FakeObsServer.RequestOutcome.Success(responseJson: null)
+        );
         await using FakeObsClient fake = await ConnectAsync(server);
 
         ObsPayload payload = await fake.Client.CallAsync(
@@ -330,8 +317,8 @@ public sealed partial class RequestTests(TestContext testContext)
         );
 
         Assert.AreSequenceEqual(
-            new[] { "GetVersion", "GetSceneItemId", "SetCurrentProgramScene" },
-            results.Select(result => result.RequestType).ToArray()
+            ["GetVersion", "GetSceneItemId", "SetCurrentProgramScene"],
+            [.. results.Select(result => result.RequestType)]
         );
         Assert.AreEqual("32.2.2", results.Get(version).ObsVersion);
         Assert.IsFalse(results.AllSucceeded());
@@ -385,7 +372,7 @@ public sealed partial class RequestTests(TestContext testContext)
         await fake.Client.ConnectAsync(Cancellation);
         await fake.Client.DisconnectAsync(cancellationToken: Cancellation);
         await RefusedAsync();
-        Assert.HasCount(0, server.Requests);
+        Assert.IsEmpty(server.Requests);
 
         async Task RefusedAsync()
         {
@@ -411,7 +398,7 @@ public sealed partial class RequestTests(TestContext testContext)
         FakeObsServer server = new();
         await using FakeObsClient fake = await ConnectAsync(server);
 
-        Assert.HasCount(0, await fake.Client.CallBatchAsync([], cancellationToken: Cancellation));
+        Assert.IsEmpty(await fake.Client.CallBatchAsync([], cancellationToken: Cancellation));
         Assert.HasCount(1, server.Messages);
     }
 
@@ -529,13 +516,8 @@ public sealed partial class RequestTests(TestContext testContext)
         );
         server.RaiseEvent("CustomEvent", """{"mine":{"answer":42}}""");
 
-        Assert.AreEqual(
-            42,
-            (await wait)
-                .EventData.EventData!.Value.GetProperty("mine")
-                .GetProperty("answer")
-                .GetInt32()
-        );
+        JsonElement data = Wire.Required((await wait).EventData.EventData);
+        Assert.AreEqual(42, data.GetProperty("mine").GetProperty("answer").GetInt32());
     }
 
     [TestMethod]
@@ -659,7 +641,10 @@ public sealed partial class RequestTests(TestContext testContext)
         {
             fake.Server.RaiseEvent(
                 "CurrentProgramSceneChanged",
-                $$"""{"sceneName":"{{i}}","sceneUuid":"u"}"""
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $$"""{"sceneName":"{{i}}","sceneUuid":"u"}"""
+                )
             );
         }
 
@@ -669,9 +654,30 @@ public sealed partial class RequestTests(TestContext testContext)
         Assert.IsGreaterThan(0, counts["obsws.events.dropped"]);
     }
 
+    private Task<FakeObsClient> ConnectAsync(
+        FakeObsServer server,
+        SerializationFormat format = SerializationFormat.Json,
+        Action<ObsWebSocketClientOptions>? configure = null,
+        ILoggerProvider? logs = null
+    ) =>
+        FakeObsClient.ConnectAsync(
+            server,
+            options =>
+            {
+                options.Format = format;
+                configure?.Invoke(options);
+            },
+            logs,
+            Cancellation
+        );
+
     internal sealed record Point(int Number, string Name, double[] Values);
 
-    [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+    [JsonSourceGenerationOptions(
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase
+    )]
     [JsonSerializable(typeof(Point))]
     [JsonSerializable(typeof(JsonElement))]
     internal sealed partial class RequestTestJson : JsonSerializerContext;

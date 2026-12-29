@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Text.Json;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Serialization;
 using ObsWebSocket.Core.Settings;
+using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests.Integration;
 
@@ -12,18 +14,14 @@ namespace ObsWebSocket.Tests.Integration;
 [TestClass]
 [DoNotParallelize]
 [TestCategory("Integration")]
-public sealed class SettingsDefaultsTests(TestContext testContext)
+public sealed class SettingsDefaultsTests(TestContext testContext) : LiveTest(testContext)
 {
-    private const int TimeoutMs = 120_000;
-
     [TestMethod]
-    [Timeout(TimeoutMs, CooperativeCancellation = true)]
-    [DataRow(SerializationFormat.Json)]
-    [DataRow(SerializationFormat.MsgPack)]
+    [BothFormats]
     public async Task DefaultSettings_EveryKindOfThisObs_MatchTheTypes(SerializationFormat format)
     {
-        CancellationToken token = testContext.CancellationToken;
-        await using LiveClient live = await LiveClient.ConnectAsync(format, testContext);
+        CancellationToken token = Token;
+        LiveScene live = await ArrangeAsync(format);
         HashSet<string> kinds =
         [
             .. (await live.Client.Inputs.GetInputKindListAsync(new(), token)).InputKinds,
@@ -39,17 +37,17 @@ public sealed class SettingsDefaultsTests(TestContext testContext)
         ILookup<string, JsonElement> values = schema
             .RootElement.GetProperty("values")
             .EnumerateArray()
-            .ToLookup(type => type.GetProperty("name").GetString()!);
+            .ToLookup(type => type.Text("name"));
 
         List<string> differences = [];
         int compared = 0;
         foreach (JsonElement type in schema.RootElement.GetProperty("settings").EnumerateArray())
         {
-            string name = type.GetProperty("name").GetString()!;
-            string category = type.GetProperty("category").GetString()!;
+            string name = type.Text("name");
+            string category = type.Text("category");
             string[] versions =
             [
-                .. type.GetProperty("kinds").EnumerateArray().Select(value => value.GetString()!),
+                .. type.GetProperty("kinds").EnumerateArray().Select(value => value.Text()),
             ];
             if (
                 category is not ("input" or "filter")
@@ -75,20 +73,20 @@ public sealed class SettingsDefaultsTests(TestContext testContext)
                             )
                     )
                     .SelectMany(entry => entry.GetProperty("keys").EnumerateArray())
-                    .Select(key => key.GetString()!),
+                    .Select(key => key.Text()),
             ];
 
-            JsonElement defaults = category is "input"
-                ? (await live.Client.Inputs.GetInputDefaultSettingsAsync(new(kind), token))
-                    .DefaultInputSettings!
-                    .Value
-                : (await live.Client.Filters.GetSourceFilterDefaultSettingsAsync(new(kind), token))
-                    .DefaultFilterSettings!
-                    .Value;
+            JsonElement? defaults = category is "input"
+                ? (
+                    await live.Client.Inputs.GetInputDefaultSettingsAsync(new(kind), token)
+                ).DefaultInputSettings
+                : (
+                    await live.Client.Filters.GetSourceFilterDefaultSettingsAsync(new(kind), token)
+                ).DefaultFilterSettings;
             Compare(
                 kind,
                 name,
-                defaults,
+                Wire.Required(defaults),
                 type.GetProperty("properties"),
                 values,
                 ignored,
@@ -97,10 +95,15 @@ public sealed class SettingsDefaultsTests(TestContext testContext)
             compared++;
         }
 
-        testContext.WriteLine($"{compared} of {kinds.Count} kinds compared");
+        TestContext.WriteLine(
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"{compared} of {kinds.Count} kinds compared"
+            )
+        );
         foreach (string difference in differences)
         {
-            testContext.WriteLine(difference);
+            TestContext.WriteLine(difference);
         }
 
         Assert.IsGreaterThan(20, compared);
@@ -126,15 +129,15 @@ public sealed class SettingsDefaultsTests(TestContext testContext)
         List<string> differences
     )
     {
-        Type settingsType = typeof(ObsSettings).Assembly.GetType(
-            $"{typeof(ObsSettings).Namespace}.{typeName}",
-            throwOnError: true
-        )!;
-        var settings = (ObsSettings)
-            JsonSerializer.Deserialize(
-                defaults,
-                ObsWebSocketSettingsJsonContext.Default.GetTypeInfo(settingsType)!
-            )!;
+        ObsSettings settings =
+            ObsWebSocketSettingsJsonContext.Default.GetTypeInfo(
+                typeof(ObsSettings).Assembly.GetType($"{typeof(ObsSettings).Namespace}.{typeName}")
+                    ?? throw new AssertFailedException($"There is no {typeName}.")
+            )
+                is { } typeInfo
+            && defaults.Deserialize(typeInfo) is ObsSettings read
+                ? read
+                : throw new AssertFailedException($"{typeName} could not be read.");
         differences.AddRange(
             (settings.ExtensionData ?? new Dictionary<string, JsonElement>())
                 .Where(unknown => !ignored.Contains(unknown.Key))
@@ -145,7 +148,7 @@ public sealed class SettingsDefaultsTests(TestContext testContext)
 
         foreach (JsonElement property in properties.EnumerateArray())
         {
-            string key = property.GetProperty("key").GetString()!;
+            string key = property.Text("key");
             if (
                 !property.TryGetProperty("default", out JsonElement expected)
                 || !defaults.TryGetProperty(key, out JsonElement actual)
@@ -154,7 +157,7 @@ public sealed class SettingsDefaultsTests(TestContext testContext)
                 continue;
             }
 
-            JsonElement named = values[property.GetProperty("type").GetString()!]
+            JsonElement named = values[property.Text("type")]
                 .SelectMany(type => type.GetProperty("values").EnumerateArray())
                 .FirstOrDefault(value =>
                     value.GetProperty("name").GetString() == expected.ToString()

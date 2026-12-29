@@ -77,11 +77,11 @@ public sealed class WireEnumTests
     public void Read_UnrecognisedWireValue_FallsBackToZeroMember()
     {
         // A state added by a newer OBS must not fail the whole message.
-        const string json =
+        const string Json =
             """{"outputActive":true,"outputState":"OBS_WEBSOCKET_OUTPUT_FUTURE_STATE"}""";
 
         StreamStateChangedPayload? read = JsonSerializer.Deserialize(
-            json,
+            Json,
             ObsWebSocketJsonContext.Default.StreamStateChangedPayload
         );
 

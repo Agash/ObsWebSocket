@@ -13,15 +13,6 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class ObsNullFieldTests
 {
-    private static T? Read<T>(string requestType, string json)
-        where T : class =>
-        new ObsRequestResult(
-            requestType,
-            "id",
-            new RequestStatus(Result: true, 100),
-            Wire.Payload(SerializationFormat.Json, json)
-        ).Read<T>();
-
     [TestMethod]
     public void GetStats_OutsideASession_ReadsNullCounters()
     {
@@ -96,4 +87,13 @@ public sealed class ObsNullFieldTests
         Assert.IsNotNull(toggled);
         Assert.IsTrue(toggled.OutputPaused);
     }
+
+    private static T? Read<T>(string requestType, string json)
+        where T : class =>
+        new ObsRequestResult(
+            requestType,
+            "id",
+            new RequestStatus(Result: true, 100),
+            Wire.Payload(SerializationFormat.Json, json)
+        ).Read<T>();
 }

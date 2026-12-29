@@ -19,14 +19,7 @@ public sealed class GroupHelperTests
     private const string SceneList =
         """{"currentProgramSceneName":"Live","currentProgramSceneUuid":"p","currentPreviewSceneName":"Next","currentPreviewSceneUuid":"n","scenes":[{"sceneName":"Live","sceneUuid":"p","sceneIndex":0},{"sceneName":"Standby","sceneUuid":"s","sceneIndex":1}]}""";
 
-    private static FakeObsServer ServerWithScenes()
-    {
-        FakeObsServer server = new();
-        _ = server.Returns("GetSceneList", SceneList);
-        return server;
-    }
-
-    #region Scenes
+    public TestContext TestContext { get; set; }
 
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
@@ -66,12 +59,11 @@ public sealed class GroupHelperTests
         );
 
         Assert.AreSequenceEqual(
-            new[]
-            {
+            [
                 "SetCurrentSceneTransition",
                 "SetCurrentSceneTransitionDuration",
                 "SetCurrentProgramScene",
-            },
+            ],
             server.Requests.ToList()
         );
     }
@@ -88,7 +80,7 @@ public sealed class GroupHelperTests
 
         await fake.Client.Scenes.SwitchPreviewSceneAsync("Standby", TestContext.CancellationToken);
 
-        CollectionAssert.Contains(server.Requests.ToList(), "SetCurrentPreviewScene");
+        Assert.Contains("SetCurrentPreviewScene", server.Requests.ToList());
     }
 
     [TestMethod]
@@ -179,10 +171,6 @@ public sealed class GroupHelperTests
         );
     }
 
-    #endregion
-
-    #region Outputs, record and stream
-
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task IsVirtualCamActiveAsync_Active_ReturnsTrue()
@@ -236,10 +224,6 @@ public sealed class GroupHelperTests
         Assert.IsNotNull(sent);
         Assert.AreEqual("D:/clips", sent.Value.GetProperty("path").GetString());
     }
-
-    #endregion
-
-    #region Inputs and filters
 
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
@@ -437,10 +421,6 @@ public sealed class GroupHelperTests
         Assert.AreEqual(0.75, createdSettings.Value.GetProperty("opacity").GetDouble());
     }
 
-    #endregion
-
-    #region Config, transitions, general and sources
-
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task EnsureActiveAsync_AlreadyActive_SwitchesOnlyWhenNeeded()
@@ -487,8 +467,8 @@ public sealed class GroupHelperTests
                 TestContext.CancellationToken
             )
         );
-        CollectionAssert.Contains(server.Requests.ToList(), "SetCurrentSceneCollection");
-        CollectionAssert.Contains(server.Requests.ToList(), "SetCurrentProfile");
+        Assert.Contains("SetCurrentSceneCollection", server.Requests.ToList());
+        Assert.Contains("SetCurrentProfile", server.Requests.ToList());
     }
 
     [TestMethod]
@@ -728,10 +708,6 @@ public sealed class GroupHelperTests
         Assert.AreEqual(path, requestedPath);
     }
 
-    #endregion
-
-    #region Not connected
-
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task Helpers_NotConnected_Throw()
@@ -780,10 +756,13 @@ public sealed class GroupHelperTests
         );
     }
 
+    private static FakeObsServer ServerWithScenes()
+    {
+        FakeObsServer server = new();
+        _ = server.Returns("GetSceneList", SceneList);
+        return server;
+    }
+
     private static async Task AssertRefusedAsync(Func<Task> call) =>
         _ = await Assert.ThrowsExactlyAsync<ObsWebSocketNotConnectedException>(call);
-
-    public TestContext TestContext { get; set; }
-
-    #endregion
 }

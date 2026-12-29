@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using MessagePack;
 using ObsWebSocket.Core;
@@ -7,33 +6,18 @@ using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Core.Wire;
 using ObsWebSocket.Tests.Fakes;
+using ObsWebSocket.Tests.Samples;
 
 namespace ObsWebSocket.Tests;
-
-// ── Consumer-defined type (NOT registered in the library context) ─────────────
-// Represents what a consumer app would define to handle a custom or uncommon source.
-
-internal sealed record TestConsumerSettings(
-    [property: JsonPropertyName("custom_key")] string? CustomKey = null,
-    [property: JsonPropertyName("custom_count")] int? CustomCount = null
-);
-
-[JsonSerializable(typeof(TestConsumerSettings))]
-[JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault
-)]
-internal sealed partial class TestConsumerSettingsJsonContext : JsonSerializerContext;
-
-// ─────────────────────────────────────────────────────────────────────────────
 
 [TestClass]
 public sealed class TypedSettingsTests
 {
-    private static JsonTypeInfo<T> TypeInfoOf<T>()
-        where T : class, IObsSettings<T> => T.TypeInfo;
+    private static readonly TestConsumerSettings _own = new(CustomKey: "abc", CustomCount: 99);
+    private static readonly JsonTypeInfo<TestConsumerSettings> _ownInfo =
+        TestConsumerSettingsJsonContext.Default.TestConsumerSettings;
 
-    // ── Section 1: Direct serialization (no client infrastructure) ────────────
+    public TestContext TestContext { get; set; }
 
     [TestMethod]
     public void BrowserSourceSettings_SerializeToJson_ProducesCorrectKeys()
@@ -179,14 +163,9 @@ public sealed class TypedSettingsTests
 
         GainFilterSettings? result = roundTripped.FilterSettings.Value.Deserialize(typeInfo);
         Assert.IsNotNull(result);
-        Assert.AreEqual(-3.5, result.Db!.Value, 0.0001d);
+        Assert.IsNotNull(result.Db);
+        Assert.AreEqual(-3.5, result.Db.Value, 0.0001d);
     }
-
-    // ── Section 2: The helpers that send and read settings ────────────────────
-
-    private static readonly TestConsumerSettings _own = new(CustomKey: "abc", CustomCount: 99);
-    private static readonly JsonTypeInfo<TestConsumerSettings> _ownInfo =
-        TestConsumerSettingsJsonContext.Default.TestConsumerSettings;
 
     [TestMethod]
     [DataRow(SerializationFormat.Json)]
@@ -336,5 +315,6 @@ public sealed class TypedSettingsTests
         );
     }
 
-    public TestContext TestContext { get; set; }
+    private static JsonTypeInfo<T> TypeInfoOf<T>()
+        where T : class, IObsSettings<T> => T.TypeInfo;
 }

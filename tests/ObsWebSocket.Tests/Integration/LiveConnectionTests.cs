@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.DependencyInjection;
@@ -22,26 +21,7 @@ public sealed class LiveConnectionTests
     private const int TimeoutMs = 120_000;
 
     /// <summary>Gets or sets the context MSTest assigns, used for cancellation and run parameters.</summary>
-    public TestContext TestContext { get; set; } = null!;
-
-    private ServiceProvider Build(Action<ObsWebSocketClientOptions> configure)
-    {
-        (Uri uri, string? password) = ObsLiveEndpoint.Require(TestContext);
-
-        ServiceCollection services = new();
-        _ = services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Warning));
-        _ = services
-            .AddObsWebSocketClient(options =>
-            {
-                options.ServerUri = uri;
-                options.Password = password;
-                options.AutoReconnectEnabled = false;
-                configure(options);
-            })
-            .WithHealthCheck();
-
-        return services.BuildServiceProvider();
-    }
+    public TestContext TestContext { get; set; }
 
     [TestMethod]
     [Timeout(TimeoutMs, CooperativeCancellation = true)]
@@ -130,7 +110,8 @@ public sealed class LiveConnectionTests
             await client
                 .Scenes.GetSceneListAsync(new GetSceneListRequestData(), token)
                 .ConfigureAwait(false)
-        ).CurrentProgramSceneName!;
+        ).CurrentProgramSceneName
+            ?? throw new AssertFailedException("OBS has no program scene.");
 
         // A scene of its own, so both switches below are real changes whatever the collection
         // holds: OBS raises nothing for a switch to the scene already active.
@@ -140,7 +121,8 @@ public sealed class LiveConnectionTests
         try
         {
             await client.Scenes.SetCurrentProgramSceneAsync(new(own), token).ConfigureAwait(false);
-            await Task.Delay(TimeSpan.FromMilliseconds(500), token).ConfigureAwait(false);
+            await Task.Delay(TimeSpan.FromMilliseconds(500), TimeProvider.System, token)
+                .ConfigureAwait(false);
             Assert.IsFalse(
                 sceneChanged.Task.IsCompleted,
                 "nothing was subscribed, so the switch must not have been delivered"
@@ -156,7 +138,7 @@ public sealed class LiveConnectionTests
                 .ConfigureAwait(false);
 
             string delivered = await sceneChanged
-                .Task.WaitAsync(TimeSpan.FromSeconds(10), token)
+                .Task.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, token)
                 .ConfigureAwait(false);
             Assert.AreEqual(original, delivered);
         }
@@ -223,7 +205,9 @@ public sealed class LiveConnectionTests
             .ThrowsExactlyAsync<AuthenticationFailureException>(() => client.ConnectAsync(token))
             .ConfigureAwait(false);
 
-        await failureRaised.Task.WaitAsync(TimeSpan.FromSeconds(10), token).ConfigureAwait(false);
+        await failureRaised
+            .Task.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, token)
+            .ConfigureAwait(false);
         Assert.IsFalse(client.IsConnected);
     }
 
@@ -239,7 +223,7 @@ public sealed class LiveConnectionTests
         _ = services.AddObsWebSocketClient(options =>
         {
             // A port nothing listens on, so the connect is refused rather than timing out.
-            options.ServerUri = new Uri($"ws://{uri.Host}:{FindClosedPort()}");
+            options.ServerUri = new UriBuilder("ws", uri.Host, FindClosedPort()).Uri;
             options.AutoReconnectEnabled = true;
             options.MaxReconnectAttempts = 2;
             options.InitialReconnectDelay = TimeSpan.FromMilliseconds(10);
@@ -270,7 +254,27 @@ public sealed class LiveConnectionTests
             System.Net.Sockets.ProtocolType.Tcp
         );
         probe.Bind(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 0));
-        int port = ((System.Net.IPEndPoint)probe.LocalEndPoint!).Port;
-        return port;
+        return probe.LocalEndPoint is System.Net.IPEndPoint bound
+            ? bound.Port
+            : throw new AssertFailedException("The socket has no port.");
+    }
+
+    private ServiceProvider Build(Action<ObsWebSocketClientOptions> configure)
+    {
+        (Uri uri, string? password) = ObsLiveEndpoint.Require(TestContext);
+
+        ServiceCollection services = new();
+        _ = services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Warning));
+        _ = services
+            .AddObsWebSocketClient(options =>
+            {
+                options.ServerUri = uri;
+                options.Password = password;
+                options.AutoReconnectEnabled = false;
+                configure(options);
+            })
+            .WithHealthCheck();
+
+        return services.BuildServiceProvider();
     }
 }

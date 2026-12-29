@@ -1,10 +1,9 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Tests.Fakes;
+using ObsWebSocket.Tests.Samples;
 
 namespace ObsWebSocket.Tests;
 
@@ -17,7 +16,7 @@ public sealed class GroupHelperFailureTests
 {
     private const int TestTimeout = 30_000;
 
-    #region Typed settings
+    public TestContext TestContext { get; set; }
 
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
@@ -198,10 +197,6 @@ public sealed class GroupHelperFailureTests
         );
     }
 
-    #endregion
-
-    #region Sources
-
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SourceExistsAsync_ObsRefuses_Throws()
@@ -281,10 +276,6 @@ public sealed class GroupHelperFailureTests
         );
     }
 
-    #endregion
-
-    #region Scenes
-
     [TestMethod]
     [Timeout(TestTimeout, CooperativeCancellation = true)]
     public async Task SwitchProgramSceneAndWaitAsync_ObsRefuses_Throws()
@@ -323,7 +314,10 @@ public sealed class GroupHelperFailureTests
             server,
             cancellationToken: TestContext.CancellationToken
         );
-        using CancellationTokenSource cancel = new(TimeSpan.FromMilliseconds(200));
+        using CancellationTokenSource cancel = new(
+            TimeSpan.FromMilliseconds(200),
+            TimeProvider.System
+        );
 
         _ = await Assert.ThrowsAsync<OperationCanceledException>(() =>
             fake.Client.Scenes.SwitchProgramSceneAndWaitAsync(
@@ -332,36 +326,4 @@ public sealed class GroupHelperFailureTests
             )
         );
     }
-
-    public TestContext TestContext { get; set; }
-
-    #endregion
 }
-
-/// <summary>A value no serializer can write, standing in for a caller's broken type.</summary>
-internal sealed class Unwritable;
-
-/// <summary>Refuses to read or write, as a faulty caller converter would.</summary>
-internal sealed class RefusingConverter : JsonConverter<Unwritable>
-{
-    public override Unwritable Read(
-        ref Utf8JsonReader reader,
-        Type typeToConvert,
-        JsonSerializerOptions options
-    ) => throw new JsonException("cannot read");
-
-    public override void Write(
-        Utf8JsonWriter writer,
-        Unwritable value,
-        JsonSerializerOptions options
-    ) => throw new JsonException("cannot write");
-}
-
-/// <summary>Settings whose only property cannot be serialized.</summary>
-/// <param name="Value">The property that refuses.</param>
-internal sealed record BrokenSettings(
-    [property: JsonConverter(typeof(RefusingConverter))] Unwritable Value
-);
-
-[JsonSerializable(typeof(BrokenSettings))]
-internal sealed partial class BrokenSettingsContext : JsonSerializerContext;

@@ -14,7 +14,20 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class HandleTests
 {
-    private static readonly Guid _uuid = new("5d5db648-93a5-4985-bff8-45f4c9fe15f7");
+    private static readonly Guid _uuid = new(
+        0x5d5db648,
+        0x93a5,
+        0x4985,
+        0xbf,
+        0xf8,
+        0x45,
+        0xf4,
+        0xc9,
+        0xfe,
+        0x15,
+        0xf7
+    ) /* 5d5db648-93a5-4985-bff8-45f4c9fe15f7 */
+    ;
 
     [TestMethod]
     public void Handle_StringOrGuid_BecomesNameOrUuid()

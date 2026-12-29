@@ -5,12 +5,9 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-    <PackageReference Include="MSTest" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
-    <PackageReference Include="MSTest.Analyzers">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="MSTest.Analyzers" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
@@ -23,17 +20,17 @@
     <ProjectReference Include="../../src/ObsWebSocket.DependencyInjection/ObsWebSocket.DependencyInjection.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="testsettings.local.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="obs.runsettings">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="../../obs-settings.json" Link="obs-settings.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="../../protocol.json" Link="protocol.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <None Update="testsettings.local.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="obs.runsettings" CopyToOutputDirectory="PreserveNewest" />
+    <None
+      Include="../../obs-settings.json"
+      Link="obs-settings.json"
+      CopyToOutputDirectory="PreserveNewest"
+    />
+    <None
+      Include="../../protocol.json"
+      Link="protocol.json"
+      CopyToOutputDirectory="PreserveNewest"
+    />
   </ItemGroup>
 </Project>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
@@ -101,14 +102,6 @@ internal sealed class FakeObsServer : IObsConnector
         }
     }
 
-    /// <summary>The data of the last request of a type.</summary>
-    public JsonElement DataOf(string requestType) =>
-        Messages
-            .Last(m =>
-                m.OpCode == 6 && m.Data.GetProperty("requestType").GetString() == requestType
-            )
-            .Data.GetProperty("requestData");
-
     /// <summary>Gets the connection of now, or the last one.</summary>
     public FakeObsSocket Socket { get; private set; } = new("obswebsocket.json", _ => { });
 
@@ -116,6 +109,14 @@ internal sealed class FakeObsServer : IObsConnector
     /// Gets or sets a value indicating whether a connection is accepted and then nothing is said, as something else than OBS would.
     /// </summary>
     public bool StaySilent { get; set; }
+
+    /// <summary>The data of the last request of a type.</summary>
+    public JsonElement DataOf(string requestType) =>
+        Messages
+            .Last(m =>
+                m.OpCode == 6 && m.Data.GetProperty("requestType").GetString() == requestType
+            )
+            .Data.GetProperty("requestData");
 
     /// <summary>Answers <paramref name="requestType"/> with <paramref name="handler"/>.</summary>
     /// <param name="requestType">The OBS request type to answer.</param>
@@ -195,6 +196,22 @@ internal sealed class FakeObsServer : IObsConnector
         return Task.FromResult<WebSocket>(Socket);
     }
 
+    private static string Hash(string text) =>
+        Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+
+    private static string Result(string requestType, string requestId, RequestOutcome outcome)
+    {
+        string status = string.Create(
+            CultureInfo.InvariantCulture,
+            $$"""{"result":{{(outcome.Code == 100 ? "true" : "false")}},"code":{{outcome.Code}}}"""
+        );
+        string responseData = outcome.ResponseJson is null
+            ? ""
+            : $""","responseData":{outcome.ResponseJson}""";
+
+        return $$"""{"requestType":"{{requestType}}","requestId":"{{requestId}}","requestStatus":{{status}}{{responseData}}}""";
+    }
+
     private void Receive(string message)
     {
         var root = JsonElement.Parse(message);
@@ -233,9 +250,6 @@ internal sealed class FakeObsServer : IObsConnector
             case 8:
                 RespondToBatch(data);
                 break;
-
-            default:
-                break;
         }
     }
 
@@ -243,13 +257,10 @@ internal sealed class FakeObsServer : IObsConnector
         identify.TryGetProperty("authentication", out JsonElement answer)
         && answer.GetString() == Hash(Hash(Password + "salt") + "challenge");
 
-    private static string Hash(string text) =>
-        Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
-
     private void Respond(JsonElement data)
     {
-        string requestType = data.GetProperty("requestType").GetString()!;
-        string requestId = data.GetProperty("requestId").GetString()!;
+        string requestType = data.Text("requestType");
+        string requestId = data.Text("requestId");
         // Cloned: the document this element points into is gone by the time a handler reads it.
         JsonElement? requestData = data.TryGetProperty("requestData", out JsonElement payload)
             ? payload.Clone()
@@ -274,14 +285,14 @@ internal sealed class FakeObsServer : IObsConnector
 
     private void RespondToBatch(JsonElement data)
     {
-        string batchId = data.GetProperty("requestId").GetString()!;
+        string batchId = data.Text("requestId");
         List<string> results = [];
 
         foreach (JsonElement item in data.GetProperty("requests").EnumerateArray())
         {
-            string requestType = item.GetProperty("requestType").GetString()!;
+            string requestType = item.Text("requestType");
             string requestId = item.TryGetProperty("requestId", out JsonElement id)
-                ? id.GetString()!
+                ? id.Text()
                 : batchId;
             JsonElement? requestData = item.TryGetProperty("requestData", out JsonElement payload)
                 ? payload.Clone()
@@ -321,17 +332,6 @@ internal sealed class FakeObsServer : IObsConnector
         );
     }
 
-    private static string Result(string requestType, string requestId, RequestOutcome outcome)
-    {
-        string status =
-            $$"""{"result":{{(outcome.Code == 100 ? "true" : "false")}},"code":{{outcome.Code}}}""";
-        string responseData = outcome.ResponseJson is null
-            ? ""
-            : $""","responseData":{outcome.ResponseJson}""";
-
-        return $$"""{"requestType":"{{requestType}}","requestId":"{{requestId}}","requestStatus":{{status}}{{responseData}}}""";
-    }
-
     private void Push(string message) => Socket.Push(message);
 
     /// <summary>What the server answers one request with.</summary>
@@ -339,12 +339,12 @@ internal sealed class FakeObsServer : IObsConnector
     /// <param name="ResponseJson">The response data as JSON, or null for none.</param>
     internal readonly record struct RequestOutcome(int Code, string? ResponseJson)
     {
+        /// <summary>Gets the outcome without any response, as when OBS goes quiet mid-request.</summary>
+        public static RequestOutcome NoReply { get; } = new(0, ResponseJson: null);
+
         /// <summary>A successful response carrying <paramref name="responseJson"/>.</summary>
         /// <param name="responseJson">The response data as JSON.</param>
         public static RequestOutcome Success(string? responseJson = "{}") => new(100, responseJson);
-
-        /// <summary>Gets the outcome without any response, as when OBS goes quiet mid-request.</summary>
-        public static RequestOutcome NoReply { get; } = new(0, ResponseJson: null);
 
         /// <summary>A failed response carrying <paramref name="code"/>.</summary>
         /// <param name="code">The OBS request status code.</param>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.WebSockets;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -16,14 +17,6 @@ public sealed class ConnectTests(TestContext testContext)
     private const int TestTimeout = 30_000;
 
     private CancellationToken Cancellation => testContext.CancellationToken;
-
-    private static Action<ObsWebSocketClientOptions> Reconnecting(int maxAttempts = 3) =>
-        options =>
-        {
-            options.AutoReconnectEnabled = true;
-            options.MaxReconnectAttempts = maxAttempts;
-            options.InitialReconnectDelay = TimeSpan.Zero;
-        };
 
     [TestMethod]
     [DataRow(SerializationFormat.Json)]
@@ -141,7 +134,10 @@ public sealed class ConnectTests(TestContext testContext)
         Assert.HasCount(expected, server.RefusedTo);
         Assert.Contains("Connection refused.", error.Message);
         Assert.AreSame(error, events.LastReason);
-        Assert.EndsWith($"failed {expected}, disconnected", events.All);
+        Assert.EndsWith(
+            string.Create(CultureInfo.InvariantCulture, $"failed {expected}, disconnected"),
+            events.All
+        );
 
         // The last failure is the caller's to report; only the retries are worth a warning.
         Assert.AreEqual(expected - 1, logs.Entries.Count(entry => entry.Level == LogLevel.Warning));
@@ -291,7 +287,8 @@ public sealed class ConnectTests(TestContext testContext)
         await events.WaitForAsync("disconnected", Cancellation);
 
         Assert.IsFalse(fake.Client.IsConnected);
-        Assert.Contains("OBS is going away", events.LastReason!.Message);
+        Assert.IsNotNull(events.LastReason);
+        Assert.Contains("OBS is going away", events.LastReason.Message);
         Assert.HasCount(1, server.ConnectedTo);
     }
 
@@ -324,7 +321,7 @@ public sealed class ConnectTests(TestContext testContext)
             again.TrySetResult(fake.Client.ConnectAsync(Cancellation));
 
         server.CloseFromServer(1001);
-        await await again.Task.WaitAsync(Cancellation);
+        await again.Task.Unwrap().WaitAsync(Cancellation);
 
         Assert.IsTrue(fake.Client.IsConnected);
     }
@@ -443,7 +440,7 @@ public sealed class ConnectTests(TestContext testContext)
             client.ConnectAsync(Cancellation)
         );
 
-        Assert.AreSequenceEqual(new[] { 0, 1 }, delays.Asked);
+        Assert.AreSequenceEqual([0, 1], delays.Asked);
     }
 
     [TestMethod]
@@ -471,13 +468,24 @@ public sealed class ConnectTests(TestContext testContext)
         Assert.IsInRange(expectedMs * 0.75, expectedMs * 1.25, delay);
     }
 
+    private static Action<ObsWebSocketClientOptions> Reconnecting(int maxAttempts = 3) =>
+        options =>
+        {
+            options.AutoReconnectEnabled = true;
+            options.MaxReconnectAttempts = maxAttempts;
+            options.InitialReconnectDelay = TimeSpan.Zero;
+        };
+
     /// <summary>Moves the clock until a task ends. Its timers start as it goes along.</summary>
     private async Task AdvanceUntilAsync(FakeTimeProvider time, Task task)
     {
         while (!task.IsCompleted)
         {
             time.Advance(TimeSpan.FromSeconds(1));
-            _ = await Task.WhenAny(task, Task.Delay(1, Cancellation));
+            _ = await Task.WhenAny(
+                task,
+                Task.Delay(TimeSpan.FromMilliseconds(1), TimeProvider.System, Cancellation)
+            );
         }
     }
 

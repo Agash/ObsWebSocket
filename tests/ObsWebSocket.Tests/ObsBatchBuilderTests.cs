@@ -1,6 +1,5 @@
 using System.Text.Json;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Requests;
@@ -24,7 +23,7 @@ public sealed class ObsBatchBuilderTests
         );
         _ = builder.General.Sleep(new SleepRequestData(sleepMillis: 100));
 
-        IReadOnlyList<ObsRequest> items = builder;
+        ObsRequest[] items = [.. builder];
 
         Assert.HasCount(3, items);
 
@@ -55,8 +54,8 @@ public sealed class ObsBatchBuilderTests
         Assert.AreEqual(2, scenes.Index);
 
         Assert.AreSequenceEqual(
-            new[] { "GetVersion", "GetStats", "GetSceneList" },
-            builder.Select(i => i.RequestType).ToArray()
+            ["GetVersion", "GetStats", "GetSceneList"],
+            [.. builder.Select(i => i.RequestType)]
         );
     }
 
@@ -85,7 +84,7 @@ public sealed class ObsBatchBuilderTests
         _ = builder.Add("GetStats");
         _ = builder.Add("SetInputSettings", doc.RootElement.Clone());
 
-        IReadOnlyList<ObsRequest> items = builder;
+        ObsRequest[] items = [.. builder];
         Assert.AreEqual("GetStats", items[0].RequestType);
         Assert.IsNull(items[0].Data);
         Assert.AreEqual("SetInputSettings", items[1].RequestType);
@@ -93,62 +92,11 @@ public sealed class ObsBatchBuilderTests
     }
 
     [TestMethod]
-    public void TypedMethod_WithNullPayload_Throws() =>
-        Assert.ThrowsExactly<ArgumentNullException>(() =>
+    public void TypedMethod_WithNullPayload_Throws()
+    {
+        // ! The missing argument is what the test is about.
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() =>
             new ObsBatchBuilder().Scenes.SetCurrentProgramScene(null!)
         );
-}
-
-/// <summary>
-/// Covers the typed enums generated for string-valued protocol enums, and their conversion
-/// back to the wire strings OBS expects.
-/// </summary>
-[TestClass]
-public sealed class ProtocolEnumTests
-{
-    [TestMethod]
-    public void OutputState_WireValue_RoundTrips()
-    {
-        foreach (OutputState value in Enum.GetValues<OutputState>())
-        {
-            string wire = value.ToWireValue();
-            Assert.AreEqual(
-                value,
-                OutputStateExtensions.FromWireValue(wire),
-                $"round trip for {value}"
-            );
-        }
-    }
-
-    [TestMethod]
-    public void MediaInputAction_WireValue_RoundTrips()
-    {
-        foreach (MediaInputAction value in Enum.GetValues<MediaInputAction>())
-        {
-            string wire = value.ToWireValue();
-            Assert.AreEqual(
-                value,
-                MediaInputActionExtensions.FromWireValue(wire),
-                $"round trip for {value}"
-            );
-        }
-    }
-
-    [TestMethod]
-    public void ToWireValue_Member_IsTheTextOfTheProtocol()
-    {
-        Assert.AreEqual("OBS_WEBSOCKET_OUTPUT_STARTED", OutputState.Started.ToWireValue());
-        Assert.AreEqual(
-            "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY",
-            MediaInputAction.Play.ToWireValue()
-        );
-    }
-
-    [TestMethod]
-    public void FromWireValue_WithUnknownOrNullInput_ReturnsNull()
-    {
-        Assert.IsNull(OutputStateExtensions.FromWireValue("OBS_WEBSOCKET_OUTPUT_NOT_A_STATE"));
-        Assert.IsNull(OutputStateExtensions.FromWireValue(value: null));
-        Assert.IsNull(MediaInputActionExtensions.FromWireValue("nonsense"));
     }
 }

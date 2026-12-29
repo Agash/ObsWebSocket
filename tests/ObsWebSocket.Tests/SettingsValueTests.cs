@@ -1,10 +1,8 @@
 using System.Drawing;
 using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
-using ObsWebSocket.Core;
 using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Tests.Fakes;
+using ObsWebSocket.Tests.Samples;
 
 namespace ObsWebSocket.Tests;
 
@@ -12,6 +10,8 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class SettingsValueTests
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void ObsColor_Value_HasRedInTheLowestByte()
     {
@@ -79,7 +79,8 @@ public sealed class SettingsValueTests
             """{"direction":"diagonal"}"""
         );
 
-        Assert.AreEqual("diagonal", settings.Direction!.Value.Value);
+        Assert.IsNotNull(settings.Direction);
+        Assert.AreEqual("diagonal", settings.Direction.Value.Value);
         Assert.AreNotEqual(TransitionDirection.Left, settings.Direction);
         Assert.AreEqual("""{"direction":"diagonal"}""", Write(settings));
     }
@@ -103,7 +104,8 @@ public sealed class SettingsValueTests
         BrowserSourceSettings settings = Read<BrowserSourceSettings>(Json);
 
         Assert.AreEqual("not a: valid address", settings.Url);
-        Assert.IsTrue(settings.ExtensionData!.ContainsKey("added_later"));
+        Assert.IsNotNull(settings.ExtensionData);
+        Assert.IsTrue(settings.ExtensionData.ContainsKey("added_later"));
         Assert.AreEqual(Json, Write(settings));
     }
 
@@ -145,25 +147,10 @@ public sealed class SettingsValueTests
     }
 
     private static T Read<T>(string json)
-        where T : class, IObsSettings<T> => JsonSerializer.Deserialize(json, T.TypeInfo)!;
+        where T : class, IObsSettings<T> =>
+        JsonSerializer.Deserialize(json, T.TypeInfo)
+        ?? throw new JsonException("The settings are null.");
 
     private static string Write<T>(T settings)
         where T : class, IObsSettings<T> => JsonSerializer.Serialize(settings, T.TypeInfo);
-
-    public TestContext TestContext { get; set; }
 }
-
-/// <summary>The settings of a plug-in's input.</summary>
-internal sealed record ClockSettings : ObsSettings, IObsInputSettings<ClockSettings>
-{
-    public static string Kind => "clock_source";
-
-    public static JsonTypeInfo<ClockSettings> TypeInfo =>
-        ClockSettingsContext.Default.ClockSettings;
-
-    [JsonPropertyName("zone")]
-    public string? Zone { get; init; }
-}
-
-[JsonSerializable(typeof(ClockSettings))]
-internal sealed partial class ClockSettingsContext : JsonSerializerContext;

@@ -23,6 +23,13 @@ public sealed class FormatterCoverageTests
         "ObsWebSocket.Core.Protocol.Common",
     ];
 
+    private static readonly MethodInfo _createFormatter = typeof(MessagePackFormatterFactory)
+        .GetMethods()
+        .Single(m =>
+            m.Name == nameof(MessagePackFormatterFactory.CreateFormatter) && m.IsGenericMethod
+        )
+        .MakeGenericMethod(typeof(ArrayPoolListWriteBuffer), typeof(ReadOnlySpanReadBuffer));
+
     [TestMethod]
     public void GeneratedProperties_Every_HasMessagePackFormatter()
     {
@@ -37,7 +44,7 @@ public sealed class FormatterCoverageTests
             )
             {
                 // MessagePack never reads an ignored member, so it needs no formatter.
-                if (property.GetCustomAttribute<IgnoreMemberAttribute>() is not null)
+                if (Attribute.IsDefined(property, typeof(IgnoreMemberAttribute)))
                 {
                     continue;
                 }
@@ -83,6 +90,14 @@ public sealed class FormatterCoverageTests
         Assert.IsEmpty(missing, $"No MessagePack formatter for: {string.Join(", ", missing)}");
     }
 
+    /// <summary>
+    /// Whether the serializer's formatter chain serves <paramref name="type"/> over the buffers
+    /// <see cref="MessagePackSerializer"/> uses. The resolver itself cannot say: it hands back a
+    /// formatter that throws on use for a type no factory serves.
+    /// </summary>
+    internal static bool Serves(Type type) =>
+        _createFormatter.Invoke(MessagePackWireFormat.Formatters, [type]) is not null;
+
     private static IEnumerable<Type> GeneratedTypes(string[] namespaces) =>
         typeof(GetVersionResponseData)
             .Assembly.GetTypes()
@@ -93,21 +108,6 @@ public sealed class FormatterCoverageTests
                 && t.Namespace is not null
                 && namespaces.Contains(t.Namespace, StringComparer.Ordinal)
             );
-
-    private static readonly MethodInfo _createFormatter = typeof(MessagePackFormatterFactory)
-        .GetMethods()
-        .Single(m =>
-            m.Name == nameof(MessagePackFormatterFactory.CreateFormatter) && m.IsGenericMethod
-        )
-        .MakeGenericMethod(typeof(ArrayPoolListWriteBuffer), typeof(ReadOnlySpanReadBuffer));
-
-    /// <summary>
-    /// Whether the serializer's formatter chain serves <paramref name="type"/> over the buffers
-    /// <see cref="MessagePackSerializer"/> uses. The resolver itself cannot say: it hands back a
-    /// formatter that throws on use for a type no factory serves.
-    /// </summary>
-    internal static bool Serves(Type type) =>
-        _createFormatter.Invoke(MessagePackWireFormat.Formatters, [type]) is not null;
 
     private static string Describe(Type type) =>
         $"{type.Name}<{string.Join(", ", type.GetGenericArguments().Select(a => a.Name))}>";

@@ -9,20 +9,12 @@ namespace ObsWebSocket.Tests;
 /// <summary>
 /// Guards against required request fields being dropped when their value equals the CLR
 /// default. The serializer context previously used <c>WhenWritingDefault</c>, which silently
-/// removed <c>false</c> and <c>0</c> from outgoing payloads and made OBS reject the request
+/// removed <see langword="false"/> and <c>0</c> from outgoing payloads and made OBS reject the request
 /// with code 300 ("missing field").
 /// </summary>
 [TestClass]
 public sealed class FalsyRequestFieldTests
 {
-    private static string Json(object data) =>
-        JsonSerializer
-            .SerializeToElement(
-                data,
-                ObsWebSocketJsonContext.Default.Options.GetTypeInfo(data.GetType())
-            )
-            .GetRawText();
-
     [TestMethod]
     public void Serialize_RequiredFalseBool_KeepsField()
     {
@@ -85,4 +77,12 @@ public sealed class FalsyRequestFieldTests
         );
         Assert.Contains("\"slotValue\":null", json);
     }
+
+    private static string Json(object data) =>
+        JsonSerializer
+            .SerializeToElement(
+                data,
+                ObsWebSocketJsonContext.Default.Options.GetTypeInfo(data.GetType())
+            )
+            .GetRawText();
 }
