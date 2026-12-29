@@ -8,11 +8,15 @@
     <Description>Registers the clients of ObsWebSocket.Core in a .NET host: options from configuration, connecting with the host, health checks and several OBS instances side by side.</Description>
   </PropertyGroup>
 
+  <!-- Part of the framework since .NET 11. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
     <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
 
