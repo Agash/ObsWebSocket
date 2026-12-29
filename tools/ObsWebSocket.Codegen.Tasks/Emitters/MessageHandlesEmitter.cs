@@ -77,11 +77,16 @@ internal sealed class MessageHandlesEmitter(SourceWriter output)
         }
     }
 
-    private static string Handle(Entity entity, string name, string value, bool nullable) => $"""
-                /// <summary>Gets the {entity.Description} this is about{(
-            nullable ? ", or <see langword=\"null\"/> when there is none" : string.Empty
-        )}.</summary>
-                public {entity.HandleType}{(nullable ? "?" : string.Empty)} {name} =>
-                    {value};
-        """;
+    private static string Handle(Entity entity, string name, string value, bool nullable)
+    {
+        string absent = nullable
+            ? ", or <see langword=\"null\"/> when there is none"
+            : string.Empty;
+        string mark = nullable ? "?" : string.Empty;
+        return $"""
+                    /// <summary>Gets the {entity.Description} this is about{absent}.</summary>
+                    public {entity.HandleType}{mark} {name} =>
+                        {value};
+            """;
+    }
 }
