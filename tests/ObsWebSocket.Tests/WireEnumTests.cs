@@ -1,6 +1,7 @@
 using System.Text.Json;
 using MessagePack;
 using ObsWebSocket.Core.Protocol;
+using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Events;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
@@ -106,6 +107,18 @@ public sealed class WireEnumTests
         );
 
         Assert.Contains("\"OBS_BLEND_METHOD_SRGB_OFF\"", json);
+    }
+
+    // The protocol describes a transform only as an object.
+    [TestMethod]
+    public void JsonWrite_NestedVocabulary_UsesProtocolString()
+    {
+        string json = JsonSerializer.Serialize(
+            new ObsSceneItemTransformPatch { BoundsType = BoundsType.ScaleInner },
+            ObsWebSocketJsonContext.Default.ObsSceneItemTransformPatch
+        );
+
+        Assert.AreEqual("""{"boundsType":"OBS_BOUNDS_SCALE_INNER"}""", json);
     }
 
     [TestMethod]

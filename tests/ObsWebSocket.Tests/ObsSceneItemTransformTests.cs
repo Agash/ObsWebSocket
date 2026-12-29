@@ -1,3 +1,4 @@
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
 
 namespace ObsWebSocket.Tests;
@@ -20,7 +21,7 @@ public sealed class ObsSceneItemTransformTests
             SourceWidth = 8,
             SourceHeight = 9,
             Alignment = 10,
-            BoundsType = "OBS_BOUNDS_NONE",
+            BoundsType = BoundsType.None,
             BoundsAlignment = 11,
             BoundsWidth = 12,
             BoundsHeight = 13,
@@ -39,7 +40,7 @@ public sealed class ObsSceneItemTransformTests
         Assert.AreEqual(4, patch.ScaleX);
         Assert.AreEqual(5, patch.ScaleY);
         Assert.AreEqual(10, patch.Alignment);
-        Assert.AreEqual("OBS_BOUNDS_NONE", patch.BoundsType);
+        Assert.AreEqual(BoundsType.None, patch.BoundsType);
         Assert.AreEqual(11, patch.BoundsAlignment);
         Assert.AreEqual(12, patch.BoundsWidth);
         Assert.AreEqual(13, patch.BoundsHeight);
@@ -66,7 +67,7 @@ public sealed class ObsSceneItemTransformTests
             SourceWidth = 0,
             SourceHeight = 0,
             Alignment = 5,
-            BoundsType = "OBS_BOUNDS_NONE",
+            BoundsType = BoundsType.None,
             BoundsAlignment = 0,
             BoundsWidth = 0,
             BoundsHeight = 0,
@@ -80,6 +81,6 @@ public sealed class ObsSceneItemTransformTests
 
         Assert.IsNull(patch.BoundsWidth, "OBS refuses a size below 1");
         Assert.IsNull(patch.BoundsHeight, "OBS refuses a size below 1");
-        Assert.AreEqual("OBS_BOUNDS_NONE", patch.BoundsType);
+        Assert.AreEqual(BoundsType.None, patch.BoundsType);
     }
 }

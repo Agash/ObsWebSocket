@@ -24,6 +24,7 @@ reads is not parsed.
 | `InvalidOperationException` without a connection | `ObsWebSocketNotConnectedException` |
 | `SwitchSceneAsync`, `SwitchSceneAndWaitAsync` | `SwitchProgramSceneAsync`, `SwitchProgramSceneAndWaitAsync` |
 | `SceneStub`, `InputStub`, `SceneItemStub` and the other `...Stub` types | `ObsScene`, `ObsInput`, `ObsSceneItem` and so on |
+| Texts in `SourceType`, `SceneItemBlendMode`, `SceneItemBlendMethod` and `BoundsType` | the enums `SourceType`, `BlendMode`, `BlendMethod` and `BoundsType` |
 | `IObsHandle`, handles in `ObsWebSocket.Core` | the base record `ObsHandle`, handles in `ObsWebSocket.Core.Handles` |
 | `Width`, `Height`, `SourceWidth` and `SourceHeight` of the transform patch | removed; OBS computes them and ignores them when sent |
 | `new BrowserSourceSettings(Url: "...")` and the other settings, in `Protocol.Common.InputSettings`, `.FilterSettings` and `.StreamServiceSettings` | `new BrowserSourceSettings { Url = "..." }`, all in `ObsWebSocket.Core.Settings` |

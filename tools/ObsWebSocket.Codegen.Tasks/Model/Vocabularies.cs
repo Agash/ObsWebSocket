@@ -63,6 +63,17 @@ internal sealed partial class Vocabularies
                 definition.DataFields
             );
         }
+
+        // The hand-written objects that have these fields name the enums themselves.
+        foreach (
+            (string name, IReadOnlyList<string> values) in ProtocolAmendments.NestedVocabularies
+        )
+        {
+            _ = _byName.TryAdd(
+                name,
+                Create(name, [.. values.Select(value => (value, (string?)null))])
+            );
+        }
     }
 
     /// <summary>Gets the enums.</summary>

@@ -36,6 +36,10 @@ public sealed class ObsPayloadTests
         Assert.IsNotNull(item.ExtensionData);
 
         Assert.AreEqual("Camera", item.SourceName);
+        Assert.AreEqual(SourceType.Input, item.SourceType);
+        Assert.AreEqual(BlendMode.Normal, item.SceneItemBlendMode);
+        Assert.IsNull(item.SceneItemBlendMethod);
+        Assert.AreEqual(BoundsType.None, transform.BoundsType);
         Assert.AreEqual(1.5, transform.PositionX);
         Assert.IsTrue(transform.ExtensionData["customPart"].GetBoolean());
         Assert.AreEqual(

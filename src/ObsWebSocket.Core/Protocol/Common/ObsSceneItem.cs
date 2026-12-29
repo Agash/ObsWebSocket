@@ -45,10 +45,10 @@ public sealed partial class ObsSceneItem : ObsObject
     [Key("inputKind")]
     public string? InputKind { get; init; }
 
-    /// <summary>Gets or initializes the type of the source it shows, one of <c>OBS_SOURCE_TYPE_*</c>.</summary>
+    /// <summary>Gets or initializes the type of the source it shows.</summary>
     [JsonPropertyName("sourceType")]
     [Key("sourceType")]
-    public string? SourceType { get; init; }
+    public SourceType? SourceType { get; init; }
 
     /// <summary>
     /// Gets or initializes a value indicating whether the source is a group, or <see langword="null"/> when the item
@@ -62,19 +62,19 @@ public sealed partial class ObsSceneItem : ObsObject
     [Key("isGroup")]
     public bool? IsGroup { get; init; }
 
-    /// <summary>Gets or initializes the blend mode, one of <c>OBS_BLEND_*</c>.</summary>
+    /// <summary>Gets or initializes the blend mode.</summary>
     [JsonPropertyName("sceneItemBlendMode")]
     [Key("sceneItemBlendMode")]
-    public string? SceneItemBlendMode { get; init; }
+    public BlendMode? SceneItemBlendMode { get; init; }
 
-    /// <summary>Gets or initializes the blend method, one of <c>OBS_BLEND_METHOD_*</c>.</summary>
+    /// <summary>Gets or initializes the blend method.</summary>
     /// <remarks>
     /// Nullable because it is newer than the rest: OBS 32.2.2 does not send it, so requiring it
     /// would make the scene item list unreadable on every build that predates the field.
     /// </remarks>
     [JsonPropertyName("sceneItemBlendMethod")]
     [Key("sceneItemBlendMethod")]
-    public string? SceneItemBlendMethod { get; init; }
+    public BlendMethod? SceneItemBlendMethod { get; init; }
 
     /// <summary>Gets or initializes where and how large it is shown.</summary>
     [JsonPropertyName("sceneItemTransform")]

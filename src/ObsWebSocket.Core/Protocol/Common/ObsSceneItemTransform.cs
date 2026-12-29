@@ -66,10 +66,10 @@ public sealed partial class ObsSceneItemTransform : ObsObject
     [Key("alignment")]
     public required long Alignment { get; init; }
 
-    /// <summary>Gets or initializes how the item fills its bounding box, one of <c>OBS_BOUNDS_*</c>.</summary>
+    /// <summary>Gets or initializes how the item fills its bounding box.</summary>
     [JsonPropertyName("boundsType")]
     [Key("boundsType")]
-    public required string BoundsType { get; init; }
+    public required BoundsType BoundsType { get; init; }
 
     /// <summary>
     /// Gets or initializes where the item sits in its bounding box, as a bit mask of <c>OBS_ALIGN_*</c>. <see
