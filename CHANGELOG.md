@@ -69,7 +69,9 @@ reads is not parsed.
   the size of crop and scroll, the time of the delay filters, the detector of the expander and most of the options of
   the text source on Windows.
 - `SetRecordActiveAndWaitAsync` and its siblings returned while the output was still starting, and asked OBS to start
-  what was running, which it refuses. When the request failed, they kept waiting.
+  what was running, which it refuses. When the request failed, they kept waiting. Right after a stop, OBS ignored the
+  start.
+- `SendAndWaitForEventAsync` waited for the request beyond its time limit.
 - `SourceExistsAsync` answered no when OBS refused to say, and did not know groups.
 - `SwitchProgramSceneAsync` ignored a duration given without a transition.
 - `ConnectAsync` had a hidden time limit over all attempts and gave up before `MaxReconnectAttempts` was reached.

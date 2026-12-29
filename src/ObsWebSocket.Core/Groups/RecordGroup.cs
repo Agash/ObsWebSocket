@@ -38,7 +38,7 @@ public readonly partial struct RecordGroup
             .SetAsync<RecordStateChangedEventArgs>(
                 client,
                 activate,
-                await IsRecordActiveAsync(cancellationToken).ConfigureAwait(false),
+                group.IsRecordActiveAsync,
                 token => activate ? group.StartRecordAsync(token) : group.StopRecordAsync(token),
                 static changed => changed.EventData.OutputState,
                 timeout,

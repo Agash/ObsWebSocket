@@ -38,7 +38,7 @@ public readonly partial struct StreamGroup
             .SetAsync<StreamStateChangedEventArgs>(
                 client,
                 activate,
-                await IsStreamActiveAsync(cancellationToken).ConfigureAwait(false),
+                group.IsStreamActiveAsync,
                 token => activate ? group.StartStreamAsync(token) : group.StopStreamAsync(token),
                 static changed => changed.EventData.OutputState,
                 timeout,

@@ -122,7 +122,7 @@ public readonly partial struct OutputsGroup
             .SetAsync<VirtualcamStateChangedEventArgs>(
                 client,
                 activate,
-                await IsVirtualCamActiveAsync(cancellationToken).ConfigureAwait(false),
+                outputs.IsVirtualCamActiveAsync,
                 token =>
                     activate
                         ? outputs.StartVirtualCamAsync(token)

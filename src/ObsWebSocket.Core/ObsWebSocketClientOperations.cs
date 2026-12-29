@@ -80,15 +80,25 @@ public static class ObsWebSocketClientOperations
                 timeout,
                 waiting.Token
             );
+            Task sending = Task.CompletedTask;
             try
             {
-                await send(cancellationToken).ConfigureAwait(false);
+                sending = send(waiting.Token);
+                if (
+                    await Task.WhenAny(sending, occurrence).ConfigureAwait(false) == sending
+                    || occurrence.IsCompletedSuccessfully
+                )
+                {
+                    await sending.ConfigureAwait(false);
+                }
+
                 return await occurrence.ConfigureAwait(false);
             }
             finally
             {
-                // A request that failed leaves the wait behind.
+                // Whichever of the two failed leaves the other behind.
                 await waiting.CancelAsync().ConfigureAwait(false);
+                await sending.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
                 await ((Task)occurrence).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
             }
         }
