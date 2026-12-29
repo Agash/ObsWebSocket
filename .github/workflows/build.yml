@@ -182,7 +182,6 @@ jobs:
         -p:TargetFramework=net11.0
         --runtime ${{ matrix.rid }}
         -p:SelfContained=true
-        -p:PublishAot=true
 
     - name: Publish Native AOT
       # TrimmerSingleWarn=false itemises warnings instead of collapsing them into the IL2104 and
@@ -193,7 +192,6 @@ jobs:
         --framework net11.0
         --runtime ${{ matrix.rid }}
         --self-contained true
-        -p:PublishAot=true
         -p:TrimmerSingleWarn=false
         2>&1 | tee aot-${{ matrix.rid }}.log
       shell: bash
