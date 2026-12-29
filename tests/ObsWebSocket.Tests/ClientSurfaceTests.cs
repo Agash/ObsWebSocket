@@ -1,8 +1,8 @@
 using System.Reflection;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Events;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Tests.Fakes;
 

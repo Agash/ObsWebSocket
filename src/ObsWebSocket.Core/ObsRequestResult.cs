@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization.Metadata;
 using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Serialization;
 
 namespace ObsWebSocket.Core;
@@ -29,7 +28,7 @@ public sealed record ObsRequestResult(
     {
         // Under parallel execution OBS labels results with other requests' types. Most fields of a response are
         // optional, so another request's data would read as an object full of nulls.
-        string[] fields = ObsWebSocketPayloadSchema.KnownKeys(typeof(T).Name);
+        string[] fields = ResponseFields.Of(typeof(T));
         return fields.Length == 0 || Data.CouldHave(fields)
             ? Data.Read<T>()
             : throw new ObsWebSocketSerializationException(

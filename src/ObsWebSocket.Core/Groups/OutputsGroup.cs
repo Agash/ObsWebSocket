@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization.Metadata;
-using ObsWebSocket.Core.Events.Generated;
+using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Groups;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Settings;

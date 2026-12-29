@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Connection;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;

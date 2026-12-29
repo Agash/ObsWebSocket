@@ -1,4 +1,4 @@
-using ObsWebSocket.Core.Events.Generated;
+using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Requests;

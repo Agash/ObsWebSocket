@@ -1,10 +1,9 @@
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Events.Generated;
+using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Handles;
 using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;

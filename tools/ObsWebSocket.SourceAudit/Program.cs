@@ -1,4 +1,4 @@
-using ObsWebSocket.Codegen.Tasks.Generation.Settings;
+using ObsWebSocket.Codegen.Tasks.Settings;
 using ObsWebSocket.SourceAudit;
 
 if (args is not [string settingsSchema, string obsStudio, ..])

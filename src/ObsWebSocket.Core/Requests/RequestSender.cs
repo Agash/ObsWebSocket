@@ -3,7 +3,6 @@ using System.Globalization;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core.Connection;
 using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Wire;
 using Polly;
 

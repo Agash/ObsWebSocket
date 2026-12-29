@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.DependencyInjection;
 
 namespace ObsWebSocket.Tests;

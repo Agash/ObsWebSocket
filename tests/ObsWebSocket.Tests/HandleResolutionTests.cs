@@ -1,6 +1,6 @@
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Handles;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Tests.Fakes;
 
 namespace ObsWebSocket.Tests;

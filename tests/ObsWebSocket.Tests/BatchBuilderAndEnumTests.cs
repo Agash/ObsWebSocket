@@ -1,7 +1,6 @@
 using System.Text.Json;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Protocol;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Requests;
@@ -136,14 +135,11 @@ public sealed class ProtocolEnumTests
     }
 
     [TestMethod]
-    public void ToWireValue_EveryMember_MatchesProtocolConstant()
+    public void ToWireValue_Member_IsTheTextOfTheProtocol()
     {
+        Assert.AreEqual("OBS_WEBSOCKET_OUTPUT_STARTED", OutputState.Started.ToWireValue());
         Assert.AreEqual(
-            ObsOutputState.OBS_WEBSOCKET_OUTPUT_STARTED,
-            OutputState.Started.ToWireValue()
-        );
-        Assert.AreEqual(
-            ObsMediaInputAction.OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY,
+            "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY",
             MediaInputAction.Play.ToWireValue()
         );
     }
@@ -154,22 +150,5 @@ public sealed class ProtocolEnumTests
         Assert.IsNull(OutputStateExtensions.FromWireValue("OBS_WEBSOCKET_OUTPUT_NOT_A_STATE"));
         Assert.IsNull(OutputStateExtensions.FromWireValue(value: null));
         Assert.IsNull(MediaInputActionExtensions.FromWireValue("nonsense"));
-    }
-
-    [TestMethod]
-    public void ProtocolConstants_InSwitch_UsableAsPatterns()
-    {
-        // These are const rather than static readonly, which is what lets them appear as
-        // constant patterns in a switch. This would not compile against static readonly.
-        static bool IsRunning(string wire) =>
-            wire switch
-            {
-                ObsOutputState.OBS_WEBSOCKET_OUTPUT_STARTED => true,
-                ObsOutputState.OBS_WEBSOCKET_OUTPUT_RECONNECTED => true,
-                _ => false,
-            };
-
-        Assert.IsTrue(IsRunning(OutputState.Started.ToWireValue()));
-        Assert.IsFalse(IsRunning(OutputState.Stopped.ToWireValue()));
     }
 }

@@ -1,7 +1,6 @@
 using System.Text.Json;
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events;
-using ObsWebSocket.Core.Events.Generated;
 using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Responses;
 

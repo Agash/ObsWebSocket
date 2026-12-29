@@ -65,7 +65,7 @@ await builder.Build().RunAsync();
 
 ```csharp
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Events.Generated;
+using ObsWebSocket.Core.Events;
 
 public sealed class Worker(ObsWebSocketClient client) : BackgroundService
 {
@@ -605,9 +605,9 @@ await client.MediaInputs.TriggerMediaActionAsync("Stinger", MediaInputAction.Res
 
 A value this build does not know maps to the enum's zero member rather than throwing.
 
-`mediaState`, `monitorType`, `sceneItemBlendMode` and `inputKind` have fixed vocabularies but are
-typed as strings in the protocol and their values are never listed, so they stay strings. The wire
-values are available as `const` strings on `ObsOutputState` and `ObsMediaInputAction`.
+The protocol lists the values of some fields only in its descriptions, such as `mediaState`, `monitorType` and
+`sceneItemBlendMode`. They are enums too. For the text OBS uses there are `state.ToWireValue()` and
+`OutputStateExtensions.FromWireValue(text)`.
 
 ## Host integration
 
@@ -686,7 +686,7 @@ catch (ObsWebSocketNotConnectedException)
 `StatusCode` is the `RequestStatusCode` enum, so a filter can name the reason:
 
 ```csharp
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Protocol;
 
 catch (ObsWebSocketRequestException ex) when (ex.StatusCode is RequestStatusCode.ResourceNotFound)
 {

@@ -1,5 +1,5 @@
 using ObsWebSocket.Core.Handles;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Requests;
 
 namespace ObsWebSocket.Core;

@@ -30,6 +30,41 @@ internal static class ObsFreeForm
         }
     }
 
+    /// <summary>Reads the value of such a field.</summary>
+    /// <typeparam name="T">The type to read.</typeparam>
+    /// <param name="value">The value.</param>
+    /// <param name="typeInfo">What reads it.</param>
+    /// <param name="field">The field, for the message of an exception.</param>
+    /// <param name="owner">The type with the field, for the message of an exception.</param>
+    /// <returns>The value, or the default of <typeparamref name="T"/> when there is none.</returns>
+    /// <exception cref="ObsWebSocketSerializationException">The value has another shape.</exception>
+    public static T? Read<T>(
+        JsonElement? value,
+        JsonTypeInfo<T> typeInfo,
+        string field,
+        string owner
+    )
+    {
+        ArgumentNullException.ThrowIfNull(typeInfo);
+        if (value is not { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } json)
+        {
+            return default;
+        }
+
+        try
+        {
+            return json.Deserialize(typeInfo);
+        }
+        catch (Exception exception)
+            when (exception is JsonException or NotSupportedException or InvalidOperationException)
+        {
+            throw new ObsWebSocketSerializationException(
+                $"Could not read '{field}' of {owner} as {typeof(T).Name}.",
+                exception
+            );
+        }
+    }
+
     /// <summary>Insists on a value OBS always sends.</summary>
     /// <typeparam name="T">Its type.</typeparam>
     /// <param name="value">What was read.</param>

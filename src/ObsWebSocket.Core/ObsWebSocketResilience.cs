@@ -1,4 +1,4 @@
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Protocol;
 using Polly;
 using Polly.Retry;
 

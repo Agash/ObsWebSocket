@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
-using ObsWebSocket.Codegen.Tasks.Generation.Settings;
+using ObsWebSocket.Codegen.Tasks.Settings;
 
 namespace ObsWebSocket.SourceAudit;
 

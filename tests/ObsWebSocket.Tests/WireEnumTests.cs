@@ -1,7 +1,7 @@
 using System.Text.Json;
 using MessagePack;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Events;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Serialization;

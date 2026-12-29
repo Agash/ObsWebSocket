@@ -2,8 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Events.Generated;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Events;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.DependencyInjection;
 

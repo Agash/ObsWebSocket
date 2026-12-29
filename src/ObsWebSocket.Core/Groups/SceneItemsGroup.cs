@@ -1,5 +1,5 @@
 using ObsWebSocket.Core.Handles;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 
@@ -137,7 +137,7 @@ public readonly partial struct SceneItemsGroup
             return SceneItemHandle.For(item.Scene, found.SceneItemId);
         }
         catch (ObsWebSocketRequestException ex)
-            when (ex.StatusCode == Protocol.Generated.RequestStatusCode.ResourceNotFound)
+            when (ex.StatusCode == Protocol.RequestStatusCode.ResourceNotFound)
         {
             // OBS says only that it did not find it. The scene's contents are one more request and
             // turn that into something the caller can act on.

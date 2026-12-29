@@ -50,6 +50,9 @@ reads is not parsed.
 | `ObsEventEventArgs<T>` | `ObsEventArgs<T>` |
 | `EventStream` | the stream methods of the events, such as `CurrentProgramSceneChangedStream()` |
 | `List<T>` and `Dictionary<TKey, TValue>` in answers, events and requests | `IReadOnlyList<T>` and `IReadOnlyDictionary<TKey, TValue>` |
+| `using ObsWebSocket.Core.Protocol.Generated;`, `using ObsWebSocket.Core.Events.Generated;` | `using ObsWebSocket.Core.Protocol;`, `using ObsWebSocket.Core.Events;` |
+| `TriggerHotkeyByKeySequenceRequestData_KeyModifiers` | `KeyModifiers` in `ObsWebSocket.Core.Protocol.Requests`; keys that are not pressed can be left out |
+| The texts in `ObsOutputState` and `ObsMediaInputAction` | the enums `OutputState` and `MediaInputAction` with `ToWireValue()` |
 
 ### Added
 
@@ -57,6 +60,7 @@ reads is not parsed.
   of the file, replay buffer and Spout outputs and the WHIP service: 80 in all. They hold every setting OBS reads,
   document its default and range, and keep settings they do not know.
 - `IObsInputSettings<T>` and its siblings, with which settings of a plug-in work like those of the library.
+- The filters of `GetSourceFilterListAsync` read their settings with `GetFilterSettings<T>()`.
 - `SendAndWaitForEventAsync` sends something and waits for the event that confirms it.
 
 ### Fixed
@@ -78,4 +82,5 @@ reads is not parsed.
 - The retry of `NotReady` used the options of the unnamed client for every named one.
 - The metric `obsws.events.dropped` was not recorded on the meter factory of the application.
 - `ToPatch()` of a scene item without bounds gave a patch that OBS refused.
+- `TriggerHotkeyByKeySequence` wanted a value for every modifier key.
 - A request that OBS refuses is no longer also logged as an error; the exception says it.

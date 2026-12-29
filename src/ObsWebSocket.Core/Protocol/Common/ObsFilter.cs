@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using MessagePack;
+using ObsWebSocket.Core.Settings;
 
 namespace ObsWebSocket.Core.Protocol.Common;
 
@@ -32,4 +34,20 @@ public sealed partial class ObsFilter : ObsObject
     [JsonPropertyName("filterSettings")]
     [Key("filterSettings")]
     public JsonElement? FilterSettings { get; init; }
+
+    /// <summary>Reads <see cref="FilterSettings"/> as a type of your own.</summary>
+    /// <typeparam name="T">The type.</typeparam>
+    /// <param name="typeInfo">Its metadata, usually from your own <c>JsonSerializerContext</c>.</param>
+    /// <returns>The settings, or the default of <typeparamref name="T"/> when OBS sent none.</returns>
+    /// <exception cref="ObsWebSocketSerializationException">The settings have another shape.</exception>
+    public T? GetFilterSettings<T>(JsonTypeInfo<T> typeInfo) =>
+        ObsFreeForm.Read(FilterSettings, typeInfo, "filterSettings", nameof(ObsFilter));
+
+    /// <summary>Reads <see cref="FilterSettings"/> as a settings type.</summary>
+    /// <typeparam name="T">The type, of the library or your own.</typeparam>
+    /// <returns>The settings, or <see langword="null"/> when OBS sent none.</returns>
+    /// <exception cref="ObsWebSocketSerializationException">The settings have another shape.</exception>
+    public T? GetFilterSettings<T>()
+        where T : class, IObsSettings<T> =>
+        ObsFreeForm.Read(FilterSettings, T.TypeInfo, "filterSettings", nameof(ObsFilter));
 }

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core.Connection;
 using ObsWebSocket.Core.Events;
-using ObsWebSocket.Core.Protocol.Generated;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Requests;
 using ObsWebSocket.Core.Wire;
 using Polly;

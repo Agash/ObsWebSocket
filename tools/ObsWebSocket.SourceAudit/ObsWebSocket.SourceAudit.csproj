@@ -5,11 +5,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile
-      Include="../ObsWebSocket.Codegen.Tasks/Generation/Settings/*.cs"
-      Exclude="../ObsWebSocket.Codegen.Tasks/Generation/Settings/Settings*Emitter.cs"
-      LinkBase="Settings"
-    />
+    <Compile Include="../ObsWebSocket.Codegen.Tasks/Settings/*.cs" LinkBase="Settings" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/ObsWebSocket.Core/ObsWebSocket.Core.csproj" />

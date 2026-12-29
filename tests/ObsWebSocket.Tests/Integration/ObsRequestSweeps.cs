@@ -4,11 +4,10 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using ObsWebSocket.Core;
-using ObsWebSocket.Core.Events.Generated;
+using ObsWebSocket.Core.Events;
 using ObsWebSocket.Core.Handles;
+using ObsWebSocket.Core.Protocol;
 using ObsWebSocket.Core.Protocol.Common;
-using ObsWebSocket.Core.Protocol.Common.NestedTypes;
-using ObsWebSocket.Core.Protocol.Generated;
 using ObsWebSocket.Core.Protocol.Requests;
 using ObsWebSocket.Core.Protocol.Responses;
 using ObsWebSocket.Core.Settings;
@@ -1865,7 +1864,7 @@ internal static class ObsRequestSweeps
                             .General.TriggerHotkeyByKeySequenceAsync(
                                 new TriggerHotkeyByKeySequenceRequestData(
                                     keyId: "OBS_KEY_F13",
-                                    keyModifiers: new TriggerHotkeyByKeySequenceRequestData_KeyModifiers(
+                                    keyModifiers: new KeyModifiers(
                                         alt: false,
                                         command: false,
                                         control: true,
@@ -3252,7 +3251,7 @@ internal static class ObsRequestSweeps
                     client.General.TriggerHotkeyByKeySequenceAsync(
                         new(
                             keyId: "OBS_KEY_F13",
-                            keyModifiers: new TriggerHotkeyByKeySequenceRequestData_KeyModifiers(
+                            keyModifiers: new KeyModifiers(
                                 alt: false,
                                 command: false,
                                 control: false,

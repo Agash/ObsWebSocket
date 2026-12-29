@@ -1,6 +1,5 @@
 using ObsWebSocket.Core;
 using ObsWebSocket.Core.Events;
-using ObsWebSocket.Core.Events.Generated;
 using ObsWebSocket.Core.Protocol.Events;
 
 namespace ObsWebSocket.Tests;

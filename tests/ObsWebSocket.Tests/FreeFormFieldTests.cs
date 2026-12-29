@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using ObsWebSocket.Core;
+using ObsWebSocket.Core.Protocol.Common;
 using ObsWebSocket.Core.Protocol.Events;
 using ObsWebSocket.Core.Settings;
 using ObsWebSocket.Tests.Fakes;
@@ -35,9 +36,6 @@ public sealed class FreeFormFieldTests
     [TestMethod]
     public void Readers_EveryInboundFreeFormField_HasItsOverloads()
     {
-        MethodInfo[] readers = typeof(ObsWebSocketFreeFormFields).GetMethods(
-            BindingFlags.Public | BindingFlags.Static
-        );
         List<(Type Payload, PropertyInfo Field)> fields = [.. FreeFormFields()];
 
         Assert.IsGreaterThan(10, fields.Count, "the protocol has many free-form fields");
@@ -46,11 +44,9 @@ public sealed class FreeFormFieldTests
         {
             MethodInfo[] forField =
             [
-                .. readers.Where(m =>
-                    m.Name == $"Get{field.Name}"
-                    && m.IsGenericMethodDefinition
-                    && m.GetParameters()[0].ParameterType == payload
-                ),
+                .. payload
+                    .GetMethods()
+                    .Where(m => m.Name == $"Get{field.Name}" && m.IsGenericMethodDefinition),
             ];
 
             // The library knows the types of settings. What the other fields hold is up to whoever sent it.
@@ -114,6 +110,21 @@ public sealed class FreeFormFieldTests
                 }
             ).GetInputSettings<BrowserSourceSettings>()
         );
+    }
+
+    [TestMethod]
+    public void GetFilterSettings_FilterOfAList_ReadsThem()
+    {
+        ObsFilter filter = new()
+        {
+            FilterName = "Louder",
+            FilterKind = "gain_filter",
+            FilterIndex = 0,
+            FilterEnabled = true,
+            FilterSettings = JsonElement.Parse("""{"db":3.5}"""),
+        };
+
+        Assert.AreEqual(3.5, filter.GetFilterSettings<GainFilterSettings>()?.Db);
     }
 
     [TestMethod]
