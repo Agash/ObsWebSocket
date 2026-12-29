@@ -16,6 +16,15 @@ namespace ObsWebSocket.Tests;
 // Never executed; if this file compiles, the README examples compile.
 internal static class ReadmeCompileCheck
 {
+    internal static string? EventLine(ObsEventReceivedEventArgs e) =>
+        e.EventArgs switch
+        {
+            CurrentProgramSceneChangedEventArgs { EventData: var scene } =>
+                $"Now live: {scene.SceneName}",
+            ExitStartedEventArgs => "OBS is closing",
+            _ => null,
+        };
+
     internal static async Task TextSourceAsync(ObsWebSocketClient client, CancellationToken ct)
     {
         await client.Inputs.SetInputTextAsync("NewsTicker", "Breaking: Live now!", ct);

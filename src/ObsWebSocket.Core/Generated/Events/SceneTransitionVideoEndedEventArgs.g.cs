@@ -20,7 +20,15 @@ using ObsWebSocket.Core.Wire;
 namespace ObsWebSocket.Core.Events;
 
 /// <summary>What the event <c>SceneTransitionVideoEnded</c> says.</summary>
-/// <param name="payload">What OBS sent.</param>
+/// <param name="eventData">What OBS sent.</param>
 [GeneratedCode("ObsWebSocket.Codegen", "1.0")]
 [ExcludeFromCodeCoverage]
-public sealed class SceneTransitionVideoEndedEventArgs(SceneTransitionVideoEndedPayload payload) : ObsEventArgs<SceneTransitionVideoEndedPayload>(payload);
+public sealed class SceneTransitionVideoEndedEventArgs(SceneTransitionVideoEndedPayload eventData) : ObsEventArgs
+{
+    /// <summary>Gets what OBS sent.</summary>
+    public SceneTransitionVideoEndedPayload EventData { get; } = eventData;
+
+    /// <inheritdoc/>
+    public override JsonElement ToJsonElement() =>
+        JsonSerializer.SerializeToElement(EventData, JsonWireFormat.TypeInfoOf<SceneTransitionVideoEndedPayload>());
+}

@@ -360,6 +360,18 @@ client.EventReceived += (_, e) =>
     Console.WriteLine($"{e.EventType}: {e.EventArgs.ToJsonElement()}");
 ```
 
+`e.EventArgs` can be matched against the types of the events. They are a closed set: in C# 15 a `switch` without a
+default case warns about every event it leaves out, also after an update of the library that brings new ones.
+
+```csharp
+string? line = e.EventArgs switch
+{
+    CurrentProgramSceneChangedEventArgs { EventData: var scene } => $"Now live: {scene.SceneName}",
+    ExitStartedEventArgs => "OBS is closing",
+    _ => null,
+};
+```
+
 To wait for a single occurrence, use `WaitForEventAsync`. It subscribes before returning, so you can
 start the wait and then trigger the action:
 

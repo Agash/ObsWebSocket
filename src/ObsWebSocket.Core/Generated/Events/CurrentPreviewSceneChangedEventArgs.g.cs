@@ -20,7 +20,15 @@ using ObsWebSocket.Core.Wire;
 namespace ObsWebSocket.Core.Events;
 
 /// <summary>What the event <c>CurrentPreviewSceneChanged</c> says.</summary>
-/// <param name="payload">What OBS sent.</param>
+/// <param name="eventData">What OBS sent.</param>
 [GeneratedCode("ObsWebSocket.Codegen", "1.0")]
 [ExcludeFromCodeCoverage]
-public sealed class CurrentPreviewSceneChangedEventArgs(CurrentPreviewSceneChangedPayload payload) : ObsEventArgs<CurrentPreviewSceneChangedPayload>(payload);
+public sealed class CurrentPreviewSceneChangedEventArgs(CurrentPreviewSceneChangedPayload eventData) : ObsEventArgs
+{
+    /// <summary>Gets what OBS sent.</summary>
+    public CurrentPreviewSceneChangedPayload EventData { get; } = eventData;
+
+    /// <inheritdoc/>
+    public override JsonElement ToJsonElement() =>
+        JsonSerializer.SerializeToElement(EventData, JsonWireFormat.TypeInfoOf<CurrentPreviewSceneChangedPayload>());
+}

@@ -20,7 +20,15 @@ using ObsWebSocket.Core.Wire;
 namespace ObsWebSocket.Core.Events;
 
 /// <summary>What the event <c>CanvasNameChanged</c> says.</summary>
-/// <param name="payload">What OBS sent.</param>
+/// <param name="eventData">What OBS sent.</param>
 [GeneratedCode("ObsWebSocket.Codegen", "1.0")]
 [ExcludeFromCodeCoverage]
-public sealed class CanvasNameChangedEventArgs(CanvasNameChangedPayload payload) : ObsEventArgs<CanvasNameChangedPayload>(payload);
+public sealed class CanvasNameChangedEventArgs(CanvasNameChangedPayload eventData) : ObsEventArgs
+{
+    /// <summary>Gets what OBS sent.</summary>
+    public CanvasNameChangedPayload EventData { get; } = eventData;
+
+    /// <inheritdoc/>
+    public override JsonElement ToJsonElement() =>
+        JsonSerializer.SerializeToElement(EventData, JsonWireFormat.TypeInfoOf<CanvasNameChangedPayload>());
+}

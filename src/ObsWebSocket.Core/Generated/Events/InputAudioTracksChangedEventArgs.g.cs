@@ -20,7 +20,15 @@ using ObsWebSocket.Core.Wire;
 namespace ObsWebSocket.Core.Events;
 
 /// <summary>What the event <c>InputAudioTracksChanged</c> says.</summary>
-/// <param name="payload">What OBS sent.</param>
+/// <param name="eventData">What OBS sent.</param>
 [GeneratedCode("ObsWebSocket.Codegen", "1.0")]
 [ExcludeFromCodeCoverage]
-public sealed class InputAudioTracksChangedEventArgs(InputAudioTracksChangedPayload payload) : ObsEventArgs<InputAudioTracksChangedPayload>(payload);
+public sealed class InputAudioTracksChangedEventArgs(InputAudioTracksChangedPayload eventData) : ObsEventArgs
+{
+    /// <summary>Gets what OBS sent.</summary>
+    public InputAudioTracksChangedPayload EventData { get; } = eventData;
+
+    /// <inheritdoc/>
+    public override JsonElement ToJsonElement() =>
+        JsonSerializer.SerializeToElement(EventData, JsonWireFormat.TypeInfoOf<InputAudioTracksChangedPayload>());
+}

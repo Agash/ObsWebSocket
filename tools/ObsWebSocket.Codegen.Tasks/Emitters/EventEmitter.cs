@@ -35,11 +35,19 @@ internal sealed class EventEmitter(SourceWriter output)
         string name = $"{definition.Name}EventArgs";
         string obsolete = MessageEmitter.Obsolete(definition.Obsolete, string.Empty);
         return definition.Data is { } data
-            ? $"""
-                /// <summary>What the event <c>{definition.Name}</c> says.</summary>
-                /// <param name="payload">What OBS sent.</param>
-                {obsolete}{SourceWriter.Generated}
-                public sealed class {name}({data.Name} payload) : ObsEventArgs<{data.Name}>(payload);
+            ? $$"""
+                /// <summary>What the event <c>{{definition.Name}}</c> says.</summary>
+                /// <param name="eventData">What OBS sent.</param>
+                {{obsolete}}{{SourceWriter.Generated}}
+                public sealed class {{name}}({{data.Name}} eventData) : ObsEventArgs
+                {
+                    /// <summary>Gets what OBS sent.</summary>
+                    public {{data.Name}} EventData { get; } = eventData;
+
+                    /// <inheritdoc/>
+                    public override JsonElement ToJsonElement() =>
+                        JsonSerializer.SerializeToElement(EventData, JsonWireFormat.TypeInfoOf<{{data.Name}}>());
+                }
                 """
             : $"""
                 /// <summary>Tells of the event <c>{definition.Name}</c>, which carries nothing.</summary>

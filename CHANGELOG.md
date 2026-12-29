@@ -47,7 +47,7 @@ reads is not parsed.
 | `IOptions<ObsWebSocketClientOptions>` following the configuration | `IOptionsMonitor<ObsWebSocketClientOptions>` |
 | `result.GetData<T>()`, `GetRequiredData<T>()`, `TryGetData` | `Read<T>()`, `ReadRequired<T>()`, `TryRead` |
 | `results[batchRef]` | `results.Get(batchRef)` |
-| `ObsEventEventArgs<T>` | `ObsEventArgs<T>` |
+| `ObsEventEventArgs<T>` | `ObsEventArgs`, with the class of each event deriving from it; `EventData` is on that class |
 | `EventStream` | the stream methods of the events, such as `CurrentProgramSceneChangedStream()` |
 | `List<T>` and `Dictionary<TKey, TValue>` in answers, events and requests | `IReadOnlyList<T>` and `IReadOnlyDictionary<TKey, TValue>` |
 | `using ObsWebSocket.Core.Protocol.Generated;`, `using ObsWebSocket.Core.Events.Generated;` | `using ObsWebSocket.Core.Protocol;`, `using ObsWebSocket.Core.Events;` |
@@ -64,6 +64,8 @@ reads is not parsed.
 - The filters of `GetSourceFilterListAsync` read their settings with `GetFilterSettings<T>()`.
 - Analyzers for arguments of a request without their names, typed reads of a parallel batch and a `Sleep` that does
   not fit its batch, with a code fix that writes the names.
+- `ObsEventArgs` is a `closed` class: in C# 15 a `switch` over it without a default case warns about the events it leaves
+  out, those of a newer version included.
 - `SendAndWaitForEventAsync` sends something and waits for the event that confirms it.
 
 ### Fixed

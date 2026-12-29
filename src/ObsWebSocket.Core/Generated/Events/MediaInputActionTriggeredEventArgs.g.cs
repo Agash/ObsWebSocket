@@ -20,7 +20,15 @@ using ObsWebSocket.Core.Wire;
 namespace ObsWebSocket.Core.Events;
 
 /// <summary>What the event <c>MediaInputActionTriggered</c> says.</summary>
-/// <param name="payload">What OBS sent.</param>
+/// <param name="eventData">What OBS sent.</param>
 [GeneratedCode("ObsWebSocket.Codegen", "1.0")]
 [ExcludeFromCodeCoverage]
-public sealed class MediaInputActionTriggeredEventArgs(MediaInputActionTriggeredPayload payload) : ObsEventArgs<MediaInputActionTriggeredPayload>(payload);
+public sealed class MediaInputActionTriggeredEventArgs(MediaInputActionTriggeredPayload eventData) : ObsEventArgs
+{
+    /// <summary>Gets what OBS sent.</summary>
+    public MediaInputActionTriggeredPayload EventData { get; } = eventData;
+
+    /// <inheritdoc/>
+    public override JsonElement ToJsonElement() =>
+        JsonSerializer.SerializeToElement(EventData, JsonWireFormat.TypeInfoOf<MediaInputActionTriggeredPayload>());
+}
