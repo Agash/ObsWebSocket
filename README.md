@@ -16,15 +16,10 @@ dotnet add package ObsWebSocket.Core
 dotnet add package ObsWebSocket.DependencyInjection
 ```
 
-The second package registers the client in an application with a host. The first works alone, see
-[Connection lifetime](#connection-lifetime).
-
 The packages are pre-1.0 and currently published as prereleases, so `--prerelease` is needed to
 install them and the public surface can still change between versions.
 
 Enable the server under *Tools > WebSocket Server Settings*.
-
-Two compatibility claims, which are not the same thing:
 
 - **Base protocol**: OBS Studio 28 or newer, which is where obs-websocket v5 arrived. Connecting,
   identifying, events and the long-standing requests work against any of those.
@@ -84,7 +79,7 @@ public sealed class Worker(ObsWebSocketClient client) : BackgroundService
 }
 ```
 
-## Three ways to call OBS
+## Ways for calling OBS
 
 | | Example | Use it for |
 |---|---|---|
