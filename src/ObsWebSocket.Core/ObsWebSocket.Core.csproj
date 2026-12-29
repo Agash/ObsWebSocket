@@ -50,6 +50,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="ObsWebSocket.Benchmarks" />
     <InternalsVisibleTo Include="ObsWebSocket.Tests" />
   </ItemGroup>
 

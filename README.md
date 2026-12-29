@@ -827,6 +827,18 @@ JSON.
 
 Changing `Format` takes effect with the next connection.
 
+MessagePack takes less time and memory, most of all for messages with many numbers. Measured with .NET 11 on a
+Ryzen 9 5900HX, for one message from its bytes to the typed object or back:
+
+| Operation | JSON | MessagePack |
+|---|--:|--:|
+| Read `InputMuteStateChanged` | 0.91 µs, 456 B | 0.37 µs, 312 B |
+| Read `InputVolumeMeters`, 8 inputs | 15.4 µs, 5,472 B | 1.7 µs, 2,808 B |
+| Read `GetSceneList`, 30 scenes | 22.3 µs, 10,816 B | 3.2 µs, 6,112 B |
+| Write `SetInputMute` | 0.76 µs, 1,008 B | 0.14 µs, 168 B |
+
+`dotnet run -c Release --project tools/ObsWebSocket.Benchmarks` measures it on your computer.
+
 ## Sample
 
 [`ObsWebSocket.Sample`](samples/ObsWebSocket.Sample) is a small console application with the calls most
