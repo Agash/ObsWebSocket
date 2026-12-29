@@ -3,6 +3,8 @@
     <Project Path="samples/ObsWebSocket.Sample/ObsWebSocket.Sample.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/ObsWebSocket.Analyzers.CodeFixes/ObsWebSocket.Analyzers.CodeFixes.csproj" />
+    <Project Path="src/ObsWebSocket.Analyzers/ObsWebSocket.Analyzers.csproj" />
     <Project Path="src/ObsWebSocket.Core/ObsWebSocket.Core.csproj" />
     <Project Path="src/ObsWebSocket.DependencyInjection/ObsWebSocket.DependencyInjection.csproj" />
   </Folder>

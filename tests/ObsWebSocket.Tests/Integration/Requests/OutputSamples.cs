@@ -25,7 +25,7 @@ internal static class OutputSamples
         ),
         new("SetOutputSettings", (obs, token) =>
             obs.Client.Outputs.SetOutputSettingsAsync(
-                new(Absent, JsonElement.Parse("""{"path":"test"}""")),
+                new(outputName: Absent, outputSettings: JsonElement.Parse("""{"path":"test"}""")),
                 token
             )
         )

@@ -301,7 +301,7 @@ internal static class ReadmeCompileCheck
     {
         try
         {
-            await client.SceneItems.GetSceneItemListAsync(new("Missing"), ct);
+            await client.SceneItems.GetSceneItemListAsync(new(sceneName: "Missing"), ct);
         }
         catch (ObsWebSocketRequestException ex)
             when (ex.StatusCode is RequestStatusCode.ResourceNotFound)
@@ -320,7 +320,9 @@ internal static class ReadmeCompileCheck
         );
 
         long bytes = (await client.Stream.GetStreamStatusAsync(ct)).OutputBytes;
-        double volume = (await client.Inputs.GetInputVolumeAsync(new("Mic"), ct)).InputVolumeMul;
+        double volume = (
+            await client.Inputs.GetInputVolumeAsync(new(inputName: "Mic"), ct)
+        ).InputVolumeMul;
         _ = (bytes, volume);
     }
 

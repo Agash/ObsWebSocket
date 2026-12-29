@@ -28,11 +28,11 @@ internal static class FilterSamples
         {
             string renamed = $"{obs.Filter}-renamed";
             await obs.Client.Filters.SetSourceFilterNameAsync(
-                new(obs.Filter, renamed, sourceName: obs.Color),
+                new(filterName: obs.Filter, newFilterName: renamed, sourceName: obs.Color),
                 token
             );
             await obs.Client.Filters.SetSourceFilterNameAsync(
-                new(renamed, obs.Filter, sourceName: obs.Color),
+                new(filterName: renamed, newFilterName: obs.Filter, sourceName: obs.Color),
                 token
             );
         }),
@@ -50,7 +50,11 @@ internal static class FilterSamples
         ),
         new("SetSourceFilterSettings", (obs, token) =>
             obs.Client.Filters.SetSourceFilterSettingsAsync(
-                new(obs.Filter, JsonElement.Parse("""{"opacity":0.5}"""), sourceName: obs.Color),
+                new(
+                    filterName: obs.Filter,
+                    filterSettings: JsonElement.Parse("""{"opacity":0.5}"""),
+                    sourceName: obs.Color
+                ),
                 token
             )
         ),
@@ -60,7 +64,7 @@ internal static class FilterSamples
     {
         const string Name = "obsws-test-extra";
         await obs.Client.Filters.CreateSourceFilterAsync(
-            new(Name, obs.Kinds.ColorFilter, sourceName: obs.Color),
+            new(filterName: Name, filterKind: obs.Kinds.ColorFilter, sourceName: obs.Color),
             token
         );
         await obs.Client.Filters.RemoveSourceFilterAsync(new(Name, sourceName: obs.Color), token);

@@ -12,11 +12,11 @@ internal static class ConfigSamples
     public static IReadOnlyList<RequestSample> All { get; } =
     [
         new("GetPersistentData", (obs, token) =>
-            obs.Client.Config.GetPersistentDataAsync(new(Realm, Slot), token)
+            obs.Client.Config.GetPersistentDataAsync(new(realm: Realm, slotName: Slot), token)
         ),
         new("SetPersistentData", (obs, token) =>
             obs.Client.Config.SetPersistentDataAsync(
-                new(Realm, Slot, JsonElement.Parse("\"value\"")),
+                new(realm: Realm, slotName: Slot, slotValue: JsonElement.Parse("\"value\"")),
                 token
             )
         ),
@@ -34,19 +34,22 @@ internal static class ConfigSamples
         }),
         new("GetProfileList", (obs, token) => obs.Client.Config.GetProfileListAsync(token)),
         new("GetProfileParameter", (obs, token) =>
-            obs.Client.Config.GetProfileParameterAsync(new("Output", "Mode"), token)
+            obs.Client.Config.GetProfileParameterAsync(
+                new(parameterCategory: "Output", parameterName: "Mode"),
+                token
+            )
         ),
         new("SetProfileParameter", async (obs, token) =>
         {
             GetProfileParameterResponseData mode = await obs.Client.Config.GetProfileParameterAsync(
-                new("Output", "Mode"),
+                new(parameterCategory: "Output", parameterName: "Mode"),
                 token
             );
             await obs.Client.Config.SetProfileParameterAsync(
                 new(
-                    "Output",
-                    "Mode",
-                    mode.ParameterValue ?? mode.DefaultParameterValue ?? "Simple"
+                    parameterCategory: "Output",
+                    parameterName: "Mode",
+                    parameterValue: mode.ParameterValue ?? mode.DefaultParameterValue ?? "Simple"
                 ),
                 token
             );
@@ -59,12 +62,12 @@ internal static class ConfigSamples
             );
             await obs.Client.Config.SetVideoSettingsAsync(
                 new(
-                    video.FpsNumerator,
-                    video.FpsDenominator,
-                    video.BaseWidth,
-                    video.BaseHeight,
-                    video.OutputWidth,
-                    video.OutputHeight
+                    fpsNumerator: video.FpsNumerator,
+                    fpsDenominator: video.FpsDenominator,
+                    baseWidth: video.BaseWidth,
+                    baseHeight: video.BaseHeight,
+                    outputWidth: video.OutputWidth,
+                    outputHeight: video.OutputHeight
                 ),
                 token
             );
@@ -83,7 +86,7 @@ internal static class ConfigSamples
                     ? existing
                     : JsonElement.Parse("""{"server":"auto","service":"Twitch"}""");
             await obs.Client.Config.SetStreamServiceSettingsAsync(
-                new(service.StreamServiceType, settings),
+                new(streamServiceType: service.StreamServiceType, streamServiceSettings: settings),
                 token
             );
         }),

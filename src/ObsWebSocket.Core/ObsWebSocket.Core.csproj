@@ -23,6 +23,32 @@
     <PackageReference Include="Polly.Core" />
   </ItemGroup>
 
+  <!-- The analyzers travel in this package. -->
+  <ItemGroup>
+    <ProjectReference
+      Include="../ObsWebSocket.Analyzers.CodeFixes/ObsWebSocket.Analyzers.CodeFixes.csproj"
+      ReferenceOutputAssembly="false"
+      SkipGetTargetFrameworkProperties="true"
+      GlobalPropertiesToRemove="TargetFramework"
+      PrivateAssets="all"
+    />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None
+      Include="../ObsWebSocket.Analyzers.CodeFixes/bin/$(Configuration)/netstandard2.0/ObsWebSocket.Analyzers.CodeFixes.dll"
+      Pack="true"
+      PackagePath="analyzers/dotnet/cs"
+      Visible="false"
+    />
+    <None
+      Include="../ObsWebSocket.Analyzers.CodeFixes/bin/$(Configuration)/netstandard2.0/ObsWebSocket.Analyzers.dll"
+      Pack="true"
+      PackagePath="analyzers/dotnet/cs"
+      Visible="false"
+    />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="ObsWebSocket.Tests" />
   </ItemGroup>

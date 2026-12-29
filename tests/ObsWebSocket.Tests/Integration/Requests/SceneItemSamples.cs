@@ -50,8 +50,12 @@ internal static class SceneItemSamples
         new("SetSceneItemTransform", (obs, token) =>
             obs.Client.SceneItems.SetSceneItemTransformAsync(
                 new(
-                    obs.ColorItem,
-                    new ObsSceneItemTransformPatch { PositionX = 10, Rotation = 45 },
+                    sceneItemId: obs.ColorItem,
+                    sceneItemTransform: new ObsSceneItemTransformPatch
+                    {
+                        PositionX = 10,
+                        Rotation = 45,
+                    },
                     sceneName: obs.Name
                 ),
                 token
@@ -101,7 +105,11 @@ internal static class SceneItemSamples
         ),
         new("SetSceneItemBlendMode", (obs, token) =>
             obs.Client.SceneItems.SetSceneItemBlendModeAsync(
-                new(obs.ColorItem, BlendMode.Normal, sceneName: obs.Name),
+                new(
+                    sceneItemId: obs.ColorItem,
+                    sceneItemBlendMode: BlendMode.Normal,
+                    sceneName: obs.Name
+                ),
                 token
             )
         ),
@@ -117,7 +125,11 @@ internal static class SceneItemSamples
         },
         new("SetSceneItemBlendMethod", (obs, token) =>
             obs.Client.SceneItems.SetSceneItemBlendMethodAsync(
-                new(obs.ColorItem, BlendMethod.Default, sceneName: obs.Name),
+                new(
+                    sceneItemId: obs.ColorItem,
+                    sceneItemBlendMethod: BlendMethod.Default,
+                    sceneName: obs.Name
+                ),
                 token
             )
         )

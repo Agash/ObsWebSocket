@@ -89,7 +89,7 @@ public sealed class Worker(ObsWebSocketClient client) : BackgroundService
 | | Example | Use it for |
 |---|---|---|
 | [Handles](#handles) | `client.Input("Mic").SetMuteAsync(true, ct)` | Requests about one scene, input, source, scene item or filter |
-| [Category groups](#category-groups) | `client.Inputs.SetInputMuteAsync(new("Mic", true), ct)` | Everything. One method per protocol request, plus helpers |
+| [Category groups](#category-groups) | `client.Inputs.SetInputMuteAsync(new(inputMuted: true, inputName: "Mic"), ct)` | Everything. One method per protocol request, plus helpers |
 | [Raw requests](#raw-requests) | `client.CallAsync(new ObsRequest("NewRequest"), cancellationToken: ct)` | Requests this build does not model |
 
 Each forwards to the one below it, so they mix freely.
@@ -468,7 +468,8 @@ Console.WriteLine(results.Get(scenes).Scenes?.Count);
 ```
 
 A request type may appear several times in one batch; each reference resolves to its own result.
-`Sleep` is valid only inside a batch.
+`Sleep` exists only in batches: `sleepMillis` in a `SerialRealtime` batch, which is the default, and `sleepFrames`
+in a `SerialFrame` batch.
 
 `TryGet` reports a failed or missing result instead of throwing. `Get` throws
 `ObsWebSocketRequestException` carrying the OBS status code:
@@ -529,6 +530,18 @@ await Task.WhenAll(version, stats);
 
 That costs a round trip per request. Use a serial batch when the round trip is what you are saving.
 
+## Analyzers
+
+The package brings analyzers for calls that compile and that OBS then refuses or misunderstands:
+
+| Rule | Reports |
+|---|---|
+| `OBSWS001` | Arguments of a request without their names, as in `new GetSceneItemListRequestData("Intro")`, which sets `canvasUuid`. The parameters follow the fields of the protocol, and a field that OBS adds can move the others. A single argument for a required field may go without. A code fix writes the names. |
+| `OBSWS002` | `Get` and `TryGet` on the results of a parallel batch, which OBS mixes up. |
+| `OBSWS003` | `Sleep` in a batch of a type that does not take it: a parallel one, or milliseconds and frames the wrong way round. |
+
+They are warnings. Set their severity in `.editorconfig`, for example `dotnet_diagnostic.OBSWS001.severity = none`.
+
 ## Raw requests
 
 Every generated request sends an `ObsRequest`, which you can also create yourself for requests this
@@ -583,7 +596,7 @@ long id = await client.SceneItems.FindSceneItemIdAsync("Intro", "Logo", ct) ?? t
 await client.SceneItems.SetSceneItemIndexAsync(new(sceneItemId: id, sceneItemIndex: 0, sceneName: "Intro"), ct);
 
 long bytes = (await client.Stream.GetStreamStatusAsync(ct)).OutputBytes;
-double volume = (await client.Inputs.GetInputVolumeAsync(new("Mic"), ct)).InputVolumeMul;
+double volume = (await client.Inputs.GetInputVolumeAsync(new(inputName: "Mic"), ct)).InputVolumeMul;
 ```
 
 **Enums.** Fields carrying a protocol enum are typed as that enum on both the read and the write
@@ -809,8 +822,7 @@ largest response you ask OBS for: a `GetSourceScreenshot` of a 4K canvas is seve
 
 OBS speaks JSON and MessagePack, and so does this client; `Format` selects one. Everything in this
 document works the same with either. Messages are read from their bytes straight into the types,
-and an event or response nobody reads is not parsed. MessagePack messages are smaller and faster to
-read. Types of your own have a JSON contract only, so over MessagePack they take a detour through
+and an event or response nobody reads is not parsed. Types of your own have a JSON contract only, so over MessagePack they take a detour through
 JSON.
 
 Changing `Format` takes effect with the next connection.

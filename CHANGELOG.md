@@ -62,6 +62,8 @@ reads is not parsed.
   document its default and range, and keep settings they do not know.
 - `IObsInputSettings<T>` and its siblings, with which settings of a plug-in work like those of the library.
 - The filters of `GetSourceFilterListAsync` read their settings with `GetFilterSettings<T>()`.
+- Analyzers for arguments of a request without their names, typed reads of a parallel batch and a `Sleep` that does
+  not fit its batch, with a code fix that writes the names.
 - `SendAndWaitForEventAsync` sends something and waits for the event that confirms it.
 
 ### Fixed

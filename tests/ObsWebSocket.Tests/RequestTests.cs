@@ -309,7 +309,7 @@ public sealed partial class RequestTests(TestContext testContext)
             {
                 version = batch.General.GetVersion();
                 _ = batch.Add("GetSceneItemId", JsonElement.Parse("""{"sceneName":"Live"}"""));
-                _ = batch.Scenes.SetCurrentProgramScene(new("Live"));
+                _ = batch.Scenes.SetCurrentProgramScene(new(sceneName: "Live"));
             },
             RequestBatchExecutionType.SerialFrame,
             haltOnFailure: false,

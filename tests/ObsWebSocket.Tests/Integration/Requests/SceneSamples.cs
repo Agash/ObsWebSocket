@@ -50,7 +50,7 @@ internal static class SceneSamples
         {
             string path = Path.Combine(Path.GetTempPath(), $"{obs.Name}.png");
             await obs.Client.Sources.SaveSourceScreenshotAsync(
-                new("png", path, sourceName: obs.Color),
+                new(imageFormat: "png", imageFilePath: path, sourceName: obs.Color),
                 token
             );
             Assert.IsTrue(File.Exists(path));

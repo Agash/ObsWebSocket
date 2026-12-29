@@ -27,7 +27,7 @@ public sealed class LiveRecordTests(TestContext testContext) : LiveTest(testCont
             Assert.IsTrue(await record.IsRecordActiveAsync(Token));
 
             await PauseAndResumeAsync(obs, record.PauseRecordAsync, record.ToggleRecordPauseAsync);
-            await TryAsync(() => record.CreateRecordChapterAsync(new("test"), Token));
+            await TryAsync(() => record.CreateRecordChapterAsync(new(chapterName: "test"), Token));
             await TryAsync(() => record.SplitRecordFileAsync(Token));
 
             StopRecordResponseData? stopped = null;

@@ -213,8 +213,10 @@ public sealed class ClientSurfaceTests
         );
 
         // OBS mis-pairs payloads under parallel execution, so reading one is refused.
+#pragma warning disable OBSWS002 // The refusal is what the test is about.
         _ = Assert.ThrowsExactly<ObsWebSocketException>(() => results.Get(studio));
         Assert.IsFalse(results.TryGet(studio, out GetStudioModeEnabledResponseData? _));
+#pragma warning restore OBSWS002
     }
 
     [TestMethod]

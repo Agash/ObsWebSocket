@@ -3,6 +3,7 @@
     <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
@@ -16,6 +17,16 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference
+      Include="../../src/ObsWebSocket.Analyzers/ObsWebSocket.Analyzers.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="true"
+    />
+    <ProjectReference
+      Include="../../src/ObsWebSocket.Analyzers.CodeFixes/ObsWebSocket.Analyzers.CodeFixes.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="true"
+    />
     <ProjectReference Include="../../src/ObsWebSocket.Core/ObsWebSocket.Core.csproj" />
     <ProjectReference Include="../../src/ObsWebSocket.DependencyInjection/ObsWebSocket.DependencyInjection.csproj" />
   </ItemGroup>

@@ -22,7 +22,11 @@ internal static class GeneralSamples
         ),
         new("CallVendorRequest", (obs, token) =>
             obs.Client.General.CallVendorRequestAsync(
-                new(Absent, "Request", JsonElement.Parse("""{"test":true}""")),
+                new(
+                    vendorName: Absent,
+                    requestType: "Request",
+                    requestData: JsonElement.Parse("""{"test":true}""")
+                ),
                 token
             )
         )
@@ -38,7 +42,7 @@ internal static class GeneralSamples
         ),
         new("TriggerHotkeyByKeySequence", (obs, token) =>
             obs.Client.General.TriggerHotkeyByKeySequenceAsync(
-                new("OBS_KEY_F13", new KeyModifiers(control: true)),
+                new(keyId: "OBS_KEY_F13", keyModifiers: new KeyModifiers(control: true)),
                 token
             )
         ),

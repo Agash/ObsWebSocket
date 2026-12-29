@@ -127,11 +127,13 @@ public sealed class LiveBatchTests(TestContext testContext) : LiveTest(testConte
         Assert.HasCount(3, results);
         Assert.IsFalse(results.AllSucceeded());
         _ = Assert.ContainsSingle(results.GetFailures());
+#pragma warning disable OBSWS002 // The refusal is what the test is about.
         ObsWebSocketException exception = Assert.Throws<ObsWebSocketException>(() =>
             results.Get(version)
         );
         Assert.Contains("Parallel", exception.Message);
         Assert.IsFalse(results.TryGet(version, out _));
+#pragma warning restore OBSWS002
     }
 
     [TestMethod]

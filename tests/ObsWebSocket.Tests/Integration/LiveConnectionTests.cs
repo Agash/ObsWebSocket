@@ -120,7 +120,9 @@ public sealed class LiveConnectionTests
 
         try
         {
-            await client.Scenes.SetCurrentProgramSceneAsync(new(own), token).ConfigureAwait(false);
+            await client
+                .Scenes.SetCurrentProgramSceneAsync(new(sceneName: own), token)
+                .ConfigureAwait(false);
             await Task.Delay(TimeSpan.FromMilliseconds(500), TimeProvider.System, token)
                 .ConfigureAwait(false);
             Assert.IsFalse(
@@ -134,7 +136,7 @@ public sealed class LiveConnectionTests
             Assert.AreEqual(EventSubscription.Scenes, client.CurrentEventSubscriptions);
 
             await client
-                .Scenes.SetCurrentProgramSceneAsync(new(original), token)
+                .Scenes.SetCurrentProgramSceneAsync(new(sceneName: original), token)
                 .ConfigureAwait(false);
 
             string delivered = await sceneChanged
@@ -145,7 +147,10 @@ public sealed class LiveConnectionTests
         finally
         {
             await client
-                .Scenes.SetCurrentProgramSceneAsync(new(original), CancellationToken.None)
+                .Scenes.SetCurrentProgramSceneAsync(
+                    new(sceneName: original),
+                    CancellationToken.None
+                )
                 .ConfigureAwait(false);
             await client
                 .Scenes.RemoveSceneAsync(new(sceneName: own), CancellationToken.None)
