@@ -11,6 +11,11 @@ namespace ObsWebSocket.Core.Serialization;
 /// </summary>
 internal static class MsgPackJson
 {
+    private static readonly JsonDocumentOptions _strict = new()
+    {
+        AllowDuplicateProperties = false,
+    };
+
     public static void Write<TWriteBuffer>(ref TWriteBuffer buffer, JsonElement value)
         where TWriteBuffer : struct, IWriteBuffer, allows ref struct
     {
@@ -65,8 +70,7 @@ internal static class MsgPackJson
     {
         ArrayBufferWriter<byte> json = new();
         Read(ref buffer, ref state, json);
-        using var document = JsonDocument.Parse(json.WrittenMemory);
-        return document.RootElement.Clone();
+        return JsonElement.Parse(json.WrittenSpan, _strict);
     }
 
     public static void Read<TReadBuffer>(

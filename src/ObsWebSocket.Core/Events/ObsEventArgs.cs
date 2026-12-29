@@ -4,6 +4,7 @@ using ObsWebSocket.Core.Wire;
 namespace ObsWebSocket.Core.Events;
 
 /// <summary>An event of OBS.</summary>
+// Not a closed type: every version of OBS brings events, and each would break the exhaustive switches written before it.
 public abstract class ObsEventArgs : EventArgs
 {
     /// <summary>Gets the event's data as JSON, whichever format the connection uses.</summary>

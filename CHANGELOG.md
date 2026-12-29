@@ -86,6 +86,7 @@ reads is not parsed.
 - After a change to invalid options every request failed. The last valid ones stay in use.
 - The retry of `NotReady` used the options of the unnamed client for every named one.
 - The metric `obsws.events.dropped` was not recorded on the meter factory of the application.
+- `ToJson()` accepted data with a field twice and kept one of them. It now fails, as typed reads do.
 - `ToPatch()` of a scene item without bounds gave a patch that OBS refused.
 - `TriggerHotkeyByKeySequence` wanted a value for every modifier key.
 - A request that OBS refuses is no longer also logged as an error; the exception says it.

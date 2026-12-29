@@ -9,6 +9,11 @@ namespace ObsWebSocket.Core.Wire;
 /// <summary>The protocol as JSON text.</summary>
 internal sealed class JsonWireFormat : ObsWireFormat
 {
+    private static readonly JsonDocumentOptions _strict = new()
+    {
+        AllowDuplicateProperties = false,
+    };
+
     private JsonWireFormat() { }
 
     public static JsonWireFormat Instance { get; } = new();
@@ -20,6 +25,7 @@ internal sealed class JsonWireFormat : ObsWireFormat
     /// <summary>Gets the metadata of a type of the protocol.</summary>
     /// <exception cref="NotSupportedException">The type is not part of the protocol.</exception>
     public static JsonTypeInfo<T> TypeInfoOf<T>() =>
+        // The generic lookup is .NET 11's; this one is the same on both frameworks, and gives null for a foreign type.
         ObsWebSocketJsonContext.Default.GetTypeInfo(typeof(T)) as JsonTypeInfo<T>
         ?? throw new NotSupportedException(
             $"{typeof(T).Name} is not a type of the OBS protocol. Pass its JsonTypeInfo<T> from your own JsonSerializerContext."
@@ -47,7 +53,8 @@ internal sealed class JsonWireFormat : ObsWireFormat
     public override T? Read<T>(ReadOnlyMemory<byte> raw, JsonTypeInfo<T> typeInfo)
         where T : default => JsonSerializer.Deserialize(raw.Span, typeInfo);
 
-    public override JsonElement ToJson(ReadOnlyMemory<byte> raw) => JsonElement.Parse(raw.Span);
+    public override JsonElement ToJson(ReadOnlyMemory<byte> raw) =>
+        JsonElement.Parse(raw.Span, _strict);
 
     public override bool IsNull(ReadOnlyMemory<byte> raw) => raw.Span.SequenceEqual("null"u8);
 

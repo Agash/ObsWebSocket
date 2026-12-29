@@ -127,6 +127,22 @@ public sealed class ObsPayloadTests
     }
 
     [TestMethod]
+    [DataRow(SerializationFormat.Json)]
+    [DataRow(SerializationFormat.MsgPack)]
+    public void ToJson_AKeyTwice_Throws(SerializationFormat format)
+    {
+        // {"a":1,"a":2}, by hand: a converter could drop one of them.
+        byte[] twice =
+            format == SerializationFormat.Json
+                ? [.. """{"b":{"a":1,"a":2}}"""u8]
+                : [0x81, 0xA1, (byte)'b', 0x82, 0xA1, (byte)'a', 1, 0xA1, (byte)'a', 2];
+
+        _ = Assert.ThrowsExactly<ObsWebSocketSerializationException>(() =>
+            new ObsPayload(ObsWireFormat.Of(format), twice).ToJson()
+        );
+    }
+
+    [TestMethod]
     [DataRow("""{"op":5,"op":5,"d":{"eventType":"X"}}""", DisplayName = "A field twice")]
     [DataRow("""{"d":{}}""", DisplayName = "No kind")]
     [DataRow("""{"op":5,"d":{"eventData":{}}}""", DisplayName = "No event type")]
