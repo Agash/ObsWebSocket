@@ -122,6 +122,8 @@ internal sealed class ObsSocket : IDisposable
     /// <exception cref="ObsWebSocketException">OBS closed the connection.</exception>
     public async Task<byte[]> ReceiveAsync()
     {
+        // One buffer for all messages. A stream per message (WebSocketStream) would be no faster: the kind of a message
+        // is read before its content, so all of it has to be in memory.
         int length = 0;
         ValueWebSocketReceiveResult part;
         do
