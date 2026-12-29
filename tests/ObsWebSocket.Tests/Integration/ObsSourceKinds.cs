@@ -25,16 +25,23 @@ internal sealed record ObsSourceKinds(string AudioCapture, string Color, string 
         GetSourceFilterKindListResponseData filters =
             await client.Filters.GetSourceFilterKindListAsync(cancellationToken);
         return new(
-            Find(inputs.InputKinds, "_output_capture"),
+            Find(
+                inputs.InputKinds,
+                "wasapi_output_capture",
+                "pulse_output_capture",
+                "coreaudio_output_capture"
+            ),
             Find(inputs.InputKinds, "color_source"),
             Find(filters.SourceFilterKinds, "color_filter")
         );
     }
 
-    // wasapi_output_capture, pulse_output_capture or coreaudio_output_capture; color_source_v3 or an older one.
-    private static string Find(IReadOnlyList<string> kinds, string part) =>
-        kinds.FirstOrDefault(kind => kind.Contains(part, StringComparison.Ordinal))
+    // A kind can end in its version, as color_source_v3 does.
+    private static string Find(IReadOnlyList<string> kinds, params string[] names) =>
+        kinds.FirstOrDefault(kind =>
+            names.Any(name => kind.StartsWith(name, StringComparison.Ordinal))
+        )
         ?? throw new AssertFailedException(
-            $"OBS has no kind with '{part}' among {string.Join(", ", kinds)}."
+            $"OBS has no kind of {string.Join(", ", names)} among {string.Join(", ", kinds)}."
         );
 }
