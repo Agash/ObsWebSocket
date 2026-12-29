@@ -16,4 +16,8 @@ internal sealed record RequestModel(
     Message? Data,
     Message? Answer,
     IReadOnlyList<EntityReference> Entities
-);
+)
+{
+    /// <summary>Gets a value indicating whether OBS refuses the request outside a batch.</summary>
+    public bool IsOnlyInBatches => Name is "Sleep";
+}

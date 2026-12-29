@@ -19,7 +19,7 @@ internal sealed class GroupEmitter(SourceWriter output)
             {
             {{string.Join(
                 "\n\n",
-                [.. group.Requests.Select(Request), .. group.Events.SelectMany(Event)]
+                [.. group.Requests.Where(request => !request.IsOnlyInBatches).Select(Request), .. group.Events.SelectMany(Event)]
             )}}
             }
             """

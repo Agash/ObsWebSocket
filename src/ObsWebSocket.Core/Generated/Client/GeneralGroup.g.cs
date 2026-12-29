@@ -93,15 +93,6 @@ public readonly partial struct GeneralGroup(ObsWebSocketClient client)
     public Task TriggerHotkeyByKeySequenceAsync(TriggerHotkeyByKeySequenceRequestData requestData, CancellationToken cancellationToken = default) =>
         client.CallAsync(ObsRequest.Create("TriggerHotkeyByKeySequence", requestData), cancellationToken: cancellationToken);
 
-    /// <summary>Sleeps for a time duration or number of frames. Only available in request batches with types <c>SERIAL_REALTIME</c> or <c>SERIAL_FRAME</c>.</summary>
-    /// <param name="requestData">What the request takes.</param>
-    /// <param name="cancellationToken">Stops waiting for the answer.</param>
-    /// <returns>A task that ends when OBS has answered.</returns>
-    /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
-    /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
-    public Task SleepAsync(SleepRequestData requestData, CancellationToken cancellationToken = default) =>
-        client.CallAsync(ObsRequest.Create("Sleep", requestData), cancellationToken: cancellationToken);
-
     /// <summary>OBS has begun the shutdown process.</summary>
     /// <remarks>OBS sends it with the subscription <see cref="EventSubscription.General"/>.</remarks>
     public event EventHandler<ExitStartedEventArgs>? ExitStarted

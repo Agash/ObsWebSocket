@@ -52,6 +52,7 @@ reads is not parsed.
 | `List<T>` and `Dictionary<TKey, TValue>` in answers, events and requests | `IReadOnlyList<T>` and `IReadOnlyDictionary<TKey, TValue>` |
 | `using ObsWebSocket.Core.Protocol.Generated;`, `using ObsWebSocket.Core.Events.Generated;` | `using ObsWebSocket.Core.Protocol;`, `using ObsWebSocket.Core.Events;` |
 | `TriggerHotkeyByKeySequenceRequestData_KeyModifiers` | `KeyModifiers` in `ObsWebSocket.Core.Protocol.Requests`; keys that are not pressed can be left out |
+| `client.General.SleepAsync(...)` | removed: OBS refuses it outside a batch; `batch.General.Sleep(...)` stays |
 | The texts in `ObsOutputState` and `ObsMediaInputAction` | the enums `OutputState` and `MediaInputAction` with `ToWireValue()` |
 
 ### Added
