@@ -9,6 +9,8 @@
     <ObsCodegenForceRegeneration
       Condition="!Exists('$(ObsCodegenOutputPath)\Serialization\ObsWebSocketJsonContext.g.cs')"
       >true</ObsCodegenForceRegeneration>
+    <!-- Names a field to look at. It fails no build, whatever warnings do otherwise. -->
+    <MSBuildWarningsNotAsErrors>$(MSBuildWarningsNotAsErrors);OBSWSGEN009</MSBuildWarningsNotAsErrors>
   </PropertyGroup>
   <UsingTask
     TaskName="ObsWebSocket.Codegen.Tasks.GenerateObsWebSocketSourcesTask"
