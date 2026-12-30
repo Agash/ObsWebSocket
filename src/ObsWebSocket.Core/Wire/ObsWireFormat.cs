@@ -59,6 +59,8 @@ internal closed class ObsWireFormat
         exception
             is JsonException
                 or MessagePackSerializationException
+                // The types refuse null for what has to be there, which MessagePack hands them unchecked.
+                or ArgumentNullException
                 or InvalidOperationException
                 or NotSupportedException
                 or FormatException

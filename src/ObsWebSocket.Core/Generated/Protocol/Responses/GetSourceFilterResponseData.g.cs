@@ -56,7 +56,7 @@ public sealed partial record GetSourceFilterResponseData
     /// <summary>The kind of filter</summary>
     [JsonPropertyName("filterKind")]
     [Key("filterKind")]
-    public required string FilterKind { get; init; }
+    public required string FilterKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Settings object associated with the filter</summary>
     [JsonPropertyName("filterSettings")]

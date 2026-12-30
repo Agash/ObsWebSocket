@@ -34,6 +34,13 @@ internal static class NullableFields
         // reports a null dB value. Null means the multiplier is 0.
         "GetInputVolume.inputVolumeDb",
         "InputVolumeChanged.inputVolumeDb",
+        // RequestHandler_Inputs.cpp GetSpecialInputs: null for a channel without a device.
+        "GetSpecialInputs.desktop1",
+        "GetSpecialInputs.desktop2",
+        "GetSpecialInputs.mic1",
+        "GetSpecialInputs.mic2",
+        "GetSpecialInputs.mic3",
+        "GetSpecialInputs.mic4",
     ];
 
     /// <summary>Tells whether a field can be <see langword="null"/>.</summary>

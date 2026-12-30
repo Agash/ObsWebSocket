@@ -10,24 +10,40 @@ public sealed partial class ObsInput : ObsObject
     /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
-    public required string InputName { get; init; }
+    public required string InputName
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes the UUID.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
-    public required string InputUuid { get; init; }
+    public required string InputUuid
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes the kind.</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
-    public required string InputKind { get; init; }
+    public required string InputKind
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>
     /// Gets or initializes the kind without its version, such as <c>text_gdiplus</c> for <c>text_gdiplus_v3</c>.
     /// </summary>
     [JsonPropertyName("unversionedInputKind")]
     [Key("unversionedInputKind")]
-    public required string UnversionedInputKind { get; init; }
+    public required string UnversionedInputKind
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes what the kind can do, as a bit mask of <c>OBS_SOURCE_*</c>.</summary>
     /// <remarks>

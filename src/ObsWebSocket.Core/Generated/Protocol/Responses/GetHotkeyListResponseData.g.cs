@@ -40,5 +40,5 @@ public sealed partial record GetHotkeyListResponseData
     /// <summary>Array of hotkey names</summary>
     [JsonPropertyName("hotkeys")]
     [Key("hotkeys")]
-    public required IReadOnlyList<string> Hotkeys { get; init; }
+    public required IReadOnlyList<string> Hotkeys { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

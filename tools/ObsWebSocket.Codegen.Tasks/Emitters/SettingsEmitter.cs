@@ -233,6 +233,8 @@ internal sealed class SettingsEmitter(SourceWriter output, SettingsSchema schema
             [JsonSourceGenerationOptions(
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
                 AllowDuplicateProperties = false,
+                RespectNullableAnnotations = true,
+                RespectRequiredConstructorParameters = true,
                 Converters = [typeof(ObsInt32Converter), typeof(ObsInt64Converter)]
             )]
             internal sealed partial class ObsWebSocketSettingsJsonContext : JsonSerializerContext;

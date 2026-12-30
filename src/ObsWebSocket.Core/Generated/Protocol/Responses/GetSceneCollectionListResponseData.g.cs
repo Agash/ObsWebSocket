@@ -42,10 +42,10 @@ public sealed partial record GetSceneCollectionListResponseData
     /// <summary>The name of the current scene collection</summary>
     [JsonPropertyName("currentSceneCollectionName")]
     [Key("currentSceneCollectionName")]
-    public required string CurrentSceneCollectionName { get; init; }
+    public required string CurrentSceneCollectionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Array of all available scene collections</summary>
     [JsonPropertyName("sceneCollections")]
     [Key("sceneCollections")]
-    public required IReadOnlyList<string> SceneCollections { get; init; }
+    public required IReadOnlyList<string> SceneCollections { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

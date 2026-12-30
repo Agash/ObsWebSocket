@@ -22,6 +22,7 @@ namespace ObsWebSocket.Core;
 
 /// <summary>Adds requests about ui to a batch.</summary>
 /// <param name="builder">The batch.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly struct UiBatchGroup(ObsBatchBuilder builder)
 {
     /// <summary>Gets whether studio is enabled.</summary>

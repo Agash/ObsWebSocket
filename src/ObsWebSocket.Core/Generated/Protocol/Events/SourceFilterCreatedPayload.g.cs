@@ -50,17 +50,17 @@ public sealed partial record SourceFilterCreatedPayload
     /// <summary>Name of the source the filter was added to</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
-    public required string SourceName { get; init; }
+    public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Name of the filter</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>The kind of the filter</summary>
     [JsonPropertyName("filterKind")]
     [Key("filterKind")]
-    public required string FilterKind { get; init; }
+    public required string FilterKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Index position of the filter</summary>
     [JsonPropertyName("filterIndex")]

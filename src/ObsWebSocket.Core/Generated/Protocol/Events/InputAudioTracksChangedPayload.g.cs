@@ -44,15 +44,15 @@ public sealed partial record InputAudioTracksChangedPayload
     /// <summary>Name of the input</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
-    public required string InputName { get; init; }
+    public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the input</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
-    public required string InputUuid { get; init; }
+    public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Object of audio tracks along with their associated enable states</summary>
     [JsonPropertyName("inputAudioTracks")]
     [Key("inputAudioTracks")]
-    public required IReadOnlyDictionary<string, bool> InputAudioTracks { get; init; }
+    public required IReadOnlyDictionary<string, bool> InputAudioTracks { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

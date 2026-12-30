@@ -67,7 +67,7 @@ public sealed partial record GetSourceScreenshotRequestData
     /// <summary>Image compression format to use. Use <c>GetVersion</c> to get compatible image formats</summary>
     [JsonPropertyName("imageFormat")]
     [Key("imageFormat")]
-    public required string ImageFormat { get; init; }
+    public required string ImageFormat { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Width to scale the screenshot to</summary>
     /// <remarks>

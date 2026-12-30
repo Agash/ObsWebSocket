@@ -42,10 +42,10 @@ public sealed partial record InputRemovedPayload
     /// <summary>Name of the input</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
-    public required string InputName { get; init; }
+    public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the input</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
-    public required string InputUuid { get; init; }
+    public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

@@ -42,10 +42,10 @@ public sealed partial record GetProfileListResponseData
     /// <summary>The name of the current profile</summary>
     [JsonPropertyName("currentProfileName")]
     [Key("currentProfileName")]
-    public required string CurrentProfileName { get; init; }
+    public required string CurrentProfileName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Array of all available profiles</summary>
     [JsonPropertyName("profiles")]
     [Key("profiles")]
-    public required IReadOnlyList<string> Profiles { get; init; }
+    public required IReadOnlyList<string> Profiles { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

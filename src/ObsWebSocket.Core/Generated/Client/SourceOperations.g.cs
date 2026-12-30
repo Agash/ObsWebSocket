@@ -23,6 +23,7 @@ namespace ObsWebSocket.Core;
 /// <summary>The requests about one source.</summary>
 /// <param name="client">The client.</param>
 /// <param name="handle">The source.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly partial struct SourceOperations(ObsWebSocketClient client, SourceHandle handle)
 {
     /// <summary>Gets the source.</summary>

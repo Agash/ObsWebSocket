@@ -23,6 +23,7 @@ namespace ObsWebSocket.Core;
 /// <summary>The requests about one scene.</summary>
 /// <param name="client">The client.</param>
 /// <param name="handle">The scene.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneHandle handle)
 {
     /// <summary>Gets the scene.</summary>
@@ -77,8 +78,10 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
         SourceHandle source,
         bool? sceneItemEnabled,
         CancellationToken cancellationToken = default
-    ) =>
-        client.SceneItems.CreateSceneItemAsync(
+    )
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return client.SceneItems.CreateSceneItemAsync(
             new CreateSceneItemRequestData(
                 canvasUuid: handle.Canvas.Uuid,
                 sceneName: handle.Name,
@@ -89,6 +92,7 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
             ),
             cancellationToken
         );
+    }
 
     /// <summary>Basically GetSceneItemList, but for groups.</summary>
     /// <remarks>

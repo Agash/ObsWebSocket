@@ -46,20 +46,20 @@ public sealed partial record GetCurrentPreviewSceneResponseData
     /// <summary>Current preview scene name</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
-    public required string SceneName { get; init; }
+    public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Current preview scene UUID</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
-    public required string SceneUuid { get; init; }
+    public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Current preview scene name</summary>
     [JsonPropertyName("currentPreviewSceneName")]
     [Key("currentPreviewSceneName")]
-    public required string CurrentPreviewSceneName { get; init; }
+    public required string CurrentPreviewSceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Current preview scene UUID</summary>
     [JsonPropertyName("currentPreviewSceneUuid")]
     [Key("currentPreviewSceneUuid")]
-    public required string CurrentPreviewSceneUuid { get; init; }
+    public required string CurrentPreviewSceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

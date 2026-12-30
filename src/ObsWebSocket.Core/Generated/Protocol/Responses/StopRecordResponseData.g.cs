@@ -40,5 +40,5 @@ public sealed partial record StopRecordResponseData
     /// <summary>File name for the saved recording</summary>
     [JsonPropertyName("outputPath")]
     [Key("outputPath")]
-    public required string OutputPath { get; init; }
+    public required string OutputPath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

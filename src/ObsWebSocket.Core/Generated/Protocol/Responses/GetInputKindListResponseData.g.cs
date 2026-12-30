@@ -40,5 +40,5 @@ public sealed partial record GetInputKindListResponseData
     /// <summary>Array of input kinds</summary>
     [JsonPropertyName("inputKinds")]
     [Key("inputKinds")]
-    public required IReadOnlyList<string> InputKinds { get; init; }
+    public required IReadOnlyList<string> InputKinds { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

@@ -269,6 +269,8 @@ namespace ObsWebSocket.Core.Serialization;
 [JsonSourceGenerationOptions(
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     AllowDuplicateProperties = false,
+    RespectNullableAnnotations = true,
+    RespectRequiredConstructorParameters = true,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase
 )]
 internal sealed partial class ObsWebSocketJsonContext : JsonSerializerContext;

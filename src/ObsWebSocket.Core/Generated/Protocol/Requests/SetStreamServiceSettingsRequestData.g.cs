@@ -42,7 +42,7 @@ public sealed partial record SetStreamServiceSettingsRequestData
     /// <summary>Type of stream service to apply. Example: <c>rtmp_common</c> or <c>rtmp_custom</c></summary>
     [JsonPropertyName("streamServiceType")]
     [Key("streamServiceType")]
-    public required string StreamServiceType { get; init; }
+    public required string StreamServiceType { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Settings to apply to the service</summary>
     [JsonPropertyName("streamServiceSettings")]

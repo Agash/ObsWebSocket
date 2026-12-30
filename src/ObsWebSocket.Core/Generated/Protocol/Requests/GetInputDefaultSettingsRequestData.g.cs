@@ -40,5 +40,5 @@ public sealed partial record GetInputDefaultSettingsRequestData
     /// <summary>Input kind to get the default settings for</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
-    public required string InputKind { get; init; }
+    public required string InputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

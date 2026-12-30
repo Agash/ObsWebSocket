@@ -29,6 +29,9 @@ public sealed class VideoMixTypeJsonConverter : JsonConverter<VideoMixType>
         VideoMixTypeExtensions.FromWireValue(reader.GetString()) ?? VideoMixType.Preview;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, VideoMixType value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, VideoMixType value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

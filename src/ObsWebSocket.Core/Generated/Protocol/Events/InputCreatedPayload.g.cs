@@ -52,22 +52,22 @@ public sealed partial record InputCreatedPayload
     /// <summary>Name of the input</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
-    public required string InputName { get; init; }
+    public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the input</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
-    public required string InputUuid { get; init; }
+    public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>The kind of the input</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
-    public required string InputKind { get; init; }
+    public required string InputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>The unversioned kind of input (aka no <c>_v2</c> stuff)</summary>
     [JsonPropertyName("unversionedInputKind")]
     [Key("unversionedInputKind")]
-    public required string UnversionedInputKind { get; init; }
+    public required string UnversionedInputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Bitflag value for the caps that an input supports. See obs_source_info.output_flags in the libobs docs</summary>
     [JsonPropertyName("inputKindCaps")]

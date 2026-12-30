@@ -44,12 +44,12 @@ public sealed partial record SourceFilterEnableStateChangedPayload
     /// <summary>Name of the source the filter is on</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
-    public required string SourceName { get; init; }
+    public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Name of the filter</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Whether the filter is enabled</summary>
     [JsonPropertyName("filterEnabled")]

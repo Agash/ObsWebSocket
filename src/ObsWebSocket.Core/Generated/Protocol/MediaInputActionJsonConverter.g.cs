@@ -29,6 +29,9 @@ public sealed class MediaInputActionJsonConverter : JsonConverter<MediaInputActi
         MediaInputActionExtensions.FromWireValue(reader.GetString()) ?? MediaInputAction.None;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, MediaInputAction value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, MediaInputAction value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

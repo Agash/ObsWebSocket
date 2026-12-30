@@ -29,6 +29,9 @@ public sealed class DeinterlaceModeJsonConverter : JsonConverter<DeinterlaceMode
         DeinterlaceModeExtensions.FromWireValue(reader.GetString()) ?? DeinterlaceMode.Disable;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, DeinterlaceMode value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, DeinterlaceMode value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

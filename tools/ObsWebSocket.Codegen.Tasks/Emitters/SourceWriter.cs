@@ -15,6 +15,10 @@ internal sealed class SourceWriter
     /// <summary>Marks a generated enum, which has nothing to cover.</summary>
     public const string GeneratedEnum = """[GeneratedCode("ObsWebSocket.Codegen", "1.0")]""";
 
+    /// <summary>Marks a struct that only leads to its methods.</summary>
+    public const string Accessor =
+        """[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]""";
+
     private static readonly string[] _usings =
     [
         "System.CodeDom.Compiler",

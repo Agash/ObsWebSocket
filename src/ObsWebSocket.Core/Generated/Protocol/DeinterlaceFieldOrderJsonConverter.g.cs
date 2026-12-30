@@ -29,6 +29,9 @@ public sealed class DeinterlaceFieldOrderJsonConverter : JsonConverter<Deinterla
         DeinterlaceFieldOrderExtensions.FromWireValue(reader.GetString()) ?? DeinterlaceFieldOrder.Top;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, DeinterlaceFieldOrder value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, DeinterlaceFieldOrder value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

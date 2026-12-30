@@ -67,12 +67,12 @@ public sealed partial record CreateInputRequestData
     /// <summary>Name of the new input to created</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
-    public required string InputName { get; init; }
+    public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>The kind of input to be created</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
-    public required string InputKind { get; init; }
+    public required string InputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Settings object to initialize the input with</summary>
     /// <remarks>When left out: Default settings used.</remarks>

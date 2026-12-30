@@ -44,15 +44,15 @@ public sealed partial record SetProfileParameterRequestData
     /// <summary>Category of the parameter to set</summary>
     [JsonPropertyName("parameterCategory")]
     [Key("parameterCategory")]
-    public required string ParameterCategory { get; init; }
+    public required string ParameterCategory { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Name of the parameter to set</summary>
     [JsonPropertyName("parameterName")]
     [Key("parameterName")]
-    public required string ParameterName { get; init; }
+    public required string ParameterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Value of the parameter to set. Use <c>null</c> to delete</summary>
     [JsonPropertyName("parameterValue")]
     [Key("parameterValue")]
-    public required string ParameterValue { get; init; }
+    public required string ParameterValue { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

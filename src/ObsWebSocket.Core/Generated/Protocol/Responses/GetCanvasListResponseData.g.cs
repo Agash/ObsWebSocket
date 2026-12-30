@@ -40,5 +40,5 @@ public sealed partial record GetCanvasListResponseData
     /// <summary>Array of canvases</summary>
     [JsonPropertyName("canvases")]
     [Key("canvases")]
-    public required IReadOnlyList<ObsCanvas> Canvases { get; init; }
+    public required IReadOnlyList<ObsCanvas> Canvases { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

@@ -22,6 +22,7 @@ namespace ObsWebSocket.Core;
 
 /// <summary>The requests and events of OBS about general.</summary>
 /// <param name="client">The client.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly partial struct GeneralGroup(ObsWebSocketClient client)
 {
     /// <summary>Gets data about the current plugin and RPC version.</summary>

@@ -42,7 +42,7 @@ public sealed partial record SetOutputSettingsRequestData
     /// <summary>Output name</summary>
     [JsonPropertyName("outputName")]
     [Key("outputName")]
-    public required string OutputName { get; init; }
+    public required string OutputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Output settings</summary>
     [JsonPropertyName("outputSettings")]

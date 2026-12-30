@@ -100,8 +100,11 @@ internal sealed class TextEnumEmitter(SourceWriter output)
             ].Name}};
 
                 /// <inheritdoc/>
-                public override void Write(Utf8JsonWriter writer, {{name}} value, JsonSerializerOptions options) =>
+                public override void Write(Utf8JsonWriter writer, {{name}} value, JsonSerializerOptions options)
+                {
+                    ArgumentNullException.ThrowIfNull(writer);
                     writer.WriteStringValue(value.ToWireValue());
+                }
             }
             """;
     }
@@ -120,8 +123,11 @@ internal sealed class TextEnumEmitter(SourceWriter output)
                 private IMessagePackFormatter<TWriteBuffer, TReadBuffer, string?> _text = null!;
 
                 /// <inheritdoc/>
-                public void Initialize(MessagePackFormatterResolver resolver) =>
+                public void Initialize(MessagePackFormatterResolver resolver)
+                {
+                    ArgumentNullException.ThrowIfNull(resolver);
                     _text = resolver.GetFormatter<TWriteBuffer, TReadBuffer, string?>();
+                }
 
                 /// <inheritdoc/>
                 public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, {{name}} value) =>

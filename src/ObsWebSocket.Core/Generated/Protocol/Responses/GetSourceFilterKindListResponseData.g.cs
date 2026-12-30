@@ -40,5 +40,5 @@ public sealed partial record GetSourceFilterKindListResponseData
     /// <summary>Array of source filter kinds</summary>
     [JsonPropertyName("sourceFilterKinds")]
     [Key("sourceFilterKinds")]
-    public required IReadOnlyList<string> SourceFilterKinds { get; init; }
+    public required IReadOnlyList<string> SourceFilterKinds { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

@@ -40,5 +40,5 @@ public sealed partial record GetOutputListResponseData
     /// <summary>Array of outputs</summary>
     [JsonPropertyName("outputs")]
     [Key("outputs")]
-    public required IReadOnlyList<ObsOutput> Outputs { get; init; }
+    public required IReadOnlyList<ObsOutput> Outputs { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

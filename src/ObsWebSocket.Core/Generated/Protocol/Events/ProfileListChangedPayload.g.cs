@@ -40,5 +40,5 @@ public sealed partial record ProfileListChangedPayload
     /// <summary>Updated list of profiles</summary>
     [JsonPropertyName("profiles")]
     [Key("profiles")]
-    public required IReadOnlyList<string> Profiles { get; init; }
+    public required IReadOnlyList<string> Profiles { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

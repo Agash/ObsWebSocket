@@ -46,20 +46,20 @@ public sealed partial record GetCurrentProgramSceneResponseData
     /// <summary>Current program scene name</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
-    public required string SceneName { get; init; }
+    public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Current program scene UUID</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
-    public required string SceneUuid { get; init; }
+    public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Current program scene name (Deprecated)</summary>
     [JsonPropertyName("currentProgramSceneName")]
     [Key("currentProgramSceneName")]
-    public required string CurrentProgramSceneName { get; init; }
+    public required string CurrentProgramSceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Current program scene UUID (Deprecated)</summary>
     [JsonPropertyName("currentProgramSceneUuid")]
     [Key("currentProgramSceneUuid")]
-    public required string CurrentProgramSceneUuid { get; init; }
+    public required string CurrentProgramSceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

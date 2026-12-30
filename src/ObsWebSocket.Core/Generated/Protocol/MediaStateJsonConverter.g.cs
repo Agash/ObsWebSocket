@@ -29,6 +29,9 @@ public sealed class MediaStateJsonConverter : JsonConverter<MediaState>
         MediaStateExtensions.FromWireValue(reader.GetString()) ?? MediaState.None;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, MediaState value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, MediaState value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

@@ -44,12 +44,12 @@ public sealed partial record CallVendorRequestRequestData
     /// <summary>Name of the vendor to use</summary>
     [JsonPropertyName("vendorName")]
     [Key("vendorName")]
-    public required string VendorName { get; init; }
+    public required string VendorName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>The request type to call</summary>
     [JsonPropertyName("requestType")]
     [Key("requestType")]
-    public required string RequestType { get; init; }
+    public required string RequestType { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Object containing appropriate request data</summary>
     /// <remarks>When left out: {}.</remarks>

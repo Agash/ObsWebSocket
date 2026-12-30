@@ -42,10 +42,10 @@ public sealed partial record SceneTransitionEndedPayload
     /// <summary>Scene transition name</summary>
     [JsonPropertyName("transitionName")]
     [Key("transitionName")]
-    public required string TransitionName { get; init; }
+    public required string TransitionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Scene transition UUID</summary>
     [JsonPropertyName("transitionUuid")]
     [Key("transitionUuid")]
-    public required string TransitionUuid { get; init; }
+    public required string TransitionUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

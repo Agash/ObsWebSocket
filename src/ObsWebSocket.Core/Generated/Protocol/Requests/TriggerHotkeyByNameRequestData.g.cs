@@ -42,7 +42,7 @@ public sealed partial record TriggerHotkeyByNameRequestData
     /// <summary>Name of the hotkey to trigger</summary>
     [JsonPropertyName("hotkeyName")]
     [Key("hotkeyName")]
-    public required string HotkeyName { get; init; }
+    public required string HotkeyName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Name of context of the hotkey to trigger</summary>
     [JsonPropertyName("contextName")]

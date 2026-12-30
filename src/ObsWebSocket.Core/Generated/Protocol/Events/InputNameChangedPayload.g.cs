@@ -44,15 +44,15 @@ public sealed partial record InputNameChangedPayload
     /// <summary>UUID of the input</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
-    public required string InputUuid { get; init; }
+    public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Old name of the input</summary>
     [JsonPropertyName("oldInputName")]
     [Key("oldInputName")]
-    public required string OldInputName { get; init; }
+    public required string OldInputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>New name of the input</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
-    public required string InputName { get; init; }
+    public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

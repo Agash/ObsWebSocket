@@ -65,7 +65,7 @@ public sealed partial record SetSourceFilterSettingsRequestData
     /// <summary>Name of the filter to set the settings of</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Object of settings to apply</summary>
     [JsonPropertyName("filterSettings")]

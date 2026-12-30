@@ -44,12 +44,12 @@ public sealed partial record VendorEventPayload
     /// <summary>Name of the vendor emitting the event</summary>
     [JsonPropertyName("vendorName")]
     [Key("vendorName")]
-    public required string VendorName { get; init; }
+    public required string VendorName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Vendor-provided event typedef</summary>
     [JsonPropertyName("eventType")]
     [Key("eventType")]
-    public required string EventType { get; init; }
+    public required string EventType { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Vendor-provided event data. {} if event does not provide any data</summary>
     [JsonPropertyName("eventData")]

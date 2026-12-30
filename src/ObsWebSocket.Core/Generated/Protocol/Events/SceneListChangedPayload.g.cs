@@ -40,5 +40,5 @@ public sealed partial record SceneListChangedPayload
     /// <summary>Updated array of scenes</summary>
     [JsonPropertyName("scenes")]
     [Key("scenes")]
-    public required IReadOnlyList<ObsScene> Scenes { get; init; }
+    public required IReadOnlyList<ObsScene> Scenes { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

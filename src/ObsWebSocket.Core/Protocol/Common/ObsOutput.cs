@@ -10,12 +10,20 @@ public sealed partial class ObsOutput : ObsObject
     /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("outputName")]
     [Key("outputName")]
-    public required string OutputName { get; init; }
+    public required string OutputName
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes the kind.</summary>
     [JsonPropertyName("outputKind")]
     [Key("outputKind")]
-    public required string OutputKind { get; init; }
+    public required string OutputKind
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes a value indicating whether the output is active.</summary>
     [JsonPropertyName("outputActive")]

@@ -22,6 +22,7 @@ namespace ObsWebSocket.Core;
 
 /// <summary>The requests and events of OBS about canvases.</summary>
 /// <param name="client">The client.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly partial struct CanvasesGroup(ObsWebSocketClient client)
 {
     /// <summary>Gets an array of canvases in OBS.</summary>

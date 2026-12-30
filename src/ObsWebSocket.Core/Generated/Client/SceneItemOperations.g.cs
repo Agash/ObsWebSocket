@@ -23,6 +23,7 @@ namespace ObsWebSocket.Core;
 /// <summary>The requests about one scene item.</summary>
 /// <param name="client">The client.</param>
 /// <param name="handle">The scene item.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly partial struct SceneItemOperations(ObsWebSocketClient client, SceneItemHandle handle)
 {
     /// <summary>Gets the scene item.</summary>
@@ -45,8 +46,10 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     public Task<DuplicateSceneItemResponseData> DuplicateAsync(
         SceneHandle destinationScene,
         CancellationToken cancellationToken = default
-    ) =>
-        client.SceneItems.DuplicateSceneItemAsync(
+    )
+    {
+        ArgumentNullException.ThrowIfNull(destinationScene);
+        return client.SceneItems.DuplicateSceneItemAsync(
             new DuplicateSceneItemRequestData(
                 canvasUuid: handle.Scene.Canvas.Uuid,
                 sceneName: handle.Scene.Name,
@@ -57,6 +60,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
             ),
             cancellationToken
         );
+    }
 
     /// <summary>Gets the blend method of a scene item.</summary>
     /// <remarks>

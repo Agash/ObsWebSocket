@@ -32,11 +32,15 @@ internal sealed class OperationsEmitter(SourceWriter output)
             Emit(entity, [.. requests.Where(pair => pair.Request.Entities[0].Entity == entity)]);
         }
 
-        IEnumerable<string> methods = entities.Select(entity => $"""
-                /// <summary>Gets the requests about one {entity.Description}.</summary>
+        IEnumerable<string> methods = entities.Select(entity => $$"""
+                /// <summary>Gets the requests about one {{entity.Description}}.</summary>
                 /// <param name="handle">Which one. A name converts to it.</param>
                 /// <returns>The requests.</returns>
-                public {entity.OperationsType} {entity.Name}({entity.HandleType} handle) => new(this, handle);
+                public {{entity.OperationsType}} {{entity.Name}}({{entity.HandleType}} handle)
+                {
+                    ArgumentNullException.ThrowIfNull(handle);
+                    return new(this, handle);
+                }
             """
         );
         output.Add(
@@ -65,12 +69,14 @@ internal sealed class OperationsEmitter(SourceWriter output)
 
         List<string> required = [];
         List<string> documentation = [];
+        List<string> checks = [];
         foreach (EntityReference other in request.Entities.Skip(1))
         {
             required.Add($"{other.Entity.HandleType} {other.Role}");
             documentation.Add(
                 $"    /// <param name=\"{other.Role}\">The other {other.Entity.Description}.</param>"
             );
+            checks.Add($"        ArgumentNullException.ThrowIfNull({other.Role});\n");
             foreach ((string field, string member) in other.Members)
             {
                 arguments.Add(field, $"{other.Role}.{member}");
@@ -106,6 +112,17 @@ internal sealed class OperationsEmitter(SourceWriter output)
         string returns = request.Answer is null
             ? "A task that ends when OBS has answered."
             : "What OBS answers.";
+        string call = $"""
+            client.{group.Name}.{request.Name}Async(
+                        new {data.Name}(
+                            {values}
+                        ),
+                        cancellationToken
+                    );
+            """;
+        string body = checks is []
+            ? $" =>\n        {call}"
+            : $"\n    {{\n{string.Concat(checks)}        return {call}\n    }}";
         return $"""
                 /// <summary>{request.Documentation.Summary}</summary>{request.Documentation.With(
                 $"Sends <c>{request.Name}</c>."
@@ -122,13 +139,7 @@ internal sealed class OperationsEmitter(SourceWriter output)
                 /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
             {MessageEmitter.Obsolete(request.Obsolete, "    ")}    public {result} {shortName}Async(
                     {parameters}
-                ) =>
-                    client.{group.Name}.{request.Name}Async(
-                        new {data.Name}(
-                            {values}
-                        ),
-                        cancellationToken
-                    );
+                ){body}
             """;
     }
 
@@ -147,6 +158,7 @@ internal sealed class OperationsEmitter(SourceWriter output)
             /// <summary>The requests about one {{entity.Description}}.</summary>
             /// <param name="client">The client.</param>
             /// <param name="handle">The {{entity.Description}}.</param>
+            {{SourceWriter.Accessor}}
             public readonly partial struct {{entity.OperationsType}}(ObsWebSocketClient client, {{entity.HandleType}} handle)
             {
                 /// <summary>Gets the {{entity.Description}}.</summary>

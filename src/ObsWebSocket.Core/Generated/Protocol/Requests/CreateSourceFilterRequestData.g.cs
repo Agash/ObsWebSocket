@@ -65,12 +65,12 @@ public sealed partial record CreateSourceFilterRequestData
     /// <summary>Name of the new filter to be created</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>The kind of filter to be created</summary>
     [JsonPropertyName("filterKind")]
     [Key("filterKind")]
-    public required string FilterKind { get; init; }
+    public required string FilterKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Settings object to initialize the filter with</summary>
     /// <remarks>When left out: Default settings used.</remarks>

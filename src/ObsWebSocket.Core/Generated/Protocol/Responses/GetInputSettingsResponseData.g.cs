@@ -47,7 +47,7 @@ public sealed partial record GetInputSettingsResponseData
     /// <summary>The kind of the input</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
-    public required string InputKind { get; init; }
+    public required string InputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Reads <see cref="InputSettings"/> as a type of your own.</summary>
     /// <typeparam name="T">The type.</typeparam>

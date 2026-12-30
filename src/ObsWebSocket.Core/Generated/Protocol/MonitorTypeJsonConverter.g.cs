@@ -29,6 +29,9 @@ public sealed class MonitorTypeJsonConverter : JsonConverter<MonitorType>
         MonitorTypeExtensions.FromWireValue(reader.GetString()) ?? MonitorType.None;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, MonitorType value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, MonitorType value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

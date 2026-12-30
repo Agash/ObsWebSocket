@@ -61,5 +61,5 @@ public sealed partial record RemoveSourceFilterRequestData
     /// <summary>Name of the filter to remove</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

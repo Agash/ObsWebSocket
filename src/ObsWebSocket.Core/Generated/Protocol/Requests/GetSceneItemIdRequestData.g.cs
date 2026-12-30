@@ -63,7 +63,7 @@ public sealed partial record GetSceneItemIdRequestData
     /// <summary>Name of the source to find</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
-    public required string SourceName { get; init; }
+    public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Number of matches to skip during search. &gt;= 0 means first forward. -1 means last (top) item</summary>
     /// <remarks>

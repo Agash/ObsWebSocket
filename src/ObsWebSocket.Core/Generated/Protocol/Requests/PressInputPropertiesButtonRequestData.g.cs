@@ -54,5 +54,5 @@ public sealed partial record PressInputPropertiesButtonRequestData
     /// <summary>Name of the button property to press</summary>
     [JsonPropertyName("propertyName")]
     [Key("propertyName")]
-    public required string PropertyName { get; init; }
+    public required string PropertyName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

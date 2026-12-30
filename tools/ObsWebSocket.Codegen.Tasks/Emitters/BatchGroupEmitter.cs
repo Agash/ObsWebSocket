@@ -19,6 +19,7 @@ internal sealed class BatchGroupEmitter(SourceWriter output)
                 $$"""
                 /// <summary>Adds requests about {{group.Category}} to a batch.</summary>
                 /// <param name="builder">The batch.</param>
+                {{SourceWriter.Accessor}}
                 public readonly struct {{group.Name}}BatchGroup(ObsBatchBuilder builder)
                 {
                 {{string.Join("\n\n", group.Requests.Select(Request))}}

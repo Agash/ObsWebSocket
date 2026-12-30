@@ -40,5 +40,5 @@ public sealed partial record GetSceneItemListResponseData
     /// <summary>Array of scene items in the scene</summary>
     [JsonPropertyName("sceneItems")]
     [Key("sceneItems")]
-    public required IReadOnlyList<ObsSceneItem> SceneItems { get; init; }
+    public required IReadOnlyList<ObsSceneItem> SceneItems { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

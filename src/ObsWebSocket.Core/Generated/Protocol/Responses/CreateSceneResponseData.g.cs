@@ -40,5 +40,5 @@ public sealed partial record CreateSceneResponseData
     /// <summary>UUID of the created scene</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
-    public required string SceneUuid { get; init; }
+    public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

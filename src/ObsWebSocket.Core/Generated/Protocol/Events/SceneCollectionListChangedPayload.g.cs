@@ -40,5 +40,5 @@ public sealed partial record SceneCollectionListChangedPayload
     /// <summary>Updated list of scene collections</summary>
     [JsonPropertyName("sceneCollections")]
     [Key("sceneCollections")]
-    public required IReadOnlyList<string> SceneCollections { get; init; }
+    public required IReadOnlyList<string> SceneCollections { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

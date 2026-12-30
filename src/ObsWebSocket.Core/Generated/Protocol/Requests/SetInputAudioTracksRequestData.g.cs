@@ -54,5 +54,5 @@ public sealed partial record SetInputAudioTracksRequestData
     /// <summary>Track settings to apply</summary>
     [JsonPropertyName("inputAudioTracks")]
     [Key("inputAudioTracks")]
-    public required IReadOnlyDictionary<string, bool> InputAudioTracks { get; init; }
+    public required IReadOnlyDictionary<string, bool> InputAudioTracks { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

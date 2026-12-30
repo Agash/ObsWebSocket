@@ -44,15 +44,15 @@ public sealed partial record SceneItemListReindexedPayload
     /// <summary>Name of the scene</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
-    public required string SceneName { get; init; }
+    public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the scene</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
-    public required string SceneUuid { get; init; }
+    public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Array of scene item objects</summary>
     [JsonPropertyName("sceneItems")]
     [Key("sceneItems")]
-    public required IReadOnlyList<ObsSceneItemOrder> SceneItems { get; init; }
+    public required IReadOnlyList<ObsSceneItemOrder> SceneItems { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

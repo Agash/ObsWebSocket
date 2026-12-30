@@ -93,7 +93,11 @@ internal sealed class MessageEmitter(SourceWriter output)
                 [Key("{{field.Key}}")]
                 public {{(
                 field.IsRequired ? "required " : string.Empty
-            )}}{{field.PropertyType}} {{field.Name}} { get; init; }
+            )}}{{field.PropertyType}} {{field.Name}} { get; {{(
+                field.RefusesNull
+                    ? "init => field = value ?? throw new ArgumentNullException(nameof(value));"
+                    : "init;"
+            )}} }
             """;
     }
 

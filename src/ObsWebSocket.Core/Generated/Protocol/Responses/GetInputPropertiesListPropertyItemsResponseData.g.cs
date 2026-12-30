@@ -40,5 +40,5 @@ public sealed partial record GetInputPropertiesListPropertyItemsResponseData
     /// <summary>Array of items in the list property</summary>
     [JsonPropertyName("propertyItems")]
     [Key("propertyItems")]
-    public required IReadOnlyList<ObsPropertyItem> PropertyItems { get; init; }
+    public required IReadOnlyList<ObsPropertyItem> PropertyItems { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

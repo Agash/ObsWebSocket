@@ -40,5 +40,5 @@ public sealed partial record RecordFileChangedPayload
     /// <summary>File name that the output has begun writing to</summary>
     [JsonPropertyName("newOutputPath")]
     [Key("newOutputPath")]
-    public required string NewOutputPath { get; init; }
+    public required string NewOutputPath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

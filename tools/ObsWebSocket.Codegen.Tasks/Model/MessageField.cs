@@ -23,6 +23,15 @@ internal sealed record MessageField(
     /// <summary>Gets the type of the property.</summary>
     public string PropertyType => IsNullable ? $"{Type}?" : Type;
 
+    /// <summary>Gets a value indicating whether setting it to <see langword="null"/> is refused.</summary>
+    public bool RefusesNull =>
+        IsRequired
+        && !IsNullable
+        && (
+            Type is "string" or "ObsSceneItemTransform" or "ObsSceneItemTransformPatch"
+            || Type.StartsWith("IReadOnly", StringComparison.Ordinal)
+        );
+
     /// <summary>Gets the parameter that sets it.</summary>
     public string Parameter => $"{PropertyType} {Key}";
 

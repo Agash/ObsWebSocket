@@ -22,6 +22,7 @@ namespace ObsWebSocket.Core;
 
 /// <summary>Adds requests about config to a batch.</summary>
 /// <param name="builder">The batch.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
 {
     /// <summary>Gets the value of a "slot" from the selected persistent data realm.</summary>

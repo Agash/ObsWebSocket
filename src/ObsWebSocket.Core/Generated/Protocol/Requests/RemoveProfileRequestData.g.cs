@@ -40,5 +40,5 @@ public sealed partial record RemoveProfileRequestData
     /// <summary>Name of the profile to remove</summary>
     [JsonPropertyName("profileName")]
     [Key("profileName")]
-    public required string ProfileName { get; init; }
+    public required string ProfileName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

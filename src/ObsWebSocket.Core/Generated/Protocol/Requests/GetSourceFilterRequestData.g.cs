@@ -61,5 +61,5 @@ public sealed partial record GetSourceFilterRequestData
     /// <summary>Name of the filter</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

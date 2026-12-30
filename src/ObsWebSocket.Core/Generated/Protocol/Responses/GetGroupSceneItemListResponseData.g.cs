@@ -40,5 +40,5 @@ public sealed partial record GetGroupSceneItemListResponseData
     /// <summary>Array of scene items in the group</summary>
     [JsonPropertyName("sceneItems")]
     [Key("sceneItems")]
-    public required IReadOnlyList<ObsSceneItem> SceneItems { get; init; }
+    public required IReadOnlyList<ObsSceneItem> SceneItems { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

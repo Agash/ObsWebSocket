@@ -40,5 +40,5 @@ public sealed partial record GetMonitorListResponseData
     /// <summary>a list of detected monitors with some information</summary>
     [JsonPropertyName("monitors")]
     [Key("monitors")]
-    public required IReadOnlyList<ObsMonitor> Monitors { get; init; }
+    public required IReadOnlyList<ObsMonitor> Monitors { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

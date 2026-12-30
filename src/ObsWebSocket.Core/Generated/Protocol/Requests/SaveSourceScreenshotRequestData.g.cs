@@ -69,12 +69,12 @@ public sealed partial record SaveSourceScreenshotRequestData
     /// <summary>Image compression format to use. Use <c>GetVersion</c> to get compatible image formats</summary>
     [JsonPropertyName("imageFormat")]
     [Key("imageFormat")]
-    public required string ImageFormat { get; init; }
+    public required string ImageFormat { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Path to save the screenshot file to. Eg. <c>C:\Users\user\Desktop\screenshot.png</c></summary>
     [JsonPropertyName("imageFilePath")]
     [Key("imageFilePath")]
-    public required string ImageFilePath { get; init; }
+    public required string ImageFilePath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Width to scale the screenshot to</summary>
     /// <remarks>

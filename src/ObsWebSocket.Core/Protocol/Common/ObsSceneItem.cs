@@ -20,12 +20,20 @@ public sealed partial class ObsSceneItem : ObsObject
     /// <summary>Gets or initializes the name of the source it shows.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
-    public required string SourceName { get; init; }
+    public required string SourceName
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes the UUID of the source it shows.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
-    public required string SourceUuid { get; init; }
+    public required string SourceUuid
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes a value indicating whether the item is visible.</summary>
     [JsonPropertyName("sceneItemEnabled")]
@@ -79,5 +87,9 @@ public sealed partial class ObsSceneItem : ObsObject
     /// <summary>Gets or initializes where and how large it is shown.</summary>
     [JsonPropertyName("sceneItemTransform")]
     [Key("sceneItemTransform")]
-    public required ObsSceneItemTransform SceneItemTransform { get; init; }
+    public required ObsSceneItemTransform SceneItemTransform
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 }

@@ -22,6 +22,7 @@ namespace ObsWebSocket.Core;
 
 /// <summary>The requests and events of OBS about config.</summary>
 /// <param name="client">The client.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly partial struct ConfigGroup(ObsWebSocketClient client)
 {
     /// <summary>Gets the value of a "slot" from the selected persistent data realm.</summary>

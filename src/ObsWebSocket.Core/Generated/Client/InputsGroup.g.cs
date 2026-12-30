@@ -22,6 +22,7 @@ namespace ObsWebSocket.Core;
 
 /// <summary>The requests and events of OBS about inputs.</summary>
 /// <param name="client">The client.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly partial struct InputsGroup(ObsWebSocketClient client)
 {
     /// <summary>Gets an array of all inputs in OBS.</summary>

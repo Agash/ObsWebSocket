@@ -44,12 +44,12 @@ public sealed partial record MediaInputActionTriggeredPayload
     /// <summary>Name of the input</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
-    public required string InputName { get; init; }
+    public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the input</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
-    public required string InputUuid { get; init; }
+    public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Action performed on the input. See <c>ObsMediaInputAction</c> enum</summary>
     [JsonPropertyName("mediaAction")]

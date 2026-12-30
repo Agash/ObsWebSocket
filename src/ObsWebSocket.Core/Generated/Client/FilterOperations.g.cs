@@ -23,6 +23,7 @@ namespace ObsWebSocket.Core;
 /// <summary>The requests about one filter.</summary>
 /// <param name="client">The client.</param>
 /// <param name="handle">The filter.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly partial struct FilterOperations(ObsWebSocketClient client, FilterHandle handle)
 {
     /// <summary>Gets the filter.</summary>

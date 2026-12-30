@@ -30,8 +30,11 @@ public sealed partial class MediaStateMessagePackFormatter<TWriteBuffer, TReadBu
     private IMessagePackFormatter<TWriteBuffer, TReadBuffer, string?> _text = null!;
 
     /// <inheritdoc/>
-    public void Initialize(MessagePackFormatterResolver resolver) =>
+    public void Initialize(MessagePackFormatterResolver resolver)
+    {
+        ArgumentNullException.ThrowIfNull(resolver);
         _text = resolver.GetFormatter<TWriteBuffer, TReadBuffer, string?>();
+    }
 
     /// <inheritdoc/>
     public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, MediaState value) =>

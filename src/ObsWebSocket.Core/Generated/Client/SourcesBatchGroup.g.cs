@@ -22,6 +22,7 @@ namespace ObsWebSocket.Core;
 
 /// <summary>Adds requests about sources to a batch.</summary>
 /// <param name="builder">The batch.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly struct SourcesBatchGroup(ObsBatchBuilder builder)
 {
     /// <summary>Gets the active and show state of a source.</summary>

@@ -42,10 +42,10 @@ public sealed partial record CanvasRemovedPayload
     /// <summary>Name of the removed canvas</summary>
     [JsonPropertyName("canvasName")]
     [Key("canvasName")]
-    public required string CanvasName { get; init; }
+    public required string CanvasName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the removed canvas</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
-    public required string CanvasUuid { get; init; }
+    public required string CanvasUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

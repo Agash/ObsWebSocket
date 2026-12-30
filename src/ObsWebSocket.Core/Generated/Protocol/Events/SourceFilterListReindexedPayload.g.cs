@@ -42,10 +42,10 @@ public sealed partial record SourceFilterListReindexedPayload
     /// <summary>Name of the source</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
-    public required string SourceName { get; init; }
+    public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Array of filter objects</summary>
     [JsonPropertyName("filters")]
     [Key("filters")]
-    public required IReadOnlyList<ObsFilter> Filters { get; init; }
+    public required IReadOnlyList<ObsFilter> Filters { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

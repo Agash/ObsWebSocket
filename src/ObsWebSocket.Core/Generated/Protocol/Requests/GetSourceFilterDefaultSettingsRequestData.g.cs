@@ -40,5 +40,5 @@ public sealed partial record GetSourceFilterDefaultSettingsRequestData
     /// <summary>Filter kind to get the default settings for</summary>
     [JsonPropertyName("filterKind")]
     [Key("filterKind")]
-    public required string FilterKind { get; init; }
+    public required string FilterKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

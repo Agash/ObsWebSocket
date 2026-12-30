@@ -40,5 +40,5 @@ public sealed partial record ReplayBufferSavedPayload
     /// <summary>Path of the saved replay file</summary>
     [JsonPropertyName("savedReplayPath")]
     [Key("savedReplayPath")]
-    public required string SavedReplayPath { get; init; }
+    public required string SavedReplayPath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

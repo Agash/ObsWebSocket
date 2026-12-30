@@ -44,15 +44,15 @@ public sealed partial record CanvasNameChangedPayload
     /// <summary>UUID of the canvas</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
-    public required string CanvasUuid { get; init; }
+    public required string CanvasUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Old name of the canvas</summary>
     [JsonPropertyName("oldCanvasName")]
     [Key("oldCanvasName")]
-    public required string OldCanvasName { get; init; }
+    public required string OldCanvasName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>New name of the canvas</summary>
     [JsonPropertyName("canvasName")]
     [Key("canvasName")]
-    public required string CanvasName { get; init; }
+    public required string CanvasName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

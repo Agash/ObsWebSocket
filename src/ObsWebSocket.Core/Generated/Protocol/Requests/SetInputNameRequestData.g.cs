@@ -54,5 +54,5 @@ public sealed partial record SetInputNameRequestData
     /// <summary>New name for the input</summary>
     [JsonPropertyName("newInputName")]
     [Key("newInputName")]
-    public required string NewInputName { get; init; }
+    public required string NewInputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

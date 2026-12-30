@@ -14,12 +14,20 @@ public sealed partial class ObsFilter : ObsObject
     /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes the kind.</summary>
     [JsonPropertyName("filterKind")]
     [Key("filterKind")]
-    public required string FilterKind { get; init; }
+    public required string FilterKind
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes the position among the filters of the source.</summary>
     [JsonPropertyName("filterIndex")]

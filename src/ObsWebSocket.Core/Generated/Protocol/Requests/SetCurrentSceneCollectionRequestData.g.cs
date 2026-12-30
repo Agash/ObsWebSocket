@@ -40,5 +40,5 @@ public sealed partial record SetCurrentSceneCollectionRequestData
     /// <summary>Name of the scene collection to switch to</summary>
     [JsonPropertyName("sceneCollectionName")]
     [Key("sceneCollectionName")]
-    public required string SceneCollectionName { get; init; }
+    public required string SceneCollectionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

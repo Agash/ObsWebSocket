@@ -15,6 +15,7 @@ internal sealed class GroupEmitter(SourceWriter output)
             $$"""
             /// <summary>The requests and events of OBS about {{group.Category}}.</summary>
             /// <param name="client">The client.</param>
+            {{SourceWriter.Accessor}}
             public readonly partial struct {{group.Name}}Group(ObsWebSocketClient client)
             {
             {{string.Join(

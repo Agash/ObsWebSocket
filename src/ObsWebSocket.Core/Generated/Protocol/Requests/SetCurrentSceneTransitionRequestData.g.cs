@@ -40,5 +40,5 @@ public sealed partial record SetCurrentSceneTransitionRequestData
     /// <summary>Name of the transition to make active</summary>
     [JsonPropertyName("transitionName")]
     [Key("transitionName")]
-    public required string TransitionName { get; init; }
+    public required string TransitionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

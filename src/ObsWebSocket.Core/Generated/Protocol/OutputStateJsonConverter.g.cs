@@ -29,6 +29,9 @@ public sealed class OutputStateJsonConverter : JsonConverter<OutputState>
         OutputStateExtensions.FromWireValue(reader.GetString()) ?? OutputState.Unknown;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, OutputState value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, OutputState value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

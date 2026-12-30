@@ -25,25 +25,45 @@ public sealed partial class ObsWebSocketClient
     /// <summary>Gets the requests about one filter.</summary>
     /// <param name="handle">Which one. A name converts to it.</param>
     /// <returns>The requests.</returns>
-    public FilterOperations Filter(FilterHandle handle) => new(this, handle);
+    public FilterOperations Filter(FilterHandle handle)
+    {
+        ArgumentNullException.ThrowIfNull(handle);
+        return new(this, handle);
+    }
 
     /// <summary>Gets the requests about one input.</summary>
     /// <param name="handle">Which one. A name converts to it.</param>
     /// <returns>The requests.</returns>
-    public InputOperations Input(InputHandle handle) => new(this, handle);
+    public InputOperations Input(InputHandle handle)
+    {
+        ArgumentNullException.ThrowIfNull(handle);
+        return new(this, handle);
+    }
 
     /// <summary>Gets the requests about one scene.</summary>
     /// <param name="handle">Which one. A name converts to it.</param>
     /// <returns>The requests.</returns>
-    public SceneOperations Scene(SceneHandle handle) => new(this, handle);
+    public SceneOperations Scene(SceneHandle handle)
+    {
+        ArgumentNullException.ThrowIfNull(handle);
+        return new(this, handle);
+    }
 
     /// <summary>Gets the requests about one scene item.</summary>
     /// <param name="handle">Which one. A name converts to it.</param>
     /// <returns>The requests.</returns>
-    public SceneItemOperations SceneItem(SceneItemHandle handle) => new(this, handle);
+    public SceneItemOperations SceneItem(SceneItemHandle handle)
+    {
+        ArgumentNullException.ThrowIfNull(handle);
+        return new(this, handle);
+    }
 
     /// <summary>Gets the requests about one source.</summary>
     /// <param name="handle">Which one. A name converts to it.</param>
     /// <returns>The requests.</returns>
-    public SourceOperations Source(SourceHandle handle) => new(this, handle);
+    public SourceOperations Source(SourceHandle handle)
+    {
+        ArgumentNullException.ThrowIfNull(handle);
+        return new(this, handle);
+    }
 }

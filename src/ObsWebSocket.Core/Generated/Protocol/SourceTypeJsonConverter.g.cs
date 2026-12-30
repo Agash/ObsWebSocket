@@ -29,6 +29,9 @@ public sealed class SourceTypeJsonConverter : JsonConverter<SourceType>
         SourceTypeExtensions.FromWireValue(reader.GetString()) ?? SourceType.Input;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, SourceType value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, SourceType value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

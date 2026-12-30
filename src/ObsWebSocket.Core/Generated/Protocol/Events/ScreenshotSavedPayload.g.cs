@@ -40,5 +40,5 @@ public sealed partial record ScreenshotSavedPayload
     /// <summary>Path of the saved image file</summary>
     [JsonPropertyName("savedScreenshotPath")]
     [Key("savedScreenshotPath")]
-    public required string SavedScreenshotPath { get; init; }
+    public required string SavedScreenshotPath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

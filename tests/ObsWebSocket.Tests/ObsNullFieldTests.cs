@@ -77,6 +77,24 @@ public sealed class ObsNullFieldTests
     }
 
     [TestMethod]
+    [DataRow(SerializationFormat.Json)]
+    [DataRow(SerializationFormat.MsgPack)]
+    public void GetSpecialInputs_ChannelWithoutADevice_ReadsNull(SerializationFormat format)
+    {
+        GetSpecialInputsResponseData? inputs = Read<GetSpecialInputsResponseData>(
+            "GetSpecialInputs",
+            """
+            {"desktop1":"Desktop Audio","desktop2":null,"mic1":null,"mic2":null,"mic3":null,"mic4":null}
+            """,
+            format
+        );
+
+        Assert.IsNotNull(inputs);
+        Assert.AreEqual("Desktop Audio", inputs.Desktop1);
+        Assert.IsNull(inputs.Mic1);
+    }
+
+    [TestMethod]
     public void ToggleRecordPause_Response_ReadsOutputPaused()
     {
         ToggleRecordPauseResponseData? toggled = Read<ToggleRecordPauseResponseData>(
@@ -88,12 +106,36 @@ public sealed class ObsNullFieldTests
         Assert.IsTrue(toggled.OutputPaused);
     }
 
-    private static T? Read<T>(string requestType, string json)
+    [TestMethod]
+    [DataRow(SerializationFormat.Json)]
+    [DataRow(SerializationFormat.MsgPack)]
+    public void RequiredField_Null_RefusesTheAnswer(SerializationFormat format) =>
+        Assert.Throws<ObsWebSocketException>(() =>
+            Read<GetSceneListResponseData>("GetSceneList", """{"scenes":null}""", format)
+        );
+
+    [TestMethod]
+    [DataRow(SerializationFormat.Json)]
+    [DataRow(SerializationFormat.MsgPack)]
+    public void RequiredField_Missing_RefusesTheAnswer(SerializationFormat format) =>
+        Assert.Throws<ObsWebSocketException>(() =>
+            Read<GetSceneListResponseData>(
+                "GetSceneList",
+                """{"currentProgramSceneName":"Intro"}""",
+                format
+            )
+        );
+
+    private static T? Read<T>(
+        string requestType,
+        string json,
+        SerializationFormat format = SerializationFormat.Json
+    )
         where T : class =>
         new ObsRequestResult(
             requestType,
             "id",
             new RequestStatus(Result: true, 100),
-            Wire.Payload(SerializationFormat.Json, json)
+            Wire.Payload(format, json)
         ).Read<T>();
 }

@@ -63,7 +63,7 @@ public sealed partial record SetSourceFilterIndexRequestData
     /// <summary>Name of the filter</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>New index position of the filter</summary>
     /// <remarks>Allowed: &gt;= 0.</remarks>

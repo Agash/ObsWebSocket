@@ -42,7 +42,7 @@ public sealed partial record CreateInputResponseData
     /// <summary>UUID of the newly created input</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
-    public required string InputUuid { get; init; }
+    public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>ID of the newly created scene item</summary>
     [JsonPropertyName("sceneItemId")]

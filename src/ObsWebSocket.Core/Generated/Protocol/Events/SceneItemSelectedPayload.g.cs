@@ -44,12 +44,12 @@ public sealed partial record SceneItemSelectedPayload
     /// <summary>Name of the scene the item is in</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
-    public required string SceneName { get; init; }
+    public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the scene the item is in</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
-    public required string SceneUuid { get; init; }
+    public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Numeric ID of the scene item</summary>
     [JsonPropertyName("sceneItemId")]

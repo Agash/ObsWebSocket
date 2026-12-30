@@ -42,10 +42,10 @@ public sealed partial record GetProfileParameterRequestData
     /// <summary>Category of the parameter to get</summary>
     [JsonPropertyName("parameterCategory")]
     [Key("parameterCategory")]
-    public required string ParameterCategory { get; init; }
+    public required string ParameterCategory { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Name of the parameter to get</summary>
     [JsonPropertyName("parameterName")]
     [Key("parameterName")]
-    public required string ParameterName { get; init; }
+    public required string ParameterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

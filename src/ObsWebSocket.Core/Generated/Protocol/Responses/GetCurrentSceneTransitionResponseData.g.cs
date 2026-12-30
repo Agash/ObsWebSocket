@@ -52,17 +52,17 @@ public sealed partial record GetCurrentSceneTransitionResponseData
     /// <summary>Name of the transition</summary>
     [JsonPropertyName("transitionName")]
     [Key("transitionName")]
-    public required string TransitionName { get; init; }
+    public required string TransitionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the transition</summary>
     [JsonPropertyName("transitionUuid")]
     [Key("transitionUuid")]
-    public required string TransitionUuid { get; init; }
+    public required string TransitionUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Kind of the transition</summary>
     [JsonPropertyName("transitionKind")]
     [Key("transitionKind")]
-    public required string TransitionKind { get; init; }
+    public required string TransitionKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Whether the transition uses a fixed (unconfigurable) duration</summary>
     [JsonPropertyName("transitionFixed")]

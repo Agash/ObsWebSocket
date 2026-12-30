@@ -10,7 +10,11 @@ public sealed partial class ObsMonitor : ObsObject
     /// <summary>Gets or initializes the name.</summary>
     [JsonPropertyName("monitorName")]
     [Key("monitorName")]
-    public required string MonitorName { get; init; }
+    public required string MonitorName
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     /// <summary>Gets or initializes the number OBS knows the monitor by.</summary>
     [JsonPropertyName("monitorIndex")]

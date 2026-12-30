@@ -40,5 +40,5 @@ public sealed partial record InputVolumeMetersPayload
     /// <summary>Array of active inputs with their associated volume levels</summary>
     [JsonPropertyName("inputs")]
     [Key("inputs")]
-    public required IReadOnlyList<ObsInputVolumeMeter> Inputs { get; init; }
+    public required IReadOnlyList<ObsInputVolumeMeter> Inputs { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

@@ -40,5 +40,5 @@ public sealed partial record StartOutputRequestData
     /// <summary>Output name</summary>
     [JsonPropertyName("outputName")]
     [Key("outputName")]
-    public required string OutputName { get; init; }
+    public required string OutputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

@@ -40,5 +40,5 @@ public sealed partial record SetCurrentProfileRequestData
     /// <summary>Name of the profile to switch to</summary>
     [JsonPropertyName("profileName")]
     [Key("profileName")]
-    public required string ProfileName { get; init; }
+    public required string ProfileName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

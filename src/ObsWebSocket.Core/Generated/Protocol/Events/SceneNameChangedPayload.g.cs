@@ -44,15 +44,15 @@ public sealed partial record SceneNameChangedPayload
     /// <summary>UUID of the scene</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
-    public required string SceneUuid { get; init; }
+    public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Old name of the scene</summary>
     [JsonPropertyName("oldSceneName")]
     [Key("oldSceneName")]
-    public required string OldSceneName { get; init; }
+    public required string OldSceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>New name of the scene</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
-    public required string SceneName { get; init; }
+    public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

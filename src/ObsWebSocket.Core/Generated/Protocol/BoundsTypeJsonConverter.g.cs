@@ -29,6 +29,9 @@ public sealed class BoundsTypeJsonConverter : JsonConverter<BoundsType>
         BoundsTypeExtensions.FromWireValue(reader.GetString()) ?? BoundsType.None;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, BoundsType value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, BoundsType value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

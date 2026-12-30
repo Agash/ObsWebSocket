@@ -29,6 +29,9 @@ public sealed class BlendModeJsonConverter : JsonConverter<BlendMode>
         BlendModeExtensions.FromWireValue(reader.GetString()) ?? BlendMode.Normal;
 
     /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, BlendMode value, JsonSerializerOptions options) =>
+    public override void Write(Utf8JsonWriter writer, BlendMode value, JsonSerializerOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
         writer.WriteStringValue(value.ToWireValue());
+    }
 }

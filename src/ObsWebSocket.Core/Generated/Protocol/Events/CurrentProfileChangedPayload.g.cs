@@ -40,5 +40,5 @@ public sealed partial record CurrentProfileChangedPayload
     /// <summary>Name of the new profile</summary>
     [JsonPropertyName("profileName")]
     [Key("profileName")]
-    public required string ProfileName { get; init; }
+    public required string ProfileName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

@@ -63,7 +63,7 @@ public sealed partial record SetSourceFilterEnabledRequestData
     /// <summary>Name of the filter</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>New enable state of the filter</summary>
     [JsonPropertyName("filterEnabled")]

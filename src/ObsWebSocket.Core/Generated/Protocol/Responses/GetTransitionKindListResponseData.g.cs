@@ -40,5 +40,5 @@ public sealed partial record GetTransitionKindListResponseData
     /// <summary>Array of transition kinds</summary>
     [JsonPropertyName("transitionKinds")]
     [Key("transitionKinds")]
-    public required IReadOnlyList<string> TransitionKinds { get; init; }
+    public required IReadOnlyList<string> TransitionKinds { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

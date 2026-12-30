@@ -40,5 +40,5 @@ public sealed partial record GetGroupListResponseData
     /// <summary>Array of group names</summary>
     [JsonPropertyName("groups")]
     [Key("groups")]
-    public required IReadOnlyList<string> Groups { get; init; }
+    public required IReadOnlyList<string> Groups { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

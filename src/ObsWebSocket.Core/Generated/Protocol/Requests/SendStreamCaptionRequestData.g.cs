@@ -40,5 +40,5 @@ public sealed partial record SendStreamCaptionRequestData
     /// <summary>Caption text</summary>
     [JsonPropertyName("captionText")]
     [Key("captionText")]
-    public required string CaptionText { get; init; }
+    public required string CaptionText { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

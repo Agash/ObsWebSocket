@@ -40,5 +40,5 @@ public sealed partial record GetSceneItemTransformResponseData
     /// <summary>Object containing scene item transform info</summary>
     [JsonPropertyName("sceneItemTransform")]
     [Key("sceneItemTransform")]
-    public required ObsSceneItemTransform SceneItemTransform { get; init; }
+    public required ObsSceneItemTransform SceneItemTransform { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

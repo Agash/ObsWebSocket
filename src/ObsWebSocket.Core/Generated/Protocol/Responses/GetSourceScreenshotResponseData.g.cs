@@ -40,5 +40,5 @@ public sealed partial record GetSourceScreenshotResponseData
     /// <summary>Base64-encoded screenshot</summary>
     [JsonPropertyName("imageData")]
     [Key("imageData")]
-    public required string ImageData { get; init; }
+    public required string ImageData { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

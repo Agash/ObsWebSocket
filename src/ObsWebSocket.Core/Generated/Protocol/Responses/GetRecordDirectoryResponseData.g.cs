@@ -40,5 +40,5 @@ public sealed partial record GetRecordDirectoryResponseData
     /// <summary>Output directory</summary>
     [JsonPropertyName("recordDirectory")]
     [Key("recordDirectory")]
-    public required string RecordDirectory { get; init; }
+    public required string RecordDirectory { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

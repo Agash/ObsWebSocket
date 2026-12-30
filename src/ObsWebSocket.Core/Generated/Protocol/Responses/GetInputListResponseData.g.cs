@@ -40,5 +40,5 @@ public sealed partial record GetInputListResponseData
     /// <summary>Array of inputs</summary>
     [JsonPropertyName("inputs")]
     [Key("inputs")]
-    public required IReadOnlyList<ObsInput> Inputs { get; init; }
+    public required IReadOnlyList<ObsInput> Inputs { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

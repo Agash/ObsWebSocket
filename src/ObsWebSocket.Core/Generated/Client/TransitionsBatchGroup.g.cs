@@ -22,6 +22,7 @@ namespace ObsWebSocket.Core;
 
 /// <summary>Adds requests about transitions to a batch.</summary>
 /// <param name="builder">The batch.</param>
+[SuppressMessage("Performance", "CA1815", Justification = "It leads to its methods and is not kept, so there is nothing to compare.")]
 public readonly struct TransitionsBatchGroup(ObsBatchBuilder builder)
 {
     /// <summary>Gets an array of all available transition kinds.</summary>

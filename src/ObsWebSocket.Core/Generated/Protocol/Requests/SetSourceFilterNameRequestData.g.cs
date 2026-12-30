@@ -63,10 +63,10 @@ public sealed partial record SetSourceFilterNameRequestData
     /// <summary>Current name of the filter</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>New name for the filter</summary>
     [JsonPropertyName("newFilterName")]
     [Key("newFilterName")]
-    public required string NewFilterName { get; init; }
+    public required string NewFilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

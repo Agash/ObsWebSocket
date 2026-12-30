@@ -61,5 +61,5 @@ public sealed partial record GetSceneTransitionListResponseData
     /// <summary>Array of transitions</summary>
     [JsonPropertyName("transitions")]
     [Key("transitions")]
-    public required IReadOnlyList<ObsTransition> Transitions { get; init; }
+    public required IReadOnlyList<ObsTransition> Transitions { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

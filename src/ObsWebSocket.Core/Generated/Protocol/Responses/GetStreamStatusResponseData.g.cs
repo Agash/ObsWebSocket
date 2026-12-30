@@ -64,7 +64,7 @@ public sealed partial record GetStreamStatusResponseData
     /// <summary>Current formatted timecode string for the output</summary>
     [JsonPropertyName("outputTimecode")]
     [Key("outputTimecode")]
-    public required string OutputTimecode { get; init; }
+    public required string OutputTimecode { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Current duration in milliseconds for the output</summary>
     [JsonPropertyName("outputDuration")]

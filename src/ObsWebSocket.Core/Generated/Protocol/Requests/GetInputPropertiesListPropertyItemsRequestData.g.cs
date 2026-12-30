@@ -54,5 +54,5 @@ public sealed partial record GetInputPropertiesListPropertyItemsRequestData
     /// <summary>Name of the list property to get the items of</summary>
     [JsonPropertyName("propertyName")]
     [Key("propertyName")]
-    public required string PropertyName { get; init; }
+    public required string PropertyName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

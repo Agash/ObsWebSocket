@@ -36,8 +36,7 @@ public sealed partial record GetSpecialInputsResponseData
     /// <param name="mic2">Name of the Mic/Auxiliary Audio 2 input</param>
     /// <param name="mic3">Name of the Mic/Auxiliary Audio 3 input</param>
     /// <param name="mic4">Name of the Mic/Auxiliary Audio 4 input</param>
-    [SetsRequiredMembers]
-    public GetSpecialInputsResponseData(string desktop1, string desktop2, string mic1, string mic2, string mic3, string mic4)
+    public GetSpecialInputsResponseData(string? desktop1 = null, string? desktop2 = null, string? mic1 = null, string? mic2 = null, string? mic3 = null, string? mic4 = null)
     {
         Desktop1 = desktop1;
         Desktop2 = desktop2;
@@ -50,30 +49,30 @@ public sealed partial record GetSpecialInputsResponseData
     /// <summary>Name of the Desktop Audio input</summary>
     [JsonPropertyName("desktop1")]
     [Key("desktop1")]
-    public required string Desktop1 { get; init; }
+    public string? Desktop1 { get; init; }
 
     /// <summary>Name of the Desktop Audio 2 input</summary>
     [JsonPropertyName("desktop2")]
     [Key("desktop2")]
-    public required string Desktop2 { get; init; }
+    public string? Desktop2 { get; init; }
 
     /// <summary>Name of the Mic/Auxiliary Audio input</summary>
     [JsonPropertyName("mic1")]
     [Key("mic1")]
-    public required string Mic1 { get; init; }
+    public string? Mic1 { get; init; }
 
     /// <summary>Name of the Mic/Auxiliary Audio 2 input</summary>
     [JsonPropertyName("mic2")]
     [Key("mic2")]
-    public required string Mic2 { get; init; }
+    public string? Mic2 { get; init; }
 
     /// <summary>Name of the Mic/Auxiliary Audio 3 input</summary>
     [JsonPropertyName("mic3")]
     [Key("mic3")]
-    public required string Mic3 { get; init; }
+    public string? Mic3 { get; init; }
 
     /// <summary>Name of the Mic/Auxiliary Audio 4 input</summary>
     [JsonPropertyName("mic4")]
     [Key("mic4")]
-    public required string Mic4 { get; init; }
+    public string? Mic4 { get; init; }
 }

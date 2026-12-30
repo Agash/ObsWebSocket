@@ -47,5 +47,5 @@ public sealed partial record CreateSceneRequestData
     /// <summary>Name for the new scene</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
-    public required string SceneName { get; init; }
+    public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

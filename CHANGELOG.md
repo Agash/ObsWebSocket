@@ -55,6 +55,8 @@ reads is not parsed.
 | `TriggerHotkeyByKeySequenceRequestData_KeyModifiers` | `KeyModifiers` in `ObsWebSocket.Core.Protocol.Requests`; keys that are not pressed can be left out |
 | `client.General.SleepAsync(...)` | removed: OBS refuses it outside a batch; `batch.General.Sleep(...)` stays |
 | The texts in `ObsOutputState` and `ObsMediaInputAction` | the enums `OutputState` and `MediaInputAction` with `ToWireValue()` |
+| `string` for the devices of `GetSpecialInputs` | `string?`; a channel without a device is `null` |
+| `null` in a field that has to be there was accepted | refused: `ObsWebSocketSerializationException` when reading, `ArgumentNullException` when you create the type |
 
 ### Added
 

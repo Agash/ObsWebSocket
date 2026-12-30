@@ -40,5 +40,5 @@ public sealed partial record GetSourceFilterListResponseData
     /// <summary>Array of filters</summary>
     [JsonPropertyName("filters")]
     [Key("filters")]
-    public required IReadOnlyList<ObsFilter> Filters { get; init; }
+    public required IReadOnlyList<ObsFilter> Filters { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

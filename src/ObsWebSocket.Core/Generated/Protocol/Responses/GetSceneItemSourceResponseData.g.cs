@@ -42,10 +42,10 @@ public sealed partial record GetSceneItemSourceResponseData
     /// <summary>Name of the source associated with the scene item</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
-    public required string SourceName { get; init; }
+    public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the source associated with the scene item</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
-    public required string SourceUuid { get; init; }
+    public required string SourceUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }

@@ -48,22 +48,22 @@ public sealed partial record SceneItemRemovedPayload
     /// <summary>Name of the scene the item was removed from</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
-    public required string SceneName { get; init; }
+    public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the scene the item was removed from</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
-    public required string SceneUuid { get; init; }
+    public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Name of the underlying source (input/scene)</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
-    public required string SourceName { get; init; }
+    public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>UUID of the underlying source (input/scene)</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
-    public required string SourceUuid { get; init; }
+    public required string SourceUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Numeric ID of the scene item</summary>
     [JsonPropertyName("sceneItemId")]

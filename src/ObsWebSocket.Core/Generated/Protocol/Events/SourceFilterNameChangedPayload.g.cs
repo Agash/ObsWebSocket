@@ -44,15 +44,15 @@ public sealed partial record SourceFilterNameChangedPayload
     /// <summary>The source the filter is on</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
-    public required string SourceName { get; init; }
+    public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>Old name of the filter</summary>
     [JsonPropertyName("oldFilterName")]
     [Key("oldFilterName")]
-    public required string OldFilterName { get; init; }
+    public required string OldFilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
     /// <summary>New name of the filter</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
-    public required string FilterName { get; init; }
+    public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 }
