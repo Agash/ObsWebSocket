@@ -30,14 +30,14 @@ public sealed partial record CurrentProfileChangingPayload
     public CurrentProfileChangingPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="CurrentProfileChangingPayload"/> class with its values.</summary>
-    /// <param name="profileName">Name of the current profile</param>
+    /// <param name="profileName">Name of the current profile.</param>
     [SetsRequiredMembers]
     public CurrentProfileChangingPayload(string profileName)
     {
         ProfileName = profileName;
     }
 
-    /// <summary>Name of the current profile</summary>
+    /// <summary>Name of the current profile.</summary>
     [JsonPropertyName("profileName")]
     [Key("profileName")]
     public required string ProfileName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

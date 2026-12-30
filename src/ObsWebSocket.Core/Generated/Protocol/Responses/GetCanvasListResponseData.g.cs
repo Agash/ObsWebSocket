@@ -30,14 +30,14 @@ public sealed partial record GetCanvasListResponseData
     public GetCanvasListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetCanvasListResponseData"/> class with its values.</summary>
-    /// <param name="canvases">Array of canvases</param>
+    /// <param name="canvases">Array of canvases.</param>
     [SetsRequiredMembers]
     public GetCanvasListResponseData(IReadOnlyList<ObsCanvas> canvases)
     {
         Canvases = canvases;
     }
 
-    /// <summary>Array of canvases</summary>
+    /// <summary>Array of canvases.</summary>
     [JsonPropertyName("canvases")]
     [Key("canvases")]
     public required IReadOnlyList<ObsCanvas> Canvases { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

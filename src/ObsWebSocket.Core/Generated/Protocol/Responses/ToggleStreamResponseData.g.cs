@@ -30,14 +30,14 @@ public sealed partial record ToggleStreamResponseData
     public ToggleStreamResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="ToggleStreamResponseData"/> class with its values.</summary>
-    /// <param name="outputActive">New state of the stream output</param>
+    /// <param name="outputActive">New state of the stream output.</param>
     [SetsRequiredMembers]
     public ToggleStreamResponseData(bool outputActive)
     {
         OutputActive = outputActive;
     }
 
-    /// <summary>New state of the stream output</summary>
+    /// <summary>New state of the stream output.</summary>
     [JsonPropertyName("outputActive")]
     [Key("outputActive")]
     public required bool OutputActive { get; init; }

@@ -30,8 +30,8 @@ public sealed partial record SourceFilterRemovedPayload
     public SourceFilterRemovedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SourceFilterRemovedPayload"/> class with its values.</summary>
-    /// <param name="sourceName">Name of the source the filter was on</param>
-    /// <param name="filterName">Name of the filter</param>
+    /// <param name="sourceName">Name of the source the filter was on.</param>
+    /// <param name="filterName">Name of the filter.</param>
     [SetsRequiredMembers]
     public SourceFilterRemovedPayload(string sourceName, string filterName)
     {
@@ -39,12 +39,12 @@ public sealed partial record SourceFilterRemovedPayload
         FilterName = filterName;
     }
 
-    /// <summary>Name of the source the filter was on</summary>
+    /// <summary>Name of the source the filter was on.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Name of the filter</summary>
+    /// <summary>Name of the filter.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
     public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

@@ -30,8 +30,8 @@ public sealed partial record InputRemovedPayload
     public InputRemovedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputRemovedPayload"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
     [SetsRequiredMembers]
     public InputRemovedPayload(string inputName, string inputUuid)
     {
@@ -39,12 +39,12 @@ public sealed partial record InputRemovedPayload
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

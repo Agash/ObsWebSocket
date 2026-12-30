@@ -30,8 +30,8 @@ public sealed partial record GetSourceActiveResponseData
     public GetSourceActiveResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceActiveResponseData"/> class with its values.</summary>
-    /// <param name="videoActive">Whether the source is showing in Program</param>
-    /// <param name="videoShowing">Whether the source is showing in the UI (Preview, Projector, Properties)</param>
+    /// <param name="videoActive">Whether the source is showing in Program.</param>
+    /// <param name="videoShowing">Whether the source is showing in the UI (Preview, Projector, Properties).</param>
     [SetsRequiredMembers]
     public GetSourceActiveResponseData(bool videoActive, bool videoShowing)
     {
@@ -39,12 +39,12 @@ public sealed partial record GetSourceActiveResponseData
         VideoShowing = videoShowing;
     }
 
-    /// <summary>Whether the source is showing in Program</summary>
+    /// <summary>Whether the source is showing in Program.</summary>
     [JsonPropertyName("videoActive")]
     [Key("videoActive")]
     public required bool VideoActive { get; init; }
 
-    /// <summary>Whether the source is showing in the UI (Preview, Projector, Properties)</summary>
+    /// <summary>Whether the source is showing in the UI (Preview, Projector, Properties).</summary>
     [JsonPropertyName("videoShowing")]
     [Key("videoShowing")]
     public required bool VideoShowing { get; init; }

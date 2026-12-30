@@ -26,7 +26,7 @@ namespace ObsWebSocket.Core;
 public readonly partial struct TransitionsGroup(ObsWebSocketClient client)
 {
     /// <summary>Gets an array of all available transition kinds.</summary>
-    /// <remarks>Similar to <c>GetInputKindList</c></remarks>
+    /// <remarks>Similar to <c>GetInputKindList</c>.</remarks>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>

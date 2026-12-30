@@ -30,9 +30,9 @@ public sealed partial record CallVendorRequestRequestData
     public CallVendorRequestRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CallVendorRequestRequestData"/> class with its values.</summary>
-    /// <param name="vendorName">Name of the vendor to use</param>
-    /// <param name="requestType">The request type to call</param>
-    /// <param name="requestData">Object containing appropriate request data</param>
+    /// <param name="vendorName">Name of the vendor to use.</param>
+    /// <param name="requestType">The request type to call.</param>
+    /// <param name="requestData">Object containing appropriate request data.</param>
     [SetsRequiredMembers]
     public CallVendorRequestRequestData(string vendorName, string requestType, JsonElement? requestData = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record CallVendorRequestRequestData
         RequestData = requestData;
     }
 
-    /// <summary>Name of the vendor to use</summary>
+    /// <summary>Name of the vendor to use.</summary>
     [JsonPropertyName("vendorName")]
     [Key("vendorName")]
     public required string VendorName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The request type to call</summary>
+    /// <summary>The request type to call.</summary>
     [JsonPropertyName("requestType")]
     [Key("requestType")]
     public required string RequestType { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Object containing appropriate request data</summary>
+    /// <summary>Object containing appropriate request data.</summary>
     /// <remarks>When left out: {}.</remarks>
     [JsonPropertyName("requestData")]
     [Key("requestData")]

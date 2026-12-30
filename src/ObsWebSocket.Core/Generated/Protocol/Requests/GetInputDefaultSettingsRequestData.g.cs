@@ -30,14 +30,14 @@ public sealed partial record GetInputDefaultSettingsRequestData
     public GetInputDefaultSettingsRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputDefaultSettingsRequestData"/> class with its values.</summary>
-    /// <param name="inputKind">Input kind to get the default settings for</param>
+    /// <param name="inputKind">Input kind to get the default settings for.</param>
     [SetsRequiredMembers]
     public GetInputDefaultSettingsRequestData(string inputKind)
     {
         InputKind = inputKind;
     }
 
-    /// <summary>Input kind to get the default settings for</summary>
+    /// <summary>Input kind to get the default settings for.</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
     public required string InputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

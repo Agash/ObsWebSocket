@@ -30,9 +30,9 @@ public sealed partial record SetInputMuteRequestData
     public SetInputMuteRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputMuteRequestData"/> class with its values.</summary>
-    /// <param name="inputMuted">Whether to mute the input or not</param>
-    /// <param name="inputName">Name of the input to set the mute state of</param>
-    /// <param name="inputUuid">UUID of the input to set the mute state of</param>
+    /// <param name="inputMuted">Whether to mute the input or not.</param>
+    /// <param name="inputName">Name of the input to set the mute state of.</param>
+    /// <param name="inputUuid">UUID of the input to set the mute state of.</param>
     [SetsRequiredMembers]
     public SetInputMuteRequestData(bool inputMuted, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetInputMuteRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input to set the mute state of</summary>
+    /// <summary>Name of the input to set the mute state of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to set the mute state of</summary>
+    /// <summary>UUID of the input to set the mute state of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Whether to mute the input or not</summary>
+    /// <summary>Whether to mute the input or not.</summary>
     [JsonPropertyName("inputMuted")]
     [Key("inputMuted")]
     public required bool InputMuted { get; init; }

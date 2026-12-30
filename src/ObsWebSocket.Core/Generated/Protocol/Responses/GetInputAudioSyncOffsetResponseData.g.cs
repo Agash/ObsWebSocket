@@ -30,14 +30,14 @@ public sealed partial record GetInputAudioSyncOffsetResponseData
     public GetInputAudioSyncOffsetResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputAudioSyncOffsetResponseData"/> class with its values.</summary>
-    /// <param name="inputAudioSyncOffset">Audio sync offset in milliseconds</param>
+    /// <param name="inputAudioSyncOffset">Audio sync offset in milliseconds.</param>
     [SetsRequiredMembers]
     public GetInputAudioSyncOffsetResponseData(int inputAudioSyncOffset)
     {
         InputAudioSyncOffset = inputAudioSyncOffset;
     }
 
-    /// <summary>Audio sync offset in milliseconds</summary>
+    /// <summary>Audio sync offset in milliseconds.</summary>
     [JsonPropertyName("inputAudioSyncOffset")]
     [Key("inputAudioSyncOffset")]
     public required int InputAudioSyncOffset { get; init; }

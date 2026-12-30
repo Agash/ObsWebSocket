@@ -30,9 +30,9 @@ public sealed partial record SetInputDeinterlaceFieldOrderRequestData
     public SetInputDeinterlaceFieldOrderRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputDeinterlaceFieldOrderRequestData"/> class with its values.</summary>
-    /// <param name="inputDeinterlaceFieldOrder">Deinterlace field order for the input</param>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
+    /// <param name="inputDeinterlaceFieldOrder">Deinterlace field order for the input.</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
     [SetsRequiredMembers]
     public SetInputDeinterlaceFieldOrderRequestData(DeinterlaceFieldOrder inputDeinterlaceFieldOrder, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetInputDeinterlaceFieldOrderRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Deinterlace field order for the input</summary>
+    /// <summary>Deinterlace field order for the input.</summary>
     [JsonPropertyName("inputDeinterlaceFieldOrder")]
     [Key("inputDeinterlaceFieldOrder")]
     public required DeinterlaceFieldOrder InputDeinterlaceFieldOrder { get; init; }

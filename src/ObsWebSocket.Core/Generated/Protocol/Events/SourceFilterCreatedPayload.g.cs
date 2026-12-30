@@ -30,12 +30,12 @@ public sealed partial record SourceFilterCreatedPayload
     public SourceFilterCreatedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SourceFilterCreatedPayload"/> class with its values.</summary>
-    /// <param name="sourceName">Name of the source the filter was added to</param>
-    /// <param name="filterName">Name of the filter</param>
-    /// <param name="filterKind">The kind of the filter</param>
-    /// <param name="filterIndex">Index position of the filter</param>
-    /// <param name="filterSettings">The settings configured to the filter when it was created</param>
-    /// <param name="defaultFilterSettings">The default settings for the filter</param>
+    /// <param name="sourceName">Name of the source the filter was added to.</param>
+    /// <param name="filterName">Name of the filter.</param>
+    /// <param name="filterKind">The kind of the filter.</param>
+    /// <param name="filterIndex">Index position of the filter.</param>
+    /// <param name="filterSettings">The settings configured to the filter when it was created.</param>
+    /// <param name="defaultFilterSettings">The default settings for the filter.</param>
     [SetsRequiredMembers]
     public SourceFilterCreatedPayload(string sourceName, string filterName, string filterKind, int filterIndex, JsonElement? filterSettings = null, JsonElement? defaultFilterSettings = null)
     {
@@ -47,32 +47,32 @@ public sealed partial record SourceFilterCreatedPayload
         DefaultFilterSettings = defaultFilterSettings;
     }
 
-    /// <summary>Name of the source the filter was added to</summary>
+    /// <summary>Name of the source the filter was added to.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Name of the filter</summary>
+    /// <summary>Name of the filter.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
     public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The kind of the filter</summary>
+    /// <summary>The kind of the filter.</summary>
     [JsonPropertyName("filterKind")]
     [Key("filterKind")]
     public required string FilterKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Index position of the filter</summary>
+    /// <summary>Index position of the filter.</summary>
     [JsonPropertyName("filterIndex")]
     [Key("filterIndex")]
     public required int FilterIndex { get; init; }
 
-    /// <summary>The settings configured to the filter when it was created</summary>
+    /// <summary>The settings configured to the filter when it was created.</summary>
     [JsonPropertyName("filterSettings")]
     [Key("filterSettings")]
     public JsonElement? FilterSettings { get; init; }
 
-    /// <summary>The default settings for the filter</summary>
+    /// <summary>The default settings for the filter.</summary>
     [JsonPropertyName("defaultFilterSettings")]
     [Key("defaultFilterSettings")]
     public JsonElement? DefaultFilterSettings { get; init; }

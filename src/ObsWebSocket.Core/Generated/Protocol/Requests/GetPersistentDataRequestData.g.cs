@@ -30,8 +30,8 @@ public sealed partial record GetPersistentDataRequestData
     public GetPersistentDataRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetPersistentDataRequestData"/> class with its values.</summary>
-    /// <param name="realm">The data realm to select. <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c> or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c></param>
-    /// <param name="slotName">The name of the slot to retrieve data from</param>
+    /// <param name="realm">The data realm to select. <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c> or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c>.</param>
+    /// <param name="slotName">The name of the slot to retrieve data from.</param>
     [SetsRequiredMembers]
     public GetPersistentDataRequestData(string realm, string slotName)
     {
@@ -39,12 +39,12 @@ public sealed partial record GetPersistentDataRequestData
         SlotName = slotName;
     }
 
-    /// <summary>The data realm to select. <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c> or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c></summary>
+    /// <summary>The data realm to select. <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c> or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c>.</summary>
     [JsonPropertyName("realm")]
     [Key("realm")]
     public required string Realm { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The name of the slot to retrieve data from</summary>
+    /// <summary>The name of the slot to retrieve data from.</summary>
     [JsonPropertyName("slotName")]
     [Key("slotName")]
     public required string SlotName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

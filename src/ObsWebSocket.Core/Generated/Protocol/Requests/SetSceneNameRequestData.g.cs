@@ -30,10 +30,10 @@ public sealed partial record SetSceneNameRequestData
     public SetSceneNameRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetSceneNameRequestData"/> class with its values.</summary>
-    /// <param name="newSceneName">New name for the scene</param>
-    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field</param>
-    /// <param name="sceneName">Name of the scene to be renamed</param>
-    /// <param name="sceneUuid">UUID of the scene to be renamed</param>
+    /// <param name="newSceneName">New name for the scene.</param>
+    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field.</param>
+    /// <param name="sceneName">Name of the scene to be renamed.</param>
+    /// <param name="sceneUuid">UUID of the scene to be renamed.</param>
     [SetsRequiredMembers]
     public SetSceneNameRequestData(string newSceneName, string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null)
     {
@@ -43,22 +43,22 @@ public sealed partial record SetSceneNameRequestData
         SceneUuid = sceneUuid;
     }
 
-    /// <summary>UUID of the canvas the scene is in, if using the sceneName field</summary>
+    /// <summary>UUID of the canvas the scene is in, if using the sceneName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the scene to be renamed</summary>
+    /// <summary>Name of the scene to be renamed.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>UUID of the scene to be renamed</summary>
+    /// <summary>UUID of the scene to be renamed.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }
 
-    /// <summary>New name for the scene</summary>
+    /// <summary>New name for the scene.</summary>
     [JsonPropertyName("newSceneName")]
     [Key("newSceneName")]
     public required string NewSceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

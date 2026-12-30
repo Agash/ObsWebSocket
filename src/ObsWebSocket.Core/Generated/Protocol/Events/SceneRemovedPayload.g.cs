@@ -30,9 +30,9 @@ public sealed partial record SceneRemovedPayload
     public SceneRemovedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SceneRemovedPayload"/> class with its values.</summary>
-    /// <param name="sceneName">Name of the removed scene</param>
-    /// <param name="sceneUuid">UUID of the removed scene</param>
-    /// <param name="isGroup">Whether the scene was a group</param>
+    /// <param name="sceneName">Name of the removed scene.</param>
+    /// <param name="sceneUuid">UUID of the removed scene.</param>
+    /// <param name="isGroup">Whether the scene was a group.</param>
     [SetsRequiredMembers]
     public SceneRemovedPayload(string sceneName, string sceneUuid, bool isGroup)
     {
@@ -41,17 +41,17 @@ public sealed partial record SceneRemovedPayload
         IsGroup = isGroup;
     }
 
-    /// <summary>Name of the removed scene</summary>
+    /// <summary>Name of the removed scene.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the removed scene</summary>
+    /// <summary>UUID of the removed scene.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Whether the scene was a group</summary>
+    /// <summary>Whether the scene was a group.</summary>
     [JsonPropertyName("isGroup")]
     [Key("isGroup")]
     public required bool IsGroup { get; init; }

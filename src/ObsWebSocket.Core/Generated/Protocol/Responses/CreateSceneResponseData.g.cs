@@ -30,14 +30,14 @@ public sealed partial record CreateSceneResponseData
     public CreateSceneResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CreateSceneResponseData"/> class with its values.</summary>
-    /// <param name="sceneUuid">UUID of the created scene</param>
+    /// <param name="sceneUuid">UUID of the created scene.</param>
     [SetsRequiredMembers]
     public CreateSceneResponseData(string sceneUuid)
     {
         SceneUuid = sceneUuid;
     }
 
-    /// <summary>UUID of the created scene</summary>
+    /// <summary>UUID of the created scene.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

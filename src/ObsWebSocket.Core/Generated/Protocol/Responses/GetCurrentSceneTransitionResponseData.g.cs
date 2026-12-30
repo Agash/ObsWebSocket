@@ -30,13 +30,13 @@ public sealed partial record GetCurrentSceneTransitionResponseData
     public GetCurrentSceneTransitionResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetCurrentSceneTransitionResponseData"/> class with its values.</summary>
-    /// <param name="transitionName">Name of the transition</param>
-    /// <param name="transitionUuid">UUID of the transition</param>
-    /// <param name="transitionKind">Kind of the transition</param>
-    /// <param name="transitionFixed">Whether the transition uses a fixed (unconfigurable) duration</param>
-    /// <param name="transitionConfigurable">Whether the transition supports being configured</param>
-    /// <param name="transitionDuration">Configured transition duration in milliseconds. <c>null</c> if transition is fixed</param>
-    /// <param name="transitionSettings">Object of settings for the transition. <c>null</c> if transition is not configurable</param>
+    /// <param name="transitionName">Name of the transition.</param>
+    /// <param name="transitionUuid">UUID of the transition.</param>
+    /// <param name="transitionKind">Kind of the transition.</param>
+    /// <param name="transitionFixed">Whether the transition uses a fixed (unconfigurable) duration.</param>
+    /// <param name="transitionConfigurable">Whether the transition supports being configured.</param>
+    /// <param name="transitionDuration">Configured transition duration in milliseconds. <see langword="null"/> if transition is fixed.</param>
+    /// <param name="transitionSettings">Object of settings for the transition. <see langword="null"/> if transition is not configurable.</param>
     [SetsRequiredMembers]
     public GetCurrentSceneTransitionResponseData(string transitionName, string transitionUuid, string transitionKind, bool transitionFixed, bool transitionConfigurable, long? transitionDuration = null, JsonElement? transitionSettings = null)
     {
@@ -49,37 +49,37 @@ public sealed partial record GetCurrentSceneTransitionResponseData
         TransitionSettings = transitionSettings;
     }
 
-    /// <summary>Name of the transition</summary>
+    /// <summary>Name of the transition.</summary>
     [JsonPropertyName("transitionName")]
     [Key("transitionName")]
     public required string TransitionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the transition</summary>
+    /// <summary>UUID of the transition.</summary>
     [JsonPropertyName("transitionUuid")]
     [Key("transitionUuid")]
     public required string TransitionUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Kind of the transition</summary>
+    /// <summary>Kind of the transition.</summary>
     [JsonPropertyName("transitionKind")]
     [Key("transitionKind")]
     public required string TransitionKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Whether the transition uses a fixed (unconfigurable) duration</summary>
+    /// <summary>Whether the transition uses a fixed (unconfigurable) duration.</summary>
     [JsonPropertyName("transitionFixed")]
     [Key("transitionFixed")]
     public required bool TransitionFixed { get; init; }
 
-    /// <summary>Configured transition duration in milliseconds. <c>null</c> if transition is fixed</summary>
+    /// <summary>Configured transition duration in milliseconds. <see langword="null"/> if transition is fixed.</summary>
     [JsonPropertyName("transitionDuration")]
     [Key("transitionDuration")]
     public long? TransitionDuration { get; init; }
 
-    /// <summary>Whether the transition supports being configured</summary>
+    /// <summary>Whether the transition supports being configured.</summary>
     [JsonPropertyName("transitionConfigurable")]
     [Key("transitionConfigurable")]
     public required bool TransitionConfigurable { get; init; }
 
-    /// <summary>Object of settings for the transition. <c>null</c> if transition is not configurable</summary>
+    /// <summary>Object of settings for the transition. <see langword="null"/> if transition is not configurable.</summary>
     [JsonPropertyName("transitionSettings")]
     [Key("transitionSettings")]
     public JsonElement? TransitionSettings { get; init; }

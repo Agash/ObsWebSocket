@@ -30,14 +30,14 @@ public sealed partial record GetInputAudioMonitorEnabledResponseData
     public GetInputAudioMonitorEnabledResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputAudioMonitorEnabledResponseData"/> class with its values.</summary>
-    /// <param name="monitorEnabled">Audio monitor enabled status</param>
+    /// <param name="monitorEnabled">Audio monitor enabled status.</param>
     [SetsRequiredMembers]
     public GetInputAudioMonitorEnabledResponseData(bool monitorEnabled)
     {
         MonitorEnabled = monitorEnabled;
     }
 
-    /// <summary>Audio monitor enabled status</summary>
+    /// <summary>Audio monitor enabled status.</summary>
     [JsonPropertyName("monitorEnabled")]
     [Key("monitorEnabled")]
     public required bool MonitorEnabled { get; init; }

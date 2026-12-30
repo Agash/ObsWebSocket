@@ -30,8 +30,8 @@ public sealed partial record SetOutputSettingsRequestData
     public SetOutputSettingsRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetOutputSettingsRequestData"/> class with its values.</summary>
-    /// <param name="outputName">Output name</param>
-    /// <param name="outputSettings">Output settings</param>
+    /// <param name="outputName">Output name.</param>
+    /// <param name="outputSettings">Output settings.</param>
     [SetsRequiredMembers]
     public SetOutputSettingsRequestData(string outputName, JsonElement outputSettings)
     {
@@ -39,12 +39,12 @@ public sealed partial record SetOutputSettingsRequestData
         OutputSettings = outputSettings;
     }
 
-    /// <summary>Output name</summary>
+    /// <summary>Output name.</summary>
     [JsonPropertyName("outputName")]
     [Key("outputName")]
     public required string OutputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Output settings</summary>
+    /// <summary>Output settings.</summary>
     [JsonPropertyName("outputSettings")]
     [Key("outputSettings")]
     public required JsonElement OutputSettings { get; init; }

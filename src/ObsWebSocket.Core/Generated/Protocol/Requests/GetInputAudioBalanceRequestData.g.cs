@@ -30,20 +30,20 @@ public sealed partial record GetInputAudioBalanceRequestData
     public GetInputAudioBalanceRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputAudioBalanceRequestData"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input to get the audio balance of</param>
-    /// <param name="inputUuid">UUID of the input to get the audio balance of</param>
+    /// <param name="inputName">Name of the input to get the audio balance of.</param>
+    /// <param name="inputUuid">UUID of the input to get the audio balance of.</param>
     public GetInputAudioBalanceRequestData(string? inputName = null, string? inputUuid = null)
     {
         InputName = inputName;
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input to get the audio balance of</summary>
+    /// <summary>Name of the input to get the audio balance of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to get the audio balance of</summary>
+    /// <summary>UUID of the input to get the audio balance of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }

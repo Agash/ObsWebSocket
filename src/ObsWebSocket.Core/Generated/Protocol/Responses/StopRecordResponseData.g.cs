@@ -30,14 +30,14 @@ public sealed partial record StopRecordResponseData
     public StopRecordResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="StopRecordResponseData"/> class with its values.</summary>
-    /// <param name="outputPath">File name for the saved recording</param>
+    /// <param name="outputPath">File name for the saved recording.</param>
     [SetsRequiredMembers]
     public StopRecordResponseData(string outputPath)
     {
         OutputPath = outputPath;
     }
 
-    /// <summary>File name for the saved recording</summary>
+    /// <summary>File name for the saved recording.</summary>
     [JsonPropertyName("outputPath")]
     [Key("outputPath")]
     public required string OutputPath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

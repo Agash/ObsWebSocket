@@ -30,8 +30,8 @@ public sealed partial record GetSceneItemSourceResponseData
     public GetSceneItemSourceResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemSourceResponseData"/> class with its values.</summary>
-    /// <param name="sourceName">Name of the source associated with the scene item</param>
-    /// <param name="sourceUuid">UUID of the source associated with the scene item</param>
+    /// <param name="sourceName">Name of the source associated with the scene item.</param>
+    /// <param name="sourceUuid">UUID of the source associated with the scene item.</param>
     [SetsRequiredMembers]
     public GetSceneItemSourceResponseData(string sourceName, string sourceUuid)
     {
@@ -39,12 +39,12 @@ public sealed partial record GetSceneItemSourceResponseData
         SourceUuid = sourceUuid;
     }
 
-    /// <summary>Name of the source associated with the scene item</summary>
+    /// <summary>Name of the source associated with the scene item.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the source associated with the scene item</summary>
+    /// <summary>UUID of the source associated with the scene item.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public required string SourceUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

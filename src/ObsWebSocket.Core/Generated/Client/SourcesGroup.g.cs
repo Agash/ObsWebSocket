@@ -26,7 +26,7 @@ namespace ObsWebSocket.Core;
 public readonly partial struct SourcesGroup(ObsWebSocketClient client)
 {
     /// <summary>Gets the active and show state of a source.</summary>
-    /// <remarks>**Compatible with inputs and scenes.**</remarks>
+    /// <remarks>**Compatible with inputs and scenes.**.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
@@ -42,7 +42,7 @@ public readonly partial struct SourcesGroup(ObsWebSocketClient client)
     /// If <c>imageWidth</c> and <c>imageHeight</c> are not specified, the compressed image will use the full resolution of the source.
     /// </para>
     /// <para>
-    /// **Compatible with inputs and scenes.**
+    /// **Compatible with inputs and scenes.**.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -60,7 +60,7 @@ public readonly partial struct SourcesGroup(ObsWebSocketClient client)
     /// If <c>imageWidth</c> and <c>imageHeight</c> are not specified, the compressed image will use the full resolution of the source.
     /// </para>
     /// <para>
-    /// **Compatible with inputs and scenes.**
+    /// **Compatible with inputs and scenes.**.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>

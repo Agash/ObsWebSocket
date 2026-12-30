@@ -30,14 +30,14 @@ public sealed partial record GetSourceFilterListResponseData
     public GetSourceFilterListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceFilterListResponseData"/> class with its values.</summary>
-    /// <param name="filters">Array of filters</param>
+    /// <param name="filters">Array of filters.</param>
     [SetsRequiredMembers]
     public GetSourceFilterListResponseData(IReadOnlyList<ObsFilter> filters)
     {
         Filters = filters;
     }
 
-    /// <summary>Array of filters</summary>
+    /// <summary>Array of filters.</summary>
     [JsonPropertyName("filters")]
     [Key("filters")]
     public required IReadOnlyList<ObsFilter> Filters { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

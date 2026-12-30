@@ -30,8 +30,8 @@ public sealed partial record SourceFilterListReindexedPayload
     public SourceFilterListReindexedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SourceFilterListReindexedPayload"/> class with its values.</summary>
-    /// <param name="sourceName">Name of the source</param>
-    /// <param name="filters">Array of filter objects</param>
+    /// <param name="sourceName">Name of the source.</param>
+    /// <param name="filters">Array of filter objects.</param>
     [SetsRequiredMembers]
     public SourceFilterListReindexedPayload(string sourceName, IReadOnlyList<ObsFilter> filters)
     {
@@ -39,12 +39,12 @@ public sealed partial record SourceFilterListReindexedPayload
         Filters = filters;
     }
 
-    /// <summary>Name of the source</summary>
+    /// <summary>Name of the source.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Array of filter objects</summary>
+    /// <summary>Array of filter objects.</summary>
     [JsonPropertyName("filters")]
     [Key("filters")]
     public required IReadOnlyList<ObsFilter> Filters { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

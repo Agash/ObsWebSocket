@@ -30,14 +30,14 @@ public sealed partial record GetMonitorListResponseData
     public GetMonitorListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetMonitorListResponseData"/> class with its values.</summary>
-    /// <param name="monitors">a list of detected monitors with some information</param>
+    /// <param name="monitors">a list of detected monitors with some information.</param>
     [SetsRequiredMembers]
     public GetMonitorListResponseData(IReadOnlyList<ObsMonitor> monitors)
     {
         Monitors = monitors;
     }
 
-    /// <summary>a list of detected monitors with some information</summary>
+    /// <summary>a list of detected monitors with some information.</summary>
     [JsonPropertyName("monitors")]
     [Key("monitors")]
     public required IReadOnlyList<ObsMonitor> Monitors { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

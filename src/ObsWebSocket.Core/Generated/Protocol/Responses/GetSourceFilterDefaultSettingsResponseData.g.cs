@@ -30,13 +30,13 @@ public sealed partial record GetSourceFilterDefaultSettingsResponseData
     public GetSourceFilterDefaultSettingsResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceFilterDefaultSettingsResponseData"/> class with its values.</summary>
-    /// <param name="defaultFilterSettings">Object of default settings for the filter kind</param>
+    /// <param name="defaultFilterSettings">Object of default settings for the filter kind.</param>
     public GetSourceFilterDefaultSettingsResponseData(JsonElement? defaultFilterSettings)
     {
         DefaultFilterSettings = defaultFilterSettings;
     }
 
-    /// <summary>Object of default settings for the filter kind</summary>
+    /// <summary>Object of default settings for the filter kind.</summary>
     [JsonPropertyName("defaultFilterSettings")]
     [Key("defaultFilterSettings")]
     public JsonElement? DefaultFilterSettings { get; init; }

@@ -30,13 +30,13 @@ public sealed partial record CustomEventPayload
     public CustomEventPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="CustomEventPayload"/> class with its values.</summary>
-    /// <param name="eventData">Custom event data</param>
+    /// <param name="eventData">Custom event data.</param>
     public CustomEventPayload(JsonElement? eventData)
     {
         EventData = eventData;
     }
 
-    /// <summary>Custom event data</summary>
+    /// <summary>Custom event data.</summary>
     [JsonPropertyName("eventData")]
     [Key("eventData")]
     public JsonElement? EventData { get; init; }

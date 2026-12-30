@@ -31,20 +31,20 @@ public sealed partial record GetInputAudioMonitorTypeRequestData
     public GetInputAudioMonitorTypeRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputAudioMonitorTypeRequestData"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input to get the audio monitor type of</param>
-    /// <param name="inputUuid">UUID of the input to get the audio monitor type of</param>
+    /// <param name="inputName">Name of the input to get the audio monitor type of.</param>
+    /// <param name="inputUuid">UUID of the input to get the audio monitor type of.</param>
     public GetInputAudioMonitorTypeRequestData(string? inputName = null, string? inputUuid = null)
     {
         InputName = inputName;
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input to get the audio monitor type of</summary>
+    /// <summary>Name of the input to get the audio monitor type of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to get the audio monitor type of</summary>
+    /// <summary>UUID of the input to get the audio monitor type of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }

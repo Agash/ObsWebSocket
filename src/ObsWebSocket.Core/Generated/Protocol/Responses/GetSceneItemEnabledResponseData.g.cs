@@ -30,14 +30,14 @@ public sealed partial record GetSceneItemEnabledResponseData
     public GetSceneItemEnabledResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemEnabledResponseData"/> class with its values.</summary>
-    /// <param name="sceneItemEnabled">Whether the scene item is enabled. <c>true</c> for enabled, <c>false</c> for disabled</param>
+    /// <param name="sceneItemEnabled">Whether the scene item is enabled. <see langword="true"/> for enabled, <see langword="false"/> for disabled.</param>
     [SetsRequiredMembers]
     public GetSceneItemEnabledResponseData(bool sceneItemEnabled)
     {
         SceneItemEnabled = sceneItemEnabled;
     }
 
-    /// <summary>Whether the scene item is enabled. <c>true</c> for enabled, <c>false</c> for disabled</summary>
+    /// <summary>Whether the scene item is enabled. <see langword="true"/> for enabled, <see langword="false"/> for disabled.</summary>
     [JsonPropertyName("sceneItemEnabled")]
     [Key("sceneItemEnabled")]
     public required bool SceneItemEnabled { get; init; }

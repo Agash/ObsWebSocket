@@ -30,14 +30,14 @@ public sealed partial record GetSourceFilterDefaultSettingsRequestData
     public GetSourceFilterDefaultSettingsRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceFilterDefaultSettingsRequestData"/> class with its values.</summary>
-    /// <param name="filterKind">Filter kind to get the default settings for</param>
+    /// <param name="filterKind">Filter kind to get the default settings for.</param>
     [SetsRequiredMembers]
     public GetSourceFilterDefaultSettingsRequestData(string filterKind)
     {
         FilterKind = filterKind;
     }
 
-    /// <summary>Filter kind to get the default settings for</summary>
+    /// <summary>Filter kind to get the default settings for.</summary>
     [JsonPropertyName("filterKind")]
     [Key("filterKind")]
     public required string FilterKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

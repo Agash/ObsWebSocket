@@ -30,9 +30,9 @@ public sealed partial record SetInputNameRequestData
     public SetInputNameRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputNameRequestData"/> class with its values.</summary>
-    /// <param name="newInputName">New name for the input</param>
-    /// <param name="inputName">Current input name</param>
-    /// <param name="inputUuid">Current input UUID</param>
+    /// <param name="newInputName">New name for the input.</param>
+    /// <param name="inputName">Current input name.</param>
+    /// <param name="inputUuid">Current input UUID.</param>
     [SetsRequiredMembers]
     public SetInputNameRequestData(string newInputName, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetInputNameRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Current input name</summary>
+    /// <summary>Current input name.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>Current input UUID</summary>
+    /// <summary>Current input UUID.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>New name for the input</summary>
+    /// <summary>New name for the input.</summary>
     [JsonPropertyName("newInputName")]
     [Key("newInputName")]
     public required string NewInputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

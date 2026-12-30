@@ -26,7 +26,7 @@ namespace ObsWebSocket.Core;
 public readonly struct SourcesBatchGroup(ObsBatchBuilder builder)
 {
     /// <summary>Gets the active and show state of a source.</summary>
-    /// <remarks>**Compatible with inputs and scenes.**</remarks>
+    /// <remarks>**Compatible with inputs and scenes.**.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetSourceActiveResponseData> GetSourceActive(GetSourceActiveRequestData requestData) =>
@@ -39,7 +39,7 @@ public readonly struct SourcesBatchGroup(ObsBatchBuilder builder)
     /// If <c>imageWidth</c> and <c>imageHeight</c> are not specified, the compressed image will use the full resolution of the source.
     /// </para>
     /// <para>
-    /// **Compatible with inputs and scenes.**
+    /// **Compatible with inputs and scenes.**.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -54,7 +54,7 @@ public readonly struct SourcesBatchGroup(ObsBatchBuilder builder)
     /// If <c>imageWidth</c> and <c>imageHeight</c> are not specified, the compressed image will use the full resolution of the source.
     /// </para>
     /// <para>
-    /// **Compatible with inputs and scenes.**
+    /// **Compatible with inputs and scenes.**.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>

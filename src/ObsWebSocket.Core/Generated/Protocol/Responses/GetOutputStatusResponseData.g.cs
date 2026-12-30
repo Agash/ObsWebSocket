@@ -30,14 +30,14 @@ public sealed partial record GetOutputStatusResponseData
     public GetOutputStatusResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetOutputStatusResponseData"/> class with its values.</summary>
-    /// <param name="outputActive">Whether the output is active</param>
-    /// <param name="outputReconnecting">Whether the output is reconnecting</param>
-    /// <param name="outputTimecode">Current formatted timecode string for the output</param>
-    /// <param name="outputDuration">Current duration in milliseconds for the output</param>
-    /// <param name="outputBytes">Number of bytes sent by the output</param>
-    /// <param name="outputSkippedFrames">Number of frames skipped by the output's process</param>
-    /// <param name="outputTotalFrames">Total number of frames delivered by the output's process</param>
-    /// <param name="outputCongestion">Congestion of the output</param>
+    /// <param name="outputActive">Whether the output is active.</param>
+    /// <param name="outputReconnecting">Whether the output is reconnecting.</param>
+    /// <param name="outputTimecode">Current formatted timecode string for the output.</param>
+    /// <param name="outputDuration">Current duration in milliseconds for the output.</param>
+    /// <param name="outputBytes">Number of bytes sent by the output.</param>
+    /// <param name="outputSkippedFrames">Number of frames skipped by the output's process.</param>
+    /// <param name="outputTotalFrames">Total number of frames delivered by the output's process.</param>
+    /// <param name="outputCongestion">Congestion of the output.</param>
     [SetsRequiredMembers]
     public GetOutputStatusResponseData(bool outputActive, bool outputReconnecting, string outputTimecode, long outputDuration, long outputBytes, long outputSkippedFrames, long outputTotalFrames, double? outputCongestion = null)
     {
@@ -51,42 +51,42 @@ public sealed partial record GetOutputStatusResponseData
         OutputCongestion = outputCongestion;
     }
 
-    /// <summary>Whether the output is active</summary>
+    /// <summary>Whether the output is active.</summary>
     [JsonPropertyName("outputActive")]
     [Key("outputActive")]
     public required bool OutputActive { get; init; }
 
-    /// <summary>Whether the output is reconnecting</summary>
+    /// <summary>Whether the output is reconnecting.</summary>
     [JsonPropertyName("outputReconnecting")]
     [Key("outputReconnecting")]
     public required bool OutputReconnecting { get; init; }
 
-    /// <summary>Current formatted timecode string for the output</summary>
+    /// <summary>Current formatted timecode string for the output.</summary>
     [JsonPropertyName("outputTimecode")]
     [Key("outputTimecode")]
     public required string OutputTimecode { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current duration in milliseconds for the output</summary>
+    /// <summary>Current duration in milliseconds for the output.</summary>
     [JsonPropertyName("outputDuration")]
     [Key("outputDuration")]
     public required long OutputDuration { get; init; }
 
-    /// <summary>Congestion of the output</summary>
+    /// <summary>Congestion of the output.</summary>
     [JsonPropertyName("outputCongestion")]
     [Key("outputCongestion")]
     public double? OutputCongestion { get; init; }
 
-    /// <summary>Number of bytes sent by the output</summary>
+    /// <summary>Number of bytes sent by the output.</summary>
     [JsonPropertyName("outputBytes")]
     [Key("outputBytes")]
     public required long OutputBytes { get; init; }
 
-    /// <summary>Number of frames skipped by the output's process</summary>
+    /// <summary>Number of frames skipped by the output's process.</summary>
     [JsonPropertyName("outputSkippedFrames")]
     [Key("outputSkippedFrames")]
     public required long OutputSkippedFrames { get; init; }
 
-    /// <summary>Total number of frames delivered by the output's process</summary>
+    /// <summary>Total number of frames delivered by the output's process.</summary>
     [JsonPropertyName("outputTotalFrames")]
     [Key("outputTotalFrames")]
     public required long OutputTotalFrames { get; init; }

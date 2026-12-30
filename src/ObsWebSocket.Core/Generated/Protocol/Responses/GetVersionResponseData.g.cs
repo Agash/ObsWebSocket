@@ -30,13 +30,13 @@ public sealed partial record GetVersionResponseData
     public GetVersionResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetVersionResponseData"/> class with its values.</summary>
-    /// <param name="obsVersion">Current OBS Studio version</param>
-    /// <param name="obsWebSocketVersion">Current obs-websocket version</param>
-    /// <param name="rpcVersion">Current latest obs-websocket RPC version</param>
-    /// <param name="availableRequests">Array of available RPC requests for the currently negotiated RPC version</param>
+    /// <param name="obsVersion">Current OBS Studio version.</param>
+    /// <param name="obsWebSocketVersion">Current obs-websocket version.</param>
+    /// <param name="rpcVersion">Current latest obs-websocket RPC version.</param>
+    /// <param name="availableRequests">Array of available RPC requests for the currently negotiated RPC version.</param>
     /// <param name="supportedImageFormats">Image formats available in <c>GetSourceScreenshot</c> and <c>SaveSourceScreenshot</c> requests.</param>
-    /// <param name="platform">Name of the platform. Usually <c>windows</c>, <c>macos</c>, or <c>ubuntu</c> (linux flavor). Not guaranteed to be any of those</param>
-    /// <param name="platformDescription">Description of the platform, like <c>Windows 10 (10.0)</c></param>
+    /// <param name="platform">Name of the platform. Usually <c>windows</c>, <c>macos</c>, or <c>ubuntu</c> (linux flavor). Not guaranteed to be any of those.</param>
+    /// <param name="platformDescription">Description of the platform, like <c>Windows 10 (10.0)</c>.</param>
     [SetsRequiredMembers]
     public GetVersionResponseData(string obsVersion, string obsWebSocketVersion, int rpcVersion, IReadOnlyList<string> availableRequests, IReadOnlyList<string> supportedImageFormats, string platform, string platformDescription)
     {
@@ -49,22 +49,22 @@ public sealed partial record GetVersionResponseData
         PlatformDescription = platformDescription;
     }
 
-    /// <summary>Current OBS Studio version</summary>
+    /// <summary>Current OBS Studio version.</summary>
     [JsonPropertyName("obsVersion")]
     [Key("obsVersion")]
     public required string ObsVersion { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current obs-websocket version</summary>
+    /// <summary>Current obs-websocket version.</summary>
     [JsonPropertyName("obsWebSocketVersion")]
     [Key("obsWebSocketVersion")]
     public required string ObsWebSocketVersion { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current latest obs-websocket RPC version</summary>
+    /// <summary>Current latest obs-websocket RPC version.</summary>
     [JsonPropertyName("rpcVersion")]
     [Key("rpcVersion")]
     public required int RpcVersion { get; init; }
 
-    /// <summary>Array of available RPC requests for the currently negotiated RPC version</summary>
+    /// <summary>Array of available RPC requests for the currently negotiated RPC version.</summary>
     [JsonPropertyName("availableRequests")]
     [Key("availableRequests")]
     public required IReadOnlyList<string> AvailableRequests { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
@@ -74,12 +74,12 @@ public sealed partial record GetVersionResponseData
     [Key("supportedImageFormats")]
     public required IReadOnlyList<string> SupportedImageFormats { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Name of the platform. Usually <c>windows</c>, <c>macos</c>, or <c>ubuntu</c> (linux flavor). Not guaranteed to be any of those</summary>
+    /// <summary>Name of the platform. Usually <c>windows</c>, <c>macos</c>, or <c>ubuntu</c> (linux flavor). Not guaranteed to be any of those.</summary>
     [JsonPropertyName("platform")]
     [Key("platform")]
     public required string Platform { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Description of the platform, like <c>Windows 10 (10.0)</c></summary>
+    /// <summary>Description of the platform, like <c>Windows 10 (10.0)</c>.</summary>
     [JsonPropertyName("platformDescription")]
     [Key("platformDescription")]
     public required string PlatformDescription { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

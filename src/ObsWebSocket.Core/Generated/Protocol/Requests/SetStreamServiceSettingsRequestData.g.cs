@@ -30,8 +30,8 @@ public sealed partial record SetStreamServiceSettingsRequestData
     public SetStreamServiceSettingsRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetStreamServiceSettingsRequestData"/> class with its values.</summary>
-    /// <param name="streamServiceType">Type of stream service to apply. Example: <c>rtmp_common</c> or <c>rtmp_custom</c></param>
-    /// <param name="streamServiceSettings">Settings to apply to the service</param>
+    /// <param name="streamServiceType">Type of stream service to apply. Example: <c>rtmp_common</c> or <c>rtmp_custom</c>.</param>
+    /// <param name="streamServiceSettings">Settings to apply to the service.</param>
     [SetsRequiredMembers]
     public SetStreamServiceSettingsRequestData(string streamServiceType, JsonElement streamServiceSettings)
     {
@@ -39,12 +39,12 @@ public sealed partial record SetStreamServiceSettingsRequestData
         StreamServiceSettings = streamServiceSettings;
     }
 
-    /// <summary>Type of stream service to apply. Example: <c>rtmp_common</c> or <c>rtmp_custom</c></summary>
+    /// <summary>Type of stream service to apply. Example: <c>rtmp_common</c> or <c>rtmp_custom</c>.</summary>
     [JsonPropertyName("streamServiceType")]
     [Key("streamServiceType")]
     public required string StreamServiceType { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Settings to apply to the service</summary>
+    /// <summary>Settings to apply to the service.</summary>
     [JsonPropertyName("streamServiceSettings")]
     [Key("streamServiceSettings")]
     public required JsonElement StreamServiceSettings { get; init; }

@@ -30,9 +30,9 @@ public sealed partial record InputShowStateChangedPayload
     public InputShowStateChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputShowStateChangedPayload"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
-    /// <param name="videoShowing">Whether the input is showing</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
+    /// <param name="videoShowing">Whether the input is showing.</param>
     [SetsRequiredMembers]
     public InputShowStateChangedPayload(string inputName, string inputUuid, bool videoShowing)
     {
@@ -41,17 +41,17 @@ public sealed partial record InputShowStateChangedPayload
         VideoShowing = videoShowing;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Whether the input is showing</summary>
+    /// <summary>Whether the input is showing.</summary>
     [JsonPropertyName("videoShowing")]
     [Key("videoShowing")]
     public required bool VideoShowing { get; init; }

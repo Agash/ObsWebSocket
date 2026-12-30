@@ -30,14 +30,14 @@ public sealed partial record GetSceneItemIdResponseData
     public GetSceneItemIdResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemIdResponseData"/> class with its values.</summary>
-    /// <param name="sceneItemId">Numeric ID of the scene item</param>
+    /// <param name="sceneItemId">Numeric ID of the scene item.</param>
     [SetsRequiredMembers]
     public GetSceneItemIdResponseData(long sceneItemId)
     {
         SceneItemId = sceneItemId;
     }
 
-    /// <summary>Numeric ID of the scene item</summary>
+    /// <summary>Numeric ID of the scene item.</summary>
     [JsonPropertyName("sceneItemId")]
     [Key("sceneItemId")]
     public required long SceneItemId { get; init; }

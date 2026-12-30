@@ -30,12 +30,12 @@ public sealed partial record CreateSourceFilterRequestData
     public CreateSourceFilterRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CreateSourceFilterRequestData"/> class with its values.</summary>
-    /// <param name="filterName">Name of the new filter to be created</param>
-    /// <param name="filterKind">The kind of filter to be created</param>
-    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field</param>
-    /// <param name="sourceName">Name of the source to add the filter to</param>
-    /// <param name="sourceUuid">UUID of the source to add the filter to</param>
-    /// <param name="filterSettings">Settings object to initialize the filter with</param>
+    /// <param name="filterName">Name of the new filter to be created.</param>
+    /// <param name="filterKind">The kind of filter to be created.</param>
+    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field.</param>
+    /// <param name="sourceName">Name of the source to add the filter to.</param>
+    /// <param name="sourceUuid">UUID of the source to add the filter to.</param>
+    /// <param name="filterSettings">Settings object to initialize the filter with.</param>
     [SetsRequiredMembers]
     public CreateSourceFilterRequestData(string filterName, string filterKind, string? canvasUuid = null, string? sourceName = null, string? sourceUuid = null, JsonElement? filterSettings = null)
     {
@@ -47,32 +47,32 @@ public sealed partial record CreateSourceFilterRequestData
         FilterSettings = filterSettings;
     }
 
-    /// <summary>UUID of the canvas the source is in, if using the sourceName field</summary>
+    /// <summary>UUID of the canvas the source is in, if using the sourceName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the source to add the filter to</summary>
+    /// <summary>Name of the source to add the filter to.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public string? SourceName { get; init; }
 
-    /// <summary>UUID of the source to add the filter to</summary>
+    /// <summary>UUID of the source to add the filter to.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public string? SourceUuid { get; init; }
 
-    /// <summary>Name of the new filter to be created</summary>
+    /// <summary>Name of the new filter to be created.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
     public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The kind of filter to be created</summary>
+    /// <summary>The kind of filter to be created.</summary>
     [JsonPropertyName("filterKind")]
     [Key("filterKind")]
     public required string FilterKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Settings object to initialize the filter with</summary>
+    /// <summary>Settings object to initialize the filter with.</summary>
     /// <remarks>When left out: Default settings used.</remarks>
     [JsonPropertyName("filterSettings")]
     [Key("filterSettings")]

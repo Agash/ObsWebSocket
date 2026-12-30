@@ -30,14 +30,14 @@ public sealed partial record SetRecordDirectoryRequestData
     public SetRecordDirectoryRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetRecordDirectoryRequestData"/> class with its values.</summary>
-    /// <param name="recordDirectory">Output directory</param>
+    /// <param name="recordDirectory">Output directory.</param>
     [SetsRequiredMembers]
     public SetRecordDirectoryRequestData(string recordDirectory)
     {
         RecordDirectory = recordDirectory;
     }
 
-    /// <summary>Output directory</summary>
+    /// <summary>Output directory.</summary>
     [JsonPropertyName("recordDirectory")]
     [Key("recordDirectory")]
     public required string RecordDirectory { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

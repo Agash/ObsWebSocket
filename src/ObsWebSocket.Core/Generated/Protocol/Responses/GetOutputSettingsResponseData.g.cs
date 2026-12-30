@@ -30,13 +30,13 @@ public sealed partial record GetOutputSettingsResponseData
     public GetOutputSettingsResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetOutputSettingsResponseData"/> class with its values.</summary>
-    /// <param name="outputSettings">Output settings</param>
+    /// <param name="outputSettings">Output settings.</param>
     public GetOutputSettingsResponseData(JsonElement? outputSettings)
     {
         OutputSettings = outputSettings;
     }
 
-    /// <summary>Output settings</summary>
+    /// <summary>Output settings.</summary>
     [JsonPropertyName("outputSettings")]
     [Key("outputSettings")]
     public JsonElement? OutputSettings { get; init; }

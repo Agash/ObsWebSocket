@@ -30,14 +30,14 @@ public sealed partial record ReplayBufferSavedPayload
     public ReplayBufferSavedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="ReplayBufferSavedPayload"/> class with its values.</summary>
-    /// <param name="savedReplayPath">Path of the saved replay file</param>
+    /// <param name="savedReplayPath">Path of the saved replay file.</param>
     [SetsRequiredMembers]
     public ReplayBufferSavedPayload(string savedReplayPath)
     {
         SavedReplayPath = savedReplayPath;
     }
 
-    /// <summary>Path of the saved replay file</summary>
+    /// <summary>Path of the saved replay file.</summary>
     [JsonPropertyName("savedReplayPath")]
     [Key("savedReplayPath")]
     public required string SavedReplayPath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

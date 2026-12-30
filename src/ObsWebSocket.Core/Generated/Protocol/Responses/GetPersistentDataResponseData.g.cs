@@ -30,13 +30,13 @@ public sealed partial record GetPersistentDataResponseData
     public GetPersistentDataResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetPersistentDataResponseData"/> class with its values.</summary>
-    /// <param name="slotValue">Value associated with the slot. <c>null</c> if not set</param>
+    /// <param name="slotValue">Value associated with the slot. <see langword="null"/> if not set.</param>
     public GetPersistentDataResponseData(JsonElement? slotValue)
     {
         SlotValue = slotValue;
     }
 
-    /// <summary>Value associated with the slot. <c>null</c> if not set</summary>
+    /// <summary>Value associated with the slot. <see langword="null"/> if not set.</summary>
     [JsonPropertyName("slotValue")]
     [Key("slotValue")]
     public JsonElement? SlotValue { get; init; }

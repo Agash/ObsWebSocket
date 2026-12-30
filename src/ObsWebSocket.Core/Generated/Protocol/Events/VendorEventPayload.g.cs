@@ -30,9 +30,9 @@ public sealed partial record VendorEventPayload
     public VendorEventPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="VendorEventPayload"/> class with its values.</summary>
-    /// <param name="vendorName">Name of the vendor emitting the event</param>
-    /// <param name="eventType">Vendor-provided event typedef</param>
-    /// <param name="eventData">Vendor-provided event data. {} if event does not provide any data</param>
+    /// <param name="vendorName">Name of the vendor emitting the event.</param>
+    /// <param name="eventType">Vendor-provided event typedef.</param>
+    /// <param name="eventData">Vendor-provided event data. {} if event does not provide any data.</param>
     [SetsRequiredMembers]
     public VendorEventPayload(string vendorName, string eventType, JsonElement? eventData = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record VendorEventPayload
         EventData = eventData;
     }
 
-    /// <summary>Name of the vendor emitting the event</summary>
+    /// <summary>Name of the vendor emitting the event.</summary>
     [JsonPropertyName("vendorName")]
     [Key("vendorName")]
     public required string VendorName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Vendor-provided event typedef</summary>
+    /// <summary>Vendor-provided event typedef.</summary>
     [JsonPropertyName("eventType")]
     [Key("eventType")]
     public required string EventType { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Vendor-provided event data. {} if event does not provide any data</summary>
+    /// <summary>Vendor-provided event data. {} if event does not provide any data.</summary>
     [JsonPropertyName("eventData")]
     [Key("eventData")]
     public JsonElement? EventData { get; init; }

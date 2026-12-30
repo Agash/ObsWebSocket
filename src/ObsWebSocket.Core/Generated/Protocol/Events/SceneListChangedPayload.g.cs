@@ -30,14 +30,14 @@ public sealed partial record SceneListChangedPayload
     public SceneListChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SceneListChangedPayload"/> class with its values.</summary>
-    /// <param name="scenes">Updated array of scenes</param>
+    /// <param name="scenes">Updated array of scenes.</param>
     [SetsRequiredMembers]
     public SceneListChangedPayload(IReadOnlyList<ObsScene> scenes)
     {
         Scenes = scenes;
     }
 
-    /// <summary>Updated array of scenes</summary>
+    /// <summary>Updated array of scenes.</summary>
     [JsonPropertyName("scenes")]
     [Key("scenes")]
     public required IReadOnlyList<ObsScene> Scenes { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

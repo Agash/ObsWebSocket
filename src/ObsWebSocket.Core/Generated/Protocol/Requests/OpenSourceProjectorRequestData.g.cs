@@ -30,11 +30,11 @@ public sealed partial record OpenSourceProjectorRequestData
     public OpenSourceProjectorRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="OpenSourceProjectorRequestData"/> class with its values.</summary>
-    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field</param>
-    /// <param name="sourceName">Name of the source to open a projector for</param>
-    /// <param name="sourceUuid">UUID of the source to open a projector for</param>
-    /// <param name="monitorIndex">Monitor index, use <c>GetMonitorList</c> to obtain index</param>
-    /// <param name="projectorGeometry">Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c></param>
+    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field.</param>
+    /// <param name="sourceName">Name of the source to open a projector for.</param>
+    /// <param name="sourceUuid">UUID of the source to open a projector for.</param>
+    /// <param name="monitorIndex">Monitor index, use <c>GetMonitorList</c> to obtain index.</param>
+    /// <param name="projectorGeometry">Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c>.</param>
     public OpenSourceProjectorRequestData(string? canvasUuid = null, string? sourceName = null, string? sourceUuid = null, int? monitorIndex = null, string? projectorGeometry = null)
     {
         CanvasUuid = canvasUuid;
@@ -44,28 +44,28 @@ public sealed partial record OpenSourceProjectorRequestData
         ProjectorGeometry = projectorGeometry;
     }
 
-    /// <summary>UUID of the canvas the source is in, if using the sourceName field</summary>
+    /// <summary>UUID of the canvas the source is in, if using the sourceName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the source to open a projector for</summary>
+    /// <summary>Name of the source to open a projector for.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public string? SourceName { get; init; }
 
-    /// <summary>UUID of the source to open a projector for</summary>
+    /// <summary>UUID of the source to open a projector for.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public string? SourceUuid { get; init; }
 
-    /// <summary>Monitor index, use <c>GetMonitorList</c> to obtain index</summary>
+    /// <summary>Monitor index, use <c>GetMonitorList</c> to obtain index.</summary>
     /// <remarks>When left out: -1: Opens projector in windowed mode.</remarks>
     [JsonPropertyName("monitorIndex")]
     [Key("monitorIndex")]
     public int? MonitorIndex { get; init; }
 
-    /// <summary>Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c></summary>
+    /// <summary>Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c>.</summary>
     [JsonPropertyName("projectorGeometry")]
     [Key("projectorGeometry")]
     public string? ProjectorGeometry { get; init; }

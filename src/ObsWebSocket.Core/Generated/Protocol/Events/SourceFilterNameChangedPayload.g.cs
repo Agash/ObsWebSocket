@@ -30,9 +30,9 @@ public sealed partial record SourceFilterNameChangedPayload
     public SourceFilterNameChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SourceFilterNameChangedPayload"/> class with its values.</summary>
-    /// <param name="sourceName">The source the filter is on</param>
-    /// <param name="oldFilterName">Old name of the filter</param>
-    /// <param name="filterName">New name of the filter</param>
+    /// <param name="sourceName">The source the filter is on.</param>
+    /// <param name="oldFilterName">Old name of the filter.</param>
+    /// <param name="filterName">New name of the filter.</param>
     [SetsRequiredMembers]
     public SourceFilterNameChangedPayload(string sourceName, string oldFilterName, string filterName)
     {
@@ -41,17 +41,17 @@ public sealed partial record SourceFilterNameChangedPayload
         FilterName = filterName;
     }
 
-    /// <summary>The source the filter is on</summary>
+    /// <summary>The source the filter is on.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Old name of the filter</summary>
+    /// <summary>Old name of the filter.</summary>
     [JsonPropertyName("oldFilterName")]
     [Key("oldFilterName")]
     public required string OldFilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New name of the filter</summary>
+    /// <summary>New name of the filter.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
     public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

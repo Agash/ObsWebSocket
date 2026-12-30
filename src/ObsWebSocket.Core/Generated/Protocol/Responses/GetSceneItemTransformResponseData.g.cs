@@ -30,14 +30,14 @@ public sealed partial record GetSceneItemTransformResponseData
     public GetSceneItemTransformResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemTransformResponseData"/> class with its values.</summary>
-    /// <param name="sceneItemTransform">Object containing scene item transform info</param>
+    /// <param name="sceneItemTransform">Object containing scene item transform info.</param>
     [SetsRequiredMembers]
     public GetSceneItemTransformResponseData(ObsSceneItemTransform sceneItemTransform)
     {
         SceneItemTransform = sceneItemTransform;
     }
 
-    /// <summary>Object containing scene item transform info</summary>
+    /// <summary>Object containing scene item transform info.</summary>
     [JsonPropertyName("sceneItemTransform")]
     [Key("sceneItemTransform")]
     public required ObsSceneItemTransform SceneItemTransform { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

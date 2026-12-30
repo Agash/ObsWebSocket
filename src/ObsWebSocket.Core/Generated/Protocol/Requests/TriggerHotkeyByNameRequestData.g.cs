@@ -30,8 +30,8 @@ public sealed partial record TriggerHotkeyByNameRequestData
     public TriggerHotkeyByNameRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="TriggerHotkeyByNameRequestData"/> class with its values.</summary>
-    /// <param name="hotkeyName">Name of the hotkey to trigger</param>
-    /// <param name="contextName">Name of context of the hotkey to trigger</param>
+    /// <param name="hotkeyName">Name of the hotkey to trigger.</param>
+    /// <param name="contextName">Name of context of the hotkey to trigger.</param>
     [SetsRequiredMembers]
     public TriggerHotkeyByNameRequestData(string hotkeyName, string? contextName = null)
     {
@@ -39,12 +39,12 @@ public sealed partial record TriggerHotkeyByNameRequestData
         ContextName = contextName;
     }
 
-    /// <summary>Name of the hotkey to trigger</summary>
+    /// <summary>Name of the hotkey to trigger.</summary>
     [JsonPropertyName("hotkeyName")]
     [Key("hotkeyName")]
     public required string HotkeyName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Name of context of the hotkey to trigger</summary>
+    /// <summary>Name of context of the hotkey to trigger.</summary>
     [JsonPropertyName("contextName")]
     [Key("contextName")]
     public string? ContextName { get; init; }

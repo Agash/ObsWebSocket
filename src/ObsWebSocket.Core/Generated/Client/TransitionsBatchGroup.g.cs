@@ -26,7 +26,7 @@ namespace ObsWebSocket.Core;
 public readonly struct TransitionsBatchGroup(ObsBatchBuilder builder)
 {
     /// <summary>Gets an array of all available transition kinds.</summary>
-    /// <remarks>Similar to <c>GetInputKindList</c></remarks>
+    /// <remarks>Similar to <c>GetInputKindList</c>.</remarks>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetTransitionKindListResponseData> GetTransitionKindList() =>
         new(builder.Add(new ObsRequest("GetTransitionKindList")).Index);

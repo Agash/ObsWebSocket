@@ -19,7 +19,7 @@ using ObsWebSocket.Core.Wire;
 
 namespace ObsWebSocket.Core.Protocol.Requests;
 
-/// <summary>Object containing key modifiers to apply</summary>
+/// <summary>Object containing key modifiers to apply.</summary>
 [MessagePackObject(OmitWritingMembers = OmitWritingMembersPolicy.Null)]
 [GeneratedCode("ObsWebSocket.Codegen", "1.0")]
 [ExcludeFromCodeCoverage]
@@ -30,10 +30,10 @@ public sealed partial record KeyModifiers
     public KeyModifiers() { }
 
     /// <summary>Initializes a new instance of the <see cref="KeyModifiers"/> class with its values.</summary>
-    /// <param name="shift">Press Shift</param>
-    /// <param name="control">Press CTRL</param>
-    /// <param name="alt">Press ALT</param>
-    /// <param name="command">Press CMD (Mac)</param>
+    /// <param name="shift">Press Shift.</param>
+    /// <param name="control">Press CTRL.</param>
+    /// <param name="alt">Press ALT.</param>
+    /// <param name="command">Press CMD (Mac).</param>
     public KeyModifiers(bool? shift = null, bool? control = null, bool? alt = null, bool? command = null)
     {
         Shift = shift;
@@ -42,25 +42,25 @@ public sealed partial record KeyModifiers
         Command = command;
     }
 
-    /// <summary>Press Shift</summary>
+    /// <summary>Press Shift.</summary>
     /// <remarks>When left out: Not pressed.</remarks>
     [JsonPropertyName("shift")]
     [Key("shift")]
     public bool? Shift { get; init; }
 
-    /// <summary>Press CTRL</summary>
+    /// <summary>Press CTRL.</summary>
     /// <remarks>When left out: Not pressed.</remarks>
     [JsonPropertyName("control")]
     [Key("control")]
     public bool? Control { get; init; }
 
-    /// <summary>Press ALT</summary>
+    /// <summary>Press ALT.</summary>
     /// <remarks>When left out: Not pressed.</remarks>
     [JsonPropertyName("alt")]
     [Key("alt")]
     public bool? Alt { get; init; }
 
-    /// <summary>Press CMD (Mac)</summary>
+    /// <summary>Press CMD (Mac).</summary>
     /// <remarks>When left out: Not pressed.</remarks>
     [JsonPropertyName("command")]
     [Key("command")]

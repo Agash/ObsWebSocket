@@ -30,14 +30,14 @@ public sealed partial record SetCurrentSceneCollectionRequestData
     public SetCurrentSceneCollectionRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetCurrentSceneCollectionRequestData"/> class with its values.</summary>
-    /// <param name="sceneCollectionName">Name of the scene collection to switch to</param>
+    /// <param name="sceneCollectionName">Name of the scene collection to switch to.</param>
     [SetsRequiredMembers]
     public SetCurrentSceneCollectionRequestData(string sceneCollectionName)
     {
         SceneCollectionName = sceneCollectionName;
     }
 
-    /// <summary>Name of the scene collection to switch to</summary>
+    /// <summary>Name of the scene collection to switch to.</summary>
     [JsonPropertyName("sceneCollectionName")]
     [Key("sceneCollectionName")]
     public required string SceneCollectionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

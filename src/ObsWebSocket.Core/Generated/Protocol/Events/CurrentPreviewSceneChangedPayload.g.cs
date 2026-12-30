@@ -30,8 +30,8 @@ public sealed partial record CurrentPreviewSceneChangedPayload
     public CurrentPreviewSceneChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="CurrentPreviewSceneChangedPayload"/> class with its values.</summary>
-    /// <param name="sceneName">Name of the scene that was switched to</param>
-    /// <param name="sceneUuid">UUID of the scene that was switched to</param>
+    /// <param name="sceneName">Name of the scene that was switched to.</param>
+    /// <param name="sceneUuid">UUID of the scene that was switched to.</param>
     [SetsRequiredMembers]
     public CurrentPreviewSceneChangedPayload(string sceneName, string sceneUuid)
     {
@@ -39,12 +39,12 @@ public sealed partial record CurrentPreviewSceneChangedPayload
         SceneUuid = sceneUuid;
     }
 
-    /// <summary>Name of the scene that was switched to</summary>
+    /// <summary>Name of the scene that was switched to.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the scene that was switched to</summary>
+    /// <summary>UUID of the scene that was switched to.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

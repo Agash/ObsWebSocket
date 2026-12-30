@@ -30,11 +30,11 @@ public sealed partial record GetSceneItemIdRequestData
     public GetSceneItemIdRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemIdRequestData"/> class with its values.</summary>
-    /// <param name="sourceName">Name of the source to find</param>
-    /// <param name="canvasUuid">UUID of the canvas the scene or group is in, if using the sceneName field</param>
-    /// <param name="sceneName">Name of the scene or group to search in</param>
-    /// <param name="sceneUuid">UUID of the scene or group to search in</param>
-    /// <param name="searchOffset">Number of matches to skip during search. &gt;= 0 means first forward. -1 means last (top) item</param>
+    /// <param name="sourceName">Name of the source to find.</param>
+    /// <param name="canvasUuid">UUID of the canvas the scene or group is in, if using the sceneName field.</param>
+    /// <param name="sceneName">Name of the scene or group to search in.</param>
+    /// <param name="sceneUuid">UUID of the scene or group to search in.</param>
+    /// <param name="searchOffset">Number of matches to skip during search. &gt;= 0 means first forward. -1 means last (top) item.</param>
     [SetsRequiredMembers]
     public GetSceneItemIdRequestData(string sourceName, string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null, int? searchOffset = null)
     {
@@ -45,27 +45,27 @@ public sealed partial record GetSceneItemIdRequestData
         SearchOffset = searchOffset;
     }
 
-    /// <summary>UUID of the canvas the scene or group is in, if using the sceneName field</summary>
+    /// <summary>UUID of the canvas the scene or group is in, if using the sceneName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the scene or group to search in</summary>
+    /// <summary>Name of the scene or group to search in.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>UUID of the scene or group to search in</summary>
+    /// <summary>UUID of the scene or group to search in.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }
 
-    /// <summary>Name of the source to find</summary>
+    /// <summary>Name of the source to find.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Number of matches to skip during search. &gt;= 0 means first forward. -1 means last (top) item</summary>
+    /// <summary>Number of matches to skip during search. &gt;= 0 means first forward. -1 means last (top) item.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= -1.

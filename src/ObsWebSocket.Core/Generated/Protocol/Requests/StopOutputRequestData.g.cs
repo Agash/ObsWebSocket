@@ -30,14 +30,14 @@ public sealed partial record StopOutputRequestData
     public StopOutputRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="StopOutputRequestData"/> class with its values.</summary>
-    /// <param name="outputName">Output name</param>
+    /// <param name="outputName">Output name.</param>
     [SetsRequiredMembers]
     public StopOutputRequestData(string outputName)
     {
         OutputName = outputName;
     }
 
-    /// <summary>Output name</summary>
+    /// <summary>Output name.</summary>
     [JsonPropertyName("outputName")]
     [Key("outputName")]
     public required string OutputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

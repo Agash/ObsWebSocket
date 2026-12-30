@@ -30,11 +30,11 @@ public sealed partial record SetSceneSceneTransitionOverrideRequestData
     public SetSceneSceneTransitionOverrideRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetSceneSceneTransitionOverrideRequestData"/> class with its values.</summary>
-    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field</param>
-    /// <param name="sceneName">Name of the scene</param>
-    /// <param name="sceneUuid">UUID of the scene</param>
-    /// <param name="transitionName">Name of the scene transition to use as override. Specify <c>null</c> to remove</param>
-    /// <param name="transitionDuration">Duration to use for any overridden transition. Specify <c>null</c> to remove</param>
+    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field.</param>
+    /// <param name="sceneName">Name of the scene.</param>
+    /// <param name="sceneUuid">UUID of the scene.</param>
+    /// <param name="transitionName">Name of the scene transition to use as override. Specify <see langword="null"/> to remove.</param>
+    /// <param name="transitionDuration">Duration to use for any overridden transition. Specify <see langword="null"/> to remove.</param>
     public SetSceneSceneTransitionOverrideRequestData(string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null, string? transitionName = null, long? transitionDuration = null)
     {
         CanvasUuid = canvasUuid;
@@ -44,28 +44,28 @@ public sealed partial record SetSceneSceneTransitionOverrideRequestData
         TransitionDuration = transitionDuration;
     }
 
-    /// <summary>UUID of the canvas the scene is in, if using the sceneName field</summary>
+    /// <summary>UUID of the canvas the scene is in, if using the sceneName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the scene</summary>
+    /// <summary>Name of the scene.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>UUID of the scene</summary>
+    /// <summary>UUID of the scene.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }
 
-    /// <summary>Name of the scene transition to use as override. Specify <c>null</c> to remove</summary>
+    /// <summary>Name of the scene transition to use as override. Specify <see langword="null"/> to remove.</summary>
     /// <remarks>When left out: Unchanged.</remarks>
     [JsonPropertyName("transitionName")]
     [Key("transitionName")]
     public string? TransitionName { get; init; }
 
-    /// <summary>Duration to use for any overridden transition. Specify <c>null</c> to remove</summary>
+    /// <summary>Duration to use for any overridden transition. Specify <see langword="null"/> to remove.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 50, &lt;= 20000.

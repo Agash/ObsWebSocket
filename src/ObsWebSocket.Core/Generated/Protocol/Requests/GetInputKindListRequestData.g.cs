@@ -30,13 +30,13 @@ public sealed partial record GetInputKindListRequestData
     public GetInputKindListRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputKindListRequestData"/> class with its values.</summary>
-    /// <param name="unversioned">True == Return all kinds as unversioned, False == Return with version suffixes (if available)</param>
+    /// <param name="unversioned">True == Return all kinds as unversioned, False == Return with version suffixes (if available).</param>
     public GetInputKindListRequestData(bool? unversioned)
     {
         Unversioned = unversioned;
     }
 
-    /// <summary>True == Return all kinds as unversioned, False == Return with version suffixes (if available)</summary>
+    /// <summary>True == Return all kinds as unversioned, False == Return with version suffixes (if available).</summary>
     /// <remarks>When left out: false.</remarks>
     [JsonPropertyName("unversioned")]
     [Key("unversioned")]

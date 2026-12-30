@@ -30,8 +30,8 @@ public sealed partial record CreateSceneRequestData
     public CreateSceneRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CreateSceneRequestData"/> class with its values.</summary>
-    /// <param name="sceneName">Name for the new scene</param>
-    /// <param name="canvasUuid">UUID of the canvas to create the new scene in. Leave default to assume main canvas</param>
+    /// <param name="sceneName">Name for the new scene.</param>
+    /// <param name="canvasUuid">UUID of the canvas to create the new scene in. Leave default to assume main canvas.</param>
     [SetsRequiredMembers]
     public CreateSceneRequestData(string sceneName, string? canvasUuid = null)
     {
@@ -39,12 +39,12 @@ public sealed partial record CreateSceneRequestData
         CanvasUuid = canvasUuid;
     }
 
-    /// <summary>UUID of the canvas to create the new scene in. Leave default to assume main canvas</summary>
+    /// <summary>UUID of the canvas to create the new scene in. Leave default to assume main canvas.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name for the new scene</summary>
+    /// <summary>Name for the new scene.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

@@ -146,7 +146,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
     /// <item><description><c>OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT</c></description></item>
     /// </list>
     /// <para>
-    /// Note: This is deprecated. Please use <c>GetInputAudioMonitorEnabled</c> instead
+    /// Note: This is deprecated. Please use <c>GetInputAudioMonitorEnabled</c> instead.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -156,7 +156,7 @@ public readonly struct InputsBatchGroup(ObsBatchBuilder builder)
         new(builder.Add(ObsRequest.Create("GetInputAudioMonitorType", requestData)).Index);
 
     /// <summary>Sets the audio monitor type of an input.</summary>
-    /// <remarks>Note: This is deprecated. Please use <c>SetInputAudioMonitorEnabled</c> instead</remarks>
+    /// <remarks>Note: This is deprecated. Please use <c>SetInputAudioMonitorEnabled</c> instead.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     [Obsolete("This is deprecated. Please use SetInputAudioMonitorEnabled instead")]

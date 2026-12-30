@@ -30,14 +30,14 @@ public sealed partial record RecordFileChangedPayload
     public RecordFileChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="RecordFileChangedPayload"/> class with its values.</summary>
-    /// <param name="newOutputPath">File name that the output has begun writing to</param>
+    /// <param name="newOutputPath">File name that the output has begun writing to.</param>
     [SetsRequiredMembers]
     public RecordFileChangedPayload(string newOutputPath)
     {
         NewOutputPath = newOutputPath;
     }
 
-    /// <summary>File name that the output has begun writing to</summary>
+    /// <summary>File name that the output has begun writing to.</summary>
     [JsonPropertyName("newOutputPath")]
     [Key("newOutputPath")]
     public required string NewOutputPath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

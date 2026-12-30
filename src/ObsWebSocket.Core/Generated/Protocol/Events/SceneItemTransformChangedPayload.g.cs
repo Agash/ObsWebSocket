@@ -30,10 +30,10 @@ public sealed partial record SceneItemTransformChangedPayload
     public SceneItemTransformChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SceneItemTransformChangedPayload"/> class with its values.</summary>
-    /// <param name="sceneName">The name of the scene the item is in</param>
-    /// <param name="sceneUuid">The UUID of the scene the item is in</param>
-    /// <param name="sceneItemId">Numeric ID of the scene item</param>
-    /// <param name="sceneItemTransform">New transform/crop info of the scene item</param>
+    /// <param name="sceneName">The name of the scene the item is in.</param>
+    /// <param name="sceneUuid">The UUID of the scene the item is in.</param>
+    /// <param name="sceneItemId">Numeric ID of the scene item.</param>
+    /// <param name="sceneItemTransform">New transform/crop info of the scene item.</param>
     [SetsRequiredMembers]
     public SceneItemTransformChangedPayload(string sceneName, string sceneUuid, long sceneItemId, ObsSceneItemTransform sceneItemTransform)
     {
@@ -43,22 +43,22 @@ public sealed partial record SceneItemTransformChangedPayload
         SceneItemTransform = sceneItemTransform;
     }
 
-    /// <summary>The name of the scene the item is in</summary>
+    /// <summary>The name of the scene the item is in.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The UUID of the scene the item is in</summary>
+    /// <summary>The UUID of the scene the item is in.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Numeric ID of the scene item</summary>
+    /// <summary>Numeric ID of the scene item.</summary>
     [JsonPropertyName("sceneItemId")]
     [Key("sceneItemId")]
     public required long SceneItemId { get; init; }
 
-    /// <summary>New transform/crop info of the scene item</summary>
+    /// <summary>New transform/crop info of the scene item.</summary>
     [JsonPropertyName("sceneItemTransform")]
     [Key("sceneItemTransform")]
     public required ObsSceneItemTransform SceneItemTransform { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

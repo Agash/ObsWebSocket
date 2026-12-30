@@ -30,8 +30,8 @@ public sealed partial record SceneTransitionStartedPayload
     public SceneTransitionStartedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SceneTransitionStartedPayload"/> class with its values.</summary>
-    /// <param name="transitionName">Scene transition name</param>
-    /// <param name="transitionUuid">Scene transition UUID</param>
+    /// <param name="transitionName">Scene transition name.</param>
+    /// <param name="transitionUuid">Scene transition UUID.</param>
     [SetsRequiredMembers]
     public SceneTransitionStartedPayload(string transitionName, string transitionUuid)
     {
@@ -39,12 +39,12 @@ public sealed partial record SceneTransitionStartedPayload
         TransitionUuid = transitionUuid;
     }
 
-    /// <summary>Scene transition name</summary>
+    /// <summary>Scene transition name.</summary>
     [JsonPropertyName("transitionName")]
     [Key("transitionName")]
     public required string TransitionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Scene transition UUID</summary>
+    /// <summary>Scene transition UUID.</summary>
     [JsonPropertyName("transitionUuid")]
     [Key("transitionUuid")]
     public required string TransitionUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

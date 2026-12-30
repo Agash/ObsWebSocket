@@ -81,7 +81,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// <item><description><c>OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT</c></description></item>
     /// </list>
     /// <para>
-    /// Note: This is deprecated. Please use <c>GetInputAudioMonitorEnabled</c> instead
+    /// Note: This is deprecated. Please use <c>GetInputAudioMonitorEnabled</c> instead.
     /// </para>
     /// <para>
     /// Sends <c>GetInputAudioMonitorType</c>.
@@ -245,7 +245,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// Sends <c>GetInputPropertiesListPropertyItems</c>.
     /// </para>
     /// </remarks>
-    /// <param name="propertyName">Name of the list property to get the items of</param>
+    /// <param name="propertyName">Name of the list property to get the items of.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -347,7 +347,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// Sends <c>OffsetMediaInputCursor</c>.
     /// </para>
     /// </remarks>
-    /// <param name="mediaCursorOffset">Value to offset the current cursor position by</param>
+    /// <param name="mediaCursorOffset">Value to offset the current cursor position by.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -431,7 +431,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// Sends <c>PressInputPropertiesButton</c>.
     /// </para>
     /// </remarks>
-    /// <param name="propertyName">Name of the button property to press</param>
+    /// <param name="propertyName">Name of the button property to press.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -475,7 +475,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
 
     /// <summary>Sets the audio balance of an input.</summary>
     /// <remarks>Sends <c>SetInputAudioBalance</c>.</remarks>
-    /// <param name="inputAudioBalance">New audio balance value</param>
+    /// <param name="inputAudioBalance">New audio balance value.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -502,7 +502,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// Sends <c>SetInputAudioMonitorEnabled</c>.
     /// </para>
     /// </remarks>
-    /// <param name="monitorEnabled">Audio monitor enabled status</param>
+    /// <param name="monitorEnabled">Audio monitor enabled status.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -523,13 +523,13 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// <summary>Sets the audio monitor type of an input.</summary>
     /// <remarks>
     /// <para>
-    /// Note: This is deprecated. Please use <c>SetInputAudioMonitorEnabled</c> instead
+    /// Note: This is deprecated. Please use <c>SetInputAudioMonitorEnabled</c> instead.
     /// </para>
     /// <para>
     /// Sends <c>SetInputAudioMonitorType</c>.
     /// </para>
     /// </remarks>
-    /// <param name="monitorType">Audio monitor type</param>
+    /// <param name="monitorType">Audio monitor type.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -550,7 +550,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
 
     /// <summary>Sets the audio sync offset of an input.</summary>
     /// <remarks>Sends <c>SetInputAudioSyncOffset</c>.</remarks>
-    /// <param name="inputAudioSyncOffset">New audio sync offset in milliseconds</param>
+    /// <param name="inputAudioSyncOffset">New audio sync offset in milliseconds.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -570,7 +570,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
 
     /// <summary>Sets the enable state of audio tracks of an input.</summary>
     /// <remarks>Sends <c>SetInputAudioTracks</c>.</remarks>
-    /// <param name="inputAudioTracks">Track settings to apply</param>
+    /// <param name="inputAudioTracks">Track settings to apply.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -600,7 +600,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// Sends <c>SetInputDeinterlaceFieldOrder</c>.
     /// </para>
     /// </remarks>
-    /// <param name="inputDeinterlaceFieldOrder">Deinterlace field order for the input</param>
+    /// <param name="inputDeinterlaceFieldOrder">Deinterlace field order for the input.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -630,7 +630,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// Sends <c>SetInputDeinterlaceMode</c>.
     /// </para>
     /// </remarks>
-    /// <param name="inputDeinterlaceMode">Deinterlace mode for the input</param>
+    /// <param name="inputDeinterlaceMode">Deinterlace mode for the input.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -650,7 +650,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
 
     /// <summary>Sets the audio mute state of an input.</summary>
     /// <remarks>Sends <c>SetInputMute</c>.</remarks>
-    /// <param name="inputMuted">Whether to mute the input or not</param>
+    /// <param name="inputMuted">Whether to mute the input or not.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -670,7 +670,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
 
     /// <summary>Sets the name of an input (rename).</summary>
     /// <remarks>Sends <c>SetInputName</c>.</remarks>
-    /// <param name="newInputName">New name for the input</param>
+    /// <param name="newInputName">New name for the input.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -690,7 +690,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
 
     /// <summary>Sets the settings of an input.</summary>
     /// <remarks>Sends <c>SetInputSettings</c>.</remarks>
-    /// <param name="inputSettings">Object of settings to apply</param>
+    /// <param name="inputSettings">Object of settings to apply.</param>
     /// <param name="overlay">True == apply the settings on top of existing ones, False == reset the input to its defaults, then apply settings.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
@@ -713,8 +713,8 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
 
     /// <summary>Sets the volume setting of an input.</summary>
     /// <remarks>Sends <c>SetInputVolume</c>.</remarks>
-    /// <param name="inputVolumeMul">Volume setting in mul</param>
-    /// <param name="inputVolumeDb">Volume setting in dB</param>
+    /// <param name="inputVolumeMul">Volume setting in mul.</param>
+    /// <param name="inputVolumeDb">Volume setting in dB.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -743,7 +743,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// Sends <c>SetMediaInputCursor</c>.
     /// </para>
     /// </remarks>
-    /// <param name="mediaCursor">New cursor position to set</param>
+    /// <param name="mediaCursor">New cursor position to set.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -780,7 +780,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
 
     /// <summary>Triggers an action on a media input.</summary>
     /// <remarks>Sends <c>TriggerMediaInputAction</c>.</remarks>
-    /// <param name="mediaAction">Identifier of the <c>ObsMediaInputAction</c> enum</param>
+    /// <param name="mediaAction">Identifier of the <c>ObsMediaInputAction</c> enum.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>

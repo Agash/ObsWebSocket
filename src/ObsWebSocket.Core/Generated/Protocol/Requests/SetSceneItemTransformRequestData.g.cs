@@ -30,11 +30,11 @@ public sealed partial record SetSceneItemTransformRequestData
     public SetSceneItemTransformRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetSceneItemTransformRequestData"/> class with its values.</summary>
-    /// <param name="sceneItemId">Numeric ID of the scene item</param>
-    /// <param name="sceneItemTransform">Object containing scene item transform info to update</param>
-    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field</param>
-    /// <param name="sceneName">Name of the scene the item is in</param>
-    /// <param name="sceneUuid">UUID of the scene the item is in</param>
+    /// <param name="sceneItemId">Numeric ID of the scene item.</param>
+    /// <param name="sceneItemTransform">Object containing scene item transform info to update.</param>
+    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field.</param>
+    /// <param name="sceneName">Name of the scene the item is in.</param>
+    /// <param name="sceneUuid">UUID of the scene the item is in.</param>
     [SetsRequiredMembers]
     public SetSceneItemTransformRequestData(long sceneItemId, ObsSceneItemTransformPatch sceneItemTransform, string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null)
     {
@@ -45,28 +45,28 @@ public sealed partial record SetSceneItemTransformRequestData
         SceneUuid = sceneUuid;
     }
 
-    /// <summary>UUID of the canvas the scene is in, if using the sceneName field</summary>
+    /// <summary>UUID of the canvas the scene is in, if using the sceneName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the scene the item is in</summary>
+    /// <summary>Name of the scene the item is in.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>UUID of the scene the item is in</summary>
+    /// <summary>UUID of the scene the item is in.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }
 
-    /// <summary>Numeric ID of the scene item</summary>
+    /// <summary>Numeric ID of the scene item.</summary>
     /// <remarks>Allowed: &gt;= 0.</remarks>
     [JsonPropertyName("sceneItemId")]
     [Key("sceneItemId")]
     public required long SceneItemId { get; init; }
 
-    /// <summary>Object containing scene item transform info to update</summary>
+    /// <summary>Object containing scene item transform info to update.</summary>
     [JsonPropertyName("sceneItemTransform")]
     [Key("sceneItemTransform")]
     public required ObsSceneItemTransformPatch SceneItemTransform { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

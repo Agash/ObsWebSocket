@@ -30,14 +30,14 @@ public sealed partial record SetCurrentSceneTransitionRequestData
     public SetCurrentSceneTransitionRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetCurrentSceneTransitionRequestData"/> class with its values.</summary>
-    /// <param name="transitionName">Name of the transition to make active</param>
+    /// <param name="transitionName">Name of the transition to make active.</param>
     [SetsRequiredMembers]
     public SetCurrentSceneTransitionRequestData(string transitionName)
     {
         TransitionName = transitionName;
     }
 
-    /// <summary>Name of the transition to make active</summary>
+    /// <summary>Name of the transition to make active.</summary>
     [JsonPropertyName("transitionName")]
     [Key("transitionName")]
     public required string TransitionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

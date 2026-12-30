@@ -30,8 +30,8 @@ public sealed partial record StreamStateChangedPayload
     public StreamStateChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="StreamStateChangedPayload"/> class with its values.</summary>
-    /// <param name="outputActive">Whether the output is active</param>
-    /// <param name="outputState">The specific state of the output</param>
+    /// <param name="outputActive">Whether the output is active.</param>
+    /// <param name="outputState">The specific state of the output.</param>
     [SetsRequiredMembers]
     public StreamStateChangedPayload(bool outputActive, OutputState outputState = default)
     {
@@ -39,12 +39,12 @@ public sealed partial record StreamStateChangedPayload
         OutputState = outputState;
     }
 
-    /// <summary>Whether the output is active</summary>
+    /// <summary>Whether the output is active.</summary>
     [JsonPropertyName("outputActive")]
     [Key("outputActive")]
     public required bool OutputActive { get; init; }
 
-    /// <summary>The specific state of the output</summary>
+    /// <summary>The specific state of the output.</summary>
     [JsonPropertyName("outputState")]
     [Key("outputState")]
     public OutputState OutputState { get; init; }

@@ -30,11 +30,11 @@ public sealed partial record GetRecordStatusResponseData
     public GetRecordStatusResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetRecordStatusResponseData"/> class with its values.</summary>
-    /// <param name="outputActive">Whether the output is active</param>
-    /// <param name="outputPaused">Whether the output is paused</param>
-    /// <param name="outputTimecode">Current formatted timecode string for the output</param>
-    /// <param name="outputDuration">Current duration in milliseconds for the output</param>
-    /// <param name="outputBytes">Number of bytes sent by the output</param>
+    /// <param name="outputActive">Whether the output is active.</param>
+    /// <param name="outputPaused">Whether the output is paused.</param>
+    /// <param name="outputTimecode">Current formatted timecode string for the output.</param>
+    /// <param name="outputDuration">Current duration in milliseconds for the output.</param>
+    /// <param name="outputBytes">Number of bytes sent by the output.</param>
     [SetsRequiredMembers]
     public GetRecordStatusResponseData(bool outputActive, bool outputPaused, string outputTimecode, long outputDuration, long outputBytes)
     {
@@ -45,27 +45,27 @@ public sealed partial record GetRecordStatusResponseData
         OutputBytes = outputBytes;
     }
 
-    /// <summary>Whether the output is active</summary>
+    /// <summary>Whether the output is active.</summary>
     [JsonPropertyName("outputActive")]
     [Key("outputActive")]
     public required bool OutputActive { get; init; }
 
-    /// <summary>Whether the output is paused</summary>
+    /// <summary>Whether the output is paused.</summary>
     [JsonPropertyName("outputPaused")]
     [Key("outputPaused")]
     public required bool OutputPaused { get; init; }
 
-    /// <summary>Current formatted timecode string for the output</summary>
+    /// <summary>Current formatted timecode string for the output.</summary>
     [JsonPropertyName("outputTimecode")]
     [Key("outputTimecode")]
     public required string OutputTimecode { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current duration in milliseconds for the output</summary>
+    /// <summary>Current duration in milliseconds for the output.</summary>
     [JsonPropertyName("outputDuration")]
     [Key("outputDuration")]
     public required long OutputDuration { get; init; }
 
-    /// <summary>Number of bytes sent by the output</summary>
+    /// <summary>Number of bytes sent by the output.</summary>
     [JsonPropertyName("outputBytes")]
     [Key("outputBytes")]
     public required long OutputBytes { get; init; }

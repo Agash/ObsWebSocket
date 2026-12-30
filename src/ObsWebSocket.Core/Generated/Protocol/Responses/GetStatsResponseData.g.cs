@@ -30,17 +30,17 @@ public sealed partial record GetStatsResponseData
     public GetStatsResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetStatsResponseData"/> class with its values.</summary>
-    /// <param name="cpuUsage">Current CPU usage in percent</param>
-    /// <param name="memoryUsage">Amount of memory in MB currently being used by OBS</param>
-    /// <param name="availableDiskSpace">Available disk space on the device being used for recording storage</param>
-    /// <param name="activeFps">Current FPS being rendered</param>
-    /// <param name="averageFrameRenderTime">Average time in milliseconds that OBS is taking to render a frame</param>
-    /// <param name="renderSkippedFrames">Number of frames skipped by OBS in the render thread</param>
-    /// <param name="renderTotalFrames">Total number of frames outputted by the render thread</param>
-    /// <param name="outputSkippedFrames">Number of frames skipped by OBS in the output thread</param>
-    /// <param name="outputTotalFrames">Total number of frames outputted by the output thread</param>
-    /// <param name="webSocketSessionIncomingMessages">Total number of messages received by obs-websocket from the client</param>
-    /// <param name="webSocketSessionOutgoingMessages">Total number of messages sent by obs-websocket to the client</param>
+    /// <param name="cpuUsage">Current CPU usage in percent.</param>
+    /// <param name="memoryUsage">Amount of memory in MB currently being used by OBS.</param>
+    /// <param name="availableDiskSpace">Available disk space on the device being used for recording storage.</param>
+    /// <param name="activeFps">Current FPS being rendered.</param>
+    /// <param name="averageFrameRenderTime">Average time in milliseconds that OBS is taking to render a frame.</param>
+    /// <param name="renderSkippedFrames">Number of frames skipped by OBS in the render thread.</param>
+    /// <param name="renderTotalFrames">Total number of frames outputted by the render thread.</param>
+    /// <param name="outputSkippedFrames">Number of frames skipped by OBS in the output thread.</param>
+    /// <param name="outputTotalFrames">Total number of frames outputted by the output thread.</param>
+    /// <param name="webSocketSessionIncomingMessages">Total number of messages received by obs-websocket from the client.</param>
+    /// <param name="webSocketSessionOutgoingMessages">Total number of messages sent by obs-websocket to the client.</param>
     [SetsRequiredMembers]
     public GetStatsResponseData(double cpuUsage, double memoryUsage, double availableDiskSpace, double activeFps, double averageFrameRenderTime, long renderSkippedFrames, long renderTotalFrames, long outputSkippedFrames, long outputTotalFrames, long? webSocketSessionIncomingMessages = null, long? webSocketSessionOutgoingMessages = null)
     {
@@ -57,57 +57,57 @@ public sealed partial record GetStatsResponseData
         WebSocketSessionOutgoingMessages = webSocketSessionOutgoingMessages;
     }
 
-    /// <summary>Current CPU usage in percent</summary>
+    /// <summary>Current CPU usage in percent.</summary>
     [JsonPropertyName("cpuUsage")]
     [Key("cpuUsage")]
     public required double CpuUsage { get; init; }
 
-    /// <summary>Amount of memory in MB currently being used by OBS</summary>
+    /// <summary>Amount of memory in MB currently being used by OBS.</summary>
     [JsonPropertyName("memoryUsage")]
     [Key("memoryUsage")]
     public required double MemoryUsage { get; init; }
 
-    /// <summary>Available disk space on the device being used for recording storage</summary>
+    /// <summary>Available disk space on the device being used for recording storage.</summary>
     [JsonPropertyName("availableDiskSpace")]
     [Key("availableDiskSpace")]
     public required double AvailableDiskSpace { get; init; }
 
-    /// <summary>Current FPS being rendered</summary>
+    /// <summary>Current FPS being rendered.</summary>
     [JsonPropertyName("activeFps")]
     [Key("activeFps")]
     public required double ActiveFps { get; init; }
 
-    /// <summary>Average time in milliseconds that OBS is taking to render a frame</summary>
+    /// <summary>Average time in milliseconds that OBS is taking to render a frame.</summary>
     [JsonPropertyName("averageFrameRenderTime")]
     [Key("averageFrameRenderTime")]
     public required double AverageFrameRenderTime { get; init; }
 
-    /// <summary>Number of frames skipped by OBS in the render thread</summary>
+    /// <summary>Number of frames skipped by OBS in the render thread.</summary>
     [JsonPropertyName("renderSkippedFrames")]
     [Key("renderSkippedFrames")]
     public required long RenderSkippedFrames { get; init; }
 
-    /// <summary>Total number of frames outputted by the render thread</summary>
+    /// <summary>Total number of frames outputted by the render thread.</summary>
     [JsonPropertyName("renderTotalFrames")]
     [Key("renderTotalFrames")]
     public required long RenderTotalFrames { get; init; }
 
-    /// <summary>Number of frames skipped by OBS in the output thread</summary>
+    /// <summary>Number of frames skipped by OBS in the output thread.</summary>
     [JsonPropertyName("outputSkippedFrames")]
     [Key("outputSkippedFrames")]
     public required long OutputSkippedFrames { get; init; }
 
-    /// <summary>Total number of frames outputted by the output thread</summary>
+    /// <summary>Total number of frames outputted by the output thread.</summary>
     [JsonPropertyName("outputTotalFrames")]
     [Key("outputTotalFrames")]
     public required long OutputTotalFrames { get; init; }
 
-    /// <summary>Total number of messages received by obs-websocket from the client</summary>
+    /// <summary>Total number of messages received by obs-websocket from the client.</summary>
     [JsonPropertyName("webSocketSessionIncomingMessages")]
     [Key("webSocketSessionIncomingMessages")]
     public long? WebSocketSessionIncomingMessages { get; init; }
 
-    /// <summary>Total number of messages sent by obs-websocket to the client</summary>
+    /// <summary>Total number of messages sent by obs-websocket to the client.</summary>
     [JsonPropertyName("webSocketSessionOutgoingMessages")]
     [Key("webSocketSessionOutgoingMessages")]
     public long? WebSocketSessionOutgoingMessages { get; init; }

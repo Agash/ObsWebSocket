@@ -30,14 +30,14 @@ public sealed partial record GetSourceFilterKindListResponseData
     public GetSourceFilterKindListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceFilterKindListResponseData"/> class with its values.</summary>
-    /// <param name="sourceFilterKinds">Array of source filter kinds</param>
+    /// <param name="sourceFilterKinds">Array of source filter kinds.</param>
     [SetsRequiredMembers]
     public GetSourceFilterKindListResponseData(IReadOnlyList<string> sourceFilterKinds)
     {
         SourceFilterKinds = sourceFilterKinds;
     }
 
-    /// <summary>Array of source filter kinds</summary>
+    /// <summary>Array of source filter kinds.</summary>
     [JsonPropertyName("sourceFilterKinds")]
     [Key("sourceFilterKinds")]
     public required IReadOnlyList<string> SourceFilterKinds { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

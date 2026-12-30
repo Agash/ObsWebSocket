@@ -30,13 +30,13 @@ public sealed partial record GetInputDefaultSettingsResponseData
     public GetInputDefaultSettingsResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputDefaultSettingsResponseData"/> class with its values.</summary>
-    /// <param name="defaultInputSettings">Object of default settings for the input kind</param>
+    /// <param name="defaultInputSettings">Object of default settings for the input kind.</param>
     public GetInputDefaultSettingsResponseData(JsonElement? defaultInputSettings)
     {
         DefaultInputSettings = defaultInputSettings;
     }
 
-    /// <summary>Object of default settings for the input kind</summary>
+    /// <summary>Object of default settings for the input kind.</summary>
     [JsonPropertyName("defaultInputSettings")]
     [Key("defaultInputSettings")]
     public JsonElement? DefaultInputSettings { get; init; }

@@ -30,9 +30,9 @@ public sealed partial record SetInputAudioMonitorEnabledRequestData
     public SetInputAudioMonitorEnabledRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputAudioMonitorEnabledRequestData"/> class with its values.</summary>
-    /// <param name="monitorEnabled">Audio monitor enabled status</param>
-    /// <param name="inputName">Name of the input to set the audio monitor enabled status of</param>
-    /// <param name="inputUuid">UUID of the input to set the audio monitor enabled status of</param>
+    /// <param name="monitorEnabled">Audio monitor enabled status.</param>
+    /// <param name="inputName">Name of the input to set the audio monitor enabled status of.</param>
+    /// <param name="inputUuid">UUID of the input to set the audio monitor enabled status of.</param>
     [SetsRequiredMembers]
     public SetInputAudioMonitorEnabledRequestData(bool monitorEnabled, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetInputAudioMonitorEnabledRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input to set the audio monitor enabled status of</summary>
+    /// <summary>Name of the input to set the audio monitor enabled status of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to set the audio monitor enabled status of</summary>
+    /// <summary>UUID of the input to set the audio monitor enabled status of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Audio monitor enabled status</summary>
+    /// <summary>Audio monitor enabled status.</summary>
     [JsonPropertyName("monitorEnabled")]
     [Key("monitorEnabled")]
     public required bool MonitorEnabled { get; init; }

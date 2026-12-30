@@ -30,13 +30,13 @@ public sealed partial record InputCreatedPayload
     public InputCreatedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputCreatedPayload"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
-    /// <param name="inputKind">The kind of the input</param>
-    /// <param name="unversionedInputKind">The unversioned kind of input (aka no <c>_v2</c> stuff)</param>
-    /// <param name="inputKindCaps">Bitflag value for the caps that an input supports. See obs_source_info.output_flags in the libobs docs</param>
-    /// <param name="inputSettings">The settings configured to the input when it was created</param>
-    /// <param name="defaultInputSettings">The default settings for the input</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
+    /// <param name="inputKind">The kind of the input.</param>
+    /// <param name="unversionedInputKind">The unversioned kind of input (aka no <c>_v2</c> stuff).</param>
+    /// <param name="inputKindCaps">Bitflag value for the caps that an input supports. See obs_source_info.output_flags in the libobs docs.</param>
+    /// <param name="inputSettings">The settings configured to the input when it was created.</param>
+    /// <param name="defaultInputSettings">The default settings for the input.</param>
     [SetsRequiredMembers]
     public InputCreatedPayload(string inputName, string inputUuid, string inputKind, string unversionedInputKind, long inputKindCaps, JsonElement? inputSettings = null, JsonElement? defaultInputSettings = null)
     {
@@ -49,37 +49,37 @@ public sealed partial record InputCreatedPayload
         DefaultInputSettings = defaultInputSettings;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The kind of the input</summary>
+    /// <summary>The kind of the input.</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
     public required string InputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The unversioned kind of input (aka no <c>_v2</c> stuff)</summary>
+    /// <summary>The unversioned kind of input (aka no <c>_v2</c> stuff).</summary>
     [JsonPropertyName("unversionedInputKind")]
     [Key("unversionedInputKind")]
     public required string UnversionedInputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Bitflag value for the caps that an input supports. See obs_source_info.output_flags in the libobs docs</summary>
+    /// <summary>Bitflag value for the caps that an input supports. See obs_source_info.output_flags in the libobs docs.</summary>
     [JsonPropertyName("inputKindCaps")]
     [Key("inputKindCaps")]
     public required long InputKindCaps { get; init; }
 
-    /// <summary>The settings configured to the input when it was created</summary>
+    /// <summary>The settings configured to the input when it was created.</summary>
     [JsonPropertyName("inputSettings")]
     [Key("inputSettings")]
     public JsonElement? InputSettings { get; init; }
 
-    /// <summary>The default settings for the input</summary>
+    /// <summary>The default settings for the input.</summary>
     [JsonPropertyName("defaultInputSettings")]
     [Key("defaultInputSettings")]
     public JsonElement? DefaultInputSettings { get; init; }

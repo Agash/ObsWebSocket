@@ -30,9 +30,9 @@ public sealed partial record GetSourceFilterListRequestData
     public GetSourceFilterListRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceFilterListRequestData"/> class with its values.</summary>
-    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field</param>
-    /// <param name="sourceName">Name of the source</param>
-    /// <param name="sourceUuid">UUID of the source</param>
+    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field.</param>
+    /// <param name="sourceName">Name of the source.</param>
+    /// <param name="sourceUuid">UUID of the source.</param>
     public GetSourceFilterListRequestData(string? canvasUuid = null, string? sourceName = null, string? sourceUuid = null)
     {
         CanvasUuid = canvasUuid;
@@ -40,17 +40,17 @@ public sealed partial record GetSourceFilterListRequestData
         SourceUuid = sourceUuid;
     }
 
-    /// <summary>UUID of the canvas the source is in, if using the sourceName field</summary>
+    /// <summary>UUID of the canvas the source is in, if using the sourceName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the source</summary>
+    /// <summary>Name of the source.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public string? SourceName { get; init; }
 
-    /// <summary>UUID of the source</summary>
+    /// <summary>UUID of the source.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public string? SourceUuid { get; init; }

@@ -30,13 +30,13 @@ public sealed partial record CreateInputRequestData
     public CreateInputRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CreateInputRequestData"/> class with its values.</summary>
-    /// <param name="inputName">Name of the new input to created</param>
-    /// <param name="inputKind">The kind of input to be created</param>
-    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field</param>
-    /// <param name="sceneName">Name of the scene to add the input to as a scene item</param>
-    /// <param name="sceneUuid">UUID of the scene to add the input to as a scene item</param>
-    /// <param name="inputSettings">Settings object to initialize the input with</param>
-    /// <param name="sceneItemEnabled">Whether to set the created scene item to enabled or disabled</param>
+    /// <param name="inputName">Name of the new input to created.</param>
+    /// <param name="inputKind">The kind of input to be created.</param>
+    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field.</param>
+    /// <param name="sceneName">Name of the scene to add the input to as a scene item.</param>
+    /// <param name="sceneUuid">UUID of the scene to add the input to as a scene item.</param>
+    /// <param name="inputSettings">Settings object to initialize the input with.</param>
+    /// <param name="sceneItemEnabled">Whether to set the created scene item to enabled or disabled.</param>
     [SetsRequiredMembers]
     public CreateInputRequestData(string inputName, string inputKind, string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null, JsonElement? inputSettings = null, bool? sceneItemEnabled = null)
     {
@@ -49,38 +49,38 @@ public sealed partial record CreateInputRequestData
         SceneItemEnabled = sceneItemEnabled;
     }
 
-    /// <summary>UUID of the canvas the scene is in, if using the sceneName field</summary>
+    /// <summary>UUID of the canvas the scene is in, if using the sceneName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the scene to add the input to as a scene item</summary>
+    /// <summary>Name of the scene to add the input to as a scene item.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>UUID of the scene to add the input to as a scene item</summary>
+    /// <summary>UUID of the scene to add the input to as a scene item.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }
 
-    /// <summary>Name of the new input to created</summary>
+    /// <summary>Name of the new input to created.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The kind of input to be created</summary>
+    /// <summary>The kind of input to be created.</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
     public required string InputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Settings object to initialize the input with</summary>
+    /// <summary>Settings object to initialize the input with.</summary>
     /// <remarks>When left out: Default settings used.</remarks>
     [JsonPropertyName("inputSettings")]
     [Key("inputSettings")]
     public JsonElement? InputSettings { get; init; }
 
-    /// <summary>Whether to set the created scene item to enabled or disabled</summary>
+    /// <summary>Whether to set the created scene item to enabled or disabled.</summary>
     /// <remarks>When left out: True.</remarks>
     [JsonPropertyName("sceneItemEnabled")]
     [Key("sceneItemEnabled")]

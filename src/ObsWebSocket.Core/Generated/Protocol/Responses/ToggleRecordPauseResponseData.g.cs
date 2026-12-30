@@ -30,14 +30,14 @@ public sealed partial record ToggleRecordPauseResponseData
     public ToggleRecordPauseResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="ToggleRecordPauseResponseData"/> class with its values.</summary>
-    /// <param name="outputPaused">Whether the output is paused after the toggle</param>
+    /// <param name="outputPaused">Whether the output is paused after the toggle.</param>
     [SetsRequiredMembers]
     public ToggleRecordPauseResponseData(bool outputPaused)
     {
         OutputPaused = outputPaused;
     }
 
-    /// <summary>Whether the output is paused after the toggle</summary>
+    /// <summary>Whether the output is paused after the toggle.</summary>
     [JsonPropertyName("outputPaused")]
     [Key("outputPaused")]
     public required bool OutputPaused { get; init; }

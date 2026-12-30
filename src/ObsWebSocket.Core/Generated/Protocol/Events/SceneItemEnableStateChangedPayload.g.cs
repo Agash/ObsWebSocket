@@ -30,10 +30,10 @@ public sealed partial record SceneItemEnableStateChangedPayload
     public SceneItemEnableStateChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SceneItemEnableStateChangedPayload"/> class with its values.</summary>
-    /// <param name="sceneName">Name of the scene the item is in</param>
-    /// <param name="sceneUuid">UUID of the scene the item is in</param>
-    /// <param name="sceneItemId">Numeric ID of the scene item</param>
-    /// <param name="sceneItemEnabled">Whether the scene item is enabled (visible)</param>
+    /// <param name="sceneName">Name of the scene the item is in.</param>
+    /// <param name="sceneUuid">UUID of the scene the item is in.</param>
+    /// <param name="sceneItemId">Numeric ID of the scene item.</param>
+    /// <param name="sceneItemEnabled">Whether the scene item is enabled (visible).</param>
     [SetsRequiredMembers]
     public SceneItemEnableStateChangedPayload(string sceneName, string sceneUuid, long sceneItemId, bool sceneItemEnabled)
     {
@@ -43,22 +43,22 @@ public sealed partial record SceneItemEnableStateChangedPayload
         SceneItemEnabled = sceneItemEnabled;
     }
 
-    /// <summary>Name of the scene the item is in</summary>
+    /// <summary>Name of the scene the item is in.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the scene the item is in</summary>
+    /// <summary>UUID of the scene the item is in.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Numeric ID of the scene item</summary>
+    /// <summary>Numeric ID of the scene item.</summary>
     [JsonPropertyName("sceneItemId")]
     [Key("sceneItemId")]
     public required long SceneItemId { get; init; }
 
-    /// <summary>Whether the scene item is enabled (visible)</summary>
+    /// <summary>Whether the scene item is enabled (visible).</summary>
     [JsonPropertyName("sceneItemEnabled")]
     [Key("sceneItemEnabled")]
     public required bool SceneItemEnabled { get; init; }

@@ -30,9 +30,9 @@ public sealed partial record CallVendorRequestResponseData
     public CallVendorRequestResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CallVendorRequestResponseData"/> class with its values.</summary>
-    /// <param name="vendorName">Echoed of <c>vendorName</c></param>
-    /// <param name="requestType">Echoed of <c>requestType</c></param>
-    /// <param name="responseData">Object containing appropriate response data. {} if request does not provide any response data</param>
+    /// <param name="vendorName">Echoed of <c>vendorName</c>.</param>
+    /// <param name="requestType">Echoed of <c>requestType</c>.</param>
+    /// <param name="responseData">Object containing appropriate response data. {} if request does not provide any response data.</param>
     [SetsRequiredMembers]
     public CallVendorRequestResponseData(string vendorName, string requestType, JsonElement? responseData = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record CallVendorRequestResponseData
         ResponseData = responseData;
     }
 
-    /// <summary>Echoed of <c>vendorName</c></summary>
+    /// <summary>Echoed of <c>vendorName</c>.</summary>
     [JsonPropertyName("vendorName")]
     [Key("vendorName")]
     public required string VendorName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Echoed of <c>requestType</c></summary>
+    /// <summary>Echoed of <c>requestType</c>.</summary>
     [JsonPropertyName("requestType")]
     [Key("requestType")]
     public required string RequestType { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Object containing appropriate response data. {} if request does not provide any response data</summary>
+    /// <summary>Object containing appropriate response data. {} if request does not provide any response data.</summary>
     [JsonPropertyName("responseData")]
     [Key("responseData")]
     public JsonElement? ResponseData { get; init; }

@@ -30,10 +30,10 @@ public sealed partial record RemoveSourceFilterRequestData
     public RemoveSourceFilterRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="RemoveSourceFilterRequestData"/> class with its values.</summary>
-    /// <param name="filterName">Name of the filter to remove</param>
-    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field</param>
-    /// <param name="sourceName">Name of the source the filter is on</param>
-    /// <param name="sourceUuid">UUID of the source the filter is on</param>
+    /// <param name="filterName">Name of the filter to remove.</param>
+    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field.</param>
+    /// <param name="sourceName">Name of the source the filter is on.</param>
+    /// <param name="sourceUuid">UUID of the source the filter is on.</param>
     [SetsRequiredMembers]
     public RemoveSourceFilterRequestData(string filterName, string? canvasUuid = null, string? sourceName = null, string? sourceUuid = null)
     {
@@ -43,22 +43,22 @@ public sealed partial record RemoveSourceFilterRequestData
         SourceUuid = sourceUuid;
     }
 
-    /// <summary>UUID of the canvas the source is in, if using the sourceName field</summary>
+    /// <summary>UUID of the canvas the source is in, if using the sourceName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the source the filter is on</summary>
+    /// <summary>Name of the source the filter is on.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public string? SourceName { get; init; }
 
-    /// <summary>UUID of the source the filter is on</summary>
+    /// <summary>UUID of the source the filter is on.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public string? SourceUuid { get; init; }
 
-    /// <summary>Name of the filter to remove</summary>
+    /// <summary>Name of the filter to remove.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
     public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

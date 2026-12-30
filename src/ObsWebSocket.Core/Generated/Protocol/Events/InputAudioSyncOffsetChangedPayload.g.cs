@@ -30,9 +30,9 @@ public sealed partial record InputAudioSyncOffsetChangedPayload
     public InputAudioSyncOffsetChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputAudioSyncOffsetChangedPayload"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
-    /// <param name="inputAudioSyncOffset">New sync offset in milliseconds</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
+    /// <param name="inputAudioSyncOffset">New sync offset in milliseconds.</param>
     [SetsRequiredMembers]
     public InputAudioSyncOffsetChangedPayload(string inputName, string inputUuid, int inputAudioSyncOffset)
     {
@@ -41,17 +41,17 @@ public sealed partial record InputAudioSyncOffsetChangedPayload
         InputAudioSyncOffset = inputAudioSyncOffset;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New sync offset in milliseconds</summary>
+    /// <summary>New sync offset in milliseconds.</summary>
     [JsonPropertyName("inputAudioSyncOffset")]
     [Key("inputAudioSyncOffset")]
     public required int InputAudioSyncOffset { get; init; }

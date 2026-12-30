@@ -32,7 +32,7 @@ public readonly partial struct SourceOperations(ObsWebSocketClient client, Sourc
     /// <summary>Gets the active and show state of a source.</summary>
     /// <remarks>
     /// <para>
-    /// **Compatible with inputs and scenes.**
+    /// **Compatible with inputs and scenes.**.
     /// </para>
     /// <para>
     /// Sends <c>GetSourceActive</c>.
@@ -79,16 +79,16 @@ public readonly partial struct SourceOperations(ObsWebSocketClient client, Sourc
     /// If <c>imageWidth</c> and <c>imageHeight</c> are not specified, the compressed image will use the full resolution of the source.
     /// </para>
     /// <para>
-    /// **Compatible with inputs and scenes.**
+    /// **Compatible with inputs and scenes.**.
     /// </para>
     /// <para>
     /// Sends <c>GetSourceScreenshot</c>.
     /// </para>
     /// </remarks>
-    /// <param name="imageFormat">Image compression format to use. Use <c>GetVersion</c> to get compatible image formats</param>
-    /// <param name="imageWidth">Width to scale the screenshot to</param>
-    /// <param name="imageHeight">Height to scale the screenshot to</param>
-    /// <param name="imageCompressionQuality">Compression quality to use. 0 for high compression, 100 for uncompressed. -1 to use "default" (whatever that means, idk)</param>
+    /// <param name="imageFormat">Image compression format to use. Use <c>GetVersion</c> to get compatible image formats.</param>
+    /// <param name="imageWidth">Width to scale the screenshot to.</param>
+    /// <param name="imageHeight">Height to scale the screenshot to.</param>
+    /// <param name="imageCompressionQuality">Compression quality to use. 0 for high compression, 100 for uncompressed. -1 to use "default" (whatever that means, idk).</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -122,8 +122,8 @@ public readonly partial struct SourceOperations(ObsWebSocketClient client, Sourc
     /// Sends <c>OpenSourceProjector</c>.
     /// </para>
     /// </remarks>
-    /// <param name="monitorIndex">Monitor index, use <c>GetMonitorList</c> to obtain index</param>
-    /// <param name="projectorGeometry">Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c></param>
+    /// <param name="monitorIndex">Monitor index, use <c>GetMonitorList</c> to obtain index.</param>
+    /// <param name="projectorGeometry">Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c>.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -151,17 +151,17 @@ public readonly partial struct SourceOperations(ObsWebSocketClient client, Sourc
     /// If <c>imageWidth</c> and <c>imageHeight</c> are not specified, the compressed image will use the full resolution of the source.
     /// </para>
     /// <para>
-    /// **Compatible with inputs and scenes.**
+    /// **Compatible with inputs and scenes.**.
     /// </para>
     /// <para>
     /// Sends <c>SaveSourceScreenshot</c>.
     /// </para>
     /// </remarks>
-    /// <param name="imageFormat">Image compression format to use. Use <c>GetVersion</c> to get compatible image formats</param>
-    /// <param name="imageFilePath">Path to save the screenshot file to. Eg. <c>C:\Users\user\Desktop\screenshot.png</c></param>
-    /// <param name="imageWidth">Width to scale the screenshot to</param>
-    /// <param name="imageHeight">Height to scale the screenshot to</param>
-    /// <param name="imageCompressionQuality">Compression quality to use. 0 for high compression, 100 for uncompressed. -1 to use "default" (whatever that means, idk)</param>
+    /// <param name="imageFormat">Image compression format to use. Use <c>GetVersion</c> to get compatible image formats.</param>
+    /// <param name="imageFilePath">Path to save the screenshot file to. Eg. <c>C:\Users\user\Desktop\screenshot.png</c>.</param>
+    /// <param name="imageWidth">Width to scale the screenshot to.</param>
+    /// <param name="imageHeight">Height to scale the screenshot to.</param>
+    /// <param name="imageCompressionQuality">Compression quality to use. 0 for high compression, 100 for uncompressed. -1 to use "default" (whatever that means, idk).</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>

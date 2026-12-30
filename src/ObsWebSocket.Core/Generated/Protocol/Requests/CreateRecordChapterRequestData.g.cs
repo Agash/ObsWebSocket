@@ -30,13 +30,13 @@ public sealed partial record CreateRecordChapterRequestData
     public CreateRecordChapterRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CreateRecordChapterRequestData"/> class with its values.</summary>
-    /// <param name="chapterName">Name of the new chapter</param>
+    /// <param name="chapterName">Name of the new chapter.</param>
     public CreateRecordChapterRequestData(string? chapterName)
     {
         ChapterName = chapterName;
     }
 
-    /// <summary>Name of the new chapter</summary>
+    /// <summary>Name of the new chapter.</summary>
     [JsonPropertyName("chapterName")]
     [Key("chapterName")]
     public string? ChapterName { get; init; }

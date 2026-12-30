@@ -30,14 +30,14 @@ public sealed partial record SendStreamCaptionRequestData
     public SendStreamCaptionRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SendStreamCaptionRequestData"/> class with its values.</summary>
-    /// <param name="captionText">Caption text</param>
+    /// <param name="captionText">Caption text.</param>
     [SetsRequiredMembers]
     public SendStreamCaptionRequestData(string captionText)
     {
         CaptionText = captionText;
     }
 
-    /// <summary>Caption text</summary>
+    /// <summary>Caption text.</summary>
     [JsonPropertyName("captionText")]
     [Key("captionText")]
     public required string CaptionText { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

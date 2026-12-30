@@ -30,9 +30,9 @@ public sealed partial record SetPersistentDataRequestData
     public SetPersistentDataRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetPersistentDataRequestData"/> class with its values.</summary>
-    /// <param name="realm">The data realm to select. <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c> or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c></param>
-    /// <param name="slotName">The name of the slot to retrieve data from</param>
-    /// <param name="slotValue">The value to apply to the slot</param>
+    /// <param name="realm">The data realm to select. <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c> or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c>.</param>
+    /// <param name="slotName">The name of the slot to retrieve data from.</param>
+    /// <param name="slotValue">The value to apply to the slot.</param>
     [SetsRequiredMembers]
     public SetPersistentDataRequestData(string realm, string slotName, JsonElement slotValue)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetPersistentDataRequestData
         SlotValue = slotValue;
     }
 
-    /// <summary>The data realm to select. <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c> or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c></summary>
+    /// <summary>The data realm to select. <c>OBS_WEBSOCKET_DATA_REALM_GLOBAL</c> or <c>OBS_WEBSOCKET_DATA_REALM_PROFILE</c>.</summary>
     [JsonPropertyName("realm")]
     [Key("realm")]
     public required string Realm { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The name of the slot to retrieve data from</summary>
+    /// <summary>The name of the slot to retrieve data from.</summary>
     [JsonPropertyName("slotName")]
     [Key("slotName")]
     public required string SlotName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>The value to apply to the slot</summary>
+    /// <summary>The value to apply to the slot.</summary>
     [JsonPropertyName("slotValue")]
     [Key("slotValue")]
     public required JsonElement SlotValue { get; init; }

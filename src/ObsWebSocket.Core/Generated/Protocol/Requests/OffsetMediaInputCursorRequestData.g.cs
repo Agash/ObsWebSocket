@@ -30,9 +30,9 @@ public sealed partial record OffsetMediaInputCursorRequestData
     public OffsetMediaInputCursorRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="OffsetMediaInputCursorRequestData"/> class with its values.</summary>
-    /// <param name="mediaCursorOffset">Value to offset the current cursor position by</param>
-    /// <param name="inputName">Name of the media input</param>
-    /// <param name="inputUuid">UUID of the media input</param>
+    /// <param name="mediaCursorOffset">Value to offset the current cursor position by.</param>
+    /// <param name="inputName">Name of the media input.</param>
+    /// <param name="inputUuid">UUID of the media input.</param>
     [SetsRequiredMembers]
     public OffsetMediaInputCursorRequestData(long mediaCursorOffset, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record OffsetMediaInputCursorRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the media input</summary>
+    /// <summary>Name of the media input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the media input</summary>
+    /// <summary>UUID of the media input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Value to offset the current cursor position by</summary>
+    /// <summary>Value to offset the current cursor position by.</summary>
     [JsonPropertyName("mediaCursorOffset")]
     [Key("mediaCursorOffset")]
     public required long MediaCursorOffset { get; init; }

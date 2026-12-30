@@ -30,13 +30,13 @@ public sealed partial record GetInputListRequestData
     public GetInputListRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputListRequestData"/> class with its values.</summary>
-    /// <param name="inputKind">Restrict the array to only inputs of the specified kind</param>
+    /// <param name="inputKind">Restrict the array to only inputs of the specified kind.</param>
     public GetInputListRequestData(string? inputKind)
     {
         InputKind = inputKind;
     }
 
-    /// <summary>Restrict the array to only inputs of the specified kind</summary>
+    /// <summary>Restrict the array to only inputs of the specified kind.</summary>
     /// <remarks>When left out: All kinds included.</remarks>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]

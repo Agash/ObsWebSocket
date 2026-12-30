@@ -33,7 +33,7 @@ public readonly partial struct UiGroup(ObsWebSocketClient client)
     public Task<GetStudioModeEnabledResponseData> GetStudioModeEnabledAsync(CancellationToken cancellationToken = default) =>
         client.CallAsync<GetStudioModeEnabledResponseData>(new ObsRequest("GetStudioModeEnabled"), cancellationToken: cancellationToken);
 
-    /// <summary>Enables or disables studio mode</summary>
+    /// <summary>Enables or disables studio mode.</summary>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>

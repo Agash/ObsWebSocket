@@ -30,14 +30,14 @@ public sealed partial record CreateSceneCollectionRequestData
     public CreateSceneCollectionRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CreateSceneCollectionRequestData"/> class with its values.</summary>
-    /// <param name="sceneCollectionName">Name for the new scene collection</param>
+    /// <param name="sceneCollectionName">Name for the new scene collection.</param>
     [SetsRequiredMembers]
     public CreateSceneCollectionRequestData(string sceneCollectionName)
     {
         SceneCollectionName = sceneCollectionName;
     }
 
-    /// <summary>Name for the new scene collection</summary>
+    /// <summary>Name for the new scene collection.</summary>
     [JsonPropertyName("sceneCollectionName")]
     [Key("sceneCollectionName")]
     public required string SceneCollectionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

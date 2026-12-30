@@ -37,7 +37,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetPersistentData(SetPersistentDataRequestData requestData) =>
         new(builder.Add(ObsRequest.Create("SetPersistentData", requestData)).Index);
 
-    /// <summary>Gets an array of all scene collections</summary>
+    /// <summary>Gets an array of all scene collections.</summary>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetSceneCollectionListResponseData> GetSceneCollectionList() =>
         new(builder.Add(new ObsRequest("GetSceneCollectionList")).Index);
@@ -56,7 +56,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef CreateSceneCollection(CreateSceneCollectionRequestData requestData) =>
         new(builder.Add(ObsRequest.Create("CreateSceneCollection", requestData)).Index);
 
-    /// <summary>Gets an array of all profiles</summary>
+    /// <summary>Gets an array of all profiles.</summary>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetProfileListResponseData> GetProfileList() =>
         new(builder.Add(new ObsRequest("GetProfileList")).Index);
@@ -67,7 +67,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
     public BatchRef SetCurrentProfile(SetCurrentProfileRequestData requestData) =>
         new(builder.Add(ObsRequest.Create("SetCurrentProfile", requestData)).Index);
 
-    /// <summary>Creates a new profile, switching to it in the process</summary>
+    /// <summary>Creates a new profile, switching to it in the process.</summary>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef CreateProfile(CreateProfileRequestData requestData) =>
@@ -92,7 +92,7 @@ public readonly struct ConfigBatchGroup(ObsBatchBuilder builder)
         new(builder.Add(ObsRequest.Create("SetProfileParameter", requestData)).Index);
 
     /// <summary>Gets the current video settings.</summary>
-    /// <remarks>Note: To get the true FPS value, divide the FPS numerator by the FPS denominator. Example: <c>60000/1001</c></remarks>
+    /// <remarks>Note: To get the true FPS value, divide the FPS numerator by the FPS denominator. Example: <c>60000/1001</c>.</remarks>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetVideoSettingsResponseData> GetVideoSettings() =>
         new(builder.Add(new ObsRequest("GetVideoSettings")).Index);

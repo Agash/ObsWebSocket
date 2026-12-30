@@ -30,8 +30,8 @@ public sealed partial record GetInputSettingsResponseData
     public GetInputSettingsResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputSettingsResponseData"/> class with its values.</summary>
-    /// <param name="inputKind">The kind of the input</param>
-    /// <param name="inputSettings">Object of settings for the input</param>
+    /// <param name="inputKind">The kind of the input.</param>
+    /// <param name="inputSettings">Object of settings for the input.</param>
     [SetsRequiredMembers]
     public GetInputSettingsResponseData(string inputKind, JsonElement? inputSettings = null)
     {
@@ -39,12 +39,12 @@ public sealed partial record GetInputSettingsResponseData
         InputSettings = inputSettings;
     }
 
-    /// <summary>Object of settings for the input</summary>
+    /// <summary>Object of settings for the input.</summary>
     [JsonPropertyName("inputSettings")]
     [Key("inputSettings")]
     public JsonElement? InputSettings { get; init; }
 
-    /// <summary>The kind of the input</summary>
+    /// <summary>The kind of the input.</summary>
     [JsonPropertyName("inputKind")]
     [Key("inputKind")]
     public required string InputKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

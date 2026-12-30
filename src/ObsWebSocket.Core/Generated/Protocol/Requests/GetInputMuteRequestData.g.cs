@@ -30,20 +30,20 @@ public sealed partial record GetInputMuteRequestData
     public GetInputMuteRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputMuteRequestData"/> class with its values.</summary>
-    /// <param name="inputName">Name of input to get the mute state of</param>
-    /// <param name="inputUuid">UUID of input to get the mute state of</param>
+    /// <param name="inputName">Name of input to get the mute state of.</param>
+    /// <param name="inputUuid">UUID of input to get the mute state of.</param>
     public GetInputMuteRequestData(string? inputName = null, string? inputUuid = null)
     {
         InputName = inputName;
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of input to get the mute state of</summary>
+    /// <summary>Name of input to get the mute state of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of input to get the mute state of</summary>
+    /// <summary>UUID of input to get the mute state of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }

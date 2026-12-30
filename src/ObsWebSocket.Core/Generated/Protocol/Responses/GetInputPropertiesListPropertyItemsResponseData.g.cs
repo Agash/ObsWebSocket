@@ -30,14 +30,14 @@ public sealed partial record GetInputPropertiesListPropertyItemsResponseData
     public GetInputPropertiesListPropertyItemsResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputPropertiesListPropertyItemsResponseData"/> class with its values.</summary>
-    /// <param name="propertyItems">Array of items in the list property</param>
+    /// <param name="propertyItems">Array of items in the list property.</param>
     [SetsRequiredMembers]
     public GetInputPropertiesListPropertyItemsResponseData(IReadOnlyList<ObsPropertyItem> propertyItems)
     {
         PropertyItems = propertyItems;
     }
 
-    /// <summary>Array of items in the list property</summary>
+    /// <summary>Array of items in the list property.</summary>
     [JsonPropertyName("propertyItems")]
     [Key("propertyItems")]
     public required IReadOnlyList<ObsPropertyItem> PropertyItems { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

@@ -30,9 +30,9 @@ public sealed partial record SceneNameChangedPayload
     public SceneNameChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SceneNameChangedPayload"/> class with its values.</summary>
-    /// <param name="sceneUuid">UUID of the scene</param>
-    /// <param name="oldSceneName">Old name of the scene</param>
-    /// <param name="sceneName">New name of the scene</param>
+    /// <param name="sceneUuid">UUID of the scene.</param>
+    /// <param name="oldSceneName">Old name of the scene.</param>
+    /// <param name="sceneName">New name of the scene.</param>
     [SetsRequiredMembers]
     public SceneNameChangedPayload(string sceneUuid, string oldSceneName, string sceneName)
     {
@@ -41,17 +41,17 @@ public sealed partial record SceneNameChangedPayload
         SceneName = sceneName;
     }
 
-    /// <summary>UUID of the scene</summary>
+    /// <summary>UUID of the scene.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Old name of the scene</summary>
+    /// <summary>Old name of the scene.</summary>
     [JsonPropertyName("oldSceneName")]
     [Key("oldSceneName")]
     public required string OldSceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New name of the scene</summary>
+    /// <summary>New name of the scene.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

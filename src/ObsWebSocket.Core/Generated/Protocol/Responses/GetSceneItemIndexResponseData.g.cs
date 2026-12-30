@@ -30,14 +30,14 @@ public sealed partial record GetSceneItemIndexResponseData
     public GetSceneItemIndexResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemIndexResponseData"/> class with its values.</summary>
-    /// <param name="sceneItemIndex">Index position of the scene item</param>
+    /// <param name="sceneItemIndex">Index position of the scene item.</param>
     [SetsRequiredMembers]
     public GetSceneItemIndexResponseData(int sceneItemIndex)
     {
         SceneItemIndex = sceneItemIndex;
     }
 
-    /// <summary>Index position of the scene item</summary>
+    /// <summary>Index position of the scene item.</summary>
     [JsonPropertyName("sceneItemIndex")]
     [Key("sceneItemIndex")]
     public required int SceneItemIndex { get; init; }

@@ -30,10 +30,10 @@ public sealed partial record GetCurrentPreviewSceneResponseData
     public GetCurrentPreviewSceneResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetCurrentPreviewSceneResponseData"/> class with its values.</summary>
-    /// <param name="sceneName">Current preview scene name</param>
-    /// <param name="sceneUuid">Current preview scene UUID</param>
-    /// <param name="currentPreviewSceneName">Current preview scene name</param>
-    /// <param name="currentPreviewSceneUuid">Current preview scene UUID</param>
+    /// <param name="sceneName">Current preview scene name.</param>
+    /// <param name="sceneUuid">Current preview scene UUID.</param>
+    /// <param name="currentPreviewSceneName">Current preview scene name.</param>
+    /// <param name="currentPreviewSceneUuid">Current preview scene UUID.</param>
     [SetsRequiredMembers]
     public GetCurrentPreviewSceneResponseData(string sceneName, string sceneUuid, string currentPreviewSceneName, string currentPreviewSceneUuid)
     {
@@ -43,22 +43,22 @@ public sealed partial record GetCurrentPreviewSceneResponseData
         CurrentPreviewSceneUuid = currentPreviewSceneUuid;
     }
 
-    /// <summary>Current preview scene name</summary>
+    /// <summary>Current preview scene name.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current preview scene UUID</summary>
+    /// <summary>Current preview scene UUID.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current preview scene name</summary>
+    /// <summary>Current preview scene name.</summary>
     [JsonPropertyName("currentPreviewSceneName")]
     [Key("currentPreviewSceneName")]
     public required string CurrentPreviewSceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current preview scene UUID</summary>
+    /// <summary>Current preview scene UUID.</summary>
     [JsonPropertyName("currentPreviewSceneUuid")]
     [Key("currentPreviewSceneUuid")]
     public required string CurrentPreviewSceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

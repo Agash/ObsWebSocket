@@ -30,13 +30,13 @@ public sealed partial record GetInputDeinterlaceFieldOrderResponseData
     public GetInputDeinterlaceFieldOrderResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputDeinterlaceFieldOrderResponseData"/> class with its values.</summary>
-    /// <param name="inputDeinterlaceFieldOrder">Deinterlace field order of the input</param>
+    /// <param name="inputDeinterlaceFieldOrder">Deinterlace field order of the input.</param>
     public GetInputDeinterlaceFieldOrderResponseData(DeinterlaceFieldOrder inputDeinterlaceFieldOrder)
     {
         InputDeinterlaceFieldOrder = inputDeinterlaceFieldOrder;
     }
 
-    /// <summary>Deinterlace field order of the input</summary>
+    /// <summary>Deinterlace field order of the input.</summary>
     [JsonPropertyName("inputDeinterlaceFieldOrder")]
     [Key("inputDeinterlaceFieldOrder")]
     public DeinterlaceFieldOrder InputDeinterlaceFieldOrder { get; init; }

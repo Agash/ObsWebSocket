@@ -30,20 +30,20 @@ public sealed partial record GetSceneSceneTransitionOverrideResponseData
     public GetSceneSceneTransitionOverrideResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneSceneTransitionOverrideResponseData"/> class with its values.</summary>
-    /// <param name="transitionName">Name of the overridden scene transition, else <c>null</c></param>
-    /// <param name="transitionDuration">Duration of the overridden scene transition, else <c>null</c></param>
+    /// <param name="transitionName">Name of the overridden scene transition, else <see langword="null"/>.</param>
+    /// <param name="transitionDuration">Duration of the overridden scene transition, else <see langword="null"/>.</param>
     public GetSceneSceneTransitionOverrideResponseData(string? transitionName = null, long? transitionDuration = null)
     {
         TransitionName = transitionName;
         TransitionDuration = transitionDuration;
     }
 
-    /// <summary>Name of the overridden scene transition, else <c>null</c></summary>
+    /// <summary>Name of the overridden scene transition, else <see langword="null"/>.</summary>
     [JsonPropertyName("transitionName")]
     [Key("transitionName")]
     public string? TransitionName { get; init; }
 
-    /// <summary>Duration of the overridden scene transition, else <c>null</c></summary>
+    /// <summary>Duration of the overridden scene transition, else <see langword="null"/>.</summary>
     [JsonPropertyName("transitionDuration")]
     [Key("transitionDuration")]
     public long? TransitionDuration { get; init; }

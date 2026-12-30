@@ -30,11 +30,11 @@ public sealed partial record SetSourceFilterNameRequestData
     public SetSourceFilterNameRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetSourceFilterNameRequestData"/> class with its values.</summary>
-    /// <param name="filterName">Current name of the filter</param>
-    /// <param name="newFilterName">New name for the filter</param>
-    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field</param>
-    /// <param name="sourceName">Name of the source the filter is on</param>
-    /// <param name="sourceUuid">UUID of the source the filter is on</param>
+    /// <param name="filterName">Current name of the filter.</param>
+    /// <param name="newFilterName">New name for the filter.</param>
+    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field.</param>
+    /// <param name="sourceName">Name of the source the filter is on.</param>
+    /// <param name="sourceUuid">UUID of the source the filter is on.</param>
     [SetsRequiredMembers]
     public SetSourceFilterNameRequestData(string filterName, string newFilterName, string? canvasUuid = null, string? sourceName = null, string? sourceUuid = null)
     {
@@ -45,27 +45,27 @@ public sealed partial record SetSourceFilterNameRequestData
         SourceUuid = sourceUuid;
     }
 
-    /// <summary>UUID of the canvas the source is in, if using the sourceName field</summary>
+    /// <summary>UUID of the canvas the source is in, if using the sourceName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the source the filter is on</summary>
+    /// <summary>Name of the source the filter is on.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public string? SourceName { get; init; }
 
-    /// <summary>UUID of the source the filter is on</summary>
+    /// <summary>UUID of the source the filter is on.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public string? SourceUuid { get; init; }
 
-    /// <summary>Current name of the filter</summary>
+    /// <summary>Current name of the filter.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
     public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New name for the filter</summary>
+    /// <summary>New name for the filter.</summary>
     [JsonPropertyName("newFilterName")]
     [Key("newFilterName")]
     public required string NewFilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

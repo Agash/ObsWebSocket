@@ -30,9 +30,9 @@ public sealed partial record CanvasNameChangedPayload
     public CanvasNameChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="CanvasNameChangedPayload"/> class with its values.</summary>
-    /// <param name="canvasUuid">UUID of the canvas</param>
-    /// <param name="oldCanvasName">Old name of the canvas</param>
-    /// <param name="canvasName">New name of the canvas</param>
+    /// <param name="canvasUuid">UUID of the canvas.</param>
+    /// <param name="oldCanvasName">Old name of the canvas.</param>
+    /// <param name="canvasName">New name of the canvas.</param>
     [SetsRequiredMembers]
     public CanvasNameChangedPayload(string canvasUuid, string oldCanvasName, string canvasName)
     {
@@ -41,17 +41,17 @@ public sealed partial record CanvasNameChangedPayload
         CanvasName = canvasName;
     }
 
-    /// <summary>UUID of the canvas</summary>
+    /// <summary>UUID of the canvas.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public required string CanvasUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Old name of the canvas</summary>
+    /// <summary>Old name of the canvas.</summary>
     [JsonPropertyName("oldCanvasName")]
     [Key("oldCanvasName")]
     public required string OldCanvasName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New name of the canvas</summary>
+    /// <summary>New name of the canvas.</summary>
     [JsonPropertyName("canvasName")]
     [Key("canvasName")]
     public required string CanvasName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

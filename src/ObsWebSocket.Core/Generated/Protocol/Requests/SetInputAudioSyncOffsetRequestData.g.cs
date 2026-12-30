@@ -30,9 +30,9 @@ public sealed partial record SetInputAudioSyncOffsetRequestData
     public SetInputAudioSyncOffsetRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputAudioSyncOffsetRequestData"/> class with its values.</summary>
-    /// <param name="inputAudioSyncOffset">New audio sync offset in milliseconds</param>
-    /// <param name="inputName">Name of the input to set the audio sync offset of</param>
-    /// <param name="inputUuid">UUID of the input to set the audio sync offset of</param>
+    /// <param name="inputAudioSyncOffset">New audio sync offset in milliseconds.</param>
+    /// <param name="inputName">Name of the input to set the audio sync offset of.</param>
+    /// <param name="inputUuid">UUID of the input to set the audio sync offset of.</param>
     [SetsRequiredMembers]
     public SetInputAudioSyncOffsetRequestData(int inputAudioSyncOffset, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetInputAudioSyncOffsetRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input to set the audio sync offset of</summary>
+    /// <summary>Name of the input to set the audio sync offset of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to set the audio sync offset of</summary>
+    /// <summary>UUID of the input to set the audio sync offset of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>New audio sync offset in milliseconds</summary>
+    /// <summary>New audio sync offset in milliseconds.</summary>
     /// <remarks>Allowed: &gt;= -950, &lt;= 20000.</remarks>
     [JsonPropertyName("inputAudioSyncOffset")]
     [Key("inputAudioSyncOffset")]

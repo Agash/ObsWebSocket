@@ -30,9 +30,9 @@ public sealed partial record GetSourceActiveRequestData
     public GetSourceActiveRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceActiveRequestData"/> class with its values.</summary>
-    /// <param name="canvasUuid">UUID of the canvas the source is in, if using sourceName field</param>
-    /// <param name="sourceName">Name of the source to get the active state of</param>
-    /// <param name="sourceUuid">UUID of the source to get the active state of</param>
+    /// <param name="canvasUuid">UUID of the canvas the source is in, if using sourceName field.</param>
+    /// <param name="sourceName">Name of the source to get the active state of.</param>
+    /// <param name="sourceUuid">UUID of the source to get the active state of.</param>
     public GetSourceActiveRequestData(string? canvasUuid = null, string? sourceName = null, string? sourceUuid = null)
     {
         CanvasUuid = canvasUuid;
@@ -40,17 +40,17 @@ public sealed partial record GetSourceActiveRequestData
         SourceUuid = sourceUuid;
     }
 
-    /// <summary>UUID of the canvas the source is in, if using sourceName field</summary>
+    /// <summary>UUID of the canvas the source is in, if using sourceName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the source to get the active state of</summary>
+    /// <summary>Name of the source to get the active state of.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public string? SourceName { get; init; }
 
-    /// <summary>UUID of the source to get the active state of</summary>
+    /// <summary>UUID of the source to get the active state of.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public string? SourceUuid { get; init; }

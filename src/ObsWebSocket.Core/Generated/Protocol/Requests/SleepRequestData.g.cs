@@ -30,21 +30,21 @@ public sealed partial record SleepRequestData
     public SleepRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SleepRequestData"/> class with its values.</summary>
-    /// <param name="sleepMillis">Number of milliseconds to sleep for (if <c>SERIAL_REALTIME</c> mode)</param>
-    /// <param name="sleepFrames">Number of frames to sleep for (if <c>SERIAL_FRAME</c> mode)</param>
+    /// <param name="sleepMillis">Number of milliseconds to sleep for (if <c>SERIAL_REALTIME</c> mode).</param>
+    /// <param name="sleepFrames">Number of frames to sleep for (if <c>SERIAL_FRAME</c> mode).</param>
     public SleepRequestData(int? sleepMillis = null, int? sleepFrames = null)
     {
         SleepMillis = sleepMillis;
         SleepFrames = sleepFrames;
     }
 
-    /// <summary>Number of milliseconds to sleep for (if <c>SERIAL_REALTIME</c> mode)</summary>
+    /// <summary>Number of milliseconds to sleep for (if <c>SERIAL_REALTIME</c> mode).</summary>
     /// <remarks>Allowed: &gt;= 0, &lt;= 50000.</remarks>
     [JsonPropertyName("sleepMillis")]
     [Key("sleepMillis")]
     public int? SleepMillis { get; init; }
 
-    /// <summary>Number of frames to sleep for (if <c>SERIAL_FRAME</c> mode)</summary>
+    /// <summary>Number of frames to sleep for (if <c>SERIAL_FRAME</c> mode).</summary>
     /// <remarks>Allowed: &gt;= 0, &lt;= 10000.</remarks>
     [JsonPropertyName("sleepFrames")]
     [Key("sleepFrames")]

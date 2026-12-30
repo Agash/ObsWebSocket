@@ -30,21 +30,21 @@ public sealed partial record TriggerHotkeyByKeySequenceRequestData
     public TriggerHotkeyByKeySequenceRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="TriggerHotkeyByKeySequenceRequestData"/> class with its values.</summary>
-    /// <param name="keyId">The OBS key ID to use. See https://github.com/obsproject/obs-studio/blob/master/libobs/obs-hotkeys.h</param>
-    /// <param name="keyModifiers">Object containing key modifiers to apply</param>
+    /// <param name="keyId">The OBS key ID to use. See https://github.com/obsproject/obs-studio/blob/master/libobs/obs-hotkeys.h.</param>
+    /// <param name="keyModifiers">Object containing key modifiers to apply.</param>
     public TriggerHotkeyByKeySequenceRequestData(string? keyId = null, KeyModifiers? keyModifiers = null)
     {
         KeyId = keyId;
         KeyModifiers = keyModifiers;
     }
 
-    /// <summary>The OBS key ID to use. See https://github.com/obsproject/obs-studio/blob/master/libobs/obs-hotkeys.h</summary>
+    /// <summary>The OBS key ID to use. See https://github.com/obsproject/obs-studio/blob/master/libobs/obs-hotkeys.h.</summary>
     /// <remarks>When left out: Not pressed.</remarks>
     [JsonPropertyName("keyId")]
     [Key("keyId")]
     public string? KeyId { get; init; }
 
-    /// <summary>Object containing key modifiers to apply</summary>
+    /// <summary>Object containing key modifiers to apply.</summary>
     /// <remarks>When left out: Ignored.</remarks>
     [JsonPropertyName("keyModifiers")]
     [Key("keyModifiers")]

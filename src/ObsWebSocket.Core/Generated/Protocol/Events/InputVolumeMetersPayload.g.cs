@@ -30,14 +30,14 @@ public sealed partial record InputVolumeMetersPayload
     public InputVolumeMetersPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputVolumeMetersPayload"/> class with its values.</summary>
-    /// <param name="inputs">Array of active inputs with their associated volume levels</param>
+    /// <param name="inputs">Array of active inputs with their associated volume levels.</param>
     [SetsRequiredMembers]
     public InputVolumeMetersPayload(IReadOnlyList<ObsInputVolumeMeter> inputs)
     {
         Inputs = inputs;
     }
 
-    /// <summary>Array of active inputs with their associated volume levels</summary>
+    /// <summary>Array of active inputs with their associated volume levels.</summary>
     [JsonPropertyName("inputs")]
     [Key("inputs")]
     public required IReadOnlyList<ObsInputVolumeMeter> Inputs { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

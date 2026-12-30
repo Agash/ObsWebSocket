@@ -30,9 +30,9 @@ public sealed partial record GetInputPropertiesListPropertyItemsRequestData
     public GetInputPropertiesListPropertyItemsRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputPropertiesListPropertyItemsRequestData"/> class with its values.</summary>
-    /// <param name="propertyName">Name of the list property to get the items of</param>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
+    /// <param name="propertyName">Name of the list property to get the items of.</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
     [SetsRequiredMembers]
     public GetInputPropertiesListPropertyItemsRequestData(string propertyName, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record GetInputPropertiesListPropertyItemsRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Name of the list property to get the items of</summary>
+    /// <summary>Name of the list property to get the items of.</summary>
     [JsonPropertyName("propertyName")]
     [Key("propertyName")]
     public required string PropertyName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

@@ -30,14 +30,14 @@ public sealed partial record GetSceneItemLockedResponseData
     public GetSceneItemLockedResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemLockedResponseData"/> class with its values.</summary>
-    /// <param name="sceneItemLocked">Whether the scene item is locked. <c>true</c> for locked, <c>false</c> for unlocked</param>
+    /// <param name="sceneItemLocked">Whether the scene item is locked. <see langword="true"/> for locked, <see langword="false"/> for unlocked.</param>
     [SetsRequiredMembers]
     public GetSceneItemLockedResponseData(bool sceneItemLocked)
     {
         SceneItemLocked = sceneItemLocked;
     }
 
-    /// <summary>Whether the scene item is locked. <c>true</c> for locked, <c>false</c> for unlocked</summary>
+    /// <summary>Whether the scene item is locked. <see langword="true"/> for locked, <see langword="false"/> for unlocked.</summary>
     [JsonPropertyName("sceneItemLocked")]
     [Key("sceneItemLocked")]
     public required bool SceneItemLocked { get; init; }

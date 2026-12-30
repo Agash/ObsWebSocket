@@ -30,20 +30,20 @@ public sealed partial record SetCurrentPreviewSceneRequestData
     public SetCurrentPreviewSceneRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetCurrentPreviewSceneRequestData"/> class with its values.</summary>
-    /// <param name="sceneName">Scene name to set as the current preview scene</param>
-    /// <param name="sceneUuid">Scene UUID to set as the current preview scene</param>
+    /// <param name="sceneName">Scene name to set as the current preview scene.</param>
+    /// <param name="sceneUuid">Scene UUID to set as the current preview scene.</param>
     public SetCurrentPreviewSceneRequestData(string? sceneName = null, string? sceneUuid = null)
     {
         SceneName = sceneName;
         SceneUuid = sceneUuid;
     }
 
-    /// <summary>Scene name to set as the current preview scene</summary>
+    /// <summary>Scene name to set as the current preview scene.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>Scene UUID to set as the current preview scene</summary>
+    /// <summary>Scene UUID to set as the current preview scene.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }

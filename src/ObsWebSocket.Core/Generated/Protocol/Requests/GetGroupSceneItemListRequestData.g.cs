@@ -30,9 +30,9 @@ public sealed partial record GetGroupSceneItemListRequestData
     public GetGroupSceneItemListRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetGroupSceneItemListRequestData"/> class with its values.</summary>
-    /// <param name="canvasUuid">UUID of the canvas the group is in, if using the sceneName field</param>
-    /// <param name="sceneName">Name of the group to get the items of</param>
-    /// <param name="sceneUuid">UUID of the group to get the items of</param>
+    /// <param name="canvasUuid">UUID of the canvas the group is in, if using the sceneName field.</param>
+    /// <param name="sceneName">Name of the group to get the items of.</param>
+    /// <param name="sceneUuid">UUID of the group to get the items of.</param>
     public GetGroupSceneItemListRequestData(string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null)
     {
         CanvasUuid = canvasUuid;
@@ -40,17 +40,17 @@ public sealed partial record GetGroupSceneItemListRequestData
         SceneUuid = sceneUuid;
     }
 
-    /// <summary>UUID of the canvas the group is in, if using the sceneName field</summary>
+    /// <summary>UUID of the canvas the group is in, if using the sceneName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the group to get the items of</summary>
+    /// <summary>Name of the group to get the items of.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>UUID of the group to get the items of</summary>
+    /// <summary>UUID of the group to get the items of.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }

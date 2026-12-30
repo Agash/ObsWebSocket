@@ -30,14 +30,14 @@ public sealed partial record CurrentSceneCollectionChangingPayload
     public CurrentSceneCollectionChangingPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="CurrentSceneCollectionChangingPayload"/> class with its values.</summary>
-    /// <param name="sceneCollectionName">Name of the current scene collection</param>
+    /// <param name="sceneCollectionName">Name of the current scene collection.</param>
     [SetsRequiredMembers]
     public CurrentSceneCollectionChangingPayload(string sceneCollectionName)
     {
         SceneCollectionName = sceneCollectionName;
     }
 
-    /// <summary>Name of the current scene collection</summary>
+    /// <summary>Name of the current scene collection.</summary>
     [JsonPropertyName("sceneCollectionName")]
     [Key("sceneCollectionName")]
     public required string SceneCollectionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

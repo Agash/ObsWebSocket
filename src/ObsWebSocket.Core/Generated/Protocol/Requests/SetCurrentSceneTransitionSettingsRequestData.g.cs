@@ -30,8 +30,8 @@ public sealed partial record SetCurrentSceneTransitionSettingsRequestData
     public SetCurrentSceneTransitionSettingsRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetCurrentSceneTransitionSettingsRequestData"/> class with its values.</summary>
-    /// <param name="transitionSettings">Settings object to apply to the transition. Can be <c>{}</c></param>
-    /// <param name="overlay">Whether to overlay over the current settings or replace them</param>
+    /// <param name="transitionSettings">Settings object to apply to the transition. Can be <c>{}</c>.</param>
+    /// <param name="overlay">Whether to overlay over the current settings or replace them.</param>
     [SetsRequiredMembers]
     public SetCurrentSceneTransitionSettingsRequestData(JsonElement transitionSettings, bool? overlay = null)
     {
@@ -39,12 +39,12 @@ public sealed partial record SetCurrentSceneTransitionSettingsRequestData
         Overlay = overlay;
     }
 
-    /// <summary>Settings object to apply to the transition. Can be <c>{}</c></summary>
+    /// <summary>Settings object to apply to the transition. Can be <c>{}</c>.</summary>
     [JsonPropertyName("transitionSettings")]
     [Key("transitionSettings")]
     public required JsonElement TransitionSettings { get; init; }
 
-    /// <summary>Whether to overlay over the current settings or replace them</summary>
+    /// <summary>Whether to overlay over the current settings or replace them.</summary>
     /// <remarks>When left out: true.</remarks>
     [JsonPropertyName("overlay")]
     [Key("overlay")]

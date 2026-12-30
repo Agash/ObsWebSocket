@@ -30,8 +30,8 @@ public sealed partial record SetTBarPositionRequestData
     public SetTBarPositionRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetTBarPositionRequestData"/> class with its values.</summary>
-    /// <param name="position">New position</param>
-    /// <param name="release">Whether to release the TBar. Only set <c>false</c> if you know that you will be sending another position update</param>
+    /// <param name="position">New position.</param>
+    /// <param name="release">Whether to release the TBar. Only set <see langword="false"/> if you know that you will be sending another position update.</param>
     [SetsRequiredMembers]
     public SetTBarPositionRequestData(double position, bool? release = null)
     {
@@ -39,14 +39,14 @@ public sealed partial record SetTBarPositionRequestData
         Release = release;
     }
 
-    /// <summary>New position</summary>
+    /// <summary>New position.</summary>
     /// <remarks>Allowed: &gt;= 0.0, &lt;= 1.0.</remarks>
     [JsonPropertyName("position")]
     [Key("position")]
     public required double Position { get; init; }
 
-    /// <summary>Whether to release the TBar. Only set <c>false</c> if you know that you will be sending another position update</summary>
-    /// <remarks>When left out: <c>true</c>.</remarks>
+    /// <summary>Whether to release the TBar. Only set <see langword="false"/> if you know that you will be sending another position update.</summary>
+    /// <remarks>When left out: <see langword="true"/>.</remarks>
     [JsonPropertyName("release")]
     [Key("release")]
     public bool? Release { get; init; }

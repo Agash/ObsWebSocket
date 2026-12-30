@@ -30,9 +30,9 @@ public sealed partial record OpenVideoMixProjectorRequestData
     public OpenVideoMixProjectorRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="OpenVideoMixProjectorRequestData"/> class with its values.</summary>
-    /// <param name="videoMixType">Type of mix to open</param>
-    /// <param name="monitorIndex">Monitor index, use <c>GetMonitorList</c> to obtain index</param>
-    /// <param name="projectorGeometry">Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c></param>
+    /// <param name="videoMixType">Type of mix to open.</param>
+    /// <param name="monitorIndex">Monitor index, use <c>GetMonitorList</c> to obtain index.</param>
+    /// <param name="projectorGeometry">Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c>.</param>
     [SetsRequiredMembers]
     public OpenVideoMixProjectorRequestData(VideoMixType videoMixType, int? monitorIndex = null, string? projectorGeometry = null)
     {
@@ -41,18 +41,18 @@ public sealed partial record OpenVideoMixProjectorRequestData
         ProjectorGeometry = projectorGeometry;
     }
 
-    /// <summary>Type of mix to open</summary>
+    /// <summary>Type of mix to open.</summary>
     [JsonPropertyName("videoMixType")]
     [Key("videoMixType")]
     public required VideoMixType VideoMixType { get; init; }
 
-    /// <summary>Monitor index, use <c>GetMonitorList</c> to obtain index</summary>
+    /// <summary>Monitor index, use <c>GetMonitorList</c> to obtain index.</summary>
     /// <remarks>When left out: -1: Opens projector in windowed mode.</remarks>
     [JsonPropertyName("monitorIndex")]
     [Key("monitorIndex")]
     public int? MonitorIndex { get; init; }
 
-    /// <summary>Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c></summary>
+    /// <summary>Size/Position data for a windowed projector, in Qt Base64 encoded format. Mutually exclusive with <c>monitorIndex</c>.</summary>
     [JsonPropertyName("projectorGeometry")]
     [Key("projectorGeometry")]
     public string? ProjectorGeometry { get; init; }

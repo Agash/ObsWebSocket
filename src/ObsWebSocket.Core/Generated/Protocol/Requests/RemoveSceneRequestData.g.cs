@@ -30,9 +30,9 @@ public sealed partial record RemoveSceneRequestData
     public RemoveSceneRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="RemoveSceneRequestData"/> class with its values.</summary>
-    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field</param>
-    /// <param name="sceneName">Name of the scene to remove</param>
-    /// <param name="sceneUuid">UUID of the scene to remove</param>
+    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field.</param>
+    /// <param name="sceneName">Name of the scene to remove.</param>
+    /// <param name="sceneUuid">UUID of the scene to remove.</param>
     public RemoveSceneRequestData(string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null)
     {
         CanvasUuid = canvasUuid;
@@ -40,17 +40,17 @@ public sealed partial record RemoveSceneRequestData
         SceneUuid = sceneUuid;
     }
 
-    /// <summary>UUID of the canvas the scene is in, if using the sceneName field</summary>
+    /// <summary>UUID of the canvas the scene is in, if using the sceneName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the scene to remove</summary>
+    /// <summary>Name of the scene to remove.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>UUID of the scene to remove</summary>
+    /// <summary>UUID of the scene to remove.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }

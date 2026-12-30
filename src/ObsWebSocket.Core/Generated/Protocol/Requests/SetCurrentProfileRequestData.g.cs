@@ -30,14 +30,14 @@ public sealed partial record SetCurrentProfileRequestData
     public SetCurrentProfileRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetCurrentProfileRequestData"/> class with its values.</summary>
-    /// <param name="profileName">Name of the profile to switch to</param>
+    /// <param name="profileName">Name of the profile to switch to.</param>
     [SetsRequiredMembers]
     public SetCurrentProfileRequestData(string profileName)
     {
         ProfileName = profileName;
     }
 
-    /// <summary>Name of the profile to switch to</summary>
+    /// <summary>Name of the profile to switch to.</summary>
     [JsonPropertyName("profileName")]
     [Key("profileName")]
     public required string ProfileName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

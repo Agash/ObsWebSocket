@@ -30,9 +30,9 @@ public sealed partial record SetInputDeinterlaceModeRequestData
     public SetInputDeinterlaceModeRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputDeinterlaceModeRequestData"/> class with its values.</summary>
-    /// <param name="inputDeinterlaceMode">Deinterlace mode for the input</param>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
+    /// <param name="inputDeinterlaceMode">Deinterlace mode for the input.</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
     [SetsRequiredMembers]
     public SetInputDeinterlaceModeRequestData(DeinterlaceMode inputDeinterlaceMode, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetInputDeinterlaceModeRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Deinterlace mode for the input</summary>
+    /// <summary>Deinterlace mode for the input.</summary>
     [JsonPropertyName("inputDeinterlaceMode")]
     [Key("inputDeinterlaceMode")]
     public required DeinterlaceMode InputDeinterlaceMode { get; init; }

@@ -30,9 +30,9 @@ public sealed partial record SetInputAudioTracksRequestData
     public SetInputAudioTracksRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputAudioTracksRequestData"/> class with its values.</summary>
-    /// <param name="inputAudioTracks">Track settings to apply</param>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
+    /// <param name="inputAudioTracks">Track settings to apply.</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
     [SetsRequiredMembers]
     public SetInputAudioTracksRequestData(IReadOnlyDictionary<string, bool> inputAudioTracks, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetInputAudioTracksRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Track settings to apply</summary>
+    /// <summary>Track settings to apply.</summary>
     [JsonPropertyName("inputAudioTracks")]
     [Key("inputAudioTracks")]
     public required IReadOnlyDictionary<string, bool> InputAudioTracks { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

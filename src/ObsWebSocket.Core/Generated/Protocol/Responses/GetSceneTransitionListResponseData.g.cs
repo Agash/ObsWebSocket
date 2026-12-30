@@ -30,10 +30,10 @@ public sealed partial record GetSceneTransitionListResponseData
     public GetSceneTransitionListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneTransitionListResponseData"/> class with its values.</summary>
-    /// <param name="transitions">Array of transitions</param>
-    /// <param name="currentSceneTransitionName">Name of the current scene transition. Can be null</param>
-    /// <param name="currentSceneTransitionUuid">UUID of the current scene transition. Can be null</param>
-    /// <param name="currentSceneTransitionKind">Kind of the current scene transition. Can be null</param>
+    /// <param name="transitions">Array of transitions.</param>
+    /// <param name="currentSceneTransitionName">Name of the current scene transition. Can be null.</param>
+    /// <param name="currentSceneTransitionUuid">UUID of the current scene transition. Can be null.</param>
+    /// <param name="currentSceneTransitionKind">Kind of the current scene transition. Can be null.</param>
     [SetsRequiredMembers]
     public GetSceneTransitionListResponseData(IReadOnlyList<ObsTransition> transitions, string? currentSceneTransitionName = null, string? currentSceneTransitionUuid = null, string? currentSceneTransitionKind = null)
     {
@@ -43,22 +43,22 @@ public sealed partial record GetSceneTransitionListResponseData
         CurrentSceneTransitionKind = currentSceneTransitionKind;
     }
 
-    /// <summary>Name of the current scene transition. Can be null</summary>
+    /// <summary>Name of the current scene transition. Can be null.</summary>
     [JsonPropertyName("currentSceneTransitionName")]
     [Key("currentSceneTransitionName")]
     public string? CurrentSceneTransitionName { get; init; }
 
-    /// <summary>UUID of the current scene transition. Can be null</summary>
+    /// <summary>UUID of the current scene transition. Can be null.</summary>
     [JsonPropertyName("currentSceneTransitionUuid")]
     [Key("currentSceneTransitionUuid")]
     public string? CurrentSceneTransitionUuid { get; init; }
 
-    /// <summary>Kind of the current scene transition. Can be null</summary>
+    /// <summary>Kind of the current scene transition. Can be null.</summary>
     [JsonPropertyName("currentSceneTransitionKind")]
     [Key("currentSceneTransitionKind")]
     public string? CurrentSceneTransitionKind { get; init; }
 
-    /// <summary>Array of transitions</summary>
+    /// <summary>Array of transitions.</summary>
     [JsonPropertyName("transitions")]
     [Key("transitions")]
     public required IReadOnlyList<ObsTransition> Transitions { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

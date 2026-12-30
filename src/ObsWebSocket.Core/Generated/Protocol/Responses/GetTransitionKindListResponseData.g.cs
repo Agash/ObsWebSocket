@@ -30,14 +30,14 @@ public sealed partial record GetTransitionKindListResponseData
     public GetTransitionKindListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetTransitionKindListResponseData"/> class with its values.</summary>
-    /// <param name="transitionKinds">Array of transition kinds</param>
+    /// <param name="transitionKinds">Array of transition kinds.</param>
     [SetsRequiredMembers]
     public GetTransitionKindListResponseData(IReadOnlyList<string> transitionKinds)
     {
         TransitionKinds = transitionKinds;
     }
 
-    /// <summary>Array of transition kinds</summary>
+    /// <summary>Array of transition kinds.</summary>
     [JsonPropertyName("transitionKinds")]
     [Key("transitionKinds")]
     public required IReadOnlyList<string> TransitionKinds { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

@@ -30,10 +30,10 @@ public sealed partial record SceneItemLockStateChangedPayload
     public SceneItemLockStateChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SceneItemLockStateChangedPayload"/> class with its values.</summary>
-    /// <param name="sceneName">Name of the scene the item is in</param>
-    /// <param name="sceneUuid">UUID of the scene the item is in</param>
-    /// <param name="sceneItemId">Numeric ID of the scene item</param>
-    /// <param name="sceneItemLocked">Whether the scene item is locked</param>
+    /// <param name="sceneName">Name of the scene the item is in.</param>
+    /// <param name="sceneUuid">UUID of the scene the item is in.</param>
+    /// <param name="sceneItemId">Numeric ID of the scene item.</param>
+    /// <param name="sceneItemLocked">Whether the scene item is locked.</param>
     [SetsRequiredMembers]
     public SceneItemLockStateChangedPayload(string sceneName, string sceneUuid, long sceneItemId, bool sceneItemLocked)
     {
@@ -43,22 +43,22 @@ public sealed partial record SceneItemLockStateChangedPayload
         SceneItemLocked = sceneItemLocked;
     }
 
-    /// <summary>Name of the scene the item is in</summary>
+    /// <summary>Name of the scene the item is in.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the scene the item is in</summary>
+    /// <summary>UUID of the scene the item is in.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Numeric ID of the scene item</summary>
+    /// <summary>Numeric ID of the scene item.</summary>
     [JsonPropertyName("sceneItemId")]
     [Key("sceneItemId")]
     public required long SceneItemId { get; init; }
 
-    /// <summary>Whether the scene item is locked</summary>
+    /// <summary>Whether the scene item is locked.</summary>
     [JsonPropertyName("sceneItemLocked")]
     [Key("sceneItemLocked")]
     public required bool SceneItemLocked { get; init; }

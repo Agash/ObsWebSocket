@@ -30,20 +30,20 @@ public sealed partial record RemoveInputRequestData
     public RemoveInputRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="RemoveInputRequestData"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input to remove</param>
-    /// <param name="inputUuid">UUID of the input to remove</param>
+    /// <param name="inputName">Name of the input to remove.</param>
+    /// <param name="inputUuid">UUID of the input to remove.</param>
     public RemoveInputRequestData(string? inputName = null, string? inputUuid = null)
     {
         InputName = inputName;
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input to remove</summary>
+    /// <summary>Name of the input to remove.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to remove</summary>
+    /// <summary>UUID of the input to remove.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }

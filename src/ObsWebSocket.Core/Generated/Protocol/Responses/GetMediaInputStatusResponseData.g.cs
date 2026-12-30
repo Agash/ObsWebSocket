@@ -30,9 +30,9 @@ public sealed partial record GetMediaInputStatusResponseData
     public GetMediaInputStatusResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetMediaInputStatusResponseData"/> class with its values.</summary>
-    /// <param name="mediaState">State of the media input</param>
-    /// <param name="mediaDuration">Total duration of the playing media in milliseconds. <c>null</c> if not playing</param>
-    /// <param name="mediaCursor">Position of the cursor in milliseconds. <c>null</c> if not playing</param>
+    /// <param name="mediaState">State of the media input.</param>
+    /// <param name="mediaDuration">Total duration of the playing media in milliseconds. <see langword="null"/> if not playing.</param>
+    /// <param name="mediaCursor">Position of the cursor in milliseconds. <see langword="null"/> if not playing.</param>
     public GetMediaInputStatusResponseData(MediaState mediaState = default, long? mediaDuration = null, long? mediaCursor = null)
     {
         MediaState = mediaState;
@@ -40,17 +40,17 @@ public sealed partial record GetMediaInputStatusResponseData
         MediaCursor = mediaCursor;
     }
 
-    /// <summary>State of the media input</summary>
+    /// <summary>State of the media input.</summary>
     [JsonPropertyName("mediaState")]
     [Key("mediaState")]
     public MediaState MediaState { get; init; }
 
-    /// <summary>Total duration of the playing media in milliseconds. <c>null</c> if not playing</summary>
+    /// <summary>Total duration of the playing media in milliseconds. <see langword="null"/> if not playing.</summary>
     [JsonPropertyName("mediaDuration")]
     [Key("mediaDuration")]
     public long? MediaDuration { get; init; }
 
-    /// <summary>Position of the cursor in milliseconds. <c>null</c> if not playing</summary>
+    /// <summary>Position of the cursor in milliseconds. <see langword="null"/> if not playing.</summary>
     [JsonPropertyName("mediaCursor")]
     [Key("mediaCursor")]
     public long? MediaCursor { get; init; }

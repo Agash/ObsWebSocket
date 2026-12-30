@@ -30,9 +30,9 @@ public sealed partial record PressInputPropertiesButtonRequestData
     public PressInputPropertiesButtonRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="PressInputPropertiesButtonRequestData"/> class with its values.</summary>
-    /// <param name="propertyName">Name of the button property to press</param>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
+    /// <param name="propertyName">Name of the button property to press.</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
     [SetsRequiredMembers]
     public PressInputPropertiesButtonRequestData(string propertyName, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record PressInputPropertiesButtonRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Name of the button property to press</summary>
+    /// <summary>Name of the button property to press.</summary>
     [JsonPropertyName("propertyName")]
     [Key("propertyName")]
     public required string PropertyName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

@@ -30,10 +30,10 @@ public sealed partial record InputVolumeChangedPayload
     public InputVolumeChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputVolumeChangedPayload"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
-    /// <param name="inputVolumeMul">New volume level multiplier</param>
-    /// <param name="inputVolumeDb">New volume level in dB</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
+    /// <param name="inputVolumeMul">New volume level multiplier.</param>
+    /// <param name="inputVolumeDb">New volume level in dB.</param>
     [SetsRequiredMembers]
     public InputVolumeChangedPayload(string inputName, string inputUuid, double inputVolumeMul, double? inputVolumeDb = null)
     {
@@ -43,22 +43,22 @@ public sealed partial record InputVolumeChangedPayload
         InputVolumeDb = inputVolumeDb;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New volume level multiplier</summary>
+    /// <summary>New volume level multiplier.</summary>
     [JsonPropertyName("inputVolumeMul")]
     [Key("inputVolumeMul")]
     public required double InputVolumeMul { get; init; }
 
-    /// <summary>New volume level in dB</summary>
+    /// <summary>New volume level in dB.</summary>
     [JsonPropertyName("inputVolumeDb")]
     [Key("inputVolumeDb")]
     public double? InputVolumeDb { get; init; }

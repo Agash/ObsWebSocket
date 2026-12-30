@@ -30,9 +30,9 @@ public sealed partial record SourceFilterEnableStateChangedPayload
     public SourceFilterEnableStateChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SourceFilterEnableStateChangedPayload"/> class with its values.</summary>
-    /// <param name="sourceName">Name of the source the filter is on</param>
-    /// <param name="filterName">Name of the filter</param>
-    /// <param name="filterEnabled">Whether the filter is enabled</param>
+    /// <param name="sourceName">Name of the source the filter is on.</param>
+    /// <param name="filterName">Name of the filter.</param>
+    /// <param name="filterEnabled">Whether the filter is enabled.</param>
     [SetsRequiredMembers]
     public SourceFilterEnableStateChangedPayload(string sourceName, string filterName, bool filterEnabled)
     {
@@ -41,17 +41,17 @@ public sealed partial record SourceFilterEnableStateChangedPayload
         FilterEnabled = filterEnabled;
     }
 
-    /// <summary>Name of the source the filter is on</summary>
+    /// <summary>Name of the source the filter is on.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Name of the filter</summary>
+    /// <summary>Name of the filter.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
     public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Whether the filter is enabled</summary>
+    /// <summary>Whether the filter is enabled.</summary>
     [JsonPropertyName("filterEnabled")]
     [Key("filterEnabled")]
     public required bool FilterEnabled { get; init; }

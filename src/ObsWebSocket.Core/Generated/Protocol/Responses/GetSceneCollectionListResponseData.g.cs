@@ -30,8 +30,8 @@ public sealed partial record GetSceneCollectionListResponseData
     public GetSceneCollectionListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneCollectionListResponseData"/> class with its values.</summary>
-    /// <param name="currentSceneCollectionName">The name of the current scene collection</param>
-    /// <param name="sceneCollections">Array of all available scene collections</param>
+    /// <param name="currentSceneCollectionName">The name of the current scene collection.</param>
+    /// <param name="sceneCollections">Array of all available scene collections.</param>
     [SetsRequiredMembers]
     public GetSceneCollectionListResponseData(string currentSceneCollectionName, IReadOnlyList<string> sceneCollections)
     {
@@ -39,12 +39,12 @@ public sealed partial record GetSceneCollectionListResponseData
         SceneCollections = sceneCollections;
     }
 
-    /// <summary>The name of the current scene collection</summary>
+    /// <summary>The name of the current scene collection.</summary>
     [JsonPropertyName("currentSceneCollectionName")]
     [Key("currentSceneCollectionName")]
     public required string CurrentSceneCollectionName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Array of all available scene collections</summary>
+    /// <summary>Array of all available scene collections.</summary>
     [JsonPropertyName("sceneCollections")]
     [Key("sceneCollections")]
     public required IReadOnlyList<string> SceneCollections { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

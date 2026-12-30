@@ -30,8 +30,8 @@ public sealed partial record CanvasCreatedPayload
     public CanvasCreatedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="CanvasCreatedPayload"/> class with its values.</summary>
-    /// <param name="canvasName">Name of the new canvas</param>
-    /// <param name="canvasUuid">UUID of the new canvas</param>
+    /// <param name="canvasName">Name of the new canvas.</param>
+    /// <param name="canvasUuid">UUID of the new canvas.</param>
     [SetsRequiredMembers]
     public CanvasCreatedPayload(string canvasName, string canvasUuid)
     {
@@ -39,12 +39,12 @@ public sealed partial record CanvasCreatedPayload
         CanvasUuid = canvasUuid;
     }
 
-    /// <summary>Name of the new canvas</summary>
+    /// <summary>Name of the new canvas.</summary>
     [JsonPropertyName("canvasName")]
     [Key("canvasName")]
     public required string CanvasName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the new canvas</summary>
+    /// <summary>UUID of the new canvas.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public required string CanvasUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

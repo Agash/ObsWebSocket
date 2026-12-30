@@ -30,14 +30,14 @@ public sealed partial record GetOutputListResponseData
     public GetOutputListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetOutputListResponseData"/> class with its values.</summary>
-    /// <param name="outputs">Array of outputs</param>
+    /// <param name="outputs">Array of outputs.</param>
     [SetsRequiredMembers]
     public GetOutputListResponseData(IReadOnlyList<ObsOutput> outputs)
     {
         Outputs = outputs;
     }
 
-    /// <summary>Array of outputs</summary>
+    /// <summary>Array of outputs.</summary>
     [JsonPropertyName("outputs")]
     [Key("outputs")]
     public required IReadOnlyList<ObsOutput> Outputs { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

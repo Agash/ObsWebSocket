@@ -30,14 +30,14 @@ public sealed partial record ToggleInputMuteResponseData
     public ToggleInputMuteResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="ToggleInputMuteResponseData"/> class with its values.</summary>
-    /// <param name="inputMuted">Whether the input has been muted or unmuted</param>
+    /// <param name="inputMuted">Whether the input has been muted or unmuted.</param>
     [SetsRequiredMembers]
     public ToggleInputMuteResponseData(bool inputMuted)
     {
         InputMuted = inputMuted;
     }
 
-    /// <summary>Whether the input has been muted or unmuted</summary>
+    /// <summary>Whether the input has been muted or unmuted.</summary>
     [JsonPropertyName("inputMuted")]
     [Key("inputMuted")]
     public required bool InputMuted { get; init; }

@@ -30,14 +30,14 @@ public sealed partial record ToggleOutputResponseData
     public ToggleOutputResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="ToggleOutputResponseData"/> class with its values.</summary>
-    /// <param name="outputActive">Whether the output is active</param>
+    /// <param name="outputActive">Whether the output is active.</param>
     [SetsRequiredMembers]
     public ToggleOutputResponseData(bool outputActive)
     {
         OutputActive = outputActive;
     }
 
-    /// <summary>Whether the output is active</summary>
+    /// <summary>Whether the output is active.</summary>
     [JsonPropertyName("outputActive")]
     [Key("outputActive")]
     public required bool OutputActive { get; init; }

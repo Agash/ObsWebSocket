@@ -30,14 +30,14 @@ public sealed partial record GetStudioModeEnabledResponseData
     public GetStudioModeEnabledResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetStudioModeEnabledResponseData"/> class with its values.</summary>
-    /// <param name="studioModeEnabled">Whether studio mode is enabled</param>
+    /// <param name="studioModeEnabled">Whether studio mode is enabled.</param>
     [SetsRequiredMembers]
     public GetStudioModeEnabledResponseData(bool studioModeEnabled)
     {
         StudioModeEnabled = studioModeEnabled;
     }
 
-    /// <summary>Whether studio mode is enabled</summary>
+    /// <summary>Whether studio mode is enabled.</summary>
     [JsonPropertyName("studioModeEnabled")]
     [Key("studioModeEnabled")]
     public required bool StudioModeEnabled { get; init; }

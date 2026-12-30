@@ -31,9 +31,9 @@ public sealed partial record SetInputAudioMonitorTypeRequestData
     public SetInputAudioMonitorTypeRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputAudioMonitorTypeRequestData"/> class with its values.</summary>
-    /// <param name="monitorType">Audio monitor type</param>
-    /// <param name="inputName">Name of the input to set the audio monitor type of</param>
-    /// <param name="inputUuid">UUID of the input to set the audio monitor type of</param>
+    /// <param name="monitorType">Audio monitor type.</param>
+    /// <param name="inputName">Name of the input to set the audio monitor type of.</param>
+    /// <param name="inputUuid">UUID of the input to set the audio monitor type of.</param>
     [SetsRequiredMembers]
     public SetInputAudioMonitorTypeRequestData(MonitorType monitorType, string? inputName = null, string? inputUuid = null)
     {
@@ -42,17 +42,17 @@ public sealed partial record SetInputAudioMonitorTypeRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input to set the audio monitor type of</summary>
+    /// <summary>Name of the input to set the audio monitor type of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to set the audio monitor type of</summary>
+    /// <summary>UUID of the input to set the audio monitor type of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Audio monitor type</summary>
+    /// <summary>Audio monitor type.</summary>
     [JsonPropertyName("monitorType")]
     [Key("monitorType")]
     public required MonitorType MonitorType { get; init; }

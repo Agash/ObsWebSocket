@@ -30,11 +30,11 @@ public sealed partial record GetSceneListResponseData
     public GetSceneListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneListResponseData"/> class with its values.</summary>
-    /// <param name="scenes">Array of scenes</param>
-    /// <param name="currentProgramSceneName">Current program scene name. Can be <c>null</c> if non-main canvas or internal state desync</param>
-    /// <param name="currentProgramSceneUuid">Current program scene UUID. Can be <c>null</c> if non-main canvas or internal state desync</param>
-    /// <param name="currentPreviewSceneName">Current preview scene name. <c>null</c> if not in studio mode or non-main canvas</param>
-    /// <param name="currentPreviewSceneUuid">Current preview scene UUID. <c>null</c> if not in studio mode or non-main canvas</param>
+    /// <param name="scenes">Array of scenes.</param>
+    /// <param name="currentProgramSceneName">Current program scene name. Can be <see langword="null"/> if non-main canvas or internal state desync.</param>
+    /// <param name="currentProgramSceneUuid">Current program scene UUID. Can be <see langword="null"/> if non-main canvas or internal state desync.</param>
+    /// <param name="currentPreviewSceneName">Current preview scene name. <see langword="null"/> if not in studio mode or non-main canvas.</param>
+    /// <param name="currentPreviewSceneUuid">Current preview scene UUID. <see langword="null"/> if not in studio mode or non-main canvas.</param>
     [SetsRequiredMembers]
     public GetSceneListResponseData(IReadOnlyList<ObsScene> scenes, string? currentProgramSceneName = null, string? currentProgramSceneUuid = null, string? currentPreviewSceneName = null, string? currentPreviewSceneUuid = null)
     {
@@ -45,27 +45,27 @@ public sealed partial record GetSceneListResponseData
         CurrentPreviewSceneUuid = currentPreviewSceneUuid;
     }
 
-    /// <summary>Current program scene name. Can be <c>null</c> if non-main canvas or internal state desync</summary>
+    /// <summary>Current program scene name. Can be <see langword="null"/> if non-main canvas or internal state desync.</summary>
     [JsonPropertyName("currentProgramSceneName")]
     [Key("currentProgramSceneName")]
     public string? CurrentProgramSceneName { get; init; }
 
-    /// <summary>Current program scene UUID. Can be <c>null</c> if non-main canvas or internal state desync</summary>
+    /// <summary>Current program scene UUID. Can be <see langword="null"/> if non-main canvas or internal state desync.</summary>
     [JsonPropertyName("currentProgramSceneUuid")]
     [Key("currentProgramSceneUuid")]
     public string? CurrentProgramSceneUuid { get; init; }
 
-    /// <summary>Current preview scene name. <c>null</c> if not in studio mode or non-main canvas</summary>
+    /// <summary>Current preview scene name. <see langword="null"/> if not in studio mode or non-main canvas.</summary>
     [JsonPropertyName("currentPreviewSceneName")]
     [Key("currentPreviewSceneName")]
     public string? CurrentPreviewSceneName { get; init; }
 
-    /// <summary>Current preview scene UUID. <c>null</c> if not in studio mode or non-main canvas</summary>
+    /// <summary>Current preview scene UUID. <see langword="null"/> if not in studio mode or non-main canvas.</summary>
     [JsonPropertyName("currentPreviewSceneUuid")]
     [Key("currentPreviewSceneUuid")]
     public string? CurrentPreviewSceneUuid { get; init; }
 
-    /// <summary>Array of scenes</summary>
+    /// <summary>Array of scenes.</summary>
     [JsonPropertyName("scenes")]
     [Key("scenes")]
     public required IReadOnlyList<ObsScene> Scenes { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

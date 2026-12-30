@@ -30,14 +30,14 @@ public sealed partial record CreateProfileRequestData
     public CreateProfileRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CreateProfileRequestData"/> class with its values.</summary>
-    /// <param name="profileName">Name for the new profile</param>
+    /// <param name="profileName">Name for the new profile.</param>
     [SetsRequiredMembers]
     public CreateProfileRequestData(string profileName)
     {
         ProfileName = profileName;
     }
 
-    /// <summary>Name for the new profile</summary>
+    /// <summary>Name for the new profile.</summary>
     [JsonPropertyName("profileName")]
     [Key("profileName")]
     public required string ProfileName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

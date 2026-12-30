@@ -30,20 +30,20 @@ public sealed partial record GetProfileParameterResponseData
     public GetProfileParameterResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetProfileParameterResponseData"/> class with its values.</summary>
-    /// <param name="parameterValue">Value associated with the parameter. <c>null</c> if not set and no default</param>
-    /// <param name="defaultParameterValue">Default value associated with the parameter. <c>null</c> if no default</param>
+    /// <param name="parameterValue">Value associated with the parameter. <see langword="null"/> if not set and no default.</param>
+    /// <param name="defaultParameterValue">Default value associated with the parameter. <see langword="null"/> if no default.</param>
     public GetProfileParameterResponseData(string? parameterValue = null, string? defaultParameterValue = null)
     {
         ParameterValue = parameterValue;
         DefaultParameterValue = defaultParameterValue;
     }
 
-    /// <summary>Value associated with the parameter. <c>null</c> if not set and no default</summary>
+    /// <summary>Value associated with the parameter. <see langword="null"/> if not set and no default.</summary>
     [JsonPropertyName("parameterValue")]
     [Key("parameterValue")]
     public string? ParameterValue { get; init; }
 
-    /// <summary>Default value associated with the parameter. <c>null</c> if no default</summary>
+    /// <summary>Default value associated with the parameter. <see langword="null"/> if no default.</summary>
     [JsonPropertyName("defaultParameterValue")]
     [Key("defaultParameterValue")]
     public string? DefaultParameterValue { get; init; }

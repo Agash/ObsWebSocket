@@ -30,8 +30,8 @@ public sealed partial record GetInputVolumeResponseData
     public GetInputVolumeResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputVolumeResponseData"/> class with its values.</summary>
-    /// <param name="inputVolumeMul">Volume setting in mul</param>
-    /// <param name="inputVolumeDb">Volume setting in dB</param>
+    /// <param name="inputVolumeMul">Volume setting in mul.</param>
+    /// <param name="inputVolumeDb">Volume setting in dB.</param>
     [SetsRequiredMembers]
     public GetInputVolumeResponseData(double inputVolumeMul, double? inputVolumeDb = null)
     {
@@ -39,12 +39,12 @@ public sealed partial record GetInputVolumeResponseData
         InputVolumeDb = inputVolumeDb;
     }
 
-    /// <summary>Volume setting in mul</summary>
+    /// <summary>Volume setting in mul.</summary>
     [JsonPropertyName("inputVolumeMul")]
     [Key("inputVolumeMul")]
     public required double InputVolumeMul { get; init; }
 
-    /// <summary>Volume setting in dB</summary>
+    /// <summary>Volume setting in dB.</summary>
     [JsonPropertyName("inputVolumeDb")]
     [Key("inputVolumeDb")]
     public double? InputVolumeDb { get; init; }

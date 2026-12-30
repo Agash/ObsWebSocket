@@ -30,20 +30,20 @@ public sealed partial record SetCurrentProgramSceneRequestData
     public SetCurrentProgramSceneRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetCurrentProgramSceneRequestData"/> class with its values.</summary>
-    /// <param name="sceneName">Scene name to set as the current program scene</param>
-    /// <param name="sceneUuid">Scene UUID to set as the current program scene</param>
+    /// <param name="sceneName">Scene name to set as the current program scene.</param>
+    /// <param name="sceneUuid">Scene UUID to set as the current program scene.</param>
     public SetCurrentProgramSceneRequestData(string? sceneName = null, string? sceneUuid = null)
     {
         SceneName = sceneName;
         SceneUuid = sceneUuid;
     }
 
-    /// <summary>Scene name to set as the current program scene</summary>
+    /// <summary>Scene name to set as the current program scene.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>Scene UUID to set as the current program scene</summary>
+    /// <summary>Scene UUID to set as the current program scene.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }

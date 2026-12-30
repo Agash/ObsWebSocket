@@ -30,14 +30,14 @@ public sealed partial record GetHotkeyListResponseData
     public GetHotkeyListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetHotkeyListResponseData"/> class with its values.</summary>
-    /// <param name="hotkeys">Array of hotkey names</param>
+    /// <param name="hotkeys">Array of hotkey names.</param>
     [SetsRequiredMembers]
     public GetHotkeyListResponseData(IReadOnlyList<string> hotkeys)
     {
         Hotkeys = hotkeys;
     }
 
-    /// <summary>Array of hotkey names</summary>
+    /// <summary>Array of hotkey names.</summary>
     [JsonPropertyName("hotkeys")]
     [Key("hotkeys")]
     public required IReadOnlyList<string> Hotkeys { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

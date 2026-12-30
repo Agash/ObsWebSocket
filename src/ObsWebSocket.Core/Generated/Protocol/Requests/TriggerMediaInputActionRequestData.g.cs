@@ -30,9 +30,9 @@ public sealed partial record TriggerMediaInputActionRequestData
     public TriggerMediaInputActionRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="TriggerMediaInputActionRequestData"/> class with its values.</summary>
-    /// <param name="mediaAction">Identifier of the <c>ObsMediaInputAction</c> enum</param>
-    /// <param name="inputName">Name of the media input</param>
-    /// <param name="inputUuid">UUID of the media input</param>
+    /// <param name="mediaAction">Identifier of the <c>ObsMediaInputAction</c> enum.</param>
+    /// <param name="inputName">Name of the media input.</param>
+    /// <param name="inputUuid">UUID of the media input.</param>
     [SetsRequiredMembers]
     public TriggerMediaInputActionRequestData(MediaInputAction mediaAction, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record TriggerMediaInputActionRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the media input</summary>
+    /// <summary>Name of the media input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the media input</summary>
+    /// <summary>UUID of the media input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Identifier of the <c>ObsMediaInputAction</c> enum</summary>
+    /// <summary>Identifier of the <c>ObsMediaInputAction</c> enum.</summary>
     [JsonPropertyName("mediaAction")]
     [Key("mediaAction")]
     public required MediaInputAction MediaAction { get; init; }

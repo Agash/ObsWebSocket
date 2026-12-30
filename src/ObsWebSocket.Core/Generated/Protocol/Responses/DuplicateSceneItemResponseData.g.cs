@@ -30,14 +30,14 @@ public sealed partial record DuplicateSceneItemResponseData
     public DuplicateSceneItemResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="DuplicateSceneItemResponseData"/> class with its values.</summary>
-    /// <param name="sceneItemId">Numeric ID of the duplicated scene item</param>
+    /// <param name="sceneItemId">Numeric ID of the duplicated scene item.</param>
     [SetsRequiredMembers]
     public DuplicateSceneItemResponseData(long sceneItemId)
     {
         SceneItemId = sceneItemId;
     }
 
-    /// <summary>Numeric ID of the duplicated scene item</summary>
+    /// <summary>Numeric ID of the duplicated scene item.</summary>
     [JsonPropertyName("sceneItemId")]
     [Key("sceneItemId")]
     public required long SceneItemId { get; init; }

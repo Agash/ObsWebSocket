@@ -30,7 +30,7 @@ public readonly struct UiBatchGroup(ObsBatchBuilder builder)
     public BatchRef<GetStudioModeEnabledResponseData> GetStudioModeEnabled() =>
         new(builder.Add(new ObsRequest("GetStudioModeEnabled")).Index);
 
-    /// <summary>Enables or disables studio mode</summary>
+    /// <summary>Enables or disables studio mode.</summary>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef SetStudioModeEnabled(SetStudioModeEnabledRequestData requestData) =>

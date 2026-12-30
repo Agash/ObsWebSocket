@@ -43,7 +43,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     public Task SetPersistentDataAsync(SetPersistentDataRequestData requestData, CancellationToken cancellationToken = default) =>
         client.CallAsync(ObsRequest.Create("SetPersistentData", requestData), cancellationToken: cancellationToken);
 
-    /// <summary>Gets an array of all scene collections</summary>
+    /// <summary>Gets an array of all scene collections.</summary>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -71,7 +71,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     public Task CreateSceneCollectionAsync(CreateSceneCollectionRequestData requestData, CancellationToken cancellationToken = default) =>
         client.CallAsync(ObsRequest.Create("CreateSceneCollection", requestData), cancellationToken: cancellationToken);
 
-    /// <summary>Gets an array of all profiles</summary>
+    /// <summary>Gets an array of all profiles.</summary>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -88,7 +88,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
     public Task SetCurrentProfileAsync(SetCurrentProfileRequestData requestData, CancellationToken cancellationToken = default) =>
         client.CallAsync(ObsRequest.Create("SetCurrentProfile", requestData), cancellationToken: cancellationToken);
 
-    /// <summary>Creates a new profile, switching to it in the process</summary>
+    /// <summary>Creates a new profile, switching to it in the process.</summary>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
@@ -125,7 +125,7 @@ public readonly partial struct ConfigGroup(ObsWebSocketClient client)
         client.CallAsync(ObsRequest.Create("SetProfileParameter", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Gets the current video settings.</summary>
-    /// <remarks>Note: To get the true FPS value, divide the FPS numerator by the FPS denominator. Example: <c>60000/1001</c></remarks>
+    /// <remarks>Note: To get the true FPS value, divide the FPS numerator by the FPS denominator. Example: <c>60000/1001</c>.</remarks>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>

@@ -30,12 +30,12 @@ public sealed partial record SetVideoSettingsRequestData
     public SetVideoSettingsRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetVideoSettingsRequestData"/> class with its values.</summary>
-    /// <param name="fpsNumerator">Numerator of the fractional FPS value</param>
-    /// <param name="fpsDenominator">Denominator of the fractional FPS value</param>
-    /// <param name="baseWidth">Width of the base (canvas) resolution in pixels</param>
-    /// <param name="baseHeight">Height of the base (canvas) resolution in pixels</param>
-    /// <param name="outputWidth">Width of the output resolution in pixels</param>
-    /// <param name="outputHeight">Height of the output resolution in pixels</param>
+    /// <param name="fpsNumerator">Numerator of the fractional FPS value.</param>
+    /// <param name="fpsDenominator">Denominator of the fractional FPS value.</param>
+    /// <param name="baseWidth">Width of the base (canvas) resolution in pixels.</param>
+    /// <param name="baseHeight">Height of the base (canvas) resolution in pixels.</param>
+    /// <param name="outputWidth">Width of the output resolution in pixels.</param>
+    /// <param name="outputHeight">Height of the output resolution in pixels.</param>
     public SetVideoSettingsRequestData(int? fpsNumerator = null, int? fpsDenominator = null, int? baseWidth = null, int? baseHeight = null, int? outputWidth = null, int? outputHeight = null)
     {
         FpsNumerator = fpsNumerator;
@@ -46,7 +46,7 @@ public sealed partial record SetVideoSettingsRequestData
         OutputHeight = outputHeight;
     }
 
-    /// <summary>Numerator of the fractional FPS value</summary>
+    /// <summary>Numerator of the fractional FPS value.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 1.
@@ -59,7 +59,7 @@ public sealed partial record SetVideoSettingsRequestData
     [Key("fpsNumerator")]
     public int? FpsNumerator { get; init; }
 
-    /// <summary>Denominator of the fractional FPS value</summary>
+    /// <summary>Denominator of the fractional FPS value.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 1.
@@ -72,7 +72,7 @@ public sealed partial record SetVideoSettingsRequestData
     [Key("fpsDenominator")]
     public int? FpsDenominator { get; init; }
 
-    /// <summary>Width of the base (canvas) resolution in pixels</summary>
+    /// <summary>Width of the base (canvas) resolution in pixels.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 1, &lt;= 4096.
@@ -85,7 +85,7 @@ public sealed partial record SetVideoSettingsRequestData
     [Key("baseWidth")]
     public int? BaseWidth { get; init; }
 
-    /// <summary>Height of the base (canvas) resolution in pixels</summary>
+    /// <summary>Height of the base (canvas) resolution in pixels.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 1, &lt;= 4096.
@@ -98,7 +98,7 @@ public sealed partial record SetVideoSettingsRequestData
     [Key("baseHeight")]
     public int? BaseHeight { get; init; }
 
-    /// <summary>Width of the output resolution in pixels</summary>
+    /// <summary>Width of the output resolution in pixels.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 1, &lt;= 4096.
@@ -111,7 +111,7 @@ public sealed partial record SetVideoSettingsRequestData
     [Key("outputWidth")]
     public int? OutputWidth { get; init; }
 
-    /// <summary>Height of the output resolution in pixels</summary>
+    /// <summary>Height of the output resolution in pixels.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 1, &lt;= 4096.

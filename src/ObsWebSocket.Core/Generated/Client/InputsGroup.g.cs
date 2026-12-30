@@ -200,7 +200,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
     /// <item><description><c>OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT</c></description></item>
     /// </list>
     /// <para>
-    /// Note: This is deprecated. Please use <c>GetInputAudioMonitorEnabled</c> instead
+    /// Note: This is deprecated. Please use <c>GetInputAudioMonitorEnabled</c> instead.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -213,7 +213,7 @@ public readonly partial struct InputsGroup(ObsWebSocketClient client)
         client.CallAsync<GetInputAudioMonitorTypeResponseData>(ObsRequest.Create("GetInputAudioMonitorType", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Sets the audio monitor type of an input.</summary>
-    /// <remarks>Note: This is deprecated. Please use <c>SetInputAudioMonitorEnabled</c> instead</remarks>
+    /// <remarks>Note: This is deprecated. Please use <c>SetInputAudioMonitorEnabled</c> instead.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>

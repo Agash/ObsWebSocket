@@ -30,9 +30,9 @@ public sealed partial record RecordStateChangedPayload
     public RecordStateChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="RecordStateChangedPayload"/> class with its values.</summary>
-    /// <param name="outputActive">Whether the output is active</param>
-    /// <param name="outputState">The specific state of the output</param>
-    /// <param name="outputPath">File name for the saved recording, if record stopped. <c>null</c> otherwise</param>
+    /// <param name="outputActive">Whether the output is active.</param>
+    /// <param name="outputState">The specific state of the output.</param>
+    /// <param name="outputPath">File name for the saved recording, if record stopped. <see langword="null"/> otherwise.</param>
     [SetsRequiredMembers]
     public RecordStateChangedPayload(bool outputActive, OutputState outputState = default, string? outputPath = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record RecordStateChangedPayload
         OutputPath = outputPath;
     }
 
-    /// <summary>Whether the output is active</summary>
+    /// <summary>Whether the output is active.</summary>
     [JsonPropertyName("outputActive")]
     [Key("outputActive")]
     public required bool OutputActive { get; init; }
 
-    /// <summary>The specific state of the output</summary>
+    /// <summary>The specific state of the output.</summary>
     [JsonPropertyName("outputState")]
     [Key("outputState")]
     public OutputState OutputState { get; init; }
 
-    /// <summary>File name for the saved recording, if record stopped. <c>null</c> otherwise</summary>
+    /// <summary>File name for the saved recording, if record stopped. <see langword="null"/> otherwise.</summary>
     [JsonPropertyName("outputPath")]
     [Key("outputPath")]
     public string? OutputPath { get; init; }

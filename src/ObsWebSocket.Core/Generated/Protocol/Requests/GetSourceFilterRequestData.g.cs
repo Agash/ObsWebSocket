@@ -30,10 +30,10 @@ public sealed partial record GetSourceFilterRequestData
     public GetSourceFilterRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceFilterRequestData"/> class with its values.</summary>
-    /// <param name="filterName">Name of the filter</param>
-    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field</param>
-    /// <param name="sourceName">Name of the source</param>
-    /// <param name="sourceUuid">UUID of the source</param>
+    /// <param name="filterName">Name of the filter.</param>
+    /// <param name="canvasUuid">UUID of the canvas the source is in, if using the sourceName field.</param>
+    /// <param name="sourceName">Name of the source.</param>
+    /// <param name="sourceUuid">UUID of the source.</param>
     [SetsRequiredMembers]
     public GetSourceFilterRequestData(string filterName, string? canvasUuid = null, string? sourceName = null, string? sourceUuid = null)
     {
@@ -43,22 +43,22 @@ public sealed partial record GetSourceFilterRequestData
         SourceUuid = sourceUuid;
     }
 
-    /// <summary>UUID of the canvas the source is in, if using the sourceName field</summary>
+    /// <summary>UUID of the canvas the source is in, if using the sourceName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the source</summary>
+    /// <summary>Name of the source.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public string? SourceName { get; init; }
 
-    /// <summary>UUID of the source</summary>
+    /// <summary>UUID of the source.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public string? SourceUuid { get; init; }
 
-    /// <summary>Name of the filter</summary>
+    /// <summary>Name of the filter.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
     public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

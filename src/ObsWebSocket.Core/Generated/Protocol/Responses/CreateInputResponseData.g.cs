@@ -30,8 +30,8 @@ public sealed partial record CreateInputResponseData
     public CreateInputResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CreateInputResponseData"/> class with its values.</summary>
-    /// <param name="inputUuid">UUID of the newly created input</param>
-    /// <param name="sceneItemId">ID of the newly created scene item</param>
+    /// <param name="inputUuid">UUID of the newly created input.</param>
+    /// <param name="sceneItemId">ID of the newly created scene item.</param>
     [SetsRequiredMembers]
     public CreateInputResponseData(string inputUuid, long sceneItemId)
     {
@@ -39,12 +39,12 @@ public sealed partial record CreateInputResponseData
         SceneItemId = sceneItemId;
     }
 
-    /// <summary>UUID of the newly created input</summary>
+    /// <summary>UUID of the newly created input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>ID of the newly created scene item</summary>
+    /// <summary>ID of the newly created scene item.</summary>
     [JsonPropertyName("sceneItemId")]
     [Key("sceneItemId")]
     public required long SceneItemId { get; init; }

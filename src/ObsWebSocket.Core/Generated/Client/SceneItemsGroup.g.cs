@@ -26,7 +26,7 @@ namespace ObsWebSocket.Core;
 public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
 {
     /// <summary>Gets a list of all scene items in a scene.</summary>
-    /// <remarks>Scenes only</remarks>
+    /// <remarks>Scenes only.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
@@ -41,7 +41,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// Using groups at all in OBS is discouraged, as they are very broken under the hood. Please use nested scenes instead.
     /// </para>
     /// <para>
-    /// Groups only
+    /// Groups only.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -53,7 +53,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync<GetGroupSceneItemListResponseData>(ObsRequest.Create("GetGroupSceneItemList", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Searches a scene for a source, and returns its id.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
@@ -73,7 +73,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync<GetSceneItemSourceResponseData>(ObsRequest.Create("GetSceneItemSource", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Creates a new scene item using a source.</summary>
-    /// <remarks>Scenes only</remarks>
+    /// <remarks>Scenes only.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
@@ -83,7 +83,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync<CreateSceneItemResponseData>(ObsRequest.Create("CreateSceneItem", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Removes a scene item from a scene.</summary>
-    /// <remarks>Scenes only</remarks>
+    /// <remarks>Scenes only.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
@@ -93,7 +93,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync(ObsRequest.Create("RemoveSceneItem", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Duplicates a scene item, copying all transform and crop info.</summary>
-    /// <remarks>Scenes only</remarks>
+    /// <remarks>Scenes only.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
@@ -103,7 +103,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync<DuplicateSceneItemResponseData>(ObsRequest.Create("DuplicateSceneItem", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Gets the transform and crop info of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
@@ -122,7 +122,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync(ObsRequest.Create("SetSceneItemTransform", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Gets the enable state of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
@@ -132,7 +132,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync<GetSceneItemEnabledResponseData>(ObsRequest.Create("GetSceneItemEnabled", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Sets the enable state of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
@@ -142,7 +142,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync(ObsRequest.Create("SetSceneItemEnabled", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Gets the lock state of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
@@ -152,7 +152,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync<GetSceneItemLockedResponseData>(ObsRequest.Create("GetSceneItemLocked", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Sets the lock state of a scene item.</summary>
-    /// <remarks>Scenes and Group</remarks>
+    /// <remarks>Scenes and Group.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
@@ -167,7 +167,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// An index of 0 is at the bottom of the source list in the UI.
     /// </para>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -179,7 +179,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync<GetSceneItemIndexResponseData>(ObsRequest.Create("GetSceneItemIndex", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Sets the index position of a scene item in a scene.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
@@ -203,7 +203,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <item><description><c>OBS_BLEND_DARKEN</c></description></item>
     /// </list>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -215,7 +215,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
         client.CallAsync<GetSceneItemBlendModeResponseData>(ObsRequest.Create("GetSceneItemBlendMode", requestData), cancellationToken: cancellationToken);
 
     /// <summary>Sets the blend mode of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
@@ -234,7 +234,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <item><description><c>OBS_BLEND_METHOD_SRGB_OFF</c></description></item>
     /// </list>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Needs obs-websocket 5.8.0.
@@ -251,7 +251,7 @@ public readonly partial struct SceneItemsGroup(ObsWebSocketClient client)
     /// <summary>Sets the blend method of a scene item.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Needs obs-websocket 5.8.0.

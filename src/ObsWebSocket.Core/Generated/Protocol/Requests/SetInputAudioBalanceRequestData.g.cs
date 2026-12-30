@@ -30,9 +30,9 @@ public sealed partial record SetInputAudioBalanceRequestData
     public SetInputAudioBalanceRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputAudioBalanceRequestData"/> class with its values.</summary>
-    /// <param name="inputAudioBalance">New audio balance value</param>
-    /// <param name="inputName">Name of the input to set the audio balance of</param>
-    /// <param name="inputUuid">UUID of the input to set the audio balance of</param>
+    /// <param name="inputAudioBalance">New audio balance value.</param>
+    /// <param name="inputName">Name of the input to set the audio balance of.</param>
+    /// <param name="inputUuid">UUID of the input to set the audio balance of.</param>
     [SetsRequiredMembers]
     public SetInputAudioBalanceRequestData(double inputAudioBalance, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetInputAudioBalanceRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the input to set the audio balance of</summary>
+    /// <summary>Name of the input to set the audio balance of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to set the audio balance of</summary>
+    /// <summary>UUID of the input to set the audio balance of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>New audio balance value</summary>
+    /// <summary>New audio balance value.</summary>
     /// <remarks>Allowed: &gt;= 0.0, &lt;= 1.0.</remarks>
     [JsonPropertyName("inputAudioBalance")]
     [Key("inputAudioBalance")]

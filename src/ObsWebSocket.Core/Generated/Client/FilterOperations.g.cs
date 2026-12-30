@@ -31,8 +31,8 @@ public readonly partial struct FilterOperations(ObsWebSocketClient client, Filte
 
     /// <summary>Creates a new filter, adding it to the specified source.</summary>
     /// <remarks>Sends <c>CreateSourceFilter</c>.</remarks>
-    /// <param name="filterKind">The kind of filter to be created</param>
-    /// <param name="filterSettings">Settings object to initialize the filter with</param>
+    /// <param name="filterKind">The kind of filter to be created.</param>
+    /// <param name="filterSettings">Settings object to initialize the filter with.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -94,7 +94,7 @@ public readonly partial struct FilterOperations(ObsWebSocketClient client, Filte
 
     /// <summary>Sets the enable state of a source filter.</summary>
     /// <remarks>Sends <c>SetSourceFilterEnabled</c>.</remarks>
-    /// <param name="filterEnabled">New enable state of the filter</param>
+    /// <param name="filterEnabled">New enable state of the filter.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -116,7 +116,7 @@ public readonly partial struct FilterOperations(ObsWebSocketClient client, Filte
 
     /// <summary>Sets the index position of a filter on a source.</summary>
     /// <remarks>Sends <c>SetSourceFilterIndex</c>.</remarks>
-    /// <param name="filterIndex">New index position of the filter</param>
+    /// <param name="filterIndex">New index position of the filter.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -138,7 +138,7 @@ public readonly partial struct FilterOperations(ObsWebSocketClient client, Filte
 
     /// <summary>Sets the name of a source filter (rename).</summary>
     /// <remarks>Sends <c>SetSourceFilterName</c>.</remarks>
-    /// <param name="newFilterName">New name for the filter</param>
+    /// <param name="newFilterName">New name for the filter.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -160,7 +160,7 @@ public readonly partial struct FilterOperations(ObsWebSocketClient client, Filte
 
     /// <summary>Sets the settings of a source filter.</summary>
     /// <remarks>Sends <c>SetSourceFilterSettings</c>.</remarks>
-    /// <param name="filterSettings">Object of settings to apply</param>
+    /// <param name="filterSettings">Object of settings to apply.</param>
     /// <param name="overlay">True == apply the settings on top of existing ones, False == reset the input to its defaults, then apply settings.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>

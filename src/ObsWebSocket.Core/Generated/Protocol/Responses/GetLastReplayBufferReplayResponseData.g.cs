@@ -30,14 +30,14 @@ public sealed partial record GetLastReplayBufferReplayResponseData
     public GetLastReplayBufferReplayResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetLastReplayBufferReplayResponseData"/> class with its values.</summary>
-    /// <param name="savedReplayPath">File path</param>
+    /// <param name="savedReplayPath">File path.</param>
     [SetsRequiredMembers]
     public GetLastReplayBufferReplayResponseData(string savedReplayPath)
     {
         SavedReplayPath = savedReplayPath;
     }
 
-    /// <summary>File path</summary>
+    /// <summary>File path.</summary>
     [JsonPropertyName("savedReplayPath")]
     [Key("savedReplayPath")]
     public required string SavedReplayPath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

@@ -26,7 +26,7 @@ namespace ObsWebSocket.Core;
 public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
 {
     /// <summary>Gets a list of all scene items in a scene.</summary>
-    /// <remarks>Scenes only</remarks>
+    /// <remarks>Scenes only.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetSceneItemListResponseData> GetSceneItemList(GetSceneItemListRequestData requestData) =>
@@ -38,7 +38,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     /// Using groups at all in OBS is discouraged, as they are very broken under the hood. Please use nested scenes instead.
     /// </para>
     /// <para>
-    /// Groups only
+    /// Groups only.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -47,7 +47,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
         new(builder.Add(ObsRequest.Create("GetGroupSceneItemList", requestData)).Index);
 
     /// <summary>Searches a scene for a source, and returns its id.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetSceneItemIdResponseData> GetSceneItemId(GetSceneItemIdRequestData requestData) =>
@@ -61,28 +61,28 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
         new(builder.Add(ObsRequest.Create("GetSceneItemSource", requestData)).Index);
 
     /// <summary>Creates a new scene item using a source.</summary>
-    /// <remarks>Scenes only</remarks>
+    /// <remarks>Scenes only.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef<CreateSceneItemResponseData> CreateSceneItem(CreateSceneItemRequestData requestData) =>
         new(builder.Add(ObsRequest.Create("CreateSceneItem", requestData)).Index);
 
     /// <summary>Removes a scene item from a scene.</summary>
-    /// <remarks>Scenes only</remarks>
+    /// <remarks>Scenes only.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef RemoveSceneItem(RemoveSceneItemRequestData requestData) =>
         new(builder.Add(ObsRequest.Create("RemoveSceneItem", requestData)).Index);
 
     /// <summary>Duplicates a scene item, copying all transform and crop info.</summary>
-    /// <remarks>Scenes only</remarks>
+    /// <remarks>Scenes only.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef<DuplicateSceneItemResponseData> DuplicateSceneItem(DuplicateSceneItemRequestData requestData) =>
         new(builder.Add(ObsRequest.Create("DuplicateSceneItem", requestData)).Index);
 
     /// <summary>Gets the transform and crop info of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetSceneItemTransformResponseData> GetSceneItemTransform(GetSceneItemTransformRequestData requestData) =>
@@ -95,28 +95,28 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
         new(builder.Add(ObsRequest.Create("SetSceneItemTransform", requestData)).Index);
 
     /// <summary>Gets the enable state of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetSceneItemEnabledResponseData> GetSceneItemEnabled(GetSceneItemEnabledRequestData requestData) =>
         new(builder.Add(ObsRequest.Create("GetSceneItemEnabled", requestData)).Index);
 
     /// <summary>Sets the enable state of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef SetSceneItemEnabled(SetSceneItemEnabledRequestData requestData) =>
         new(builder.Add(ObsRequest.Create("SetSceneItemEnabled", requestData)).Index);
 
     /// <summary>Gets the lock state of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef<GetSceneItemLockedResponseData> GetSceneItemLocked(GetSceneItemLockedRequestData requestData) =>
         new(builder.Add(ObsRequest.Create("GetSceneItemLocked", requestData)).Index);
 
     /// <summary>Sets the lock state of a scene item.</summary>
-    /// <remarks>Scenes and Group</remarks>
+    /// <remarks>Scenes and Group.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef SetSceneItemLocked(SetSceneItemLockedRequestData requestData) =>
@@ -128,7 +128,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     /// An index of 0 is at the bottom of the source list in the UI.
     /// </para>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -137,7 +137,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
         new(builder.Add(ObsRequest.Create("GetSceneItemIndex", requestData)).Index);
 
     /// <summary>Sets the index position of a scene item in a scene.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef SetSceneItemIndex(SetSceneItemIndexRequestData requestData) =>
@@ -158,7 +158,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     /// <item><description><c>OBS_BLEND_DARKEN</c></description></item>
     /// </list>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// </remarks>
     /// <param name="requestData">What the request takes.</param>
@@ -167,7 +167,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
         new(builder.Add(ObsRequest.Create("GetSceneItemBlendMode", requestData)).Index);
 
     /// <summary>Sets the blend mode of a scene item.</summary>
-    /// <remarks>Scenes and Groups</remarks>
+    /// <remarks>Scenes and Groups.</remarks>
     /// <param name="requestData">What the request takes.</param>
     /// <returns>A reference to its result.</returns>
     public BatchRef SetSceneItemBlendMode(SetSceneItemBlendModeRequestData requestData) =>
@@ -183,7 +183,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     /// <item><description><c>OBS_BLEND_METHOD_SRGB_OFF</c></description></item>
     /// </list>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Needs obs-websocket 5.8.0.
@@ -197,7 +197,7 @@ public readonly struct SceneItemsBatchGroup(ObsBatchBuilder builder)
     /// <summary>Sets the blend method of a scene item.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Needs obs-websocket 5.8.0.

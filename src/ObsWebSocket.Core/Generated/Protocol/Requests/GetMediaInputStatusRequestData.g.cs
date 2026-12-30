@@ -30,20 +30,20 @@ public sealed partial record GetMediaInputStatusRequestData
     public GetMediaInputStatusRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetMediaInputStatusRequestData"/> class with its values.</summary>
-    /// <param name="inputName">Name of the media input</param>
-    /// <param name="inputUuid">UUID of the media input</param>
+    /// <param name="inputName">Name of the media input.</param>
+    /// <param name="inputUuid">UUID of the media input.</param>
     public GetMediaInputStatusRequestData(string? inputName = null, string? inputUuid = null)
     {
         InputName = inputName;
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the media input</summary>
+    /// <summary>Name of the media input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the media input</summary>
+    /// <summary>UUID of the media input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }

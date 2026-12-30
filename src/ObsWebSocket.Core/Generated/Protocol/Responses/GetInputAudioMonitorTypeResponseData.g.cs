@@ -31,13 +31,13 @@ public sealed partial record GetInputAudioMonitorTypeResponseData
     public GetInputAudioMonitorTypeResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputAudioMonitorTypeResponseData"/> class with its values.</summary>
-    /// <param name="monitorType">Audio monitor type</param>
+    /// <param name="monitorType">Audio monitor type.</param>
     public GetInputAudioMonitorTypeResponseData(MonitorType monitorType)
     {
         MonitorType = monitorType;
     }
 
-    /// <summary>Audio monitor type</summary>
+    /// <summary>Audio monitor type.</summary>
     [JsonPropertyName("monitorType")]
     [Key("monitorType")]
     public MonitorType MonitorType { get; init; }

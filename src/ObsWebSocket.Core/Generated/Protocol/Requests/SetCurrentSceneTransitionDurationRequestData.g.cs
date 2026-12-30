@@ -30,14 +30,14 @@ public sealed partial record SetCurrentSceneTransitionDurationRequestData
     public SetCurrentSceneTransitionDurationRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetCurrentSceneTransitionDurationRequestData"/> class with its values.</summary>
-    /// <param name="transitionDuration">Duration in milliseconds</param>
+    /// <param name="transitionDuration">Duration in milliseconds.</param>
     [SetsRequiredMembers]
     public SetCurrentSceneTransitionDurationRequestData(long transitionDuration)
     {
         TransitionDuration = transitionDuration;
     }
 
-    /// <summary>Duration in milliseconds</summary>
+    /// <summary>Duration in milliseconds.</summary>
     /// <remarks>Allowed: &gt;= 50, &lt;= 20000.</remarks>
     [JsonPropertyName("transitionDuration")]
     [Key("transitionDuration")]

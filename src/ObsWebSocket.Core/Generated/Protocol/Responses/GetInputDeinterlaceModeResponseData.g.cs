@@ -30,13 +30,13 @@ public sealed partial record GetInputDeinterlaceModeResponseData
     public GetInputDeinterlaceModeResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputDeinterlaceModeResponseData"/> class with its values.</summary>
-    /// <param name="inputDeinterlaceMode">Deinterlace mode of the input</param>
+    /// <param name="inputDeinterlaceMode">Deinterlace mode of the input.</param>
     public GetInputDeinterlaceModeResponseData(DeinterlaceMode inputDeinterlaceMode)
     {
         InputDeinterlaceMode = inputDeinterlaceMode;
     }
 
-    /// <summary>Deinterlace mode of the input</summary>
+    /// <summary>Deinterlace mode of the input.</summary>
     [JsonPropertyName("inputDeinterlaceMode")]
     [Key("inputDeinterlaceMode")]
     public DeinterlaceMode InputDeinterlaceMode { get; init; }

@@ -30,14 +30,14 @@ public sealed partial record GetInputAudioTracksResponseData
     public GetInputAudioTracksResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputAudioTracksResponseData"/> class with its values.</summary>
-    /// <param name="inputAudioTracks">Object of audio tracks and associated enable states</param>
+    /// <param name="inputAudioTracks">Object of audio tracks and associated enable states.</param>
     [SetsRequiredMembers]
     public GetInputAudioTracksResponseData(IReadOnlyDictionary<string, bool> inputAudioTracks)
     {
         InputAudioTracks = inputAudioTracks;
     }
 
-    /// <summary>Object of audio tracks and associated enable states</summary>
+    /// <summary>Object of audio tracks and associated enable states.</summary>
     [JsonPropertyName("inputAudioTracks")]
     [Key("inputAudioTracks")]
     public required IReadOnlyDictionary<string, bool> InputAudioTracks { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

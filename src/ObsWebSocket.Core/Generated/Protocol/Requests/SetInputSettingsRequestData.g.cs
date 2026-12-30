@@ -30,9 +30,9 @@ public sealed partial record SetInputSettingsRequestData
     public SetInputSettingsRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputSettingsRequestData"/> class with its values.</summary>
-    /// <param name="inputSettings">Object of settings to apply</param>
-    /// <param name="inputName">Name of the input to set the settings of</param>
-    /// <param name="inputUuid">UUID of the input to set the settings of</param>
+    /// <param name="inputSettings">Object of settings to apply.</param>
+    /// <param name="inputName">Name of the input to set the settings of.</param>
+    /// <param name="inputUuid">UUID of the input to set the settings of.</param>
     /// <param name="overlay">True == apply the settings on top of existing ones, False == reset the input to its defaults, then apply settings.</param>
     [SetsRequiredMembers]
     public SetInputSettingsRequestData(JsonElement inputSettings, string? inputName = null, string? inputUuid = null, bool? overlay = null)
@@ -43,17 +43,17 @@ public sealed partial record SetInputSettingsRequestData
         Overlay = overlay;
     }
 
-    /// <summary>Name of the input to set the settings of</summary>
+    /// <summary>Name of the input to set the settings of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to set the settings of</summary>
+    /// <summary>UUID of the input to set the settings of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Object of settings to apply</summary>
+    /// <summary>Object of settings to apply.</summary>
     [JsonPropertyName("inputSettings")]
     [Key("inputSettings")]
     public required JsonElement InputSettings { get; init; }

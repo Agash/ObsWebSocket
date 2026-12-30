@@ -30,9 +30,9 @@ public sealed partial record InputAudioBalanceChangedPayload
     public InputAudioBalanceChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputAudioBalanceChangedPayload"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
-    /// <param name="inputAudioBalance">New audio balance value of the input</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
+    /// <param name="inputAudioBalance">New audio balance value of the input.</param>
     [SetsRequiredMembers]
     public InputAudioBalanceChangedPayload(string inputName, string inputUuid, double inputAudioBalance)
     {
@@ -41,17 +41,17 @@ public sealed partial record InputAudioBalanceChangedPayload
         InputAudioBalance = inputAudioBalance;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New audio balance value of the input</summary>
+    /// <summary>New audio balance value of the input.</summary>
     [JsonPropertyName("inputAudioBalance")]
     [Key("inputAudioBalance")]
     public required double InputAudioBalance { get; init; }

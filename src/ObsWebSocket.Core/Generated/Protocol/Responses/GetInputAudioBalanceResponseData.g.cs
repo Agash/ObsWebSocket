@@ -30,14 +30,14 @@ public sealed partial record GetInputAudioBalanceResponseData
     public GetInputAudioBalanceResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputAudioBalanceResponseData"/> class with its values.</summary>
-    /// <param name="inputAudioBalance">Audio balance value from 0.0-1.0</param>
+    /// <param name="inputAudioBalance">Audio balance value from 0.0-1.0.</param>
     [SetsRequiredMembers]
     public GetInputAudioBalanceResponseData(double inputAudioBalance)
     {
         InputAudioBalance = inputAudioBalance;
     }
 
-    /// <summary>Audio balance value from 0.0-1.0</summary>
+    /// <summary>Audio balance value from 0.0-1.0.</summary>
     [JsonPropertyName("inputAudioBalance")]
     [Key("inputAudioBalance")]
     public required double InputAudioBalance { get; init; }

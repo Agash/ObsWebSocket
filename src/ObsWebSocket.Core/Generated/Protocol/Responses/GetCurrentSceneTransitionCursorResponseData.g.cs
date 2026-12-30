@@ -30,14 +30,14 @@ public sealed partial record GetCurrentSceneTransitionCursorResponseData
     public GetCurrentSceneTransitionCursorResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetCurrentSceneTransitionCursorResponseData"/> class with its values.</summary>
-    /// <param name="transitionCursor">Cursor position, between 0.0 and 1.0</param>
+    /// <param name="transitionCursor">Cursor position, between 0.0 and 1.0.</param>
     [SetsRequiredMembers]
     public GetCurrentSceneTransitionCursorResponseData(double transitionCursor)
     {
         TransitionCursor = transitionCursor;
     }
 
-    /// <summary>Cursor position, between 0.0 and 1.0</summary>
+    /// <summary>Cursor position, between 0.0 and 1.0.</summary>
     [JsonPropertyName("transitionCursor")]
     [Key("transitionCursor")]
     public required double TransitionCursor { get; init; }

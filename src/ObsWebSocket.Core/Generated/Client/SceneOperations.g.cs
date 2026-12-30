@@ -31,10 +31,10 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
 
     /// <summary>Creates a new input, adding it as a scene item to the specified scene.</summary>
     /// <remarks>Sends <c>CreateInput</c>.</remarks>
-    /// <param name="inputName">Name of the new input to created</param>
-    /// <param name="inputKind">The kind of input to be created</param>
-    /// <param name="inputSettings">Settings object to initialize the input with</param>
-    /// <param name="sceneItemEnabled">Whether to set the created scene item to enabled or disabled</param>
+    /// <param name="inputName">Name of the new input to created.</param>
+    /// <param name="inputKind">The kind of input to be created.</param>
+    /// <param name="inputSettings">Settings object to initialize the input with.</param>
+    /// <param name="sceneItemEnabled">Whether to set the created scene item to enabled or disabled.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -62,14 +62,14 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
     /// <summary>Creates a new scene item using a source.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes only
+    /// Scenes only.
     /// </para>
     /// <para>
     /// Sends <c>CreateSceneItem</c>.
     /// </para>
     /// </remarks>
     /// <param name="source">The other source.</param>
-    /// <param name="sceneItemEnabled">Enable state to apply to the scene item on creation</param>
+    /// <param name="sceneItemEnabled">Enable state to apply to the scene item on creation.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -100,7 +100,7 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
     /// Using groups at all in OBS is discouraged, as they are very broken under the hood. Please use nested scenes instead.
     /// </para>
     /// <para>
-    /// Groups only
+    /// Groups only.
     /// </para>
     /// <para>
     /// Sends <c>GetGroupSceneItemList</c>.
@@ -125,14 +125,14 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
     /// <summary>Searches a scene for a source, and returns its id.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Sends <c>GetSceneItemId</c>.
     /// </para>
     /// </remarks>
-    /// <param name="sourceName">Name of the source to find</param>
-    /// <param name="searchOffset">Number of matches to skip during search. &gt;= 0 means first forward. -1 means last (top) item</param>
+    /// <param name="sourceName">Name of the source to find.</param>
+    /// <param name="searchOffset">Number of matches to skip during search. &gt;= 0 means first forward. -1 means last (top) item.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>What OBS answers.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -156,7 +156,7 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
     /// <summary>Gets a list of all scene items in a scene.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes only
+    /// Scenes only.
     /// </para>
     /// <para>
     /// Sends <c>GetSceneItemList</c>.
@@ -264,7 +264,7 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
 
     /// <summary>Sets the name of a scene (rename).</summary>
     /// <remarks>Sends <c>SetSceneName</c>.</remarks>
-    /// <param name="newSceneName">New name for the scene</param>
+    /// <param name="newSceneName">New name for the scene.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -285,8 +285,8 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
 
     /// <summary>Sets the scene transition overridden for a scene.</summary>
     /// <remarks>Sends <c>SetSceneSceneTransitionOverride</c>.</remarks>
-    /// <param name="transitionName">Name of the scene transition to use as override. Specify <c>null</c> to remove</param>
-    /// <param name="transitionDuration">Duration to use for any overridden transition. Specify <c>null</c> to remove</param>
+    /// <param name="transitionName">Name of the scene transition to use as override. Specify <see langword="null"/> to remove.</param>
+    /// <param name="transitionDuration">Duration to use for any overridden transition. Specify <see langword="null"/> to remove.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>

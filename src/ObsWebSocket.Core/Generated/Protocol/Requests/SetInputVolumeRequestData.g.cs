@@ -30,10 +30,10 @@ public sealed partial record SetInputVolumeRequestData
     public SetInputVolumeRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetInputVolumeRequestData"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input to set the volume of</param>
-    /// <param name="inputUuid">UUID of the input to set the volume of</param>
-    /// <param name="inputVolumeMul">Volume setting in mul</param>
-    /// <param name="inputVolumeDb">Volume setting in dB</param>
+    /// <param name="inputName">Name of the input to set the volume of.</param>
+    /// <param name="inputUuid">UUID of the input to set the volume of.</param>
+    /// <param name="inputVolumeMul">Volume setting in mul.</param>
+    /// <param name="inputVolumeDb">Volume setting in dB.</param>
     public SetInputVolumeRequestData(string? inputName = null, string? inputUuid = null, double? inputVolumeMul = null, double? inputVolumeDb = null)
     {
         InputName = inputName;
@@ -42,17 +42,17 @@ public sealed partial record SetInputVolumeRequestData
         InputVolumeDb = inputVolumeDb;
     }
 
-    /// <summary>Name of the input to set the volume of</summary>
+    /// <summary>Name of the input to set the volume of.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the input to set the volume of</summary>
+    /// <summary>UUID of the input to set the volume of.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>Volume setting in mul</summary>
+    /// <summary>Volume setting in mul.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 0, &lt;= 20.
@@ -65,7 +65,7 @@ public sealed partial record SetInputVolumeRequestData
     [Key("inputVolumeMul")]
     public double? InputVolumeMul { get; init; }
 
-    /// <summary>Volume setting in dB</summary>
+    /// <summary>Volume setting in dB.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= -100, &lt;= 26.

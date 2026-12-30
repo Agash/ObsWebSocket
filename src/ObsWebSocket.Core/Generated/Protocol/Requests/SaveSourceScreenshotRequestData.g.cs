@@ -30,14 +30,14 @@ public sealed partial record SaveSourceScreenshotRequestData
     public SaveSourceScreenshotRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SaveSourceScreenshotRequestData"/> class with its values.</summary>
-    /// <param name="imageFormat">Image compression format to use. Use <c>GetVersion</c> to get compatible image formats</param>
-    /// <param name="imageFilePath">Path to save the screenshot file to. Eg. <c>C:\Users\user\Desktop\screenshot.png</c></param>
-    /// <param name="canvasUuid">UUID of the canvas the source is in, if using sourceName field</param>
-    /// <param name="sourceName">Name of the source to take a screenshot of</param>
-    /// <param name="sourceUuid">UUID of the source to take a screenshot of</param>
-    /// <param name="imageWidth">Width to scale the screenshot to</param>
-    /// <param name="imageHeight">Height to scale the screenshot to</param>
-    /// <param name="imageCompressionQuality">Compression quality to use. 0 for high compression, 100 for uncompressed. -1 to use "default" (whatever that means, idk)</param>
+    /// <param name="imageFormat">Image compression format to use. Use <c>GetVersion</c> to get compatible image formats.</param>
+    /// <param name="imageFilePath">Path to save the screenshot file to. Eg. <c>C:\Users\user\Desktop\screenshot.png</c>.</param>
+    /// <param name="canvasUuid">UUID of the canvas the source is in, if using sourceName field.</param>
+    /// <param name="sourceName">Name of the source to take a screenshot of.</param>
+    /// <param name="sourceUuid">UUID of the source to take a screenshot of.</param>
+    /// <param name="imageWidth">Width to scale the screenshot to.</param>
+    /// <param name="imageHeight">Height to scale the screenshot to.</param>
+    /// <param name="imageCompressionQuality">Compression quality to use. 0 for high compression, 100 for uncompressed. -1 to use "default" (whatever that means, idk).</param>
     [SetsRequiredMembers]
     public SaveSourceScreenshotRequestData(string imageFormat, string imageFilePath, string? canvasUuid = null, string? sourceName = null, string? sourceUuid = null, int? imageWidth = null, int? imageHeight = null, int? imageCompressionQuality = null)
     {
@@ -51,32 +51,32 @@ public sealed partial record SaveSourceScreenshotRequestData
         ImageCompressionQuality = imageCompressionQuality;
     }
 
-    /// <summary>UUID of the canvas the source is in, if using sourceName field</summary>
+    /// <summary>UUID of the canvas the source is in, if using sourceName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the source to take a screenshot of</summary>
+    /// <summary>Name of the source to take a screenshot of.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public string? SourceName { get; init; }
 
-    /// <summary>UUID of the source to take a screenshot of</summary>
+    /// <summary>UUID of the source to take a screenshot of.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public string? SourceUuid { get; init; }
 
-    /// <summary>Image compression format to use. Use <c>GetVersion</c> to get compatible image formats</summary>
+    /// <summary>Image compression format to use. Use <c>GetVersion</c> to get compatible image formats.</summary>
     [JsonPropertyName("imageFormat")]
     [Key("imageFormat")]
     public required string ImageFormat { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Path to save the screenshot file to. Eg. <c>C:\Users\user\Desktop\screenshot.png</c></summary>
+    /// <summary>Path to save the screenshot file to. Eg. <c>C:\Users\user\Desktop\screenshot.png</c>.</summary>
     [JsonPropertyName("imageFilePath")]
     [Key("imageFilePath")]
     public required string ImageFilePath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Width to scale the screenshot to</summary>
+    /// <summary>Width to scale the screenshot to.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 8, &lt;= 4096.
@@ -89,7 +89,7 @@ public sealed partial record SaveSourceScreenshotRequestData
     [Key("imageWidth")]
     public int? ImageWidth { get; init; }
 
-    /// <summary>Height to scale the screenshot to</summary>
+    /// <summary>Height to scale the screenshot to.</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= 8, &lt;= 4096.
@@ -102,7 +102,7 @@ public sealed partial record SaveSourceScreenshotRequestData
     [Key("imageHeight")]
     public int? ImageHeight { get; init; }
 
-    /// <summary>Compression quality to use. 0 for high compression, 100 for uncompressed. -1 to use "default" (whatever that means, idk)</summary>
+    /// <summary>Compression quality to use. 0 for high compression, 100 for uncompressed. -1 to use "default" (whatever that means, idk).</summary>
     /// <remarks>
     /// <para>
     /// Allowed: &gt;= -1, &lt;= 100.

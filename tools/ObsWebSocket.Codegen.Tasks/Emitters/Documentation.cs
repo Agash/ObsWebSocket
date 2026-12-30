@@ -56,7 +56,7 @@ internal sealed partial class Documentation
     /// <param name="markdown">The line.</param>
     /// <returns>The XML.</returns>
     public static string Line(string markdown) =>
-        Code.Replace(Xml(markdown), "<c>${name}</c>").Trim();
+        Code.Replace(Xml(markdown), match => Element(match.Groups["name"].Value)).Trim();
 
     /// <summary>Adds a paragraph to the remarks.</summary>
     /// <param name="xml">The paragraph.</param>
@@ -104,6 +104,13 @@ internal sealed partial class Documentation
                     "</list>",
                 ]
             )
-            : string.Join('\n', lines.Select(Line));
+            : Sentence(string.Join('\n', lines.Select(Line)));
     }
+
+    /// <summary>Ends a paragraph with a period where the protocol leaves it out.</summary>
+    private static string Sentence(string xml) =>
+        xml is [.., '.' or ':' or '!' or '?'] ? xml : $"{xml}.";
+
+    private static string Element(string code) =>
+        code is "null" or "true" or "false" ? $"<see langword=\"{code}\"/>" : $"<c>{code}</c>";
 }

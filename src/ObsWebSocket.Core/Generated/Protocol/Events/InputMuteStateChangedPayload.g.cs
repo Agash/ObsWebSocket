@@ -30,9 +30,9 @@ public sealed partial record InputMuteStateChangedPayload
     public InputMuteStateChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputMuteStateChangedPayload"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
-    /// <param name="inputMuted">Whether the input is muted</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
+    /// <param name="inputMuted">Whether the input is muted.</param>
     [SetsRequiredMembers]
     public InputMuteStateChangedPayload(string inputName, string inputUuid, bool inputMuted)
     {
@@ -41,17 +41,17 @@ public sealed partial record InputMuteStateChangedPayload
         InputMuted = inputMuted;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Whether the input is muted</summary>
+    /// <summary>Whether the input is muted.</summary>
     [JsonPropertyName("inputMuted")]
     [Key("inputMuted")]
     public required bool InputMuted { get; init; }

@@ -30,9 +30,9 @@ public sealed partial record SetMediaInputCursorRequestData
     public SetMediaInputCursorRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetMediaInputCursorRequestData"/> class with its values.</summary>
-    /// <param name="mediaCursor">New cursor position to set</param>
-    /// <param name="inputName">Name of the media input</param>
-    /// <param name="inputUuid">UUID of the media input</param>
+    /// <param name="mediaCursor">New cursor position to set.</param>
+    /// <param name="inputName">Name of the media input.</param>
+    /// <param name="inputUuid">UUID of the media input.</param>
     [SetsRequiredMembers]
     public SetMediaInputCursorRequestData(long mediaCursor, string? inputName = null, string? inputUuid = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetMediaInputCursorRequestData
         InputUuid = inputUuid;
     }
 
-    /// <summary>Name of the media input</summary>
+    /// <summary>Name of the media input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public string? InputName { get; init; }
 
-    /// <summary>UUID of the media input</summary>
+    /// <summary>UUID of the media input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public string? InputUuid { get; init; }
 
-    /// <summary>New cursor position to set</summary>
+    /// <summary>New cursor position to set.</summary>
     /// <remarks>Allowed: &gt;= 0.</remarks>
     [JsonPropertyName("mediaCursor")]
     [Key("mediaCursor")]

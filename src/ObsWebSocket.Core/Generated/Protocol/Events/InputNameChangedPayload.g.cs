@@ -30,9 +30,9 @@ public sealed partial record InputNameChangedPayload
     public InputNameChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputNameChangedPayload"/> class with its values.</summary>
-    /// <param name="inputUuid">UUID of the input</param>
-    /// <param name="oldInputName">Old name of the input</param>
-    /// <param name="inputName">New name of the input</param>
+    /// <param name="inputUuid">UUID of the input.</param>
+    /// <param name="oldInputName">Old name of the input.</param>
+    /// <param name="inputName">New name of the input.</param>
     [SetsRequiredMembers]
     public InputNameChangedPayload(string inputUuid, string oldInputName, string inputName)
     {
@@ -41,17 +41,17 @@ public sealed partial record InputNameChangedPayload
         InputName = inputName;
     }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Old name of the input</summary>
+    /// <summary>Old name of the input.</summary>
     [JsonPropertyName("oldInputName")]
     [Key("oldInputName")]
     public required string OldInputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New name of the input</summary>
+    /// <summary>New name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

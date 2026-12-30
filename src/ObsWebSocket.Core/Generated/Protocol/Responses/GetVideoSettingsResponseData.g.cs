@@ -30,12 +30,12 @@ public sealed partial record GetVideoSettingsResponseData
     public GetVideoSettingsResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetVideoSettingsResponseData"/> class with its values.</summary>
-    /// <param name="fpsNumerator">Numerator of the fractional FPS value</param>
-    /// <param name="fpsDenominator">Denominator of the fractional FPS value</param>
-    /// <param name="baseWidth">Width of the base (canvas) resolution in pixels</param>
-    /// <param name="baseHeight">Height of the base (canvas) resolution in pixels</param>
-    /// <param name="outputWidth">Width of the output resolution in pixels</param>
-    /// <param name="outputHeight">Height of the output resolution in pixels</param>
+    /// <param name="fpsNumerator">Numerator of the fractional FPS value.</param>
+    /// <param name="fpsDenominator">Denominator of the fractional FPS value.</param>
+    /// <param name="baseWidth">Width of the base (canvas) resolution in pixels.</param>
+    /// <param name="baseHeight">Height of the base (canvas) resolution in pixels.</param>
+    /// <param name="outputWidth">Width of the output resolution in pixels.</param>
+    /// <param name="outputHeight">Height of the output resolution in pixels.</param>
     public GetVideoSettingsResponseData(int? fpsNumerator = null, int? fpsDenominator = null, int? baseWidth = null, int? baseHeight = null, int? outputWidth = null, int? outputHeight = null)
     {
         FpsNumerator = fpsNumerator;
@@ -46,32 +46,32 @@ public sealed partial record GetVideoSettingsResponseData
         OutputHeight = outputHeight;
     }
 
-    /// <summary>Numerator of the fractional FPS value</summary>
+    /// <summary>Numerator of the fractional FPS value.</summary>
     [JsonPropertyName("fpsNumerator")]
     [Key("fpsNumerator")]
     public int? FpsNumerator { get; init; }
 
-    /// <summary>Denominator of the fractional FPS value</summary>
+    /// <summary>Denominator of the fractional FPS value.</summary>
     [JsonPropertyName("fpsDenominator")]
     [Key("fpsDenominator")]
     public int? FpsDenominator { get; init; }
 
-    /// <summary>Width of the base (canvas) resolution in pixels</summary>
+    /// <summary>Width of the base (canvas) resolution in pixels.</summary>
     [JsonPropertyName("baseWidth")]
     [Key("baseWidth")]
     public int? BaseWidth { get; init; }
 
-    /// <summary>Height of the base (canvas) resolution in pixels</summary>
+    /// <summary>Height of the base (canvas) resolution in pixels.</summary>
     [JsonPropertyName("baseHeight")]
     [Key("baseHeight")]
     public int? BaseHeight { get; init; }
 
-    /// <summary>Width of the output resolution in pixels</summary>
+    /// <summary>Width of the output resolution in pixels.</summary>
     [JsonPropertyName("outputWidth")]
     [Key("outputWidth")]
     public int? OutputWidth { get; init; }
 
-    /// <summary>Height of the output resolution in pixels</summary>
+    /// <summary>Height of the output resolution in pixels.</summary>
     [JsonPropertyName("outputHeight")]
     [Key("outputHeight")]
     public int? OutputHeight { get; init; }

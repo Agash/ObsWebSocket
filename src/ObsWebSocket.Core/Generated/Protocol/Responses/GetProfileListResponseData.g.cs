@@ -30,8 +30,8 @@ public sealed partial record GetProfileListResponseData
     public GetProfileListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetProfileListResponseData"/> class with its values.</summary>
-    /// <param name="currentProfileName">The name of the current profile</param>
-    /// <param name="profiles">Array of all available profiles</param>
+    /// <param name="currentProfileName">The name of the current profile.</param>
+    /// <param name="profiles">Array of all available profiles.</param>
     [SetsRequiredMembers]
     public GetProfileListResponseData(string currentProfileName, IReadOnlyList<string> profiles)
     {
@@ -39,12 +39,12 @@ public sealed partial record GetProfileListResponseData
         Profiles = profiles;
     }
 
-    /// <summary>The name of the current profile</summary>
+    /// <summary>The name of the current profile.</summary>
     [JsonPropertyName("currentProfileName")]
     [Key("currentProfileName")]
     public required string CurrentProfileName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Array of all available profiles</summary>
+    /// <summary>Array of all available profiles.</summary>
     [JsonPropertyName("profiles")]
     [Key("profiles")]
     public required IReadOnlyList<string> Profiles { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

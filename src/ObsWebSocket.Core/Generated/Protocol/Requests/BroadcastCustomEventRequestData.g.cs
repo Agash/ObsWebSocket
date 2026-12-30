@@ -30,14 +30,14 @@ public sealed partial record BroadcastCustomEventRequestData
     public BroadcastCustomEventRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="BroadcastCustomEventRequestData"/> class with its values.</summary>
-    /// <param name="eventData">Data payload to emit to all receivers</param>
+    /// <param name="eventData">Data payload to emit to all receivers.</param>
     [SetsRequiredMembers]
     public BroadcastCustomEventRequestData(JsonElement eventData)
     {
         EventData = eventData;
     }
 
-    /// <summary>Data payload to emit to all receivers</summary>
+    /// <summary>Data payload to emit to all receivers.</summary>
     [JsonPropertyName("eventData")]
     [Key("eventData")]
     public required JsonElement EventData { get; init; }

@@ -30,12 +30,12 @@ public sealed partial record CreateSceneItemRequestData
     public CreateSceneItemRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="CreateSceneItemRequestData"/> class with its values.</summary>
-    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field</param>
-    /// <param name="sceneName">Name of the scene to create the new item in</param>
-    /// <param name="sceneUuid">UUID of the scene to create the new item in</param>
-    /// <param name="sourceName">Name of the source to add to the scene</param>
-    /// <param name="sourceUuid">UUID of the source to add to the scene</param>
-    /// <param name="sceneItemEnabled">Enable state to apply to the scene item on creation</param>
+    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field.</param>
+    /// <param name="sceneName">Name of the scene to create the new item in.</param>
+    /// <param name="sceneUuid">UUID of the scene to create the new item in.</param>
+    /// <param name="sourceName">Name of the source to add to the scene.</param>
+    /// <param name="sourceUuid">UUID of the source to add to the scene.</param>
+    /// <param name="sceneItemEnabled">Enable state to apply to the scene item on creation.</param>
     public CreateSceneItemRequestData(string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null, string? sourceName = null, string? sourceUuid = null, bool? sceneItemEnabled = null)
     {
         CanvasUuid = canvasUuid;
@@ -46,32 +46,32 @@ public sealed partial record CreateSceneItemRequestData
         SceneItemEnabled = sceneItemEnabled;
     }
 
-    /// <summary>UUID of the canvas the scene is in, if using the sceneName field</summary>
+    /// <summary>UUID of the canvas the scene is in, if using the sceneName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the scene to create the new item in</summary>
+    /// <summary>Name of the scene to create the new item in.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>UUID of the scene to create the new item in</summary>
+    /// <summary>UUID of the scene to create the new item in.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }
 
-    /// <summary>Name of the source to add to the scene</summary>
+    /// <summary>Name of the source to add to the scene.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public string? SourceName { get; init; }
 
-    /// <summary>UUID of the source to add to the scene</summary>
+    /// <summary>UUID of the source to add to the scene.</summary>
     [JsonPropertyName("sourceUuid")]
     [Key("sourceUuid")]
     public string? SourceUuid { get; init; }
 
-    /// <summary>Enable state to apply to the scene item on creation</summary>
+    /// <summary>Enable state to apply to the scene item on creation.</summary>
     /// <remarks>When left out: True.</remarks>
     [JsonPropertyName("sceneItemEnabled")]
     [Key("sceneItemEnabled")]

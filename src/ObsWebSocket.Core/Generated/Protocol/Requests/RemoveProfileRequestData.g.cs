@@ -30,14 +30,14 @@ public sealed partial record RemoveProfileRequestData
     public RemoveProfileRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="RemoveProfileRequestData"/> class with its values.</summary>
-    /// <param name="profileName">Name of the profile to remove</param>
+    /// <param name="profileName">Name of the profile to remove.</param>
     [SetsRequiredMembers]
     public RemoveProfileRequestData(string profileName)
     {
         ProfileName = profileName;
     }
 
-    /// <summary>Name of the profile to remove</summary>
+    /// <summary>Name of the profile to remove.</summary>
     [JsonPropertyName("profileName")]
     [Key("profileName")]
     public required string ProfileName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

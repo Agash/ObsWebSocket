@@ -30,14 +30,14 @@ public sealed partial record ScreenshotSavedPayload
     public ScreenshotSavedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="ScreenshotSavedPayload"/> class with its values.</summary>
-    /// <param name="savedScreenshotPath">Path of the saved image file</param>
+    /// <param name="savedScreenshotPath">Path of the saved image file.</param>
     [SetsRequiredMembers]
     public ScreenshotSavedPayload(string savedScreenshotPath)
     {
         SavedScreenshotPath = savedScreenshotPath;
     }
 
-    /// <summary>Path of the saved image file</summary>
+    /// <summary>Path of the saved image file.</summary>
     [JsonPropertyName("savedScreenshotPath")]
     [Key("savedScreenshotPath")]
     public required string SavedScreenshotPath { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

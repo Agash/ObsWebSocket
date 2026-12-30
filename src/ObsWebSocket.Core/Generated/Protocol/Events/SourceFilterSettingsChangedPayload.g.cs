@@ -30,9 +30,9 @@ public sealed partial record SourceFilterSettingsChangedPayload
     public SourceFilterSettingsChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="SourceFilterSettingsChangedPayload"/> class with its values.</summary>
-    /// <param name="sourceName">Name of the source the filter is on</param>
-    /// <param name="filterName">Name of the filter</param>
-    /// <param name="filterSettings">New settings object of the filter</param>
+    /// <param name="sourceName">Name of the source the filter is on.</param>
+    /// <param name="filterName">Name of the filter.</param>
+    /// <param name="filterSettings">New settings object of the filter.</param>
     [SetsRequiredMembers]
     public SourceFilterSettingsChangedPayload(string sourceName, string filterName, JsonElement? filterSettings = null)
     {
@@ -41,17 +41,17 @@ public sealed partial record SourceFilterSettingsChangedPayload
         FilterSettings = filterSettings;
     }
 
-    /// <summary>Name of the source the filter is on</summary>
+    /// <summary>Name of the source the filter is on.</summary>
     [JsonPropertyName("sourceName")]
     [Key("sourceName")]
     public required string SourceName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Name of the filter</summary>
+    /// <summary>Name of the filter.</summary>
     [JsonPropertyName("filterName")]
     [Key("filterName")]
     public required string FilterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New settings object of the filter</summary>
+    /// <summary>New settings object of the filter.</summary>
     [JsonPropertyName("filterSettings")]
     [Key("filterSettings")]
     public JsonElement? FilterSettings { get; init; }

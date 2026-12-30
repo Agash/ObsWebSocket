@@ -32,7 +32,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Duplicates a scene item, copying all transform and crop info.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes only
+    /// Scenes only.
     /// </para>
     /// <para>
     /// Sends <c>DuplicateSceneItem</c>.
@@ -72,7 +72,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <item><description><c>OBS_BLEND_METHOD_SRGB_OFF</c></description></item>
     /// </list>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Needs obs-websocket 5.8.0.
@@ -113,7 +113,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <item><description><c>OBS_BLEND_DARKEN</c></description></item>
     /// </list>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Sends <c>GetSceneItemBlendMode</c>.
@@ -139,7 +139,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Gets the enable state of a scene item.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Sends <c>GetSceneItemEnabled</c>.
@@ -168,7 +168,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// An index of 0 is at the bottom of the source list in the UI.
     /// </para>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Sends <c>GetSceneItemIndex</c>.
@@ -194,7 +194,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Gets the lock state of a scene item.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Sends <c>GetSceneItemLocked</c>.
@@ -246,7 +246,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Gets the transform and crop info of a scene item.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Sends <c>GetSceneItemTransform</c>.
@@ -272,7 +272,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Removes a scene item from a scene.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes only
+    /// Scenes only.
     /// </para>
     /// <para>
     /// Sends <c>RemoveSceneItem</c>.
@@ -298,7 +298,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Sets the blend method of a scene item.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Needs obs-websocket 5.8.0.
@@ -307,7 +307,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// Sends <c>SetSceneItemBlendMethod</c>.
     /// </para>
     /// </remarks>
-    /// <param name="sceneItemBlendMethod">New blend method</param>
+    /// <param name="sceneItemBlendMethod">New blend method.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -330,13 +330,13 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Sets the blend mode of a scene item.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Sends <c>SetSceneItemBlendMode</c>.
     /// </para>
     /// </remarks>
-    /// <param name="sceneItemBlendMode">New blend mode</param>
+    /// <param name="sceneItemBlendMode">New blend mode.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -359,13 +359,13 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Sets the enable state of a scene item.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Sends <c>SetSceneItemEnabled</c>.
     /// </para>
     /// </remarks>
-    /// <param name="sceneItemEnabled">New enable state of the scene item</param>
+    /// <param name="sceneItemEnabled">New enable state of the scene item.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -388,13 +388,13 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Sets the index position of a scene item in a scene.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Groups
+    /// Scenes and Groups.
     /// </para>
     /// <para>
     /// Sends <c>SetSceneItemIndex</c>.
     /// </para>
     /// </remarks>
-    /// <param name="sceneItemIndex">New index position of the scene item</param>
+    /// <param name="sceneItemIndex">New index position of the scene item.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -417,13 +417,13 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
     /// <summary>Sets the lock state of a scene item.</summary>
     /// <remarks>
     /// <para>
-    /// Scenes and Group
+    /// Scenes and Group.
     /// </para>
     /// <para>
     /// Sends <c>SetSceneItemLocked</c>.
     /// </para>
     /// </remarks>
-    /// <param name="sceneItemLocked">New lock state of the scene item</param>
+    /// <param name="sceneItemLocked">New lock state of the scene item.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
@@ -445,7 +445,7 @@ public readonly partial struct SceneItemOperations(ObsWebSocketClient client, Sc
 
     /// <summary>Sets the transform and crop info of a scene item.</summary>
     /// <remarks>Sends <c>SetSceneItemTransform</c>.</remarks>
-    /// <param name="sceneItemTransform">Object containing scene item transform info to update</param>
+    /// <param name="sceneItemTransform">Object containing scene item transform info to update.</param>
     /// <param name="cancellationToken">Stops waiting for the answer.</param>
     /// <returns>A task that ends when OBS has answered.</returns>
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>

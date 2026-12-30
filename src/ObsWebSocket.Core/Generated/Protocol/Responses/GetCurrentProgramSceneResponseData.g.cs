@@ -30,10 +30,10 @@ public sealed partial record GetCurrentProgramSceneResponseData
     public GetCurrentProgramSceneResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetCurrentProgramSceneResponseData"/> class with its values.</summary>
-    /// <param name="sceneName">Current program scene name</param>
-    /// <param name="sceneUuid">Current program scene UUID</param>
-    /// <param name="currentProgramSceneName">Current program scene name (Deprecated)</param>
-    /// <param name="currentProgramSceneUuid">Current program scene UUID (Deprecated)</param>
+    /// <param name="sceneName">Current program scene name.</param>
+    /// <param name="sceneUuid">Current program scene UUID.</param>
+    /// <param name="currentProgramSceneName">Current program scene name (Deprecated).</param>
+    /// <param name="currentProgramSceneUuid">Current program scene UUID (Deprecated).</param>
     [SetsRequiredMembers]
     public GetCurrentProgramSceneResponseData(string sceneName, string sceneUuid, string currentProgramSceneName, string currentProgramSceneUuid)
     {
@@ -43,22 +43,22 @@ public sealed partial record GetCurrentProgramSceneResponseData
         CurrentProgramSceneUuid = currentProgramSceneUuid;
     }
 
-    /// <summary>Current program scene name</summary>
+    /// <summary>Current program scene name.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public required string SceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current program scene UUID</summary>
+    /// <summary>Current program scene UUID.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public required string SceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current program scene name (Deprecated)</summary>
+    /// <summary>Current program scene name (Deprecated).</summary>
     [JsonPropertyName("currentProgramSceneName")]
     [Key("currentProgramSceneName")]
     public required string CurrentProgramSceneName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Current program scene UUID (Deprecated)</summary>
+    /// <summary>Current program scene UUID (Deprecated).</summary>
     [JsonPropertyName("currentProgramSceneUuid")]
     [Key("currentProgramSceneUuid")]
     public required string CurrentProgramSceneUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

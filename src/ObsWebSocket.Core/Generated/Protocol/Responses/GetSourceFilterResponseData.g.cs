@@ -30,10 +30,10 @@ public sealed partial record GetSourceFilterResponseData
     public GetSourceFilterResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceFilterResponseData"/> class with its values.</summary>
-    /// <param name="filterEnabled">Whether the filter is enabled</param>
-    /// <param name="filterIndex">Index of the filter in the list, beginning at 0</param>
-    /// <param name="filterKind">The kind of filter</param>
-    /// <param name="filterSettings">Settings object associated with the filter</param>
+    /// <param name="filterEnabled">Whether the filter is enabled.</param>
+    /// <param name="filterIndex">Index of the filter in the list, beginning at 0.</param>
+    /// <param name="filterKind">The kind of filter.</param>
+    /// <param name="filterSettings">Settings object associated with the filter.</param>
     [SetsRequiredMembers]
     public GetSourceFilterResponseData(bool filterEnabled, int filterIndex, string filterKind, JsonElement? filterSettings = null)
     {
@@ -43,22 +43,22 @@ public sealed partial record GetSourceFilterResponseData
         FilterSettings = filterSettings;
     }
 
-    /// <summary>Whether the filter is enabled</summary>
+    /// <summary>Whether the filter is enabled.</summary>
     [JsonPropertyName("filterEnabled")]
     [Key("filterEnabled")]
     public required bool FilterEnabled { get; init; }
 
-    /// <summary>Index of the filter in the list, beginning at 0</summary>
+    /// <summary>Index of the filter in the list, beginning at 0.</summary>
     [JsonPropertyName("filterIndex")]
     [Key("filterIndex")]
     public required int FilterIndex { get; init; }
 
-    /// <summary>The kind of filter</summary>
+    /// <summary>The kind of filter.</summary>
     [JsonPropertyName("filterKind")]
     [Key("filterKind")]
     public required string FilterKind { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Settings object associated with the filter</summary>
+    /// <summary>Settings object associated with the filter.</summary>
     [JsonPropertyName("filterSettings")]
     [Key("filterSettings")]
     public JsonElement? FilterSettings { get; init; }

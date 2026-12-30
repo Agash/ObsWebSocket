@@ -30,13 +30,13 @@ public sealed partial record GetSceneItemBlendModeResponseData
     public GetSceneItemBlendModeResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemBlendModeResponseData"/> class with its values.</summary>
-    /// <param name="sceneItemBlendMode">Current blend mode</param>
+    /// <param name="sceneItemBlendMode">Current blend mode.</param>
     public GetSceneItemBlendModeResponseData(BlendMode sceneItemBlendMode)
     {
         SceneItemBlendMode = sceneItemBlendMode;
     }
 
-    /// <summary>Current blend mode</summary>
+    /// <summary>Current blend mode.</summary>
     [JsonPropertyName("sceneItemBlendMode")]
     [Key("sceneItemBlendMode")]
     public BlendMode SceneItemBlendMode { get; init; }

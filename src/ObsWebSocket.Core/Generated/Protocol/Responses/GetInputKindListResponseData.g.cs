@@ -30,14 +30,14 @@ public sealed partial record GetInputKindListResponseData
     public GetInputKindListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetInputKindListResponseData"/> class with its values.</summary>
-    /// <param name="inputKinds">Array of input kinds</param>
+    /// <param name="inputKinds">Array of input kinds.</param>
     [SetsRequiredMembers]
     public GetInputKindListResponseData(IReadOnlyList<string> inputKinds)
     {
         InputKinds = inputKinds;
     }
 
-    /// <summary>Array of input kinds</summary>
+    /// <summary>Array of input kinds.</summary>
     [JsonPropertyName("inputKinds")]
     [Key("inputKinds")]
     public required IReadOnlyList<string> InputKinds { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

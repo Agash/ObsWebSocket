@@ -30,12 +30,12 @@ public sealed partial record GetSpecialInputsResponseData
     public GetSpecialInputsResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSpecialInputsResponseData"/> class with its values.</summary>
-    /// <param name="desktop1">Name of the Desktop Audio input</param>
-    /// <param name="desktop2">Name of the Desktop Audio 2 input</param>
-    /// <param name="mic1">Name of the Mic/Auxiliary Audio input</param>
-    /// <param name="mic2">Name of the Mic/Auxiliary Audio 2 input</param>
-    /// <param name="mic3">Name of the Mic/Auxiliary Audio 3 input</param>
-    /// <param name="mic4">Name of the Mic/Auxiliary Audio 4 input</param>
+    /// <param name="desktop1">Name of the Desktop Audio input.</param>
+    /// <param name="desktop2">Name of the Desktop Audio 2 input.</param>
+    /// <param name="mic1">Name of the Mic/Auxiliary Audio input.</param>
+    /// <param name="mic2">Name of the Mic/Auxiliary Audio 2 input.</param>
+    /// <param name="mic3">Name of the Mic/Auxiliary Audio 3 input.</param>
+    /// <param name="mic4">Name of the Mic/Auxiliary Audio 4 input.</param>
     public GetSpecialInputsResponseData(string? desktop1 = null, string? desktop2 = null, string? mic1 = null, string? mic2 = null, string? mic3 = null, string? mic4 = null)
     {
         Desktop1 = desktop1;
@@ -46,32 +46,32 @@ public sealed partial record GetSpecialInputsResponseData
         Mic4 = mic4;
     }
 
-    /// <summary>Name of the Desktop Audio input</summary>
+    /// <summary>Name of the Desktop Audio input.</summary>
     [JsonPropertyName("desktop1")]
     [Key("desktop1")]
     public string? Desktop1 { get; init; }
 
-    /// <summary>Name of the Desktop Audio 2 input</summary>
+    /// <summary>Name of the Desktop Audio 2 input.</summary>
     [JsonPropertyName("desktop2")]
     [Key("desktop2")]
     public string? Desktop2 { get; init; }
 
-    /// <summary>Name of the Mic/Auxiliary Audio input</summary>
+    /// <summary>Name of the Mic/Auxiliary Audio input.</summary>
     [JsonPropertyName("mic1")]
     [Key("mic1")]
     public string? Mic1 { get; init; }
 
-    /// <summary>Name of the Mic/Auxiliary Audio 2 input</summary>
+    /// <summary>Name of the Mic/Auxiliary Audio 2 input.</summary>
     [JsonPropertyName("mic2")]
     [Key("mic2")]
     public string? Mic2 { get; init; }
 
-    /// <summary>Name of the Mic/Auxiliary Audio 3 input</summary>
+    /// <summary>Name of the Mic/Auxiliary Audio 3 input.</summary>
     [JsonPropertyName("mic3")]
     [Key("mic3")]
     public string? Mic3 { get; init; }
 
-    /// <summary>Name of the Mic/Auxiliary Audio 4 input</summary>
+    /// <summary>Name of the Mic/Auxiliary Audio 4 input.</summary>
     [JsonPropertyName("mic4")]
     [Key("mic4")]
     public string? Mic4 { get; init; }

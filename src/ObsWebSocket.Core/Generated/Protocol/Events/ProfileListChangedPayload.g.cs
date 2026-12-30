@@ -30,14 +30,14 @@ public sealed partial record ProfileListChangedPayload
     public ProfileListChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="ProfileListChangedPayload"/> class with its values.</summary>
-    /// <param name="profiles">Updated list of profiles</param>
+    /// <param name="profiles">Updated list of profiles.</param>
     [SetsRequiredMembers]
     public ProfileListChangedPayload(IReadOnlyList<string> profiles)
     {
         Profiles = profiles;
     }
 
-    /// <summary>Updated list of profiles</summary>
+    /// <summary>Updated list of profiles.</summary>
     [JsonPropertyName("profiles")]
     [Key("profiles")]
     public required IReadOnlyList<string> Profiles { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

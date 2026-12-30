@@ -30,14 +30,14 @@ public sealed partial record GetSceneItemListResponseData
     public GetSceneItemListResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemListResponseData"/> class with its values.</summary>
-    /// <param name="sceneItems">Array of scene items in the scene</param>
+    /// <param name="sceneItems">Array of scene items in the scene.</param>
     [SetsRequiredMembers]
     public GetSceneItemListResponseData(IReadOnlyList<ObsSceneItem> sceneItems)
     {
         SceneItems = sceneItems;
     }
 
-    /// <summary>Array of scene items in the scene</summary>
+    /// <summary>Array of scene items in the scene.</summary>
     [JsonPropertyName("sceneItems")]
     [Key("sceneItems")]
     public required IReadOnlyList<ObsSceneItem> SceneItems { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

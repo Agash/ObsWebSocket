@@ -30,11 +30,11 @@ public sealed partial record SetSceneItemEnabledRequestData
     public SetSceneItemEnabledRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetSceneItemEnabledRequestData"/> class with its values.</summary>
-    /// <param name="sceneItemId">Numeric ID of the scene item</param>
-    /// <param name="sceneItemEnabled">New enable state of the scene item</param>
-    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field</param>
-    /// <param name="sceneName">Name of the scene the item is in</param>
-    /// <param name="sceneUuid">UUID of the scene the item is in</param>
+    /// <param name="sceneItemId">Numeric ID of the scene item.</param>
+    /// <param name="sceneItemEnabled">New enable state of the scene item.</param>
+    /// <param name="canvasUuid">UUID of the canvas the scene is in, if using the sceneName field.</param>
+    /// <param name="sceneName">Name of the scene the item is in.</param>
+    /// <param name="sceneUuid">UUID of the scene the item is in.</param>
     [SetsRequiredMembers]
     public SetSceneItemEnabledRequestData(long sceneItemId, bool sceneItemEnabled, string? canvasUuid = null, string? sceneName = null, string? sceneUuid = null)
     {
@@ -45,28 +45,28 @@ public sealed partial record SetSceneItemEnabledRequestData
         SceneUuid = sceneUuid;
     }
 
-    /// <summary>UUID of the canvas the scene is in, if using the sceneName field</summary>
+    /// <summary>UUID of the canvas the scene is in, if using the sceneName field.</summary>
     [JsonPropertyName("canvasUuid")]
     [Key("canvasUuid")]
     public string? CanvasUuid { get; init; }
 
-    /// <summary>Name of the scene the item is in</summary>
+    /// <summary>Name of the scene the item is in.</summary>
     [JsonPropertyName("sceneName")]
     [Key("sceneName")]
     public string? SceneName { get; init; }
 
-    /// <summary>UUID of the scene the item is in</summary>
+    /// <summary>UUID of the scene the item is in.</summary>
     [JsonPropertyName("sceneUuid")]
     [Key("sceneUuid")]
     public string? SceneUuid { get; init; }
 
-    /// <summary>Numeric ID of the scene item</summary>
+    /// <summary>Numeric ID of the scene item.</summary>
     /// <remarks>Allowed: &gt;= 0.</remarks>
     [JsonPropertyName("sceneItemId")]
     [Key("sceneItemId")]
     public required long SceneItemId { get; init; }
 
-    /// <summary>New enable state of the scene item</summary>
+    /// <summary>New enable state of the scene item.</summary>
     [JsonPropertyName("sceneItemEnabled")]
     [Key("sceneItemEnabled")]
     public required bool SceneItemEnabled { get; init; }

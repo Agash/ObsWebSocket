@@ -30,9 +30,9 @@ public sealed partial record SetProfileParameterRequestData
     public SetProfileParameterRequestData() { }
 
     /// <summary>Initializes a new instance of the <see cref="SetProfileParameterRequestData"/> class with its values.</summary>
-    /// <param name="parameterCategory">Category of the parameter to set</param>
-    /// <param name="parameterName">Name of the parameter to set</param>
-    /// <param name="parameterValue">Value of the parameter to set. Use <c>null</c> to delete</param>
+    /// <param name="parameterCategory">Category of the parameter to set.</param>
+    /// <param name="parameterName">Name of the parameter to set.</param>
+    /// <param name="parameterValue">Value of the parameter to set. Use <see langword="null"/> to delete.</param>
     [SetsRequiredMembers]
     public SetProfileParameterRequestData(string parameterCategory, string parameterName, string parameterValue)
     {
@@ -41,17 +41,17 @@ public sealed partial record SetProfileParameterRequestData
         ParameterValue = parameterValue;
     }
 
-    /// <summary>Category of the parameter to set</summary>
+    /// <summary>Category of the parameter to set.</summary>
     [JsonPropertyName("parameterCategory")]
     [Key("parameterCategory")]
     public required string ParameterCategory { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Name of the parameter to set</summary>
+    /// <summary>Name of the parameter to set.</summary>
     [JsonPropertyName("parameterName")]
     [Key("parameterName")]
     public required string ParameterName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>Value of the parameter to set. Use <c>null</c> to delete</summary>
+    /// <summary>Value of the parameter to set. Use <see langword="null"/> to delete.</summary>
     [JsonPropertyName("parameterValue")]
     [Key("parameterValue")]
     public required string ParameterValue { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }

@@ -28,7 +28,7 @@ public readonly struct FiltersBatchGroup(ObsBatchBuilder builder)
     /// <summary>Gets an array of all available source filter kinds.</summary>
     /// <remarks>
     /// <para>
-    /// Similar to <c>GetInputKindList</c>
+    /// Similar to <c>GetInputKindList</c>.
     /// </para>
     /// <para>
     /// Needs obs-websocket 5.4.0.

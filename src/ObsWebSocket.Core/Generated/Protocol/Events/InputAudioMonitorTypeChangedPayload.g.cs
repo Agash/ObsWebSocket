@@ -30,9 +30,9 @@ public sealed partial record InputAudioMonitorTypeChangedPayload
     public InputAudioMonitorTypeChangedPayload() { }
 
     /// <summary>Initializes a new instance of the <see cref="InputAudioMonitorTypeChangedPayload"/> class with its values.</summary>
-    /// <param name="inputName">Name of the input</param>
-    /// <param name="inputUuid">UUID of the input</param>
-    /// <param name="monitorType">New monitor type of the input</param>
+    /// <param name="inputName">Name of the input.</param>
+    /// <param name="inputUuid">UUID of the input.</param>
+    /// <param name="monitorType">New monitor type of the input.</param>
     [SetsRequiredMembers]
     public InputAudioMonitorTypeChangedPayload(string inputName, string inputUuid, MonitorType monitorType = default)
     {
@@ -41,17 +41,17 @@ public sealed partial record InputAudioMonitorTypeChangedPayload
         MonitorType = monitorType;
     }
 
-    /// <summary>Name of the input</summary>
+    /// <summary>Name of the input.</summary>
     [JsonPropertyName("inputName")]
     [Key("inputName")]
     public required string InputName { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>UUID of the input</summary>
+    /// <summary>UUID of the input.</summary>
     [JsonPropertyName("inputUuid")]
     [Key("inputUuid")]
     public required string InputUuid { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
 
-    /// <summary>New monitor type of the input</summary>
+    /// <summary>New monitor type of the input.</summary>
     [JsonPropertyName("monitorType")]
     [Key("monitorType")]
     public MonitorType MonitorType { get; init; }

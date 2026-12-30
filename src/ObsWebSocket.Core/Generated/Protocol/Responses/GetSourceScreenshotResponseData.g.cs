@@ -30,14 +30,14 @@ public sealed partial record GetSourceScreenshotResponseData
     public GetSourceScreenshotResponseData() { }
 
     /// <summary>Initializes a new instance of the <see cref="GetSourceScreenshotResponseData"/> class with its values.</summary>
-    /// <param name="imageData">Base64-encoded screenshot</param>
+    /// <param name="imageData">Base64-encoded screenshot.</param>
     [SetsRequiredMembers]
     public GetSourceScreenshotResponseData(string imageData)
     {
         ImageData = imageData;
     }
 
-    /// <summary>Base64-encoded screenshot</summary>
+    /// <summary>Base64-encoded screenshot.</summary>
     [JsonPropertyName("imageData")]
     [Key("imageData")]
     public required string ImageData { get; init => field = value ?? throw new ArgumentNullException(nameof(value)); }
