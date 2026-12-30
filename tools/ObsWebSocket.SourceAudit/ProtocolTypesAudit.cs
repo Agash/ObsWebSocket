@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -11,6 +12,9 @@ namespace ObsWebSocket.SourceAudit;
 /// </summary>
 internal static partial class ProtocolTypesAudit
 {
+    private const string Reflection =
+        "The audit is about the library's public types, which only reflection can list. It is never trimmed.";
+
     private static readonly string[] _sources =
     [
         "src/utils/Obs_ArrayHelper.cpp",
@@ -45,10 +49,11 @@ internal static partial class ProtocolTypesAudit
     /// <param name="obsWebSocket">A clone of obs-websocket.</param>
     /// <param name="obsStudio">A clone of OBS.</param>
     /// <param name="report">Where the differences go.</param>
-    public static void Run(string obsWebSocket, string obsStudio, AuditReport report)
+    /// <returns>A task that ends when both have been compared.</returns>
+    public static async Task RunAsync(string obsWebSocket, string obsStudio, AuditReport report)
     {
-        Dictionary<string, string> written = FieldsWritten(obsWebSocket);
-        Dictionary<string, string> accessors = AccessorTypes(obsStudio);
+        Dictionary<string, string> written = await FieldsWrittenAsync(obsWebSocket);
+        Dictionary<string, string> accessors = await AccessorTypesAsync(obsStudio);
         Dictionary<string, PropertyInfo> ours = FieldsOf(type =>
             type.Namespace == typeof(ObsScene).Namespace
         );
@@ -82,12 +87,12 @@ internal static partial class ProtocolTypesAudit
         );
     }
 
-    private static Dictionary<string, string> FieldsWritten(string obsWebSocket)
+    private static async Task<Dictionary<string, string>> FieldsWrittenAsync(string obsWebSocket)
     {
         Dictionary<string, string> written = [with(StringComparer.Ordinal)];
         foreach (string source in _sources)
         {
-            string code = File.ReadAllText(Path.Combine(obsWebSocket, source));
+            string code = await File.ReadAllTextAsync(Path.Combine(obsWebSocket, source));
             foreach (Match match in Assignment.Matches(code))
             {
                 string field = match.Groups["field"].Value;
@@ -101,7 +106,7 @@ internal static partial class ProtocolTypesAudit
         return written;
     }
 
-    private static Dictionary<string, string> AccessorTypes(string obsStudio)
+    private static async Task<Dictionary<string, string>> AccessorTypesAsync(string obsStudio)
     {
         Dictionary<string, string> types = [with(StringComparer.Ordinal)];
         foreach (
@@ -112,7 +117,7 @@ internal static partial class ProtocolTypesAudit
             )
         )
         {
-            foreach (Match match in Export.Matches(File.ReadAllText(header)))
+            foreach (Match match in Export.Matches(await File.ReadAllTextAsync(header)))
             {
                 _ = types.TryAdd(match.Groups["name"].Value, match.Groups["type"].Value.Trim());
             }
@@ -121,6 +126,9 @@ internal static partial class ProtocolTypesAudit
         return types;
     }
 
+    [SuppressMessage("ApiDesign", "RS0030", Justification = Reflection)]
+    [SuppressMessage("Trimming", "IL2026", Justification = Reflection)]
+    [SuppressMessage("Trimming", "IL2070", Justification = Reflection)]
     private static Dictionary<string, PropertyInfo> FieldsOf(Func<Type, bool> types) =>
         typeof(ObsScene)
             .Assembly.GetExportedTypes()

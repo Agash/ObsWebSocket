@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -33,6 +34,11 @@ public sealed partial class ObsFilter : ObsObject
     /// <summary>Gets or initializes the settings.</summary>
     [JsonPropertyName("filterSettings")]
     [Key("filterSettings")]
+    [SuppressMessage(
+        "Naming",
+        "CA1721",
+        Justification = "The field of the protocol, which GetFilterSettings reads as a type."
+    )]
     public JsonElement? FilterSettings { get; init; }
 
     /// <summary>Reads <see cref="FilterSettings"/> as a type of your own.</summary>

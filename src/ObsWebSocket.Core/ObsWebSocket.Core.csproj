@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
+    <!-- It brings its analyzer itself. -->
+    <!-- #pragma warning disable Proj1001 -->
     <PackageReference Include="MessagePack" />
     <PackageReference Include="MinVer" PrivateAssets="all" />
     <PackageReference Include="Polly.Core" />
@@ -25,6 +27,8 @@
 
   <!-- The analyzers travel in this package. -->
   <ItemGroup>
+    <!-- They run in the compiler only. -->
+    <!-- #pragma warning disable Proj1300 -->
     <ProjectReference
       Include="../ObsWebSocket.Analyzers.CodeFixes/ObsWebSocket.Analyzers.CodeFixes.csproj"
       ReferenceOutputAssembly="false"

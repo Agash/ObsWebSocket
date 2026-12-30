@@ -1,8 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace ObsWebSocket.Codegen.Tasks;
 
 /// <summary>The directory of the generated files.</summary>
+[SuppressMessage("Design", "MA0045", Justification = "MSBuild calls a task synchronously.")]
 internal static class SourceDirectory
 {
     /// <summary>Writes the files, and deletes the generated ones that are no longer among them.</summary>

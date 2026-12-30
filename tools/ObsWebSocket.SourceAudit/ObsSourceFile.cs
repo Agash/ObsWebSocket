@@ -111,14 +111,14 @@ internal sealed partial class ObsSourceFile
     /// <summary>Reads a file.</summary>
     /// <param name="path">Its path.</param>
     /// <returns>What it says about settings.</returns>
-    public static ObsSourceFile Read(string path)
+    public static async Task<ObsSourceFile> ReadAsync(string path)
     {
-        ObsSourceFile file = new(WithoutComments(File.ReadAllText(path)));
+        ObsSourceFile file = new(WithoutComments(await File.ReadAllTextAsync(path)));
         foreach (
             string header in Directory.EnumerateFiles(Path.GetDirectoryName(path) ?? ".", "*.h*")
         )
         {
-            file.ReadConstants(WithoutComments(File.ReadAllText(header)));
+            file.ReadConstants(WithoutComments(await File.ReadAllTextAsync(header)));
         }
 
         file.ReadConstants(

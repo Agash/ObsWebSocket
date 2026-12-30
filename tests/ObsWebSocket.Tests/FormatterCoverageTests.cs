@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using MessagePack;
 using ObsWebSocket.Core.Protocol.Responses;
@@ -13,6 +14,11 @@ namespace ObsWebSocket.Tests;
 /// broken on one transport only. This walks the generated surface so the next one fails here.
 /// </summary>
 [TestClass]
+[SuppressMessage(
+    "ApiDesign",
+    "RS0030",
+    Justification = "Every generated message is tested, a new one without adding it to a list. The tests are never trimmed."
+)]
 public sealed class FormatterCoverageTests
 {
     private static readonly string[] _generatedNamespaces =

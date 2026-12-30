@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.Extensions.Options;
 using ObsWebSocket.Core;
@@ -269,6 +270,11 @@ public sealed class ClientSurfaceTests
         }
     }
 
+    [SuppressMessage(
+        "ApiDesign",
+        "RS0030",
+        Justification = "Every exception is tested, a new one without adding it to a list. The tests are never trimmed."
+    )]
     private static IEnumerable<Type> PublicExceptions() =>
         typeof(ObsWebSocketException)
             .Assembly.GetExportedTypes()

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json;
 using ObsWebSocket.Core;
@@ -8,6 +9,7 @@ using ObsWebSocket.Core.Protocol.Responses;
 namespace ObsWebSocket.Sample;
 
 /// <summary>What the sample can do, one method for each part of the client it shows.</summary>
+[SuppressMessage("Performance", "CA1812", Justification = "The service container creates it.")]
 internal sealed class ObsCommands(ObsWebSocketClient client)
 {
     private const string Help = """

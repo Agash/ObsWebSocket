@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -15,6 +16,11 @@ namespace ObsWebSocket.Tests;
 /// reader, and every one a request carries has a typed helper.
 /// </summary>
 [TestClass]
+[SuppressMessage(
+    "ApiDesign",
+    "RS0030",
+    Justification = "Every free-form field is tested, a new one without adding it to a list. The tests are never trimmed."
+)]
 public sealed class FreeFormFieldTests
 {
     private const int TestTimeout = 30_000;

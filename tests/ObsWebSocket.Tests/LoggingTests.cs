@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using Microsoft.Extensions.Logging;
@@ -8,6 +9,11 @@ namespace ObsWebSocket.Tests;
 [TestClass]
 public sealed class LoggingTests
 {
+    [SuppressMessage(
+        "ApiDesign",
+        "RS0030",
+        Justification = "Every log method is tested, a new one without adding it to a list. The tests are never trimmed."
+    )]
     [TestMethod]
     public void EventIds_AreExplicitAndUnique()
     {

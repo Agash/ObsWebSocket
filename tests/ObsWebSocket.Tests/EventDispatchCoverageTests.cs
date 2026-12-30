@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -135,6 +136,11 @@ public sealed class EventDispatchCoverageTests
             ? (found, handlerType)
             : throw new AssertFailedException($"No public event is declared for {eventType}.");
 
+    [SuppressMessage(
+        "Naming",
+        "SA1313",
+        Justification = "The sender, which every event handler gets and this one ignores."
+    )]
     private static void Capture<TArgs>(TaskCompletionSource<object> raised, object? _, TArgs e)
         where TArgs : notnull => raised.TrySetResult(e);
 
@@ -182,6 +188,11 @@ public sealed class EventDispatchCoverageTests
         return payload;
     }
 
+    [SuppressMessage(
+        "Design",
+        "MA0045",
+        Justification = "MSTest asks for the rows of a test synchronously."
+    )]
     private static JsonElement[] ReadEvents()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "protocol.json");

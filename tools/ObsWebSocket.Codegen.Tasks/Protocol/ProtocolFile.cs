@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -6,6 +7,7 @@ namespace ObsWebSocket.Codegen.Tasks.Protocol;
 /// <summary>The checked-in protocol definition and, next to it, the commit of obs-websocket it is from.</summary>
 /// <remarks>The generated types are the public API of the library, so a definition that is not from that commit is refused.</remarks>
 /// <param name="path">The path of <c>protocol.json</c>.</param>
+[SuppressMessage("Design", "MA0045", Justification = "MSBuild calls a task synchronously.")]
 internal sealed class ProtocolFile(string path)
 {
     private readonly string _lockPath = Path.Combine(

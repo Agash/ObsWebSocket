@@ -20,7 +20,8 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
     private readonly List<string> _ranges = [];
 
     /// <summary>Compares the two.</summary>
-    public void Run()
+    /// <returns>A task that ends when both have been compared.</returns>
+    public async Task RunAsync()
     {
         SettingsType[] ofObs =
         [
@@ -30,10 +31,15 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
         ];
         foreach (SettingsType settings in ofObs)
         {
-            ObsSourceFile[] sources = [.. settings.Sources.Select(FileOf)];
+            List<ObsSourceFile> sources = [];
+            foreach (string source in settings.Sources)
+            {
+                sources.Add(await FileOfAsync(source));
+            }
+
             foreach (SettingsProperty property in settings.Properties)
             {
-                Compare(settings, property, sources);
+                await CompareAsync(settings, property, sources);
             }
         }
 
@@ -43,7 +49,7 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
         report.Add("Settings with another type in OBS", _types);
         report.Add("Settings with another default in OBS", _defaults);
         report.Add("Settings with another range in OBS", _ranges);
-        CompareKinds(ofObs);
+        await CompareKindsAsync(ofObs);
     }
 
     private static string TypeInObs(SettingsProperty property, SettingsValueType? values) =>
@@ -77,26 +83,32 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
         };
     }
 
-    private ObsSourceFile FileOf(string source)
+    private async Task<ObsSourceFile> FileOfAsync(string source)
     {
         if (!_files.TryGetValue(source, out ObsSourceFile? file))
         {
-            _files[source] = file = ObsSourceFile.Read(Path.Combine(obsStudio, "plugins", source));
+            _files[source] = file = await ObsSourceFile.ReadAsync(
+                Path.Combine(obsStudio, "plugins", source)
+            );
         }
 
         return file;
     }
 
-    private void Compare(SettingsType settings, SettingsProperty property, ObsSourceFile[] sources)
+    private async Task CompareAsync(
+        SettingsType settings,
+        SettingsProperty property,
+        List<ObsSourceFile> sources
+    )
     {
         string name = $"{settings.Name}.{property.Name} ({property.Key})";
         SettingsValueType? values = schema.ValuesOf(property);
         ObsSourceFile[] readers = property.Source is { } elsewhere
-            ? [ObsSourceFile.Read(Path.Combine(obsStudio, elsewhere))]
+            ? [await ObsSourceFile.ReadAsync(Path.Combine(obsStudio, elsewhere))]
             : [.. sources.Where(source => source.Keys.ContainsKey(property.Key))];
         if (readers.Length == 0)
         {
-            if (!Array.Exists(sources, source => source.Composes(property.Key)))
+            if (!sources.Exists(source => source.Composes(property.Key)))
             {
                 _unknown.Add(name);
             }
@@ -241,7 +253,7 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
         }
     }
 
-    private void CompareKinds(SettingsType[] ofObs)
+    private async Task CompareKindsAsync(SettingsType[] ofObs)
     {
         HashSet<string> registered = [with(StringComparer.Ordinal)];
         foreach (
@@ -254,7 +266,7 @@ internal sealed class SettingsAudit(SettingsSchema schema, string obsStudio, Aud
                 .Where(path => _extensions.Contains(Path.GetExtension(path)))
         )
         {
-            registered.UnionWith(ObsSourceFile.Read(path).Kinds);
+            registered.UnionWith((await ObsSourceFile.ReadAsync(path)).Kinds);
         }
 
         HashSet<string> known =

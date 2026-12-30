@@ -1,9 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Hosting;
 using ObsWebSocket.Core;
 
 namespace ObsWebSocket.Sample;
 
 /// <summary>Connects to OBS and runs one command, or the ones typed in.</summary>
+[SuppressMessage("Performance", "CA1812", Justification = "The service container creates it.")]
 internal sealed class ObsConsole(
     ObsWebSocketClient client,
     ObsCommands commands,

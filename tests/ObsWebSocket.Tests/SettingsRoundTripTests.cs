@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -13,6 +14,11 @@ namespace ObsWebSocket.Tests;
 
 /// <summary>Writes and reads every settings type with all of its properties set, in both wire formats.</summary>
 [TestClass]
+[SuppressMessage(
+    "ApiDesign",
+    "RS0030",
+    Justification = "Every settings type is tested, a new one without adding it to a list. The tests are never trimmed."
+)]
 public sealed class SettingsRoundTripTests
 {
     /// <summary>Gets the settings types of the library.</summary>

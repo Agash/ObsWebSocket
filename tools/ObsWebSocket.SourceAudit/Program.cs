@@ -14,12 +14,12 @@ string obsWebSocket = args is [_, _, string clone, ..]
     : Path.Combine(obsStudio, "plugins", "obs-websocket");
 
 AuditReport report = new();
-ProtocolTypesAudit.Run(obsWebSocket, obsStudio, report);
-new SettingsAudit(
+await ProtocolTypesAudit.RunAsync(obsWebSocket, obsStudio, report);
+await new SettingsAudit(
     SettingsSchema.Parse(await File.ReadAllTextAsync(settingsSchema)),
     obsStudio,
     report
-).Run();
+).RunAsync();
 
-report.Write(Console.Out);
+await report.WriteAsync(Console.Out);
 return report.Failed ? 1 : 0;

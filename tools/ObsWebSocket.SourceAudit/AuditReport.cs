@@ -17,17 +17,18 @@ internal sealed class AuditReport
 
     /// <summary>Writes the sections.</summary>
     /// <param name="writer">Where to.</param>
-    public void Write(TextWriter writer)
+    /// <returns>A task that ends with the last line.</returns>
+    public async Task WriteAsync(TextWriter writer)
     {
         foreach ((string title, IReadOnlyList<string> entries, _) in _sections)
         {
-            writer.WriteLine($"## {title}: {entries.Count}");
+            await writer.WriteLineAsync($"## {title}: {entries.Count}");
             foreach (string entry in entries)
             {
-                writer.WriteLine($"  {entry}");
+                await writer.WriteLineAsync($"  {entry}");
             }
 
-            writer.WriteLine();
+            await writer.WriteLineAsync();
         }
     }
 }
