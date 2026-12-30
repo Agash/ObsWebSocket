@@ -24,8 +24,9 @@ internal sealed record MessageField(
     public string PropertyType => IsNullable ? $"{Type}?" : Type;
 
     /// <summary>Gets the parameter that sets it.</summary>
-    public string Parameter =>
-        IsRequired
-            ? $"{PropertyType} {Key}"
-            : $"{PropertyType} {Key} = {(IsNullable ? "null" : "default")}";
+    public string Parameter => $"{PropertyType} {Key}";
+
+    /// <summary>Gets the parameter that sets it, which callers may leave out when the field is optional.</summary>
+    public string OptionalParameter =>
+        IsRequired ? Parameter : $"{Parameter} = {(IsNullable ? "null" : "default")}";
 }

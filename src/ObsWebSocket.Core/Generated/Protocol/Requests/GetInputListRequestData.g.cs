@@ -31,7 +31,7 @@ public sealed partial record GetInputListRequestData
 
     /// <summary>Initializes a new instance of the <see cref="GetInputListRequestData"/> class with its values.</summary>
     /// <param name="inputKind">Restrict the array to only inputs of the specified kind</param>
-    public GetInputListRequestData(string? inputKind = null)
+    public GetInputListRequestData(string? inputKind)
     {
         InputKind = inputKind;
     }

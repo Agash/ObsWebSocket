@@ -31,7 +31,7 @@ public sealed partial record GetInputDeinterlaceModeResponseData
 
     /// <summary>Initializes a new instance of the <see cref="GetInputDeinterlaceModeResponseData"/> class with its values.</summary>
     /// <param name="inputDeinterlaceMode">Deinterlace mode of the input</param>
-    public GetInputDeinterlaceModeResponseData(DeinterlaceMode inputDeinterlaceMode = default)
+    public GetInputDeinterlaceModeResponseData(DeinterlaceMode inputDeinterlaceMode)
     {
         InputDeinterlaceMode = inputDeinterlaceMode;
     }

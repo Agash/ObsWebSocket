@@ -94,9 +94,9 @@ public readonly partial struct SourceOperations(ObsWebSocketClient client, Sourc
     /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
     public Task<GetSourceScreenshotResponseData> GetScreenshotAsync(
         string imageFormat,
-        int? imageWidth = null,
-        int? imageHeight = null,
-        int? imageCompressionQuality = null,
+        int? imageWidth,
+        int? imageHeight,
+        int? imageCompressionQuality,
         CancellationToken cancellationToken = default
     ) =>
         client.Sources.GetSourceScreenshotAsync(
@@ -128,8 +128,8 @@ public readonly partial struct SourceOperations(ObsWebSocketClient client, Sourc
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
     /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
     public Task OpenProjectorAsync(
-        int? monitorIndex = null,
-        string? projectorGeometry = null,
+        int? monitorIndex,
+        string? projectorGeometry,
         CancellationToken cancellationToken = default
     ) =>
         client.Ui.OpenSourceProjectorAsync(
@@ -168,9 +168,9 @@ public readonly partial struct SourceOperations(ObsWebSocketClient client, Sourc
     public Task SaveScreenshotAsync(
         string imageFormat,
         string imageFilePath,
-        int? imageWidth = null,
-        int? imageHeight = null,
-        int? imageCompressionQuality = null,
+        int? imageWidth,
+        int? imageHeight,
+        int? imageCompressionQuality,
         CancellationToken cancellationToken = default
     ) =>
         client.Sources.SaveSourceScreenshotAsync(

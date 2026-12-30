@@ -31,7 +31,7 @@ public sealed partial record GetInputDeinterlaceFieldOrderResponseData
 
     /// <summary>Initializes a new instance of the <see cref="GetInputDeinterlaceFieldOrderResponseData"/> class with its values.</summary>
     /// <param name="inputDeinterlaceFieldOrder">Deinterlace field order of the input</param>
-    public GetInputDeinterlaceFieldOrderResponseData(DeinterlaceFieldOrder inputDeinterlaceFieldOrder = default)
+    public GetInputDeinterlaceFieldOrderResponseData(DeinterlaceFieldOrder inputDeinterlaceFieldOrder)
     {
         InputDeinterlaceFieldOrder = inputDeinterlaceFieldOrder;
     }

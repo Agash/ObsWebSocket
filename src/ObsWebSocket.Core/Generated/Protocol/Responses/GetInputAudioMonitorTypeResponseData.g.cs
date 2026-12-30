@@ -32,7 +32,7 @@ public sealed partial record GetInputAudioMonitorTypeResponseData
 
     /// <summary>Initializes a new instance of the <see cref="GetInputAudioMonitorTypeResponseData"/> class with its values.</summary>
     /// <param name="monitorType">Audio monitor type</param>
-    public GetInputAudioMonitorTypeResponseData(MonitorType monitorType = default)
+    public GetInputAudioMonitorTypeResponseData(MonitorType monitorType)
     {
         MonitorType = monitorType;
     }

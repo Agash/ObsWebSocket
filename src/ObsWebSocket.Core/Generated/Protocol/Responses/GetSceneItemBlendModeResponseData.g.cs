@@ -31,7 +31,7 @@ public sealed partial record GetSceneItemBlendModeResponseData
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneItemBlendModeResponseData"/> class with its values.</summary>
     /// <param name="sceneItemBlendMode">Current blend mode</param>
-    public GetSceneItemBlendModeResponseData(BlendMode sceneItemBlendMode = default)
+    public GetSceneItemBlendModeResponseData(BlendMode sceneItemBlendMode)
     {
         SceneItemBlendMode = sceneItemBlendMode;
     }

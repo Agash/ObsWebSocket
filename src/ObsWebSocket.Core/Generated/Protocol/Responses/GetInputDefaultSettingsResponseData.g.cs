@@ -31,7 +31,7 @@ public sealed partial record GetInputDefaultSettingsResponseData
 
     /// <summary>Initializes a new instance of the <see cref="GetInputDefaultSettingsResponseData"/> class with its values.</summary>
     /// <param name="defaultInputSettings">Object of default settings for the input kind</param>
-    public GetInputDefaultSettingsResponseData(JsonElement? defaultInputSettings = null)
+    public GetInputDefaultSettingsResponseData(JsonElement? defaultInputSettings)
     {
         DefaultInputSettings = defaultInputSettings;
     }

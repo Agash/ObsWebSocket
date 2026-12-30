@@ -38,7 +38,7 @@ public readonly partial struct FilterOperations(ObsWebSocketClient client, Filte
     /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
     public Task CreateAsync(
         string filterKind,
-        JsonElement? filterSettings = null,
+        JsonElement? filterSettings,
         CancellationToken cancellationToken = default
     ) =>
         client.Filters.CreateSourceFilterAsync(
@@ -167,7 +167,7 @@ public readonly partial struct FilterOperations(ObsWebSocketClient client, Filte
     /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
     public Task SetSettingsAsync(
         JsonElement filterSettings,
-        bool? overlay = null,
+        bool? overlay,
         CancellationToken cancellationToken = default
     ) =>
         client.Filters.SetSourceFilterSettingsAsync(

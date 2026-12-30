@@ -31,7 +31,7 @@ public sealed partial record GetSceneListRequestData
 
     /// <summary>Initializes a new instance of the <see cref="GetSceneListRequestData"/> class with its values.</summary>
     /// <param name="canvasUuid">UUID of the canvas the scenes are in</param>
-    public GetSceneListRequestData(string? canvasUuid = null)
+    public GetSceneListRequestData(string? canvasUuid)
     {
         CanvasUuid = canvasUuid;
     }

@@ -31,7 +31,7 @@ public sealed partial record GetInputKindListRequestData
 
     /// <summary>Initializes a new instance of the <see cref="GetInputKindListRequestData"/> class with its values.</summary>
     /// <param name="unversioned">True == Return all kinds as unversioned, False == Return with version suffixes (if available)</param>
-    public GetInputKindListRequestData(bool? unversioned = null)
+    public GetInputKindListRequestData(bool? unversioned)
     {
         Unversioned = unversioned;
     }

@@ -31,7 +31,7 @@ public sealed partial record GetOutputSettingsResponseData
 
     /// <summary>Initializes a new instance of the <see cref="GetOutputSettingsResponseData"/> class with its values.</summary>
     /// <param name="outputSettings">Output settings</param>
-    public GetOutputSettingsResponseData(JsonElement? outputSettings = null)
+    public GetOutputSettingsResponseData(JsonElement? outputSettings)
     {
         OutputSettings = outputSettings;
     }

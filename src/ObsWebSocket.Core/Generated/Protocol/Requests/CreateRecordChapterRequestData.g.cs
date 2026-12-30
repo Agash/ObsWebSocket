@@ -31,7 +31,7 @@ public sealed partial record CreateRecordChapterRequestData
 
     /// <summary>Initializes a new instance of the <see cref="CreateRecordChapterRequestData"/> class with its values.</summary>
     /// <param name="chapterName">Name of the new chapter</param>
-    public CreateRecordChapterRequestData(string? chapterName = null)
+    public CreateRecordChapterRequestData(string? chapterName)
     {
         ChapterName = chapterName;
     }

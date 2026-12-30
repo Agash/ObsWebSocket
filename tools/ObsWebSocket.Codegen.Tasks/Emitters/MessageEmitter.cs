@@ -56,6 +56,7 @@ internal sealed class MessageEmitter(SourceWriter output)
             '\n',
             ordered.Select(field => $"    /// <param name=\"{field.Key}\">{Summary(field)}</param>")
         );
+        // A lone parameter has no default: leaving it out calls the constructor without parameters.
         string sets = ordered is [{ IsRequired: true }, ..]
             ? "    [SetsRequiredMembers]\n"
             : string.Empty;
@@ -68,7 +69,7 @@ internal sealed class MessageEmitter(SourceWriter output)
             {{parameters}}
             {{sets}}    public {{message.Name}}({{string.Join(
                 ", ",
-                ordered.Select(field => field.Parameter)
+                ordered.Select(field => ordered.Length > 1 ? field.OptionalParameter : field.Parameter)
             )}})
                 {
             {{string.Join('\n', ordered.Select(field => $"        {field.Name} = {field.Key};"))}}

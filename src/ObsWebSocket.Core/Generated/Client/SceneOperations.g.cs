@@ -41,8 +41,8 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
     public Task<CreateInputResponseData> CreateInputAsync(
         string inputName,
         string inputKind,
-        JsonElement? inputSettings = null,
-        bool? sceneItemEnabled = null,
+        JsonElement? inputSettings,
+        bool? sceneItemEnabled,
         CancellationToken cancellationToken = default
     ) =>
         client.Inputs.CreateInputAsync(
@@ -75,7 +75,7 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
     /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
     public Task<CreateSceneItemResponseData> CreateItemAsync(
         SourceHandle source,
-        bool? sceneItemEnabled = null,
+        bool? sceneItemEnabled,
         CancellationToken cancellationToken = default
     ) =>
         client.SceneItems.CreateSceneItemAsync(
@@ -135,7 +135,7 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
     /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
     public Task<GetSceneItemIdResponseData> GetItemIdAsync(
         string sourceName,
-        int? searchOffset = null,
+        int? searchOffset,
         CancellationToken cancellationToken = default
     ) =>
         client.SceneItems.GetSceneItemIdAsync(
@@ -288,8 +288,8 @@ public readonly partial struct SceneOperations(ObsWebSocketClient client, SceneH
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
     /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
     public Task SetSceneTransitionOverrideAsync(
-        string? transitionName = null,
-        long? transitionDuration = null,
+        string? transitionName,
+        long? transitionDuration,
         CancellationToken cancellationToken = default
     ) =>
         client.Scenes.SetSceneSceneTransitionOverrideAsync(

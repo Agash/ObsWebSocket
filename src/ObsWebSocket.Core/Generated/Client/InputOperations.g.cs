@@ -697,7 +697,7 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
     public Task SetSettingsAsync(
         JsonElement inputSettings,
-        bool? overlay = null,
+        bool? overlay,
         CancellationToken cancellationToken = default
     ) =>
         client.Inputs.SetInputSettingsAsync(
@@ -719,8 +719,8 @@ public readonly partial struct InputOperations(ObsWebSocketClient client, InputH
     /// <exception cref="ObsWebSocketRequestException">OBS refused the request.</exception>
     /// <exception cref="ObsWebSocketNotConnectedException">There is no connection.</exception>
     public Task SetVolumeAsync(
-        double? inputVolumeMul = null,
-        double? inputVolumeDb = null,
+        double? inputVolumeMul,
+        double? inputVolumeDb,
         CancellationToken cancellationToken = default
     ) =>
         client.Inputs.SetInputVolumeAsync(
