@@ -15,7 +15,7 @@
     <Sources>
       <Exclude>
         <Source>.*\.g\.cs$</Source>
-        <Source>.*\obj\.*</Source>
+        <Source>.*[/\\]obj[/\\].*</Source>
       </Exclude>
     </Sources>
     <Attributes>
